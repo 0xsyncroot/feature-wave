@@ -4,6 +4,7 @@ Input: approved intent.md, req.md (breadboard, rules, states), `I/ref/` screensh
 
 ## Rules
 
+0. **Apply the product's UX.** When the pack has `ux.md`, every place follows its patterns (entry, dialogs, buttons, states, wording). A place that breaks one says why in its `fw-note` (`breaks ux: <pattern> because <reason>`).
 1. **Materials, not scenarios.** CSS, fonts, icons and component markup come from the product pack ([packs.md](packs.md)) or the project's design system. The journey comes only from req.md. A pack never supplies screens or flows.
 2. **Start from the real screen.** The first place reproduces the real attach point from `I/ref/` with real controls; without a live screenshot use the pack's closest captured screen and say so at the gate. Mark every added element `class="fw-new"` (badge Mới) and every relabelled or modified existing element `fw-changed` (badge Đã đổi). Existing controls outside this change get `data-static`.
 3. **Missing material is reported, not invented.** No matching control → closest pack primitive with `fw-approx` (badge ≈), including inside a new block; list each in the hand-off. Layout glue the pack lacks goes in `<style id="proto">`, never in the product block. No pack and no design system → neutral styling, said at the gate.
@@ -17,8 +18,8 @@ The shell ([templates/prototype-shell.html](templates/prototype-shell.html)) doc
 
 ## Steps
 
-1. Storyboard: from req.md list places in order with affordances, targets and rule IDs; mark the happy path.
-2. Copy the shell to `I/prototype.html`, paste the pack CSS files whole and unedited into `<style id="product">` (never retype, trim or summarise them; overrides go in `<style id="proto">`), build the places.
+1. Storyboard: from req.md write `I/storyboard.json` (format in the header of `scripts/proto-gen.mjs`): places in order with title, rule IDs, entry state and markup; shared chrome as a frame; the pack CSS files to include (a widget whose CSS targets a shadow root gets `scope`); the attach candidate intent.md chose as `entry` (its place comes first); the happy path as `main`. Place markup uses pack classes and `{{snippet:<name>}}` from components.md; long places go in `I/places/<id>.html`.
+2. Generate: `node ${CLAUDE_SKILL_DIR}/scripts/proto-gen.mjs --story I/storyboard.json --out I/prototype.html --req I/req.md --intent I/intent.md`. It pastes the pack CSS byte for byte, expands frames and snippets, writes the fw-notes, copies the referenced pack assets and fails on unknown places, snippets, rules or keys. Never edit prototype.html by hand: change the storyboard and generate again.
 3. Self-check: `node ${CLAUDE_SKILL_DIR}/scripts/proto-check.mjs --file I/prototype.html --places <ids from req.md> --req I/req.md --main <happy path a>b>c> --out I/review/`. It explores every reachable (place, state), clicks every control, and fails on missing or unreachable places, wrong targets, controls never visible, inert buttons, horizontal scroll at 390 px, console errors and rules no reachable place cites. Screenshots follow the happy path. Fix until it passes; a stop at the state limit is a warning to simplify state.
 4. Structure check of the first place: `design-compare.mjs --ref I/ref/<screen>.png --url "file://…/prototype.html?clean=1" --out I/review/compare-<screen>.png`. `?clean=1` hides the prototype bar and badges. The ratio is a signal only; reviewers judge regions, components and order.
 5. Hand to the A7 reviewers: storyboard, proto-check output, screenshots, ref images, approximations.

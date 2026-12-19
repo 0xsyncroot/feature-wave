@@ -16,7 +16,7 @@ The user watches and interrupts when something is wrong; an interruption is feed
 - **Questions.** Research first (front.md A1–A3). A business or policy question research cannot settle becomes a `LEAD assumption` with the recommended option. Ask (AskUserQuestion, ≤4, one round) only when no option is safe to build: the wrong choice would be destructive or costly to undo.
 - **Gate 2 — self-check.** Pass when proto-check passes and both A7 reviewers return PASS (≤3 rounds). Write G-2, post the Gate 2 notice in the conversation, then continue to the build without waiting:
   1. Intent in 5 lines.
-  2. Decisions taken for the user: every `LEAD assumption`, one line each with its consequence.
+  2. Decisions taken for the user: the business `LEAD assumption`s only (what a user would notice), at most 7, one line each with its consequence, in plain words without internal IDs; then the path to decisions.md for the rest.
   3. Links: prototype (artifact or file), req.md, main-path screenshots, open reviewer findings.
   Compile task.md with `Front: yes` and `STATUS: APPROVED (<time>, LEAD self-check: <I>/decisions.md G-2)`.
 - **Stop instead** when the user asked to review first or to stop at a step, a reviewer still reports an open blocker after its round limit (open majors and minors are fixed and logged, not a stop), or the request is ambiguous between two different products or users.
@@ -32,7 +32,7 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 ## After Gate 2
 
-- Autonomous build. No plan gate: for tier M/L an independent `wave-critic` reviews spec and plan.
+- Autonomous build. No plan gate: an independent `wave-critic` reviews spec and plan where the SKILL.md tier table calls for one.
 - Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, a scope change, or a blocker after the repair budget.
 - No commit, push, publish or deploy unless the user asked.
 

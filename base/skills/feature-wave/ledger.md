@@ -9,7 +9,7 @@ Auto verification releases its files and unlocks dependents immediately. Manual 
 
 ## Plan and assign
 
-For one Standard lead-owned change with no UI or sample use `wave init SLUG --solo FILE ...` to start S1 with all brief ACs in a single call. List checks and dependencies among the files or use the separate plan flow when ownership differs.
+For one Standard lead-owned change with no UI or sample use `wave init SLUG --fast FILE ...` to start S1 with all brief ACs in a single call. List checks and dependencies among the files or use the separate plan flow when ownership differs.
 
 Example for a multi-screen UI with an established system and no explicit sample gate. Replace names and numeric estimates with actual values. Omit unknown estimates or an unset budget.
 
@@ -23,7 +23,7 @@ wave assign inbox-ui S2 lead src/detail.tsx
 
 - Init runs final brief lint, wave-init and seed. Add --release at init for release or hand-over. Quick runs outside the ledger. For pre-upgrade waves without wave.json use legacy STATUS, ASKS and handoffs through close. Never initialize over an existing active wave.
 - Plan stages in dependency order. Use concrete repo-relative files, including new and deleted paths. Each assign replaces that owner's list. Include dependency, contract, test, lock, config and dataset inputs. Never assume a partial fingerprint covers all of CI. Check for unlisted changed files and update the plan. Replanning an unstarted stage resets its owners. Use `wave reopen inbox-ui S1 --reason '...'` before changing active or accepted scope. It invalidates dependent stages too. Reconcile active agents first. Keep approved task.md immutable. Rebrief changed scope.
-- For a standard non-UI change omit --screens and --pilot. For a sensitive destructive action use `wave consent SLUG --quote '...'` only after authorization of this exact spec. For a sample gate use `wave approve SLUG S1 --sample evidence/sample.md --quote '...'`. All evidence paths except final QA are relative to W. For an explicit user decision only, record the original quote once per covered stage. For auto UI with provided/system sources, record `wave design-check SLUG S1 --review reviews/design-S1.md` instead. Use --design-review at plan time for significant single-screen UI changes. Such stages and pilots require --review reviews/design.md at approval. Recheck refs after edits. For non-UI work without a sample, skip both commands.
+- For a standard non-UI change omit --screens and --pilot. For a sensitive destructive action use `wave consent SLUG --quote '...'` only after authorization of this exact spec. For a sample gate use `wave approve SLUG S1 --sample evidence/sample.md --quote '...'`. All evidence paths except final QA are relative to W. For an explicit user decision only, record the original quote once per covered stage. For auto UI with provided/system sources, record `wave design-check SLUG S1 --review review/design-S1.md` instead. Use --design-review at plan time for significant single-screen UI changes. Such stages and pilots require --review review/design.md at approval. Recheck refs after edits. For non-UI work without a sample, skip both commands.
 - Call `wave start SLUG S1` before building. For a blocker inspect `wave status SLUG`, resolve its cause and retry. For recovery use `wave resume SLUG` and recovery.md. Only remove a stale empty .wave-lock directory after confirming no writer exists. Reconcile wave.json with the STATUS block after interruption.
 
 ## Assigning engineers
@@ -34,7 +34,7 @@ After start, `wave mission SLUG S1 backend-export` prints a partial Agent call. 
 ## Proof and user decisions
 
 ```sh
-wave design-check inbox-ui S1 --review reviews/design-S1.md
+wave design-check inbox-ui S1 --review review/design-S1.md
 wave start inbox-ui S1
 env_id='node22-linux/chromium-1248/seed-v7'
 before=$(wave snapshot inbox-ui S1 --env "$env_id")

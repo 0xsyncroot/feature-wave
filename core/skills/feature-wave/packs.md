@@ -14,10 +14,11 @@ Pick a pack by the product actually named in discovery (repo names, app URL), no
 
 ```
 <pack>/
-  README.md        product in 10 lines: users, main modules, URL, how to log in for screenshots
+  README.md        product in 10 lines: users, main modules, URL, how to log in for screenshots, and `- Help sites:` with every help domain and product name
   capabilities.md  what the product already does, one line each, with a source (help URL, screen, repo path)
   glossary.md      domain terms, their meaning, and terms that are easy to confuse
   lessons.md       domain lessons learned from past waves, each with date and source wave
+  ux.md            the product's settled UX patterns (entry points, import steps, dialogs, states, tables, assistant, wording), each with a source; new designs apply them, reviewers check against them
   ui/
     tokens.css     colors, fonts, spacing, radius extracted from the running product
     components.css component styles extracted from the running product
@@ -31,6 +32,8 @@ Pick a pack by the product actually named in discovery (repo names, app URL), no
 ```
 
 ## Rules
+
+- `python3 -I <skill>/scripts/phase-a.py lint pack <pack>` must pass: the help-sites line, and in every table whose last column is the source, a URL, repo path or `screens/` path, or the word `unverified`.
 
 - Capture materials from the running product (DevTools CSS, DOM snippets, screenshots), with the capture date. A pack bootstrapped from an earlier capture or simulation is allowed: label it `captured simulation, not live` in README and CAPTURED.md, and replace it with live captures when access exists. Re-capture when the product changes visibly; old screenshots stay with their date.
 - `capabilities.md` is updated at the end of each wave that adds, changes or removes a capability. Remove lines only with evidence the capability is gone.

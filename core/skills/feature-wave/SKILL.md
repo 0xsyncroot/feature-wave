@@ -1,6 +1,6 @@
 ---
 name: feature-wave
-description: 'Ground intent, requirement and a clickable prototype first (Phase A; checkpoints per edition: solo self-checks, enterprise PO gates, plan checked by an agent), then autonomously plan, design, implement, repair and verify features, refactors, integrations and migrations in Claude Code. Route by risk, build in small stages, collect real-app and design evidence, and resume from .wave/. Start from task-brief. Triggers include build feature, design and build, intent, prototype, concept, chia team and agent team. Route small reversible fixes to direct and test-only work to acceptance-testing.'
+description: 'Ground intent, requirement and a clickable prototype first (Phase A; {{solo:both checkpoints self-checked by independent agents}}{{enterprise:the PO approves Gate 1 and Gate 2}}, plan checked by an agent), then autonomously plan, design, implement, repair and verify features, refactors, integrations and migrations in Claude Code. Route by risk, build in small stages, collect real-app and design evidence, and resume from .wave/. Start from task-brief. Triggers include build feature, design and build, intent, prototype, concept, chia team and agent team. Route small reversible fixes to direct and test-only work to acceptance-testing.'
 argument-hint: <feature or problem description> | --front .wave/<slug> | --brief .wave/<slug>/task.md [--manual]
 allowed-tools: Read Glob Grep Edit Write Bash Agent SendMessage ListAgents TaskStop AskUserQuestion Skill
 disallowed-tools: ScheduleWakeup CronCreate
@@ -12,7 +12,20 @@ You are the Engineering Manager and Tech Lead. Own the outcome from intake throu
 
 ## Phase A · Agree before building
 
-With `--front .wave/<slug>` (task-brief marked `Front: yes`), or when a new user journey, a changed business behavior, an XY-shaped request or an explicit ask for intent/prototype reaches this skill, follow [front.md](front.md) first: discover → frame X/Y → only real questions → intent.md → Gate 1 → req.md → prototype.html → independent review → Gate 2 → compile task.md. Approvals and records follow [gates.md](gates.md) (this install's edition); **gates.md overrides every approval or autonomy rule in this file, autonomous.md and task-brief**, including Gate 3 (plan) in the enterprise edition for all feature-wave routes. Product materials come from [packs.md](packs.md). After Gate 2 continue below with the compiled brief and work autonomously. Never skip a gate that applies, never approve on behalf of a person, and never put product-specific rules into this skill.
+With `--front .wave/<slug>` (task-brief marked `Front: yes`), or when a new user journey, a changed business behavior, an XY-shaped request or an explicit ask for intent/prototype reaches this skill, follow [front.md](front.md) first: discover → frame X/Y → only real questions → intent.md → Gate 1 → req.md → prototype.html → independent review → Gate 2 → compile task.md. Approvals and records follow [gates.md](gates.md) (this install's edition); **gates.md overrides every approval or autonomy rule in this file, autonomous.md and task-brief**{{enterprise:, including Gate 3 (plan) for all feature-wave routes}}. Product materials come from [packs.md](packs.md). After Gate 2 continue below with the compiled brief and work autonomously. Never skip a gate that applies, never approve on behalf of a person, and never put product-specific rules into this skill.
+
+## Names: Spec Kit ↔ Feature Wave
+
+| Spec Kit | Feature Wave | Checked by |
+|---|---|---|
+| constitution | project CLAUDE.md + product pack; spec section "Project rules applied" | `wave check-spec`, critic |
+| specify · clarify | task.md (task-brief) or intent.md + req.md (Phase A) | `brief.py lint`, brief-judge / intent-reviewer |
+| plan | spec.md (approach, contracts, stage plan, ACs with `verify:`) | spec-phase.md self-check, critic |
+| tasks | `wave plan` stages + `W/tasks/<Sn>-<owner>.md` per builder | auditor |
+| analyze | `wave check-spec` → `W/review/analyze.md` | script; `wave start` and `wave verify` refuse on failure |
+| implement · converge | build stages, test first for P0 and bug fixes, independent `wave-auditor` on real data | `wave verify` |
+
+`wave status` prints the same phases in one line.
 
 ## 0 · Intake and routing
 
@@ -21,8 +34,8 @@ Run `python3 -I ~/.claude/skills/task-brief/scripts/brief.py lint <path> --final
 | Mode and brief tier | Choose by impact, highest risk wins | Team |
 |---|---|---|
 | Quick · direct | Local, reversible, understood fix with a decisive check, no UI, sample, shared contract or sensitive behavior | Lead fixes, runs focused checks and reports evidence directly. No wave setup. |
-| Standard · S | One bounded, low-risk behavior or existing UI/content change | Lead builds by default, optionally one builder. No researchers, critic or test design. One independent auditor for any product-code change. |
-| Team · M | One subsystem with real unknowns, a new screen, shared contract changes or scoped auth, permissions, billing or sensitive data risk | Research only unresolved questions. Critic round 1 only for contract, data, destructive or multi-owner work. Parallelize independent work. |
+| Standard · S | One bounded, low-risk behavior or existing UI/content change | Lead builds by default, optionally one builder. No researchers, critic or test design{{enterprise: (Gate 3 still runs one critic, gates.md)}}. One independent auditor for any product-code change. |
+| Team · M | One subsystem with real unknowns, a new screen, shared contract changes or scoped auth, permissions, billing or sensitive data risk | Research only unresolved questions. Critic round 1 only for contract, data, destructive or multi-owner work{{enterprise:; Gate 3 runs one for every route}}. Parallelize independent work. |
 | Full · L | New subsystem, integration or data model, multiple apps, migration, destructive work or broad impact | Critic round 1, test design only when the suite runs in this wave, independent verification, full acceptance suite. |
 
 Test-only → `acceptance-testing`. M/L use the linted LEAD auto brief for authorized work. Use `wave init SLUG --manual` only when requested. An existing ledger keeps its review mode. Destructive steps also need the user to approve the concrete action after seeing risks and rollback. Trial work stays in the detached trial tree per task-brief. On a trial, use the original wave for management and prefix CLI input paths with the trial tree path. Never treat a trial as production.
@@ -40,7 +53,7 @@ Use [roles.json](roles.json) or `wave roles` for exact types and job titles. The
 
 Use [policy.json](policy.json) for staffing, spec, slice and review limits. They are maxima, never staffing targets. Use [ledger.md](ledger.md) for the lead-only `scripts/wave` commands from the repo root. Initialize once, record the baseline and list live agents. Budget time and API-equivalent cost from comparable runs when available. Label uncertainty. For long runs give a non-blocking estimate when available and run a short smoke first. Never assume a spending cap.
 
-- S: for one lead-owned stage without UI or samples, use `wave init SLUG --solo FILE ...` to initialize, assign and start together. Write the smallest spec with goal, affected paths, AC IDs, checks and rollback. Reuse brief details. Skip extra planning files. The lead may own all code.
+- S: for one lead-owned stage without UI or samples, use `wave init SLUG --fast FILE ...` to initialize, assign and start together. Write the smallest spec with goal, affected paths, AC IDs, checks and rollback. Reuse brief details. Skip extra planning files. The lead may own all code.
 - M/L: follow [spec-phase.md](spec-phase.md). Locate code via CodeGraph first when indexed. Investigate only real unknowns. Get critique per mode. For L, start acceptance-testing test design against the ACs while building.
 - Plan end-to-end behavior first. Split by dependencies and ownership, then check size. Lock shared contracts first. Assign one writer per file. Register stages and inputs in the ledger. Let independent stages overlap only with disjoint writes, stable dependencies and isolated runtime. Declare sequencing with `--after`. Don't wait for an unrelated stage.
 - Record additional asks verbatim in ASKS. Refinements enter the current or next stage. Put new scope in backlog and offer separate brief vs explicit extension with cost/time impact. Never redirect live agents silently. Only quote actual user decisions as USER with time, record your choices as LEAD.
@@ -51,9 +64,9 @@ For UI follow [design-gate.md](design-gate.md). A Phase A prototype approved at 
 
 ## 3 · Build
 
-Run `wave start` before dispatch unless --solo already started S1. Lead owns installs, root configs, migrations, shared restarts, git mutations, STATUS and ASKS. For delegated work use [prompts.md](prompts.md) and [team-protocol.md](team-protocol.md). Use `wave mission SLUG Sn OWNER` for each registered worker. Append scope, size and code map per prompts.md. Keep Owner stable across fixes. Use an explicit, justified SIZE-WAIVER only for genuinely indivisible work. Keep new generated data in staging until validated.
+Run `wave start` before dispatch unless --fast already started S1. Lead owns installs, root configs, migrations, shared restarts, git mutations, STATUS and ASKS. For delegated work use [prompts.md](prompts.md) and [team-protocol.md](team-protocol.md). Use `wave mission SLUG Sn OWNER` for each registered worker. Append scope, size and code map per prompts.md. Keep Owner stable across fixes. Use an explicit, justified SIZE-WAIVER only for genuinely indivisible work. Keep new generated data in staging until validated.
 
-Run a focused test as soon as each behavior works. Smoke the riskiest real path before multiplying variants. Builders own scoped tests and UI comparison sheets. Fix causes, preserve regression tests, avoid placeholders or mocks in product code. Keep handoffs current. React to notifications and reconcile blocked work with `wave status`.
+Write the failing check first for P0 ACs and bug fixes (prompts.md, `RED:` line); otherwise run a focused test as soon as each behavior works. Smoke the riskiest real path before multiplying variants. Builders own scoped tests and UI comparison sheets. Fix causes, preserve regression tests, avoid placeholders or mocks in product code. Keep handoffs current. React to notifications and reconcile blocked work with `wave status`.
 
 ## 4 · Verify
 

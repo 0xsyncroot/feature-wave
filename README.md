@@ -13,7 +13,7 @@ Coding agents rarely fail because they write bad code. They fail because they bu
 1. **Intent.** Did the agent understand the problem and the goal?
 2. **Concept and prototype.** Is the proposal right, and does the scenario work on the product's real screens?
 
-Everything after that runs autonomously, with independent agents and deterministic checks in place of approvals: plan, build, verify, repair and hand-off.
+Everything after that runs autonomously: plan, build, verify, repair and hand-off. Scripts check what can be checked (structure, traceability, entry point, test-first); independent reviewers judge what a script cannot.
 
 ## How it works
 
@@ -55,6 +55,8 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 - `req.md` is the lightest spec that is enough to design from. It holds the options, a breadboard, EARS rules (`R-n`) with a worked example for each computing rule, and states. Every open question from the intent is answered or carried forward.
 - `prototype.html` is one self-contained file built from the product's real controls and CSS, with mock data taken from the rule examples. Its toolbar switch **Dấu thay đổi** shows or hides the review marks *Mới* (added), *Đã đổi* (changed) and *≈* (no matching control). `?clean=1` shows exactly what users will see.
+- `phase-a.py lint discovery|intent` runs before every reviewer round. It fails when the person and moment are missing, when the attach candidates are missing, when a pack lesson that shares terms with the request is not addressed, or when the entry point is not where the person is at that moment and no reason is given. `phase-a.py card` builds the gate card without internal IDs.
+- `proto-gen` builds `prototype.html` from `storyboard.json` with the pack's own CSS and markup. The same input gives the same bytes. It fails on a link to an unknown place, an uncovered rule, or an entry that differs from intent.md.
 - `proto-check` clicks every control in every reachable state. With `--req` it fails when any rule is missing from the screens.
 
 ### 4. Spec and plan
@@ -116,9 +118,13 @@ The editions share all code. Only `skills/feature-wave/gates.md` differs, plus `
 | `feature-wave` | Phase A (intent, concept, prototype) and the autonomous build: plan, stages, audit, repair, hand-off |
 | `acceptance-testing` | Browser acceptance and regression tests derived from the ACs (ISTQB process), with evidence and a completion report |
 
-Agents: `intent-reviewer`, `wave-critic`, `wave-auditor`, `wave-design-reviewer`, `test-designer`, `test-executor` and `test-reviewer`, plus specialist builders (frontend, backend, database, mobile, DevOps, game), advisors (business analyst, solution architect, UI/UX, security, performance) and `brief-judge`.
+Agents: `intent-reviewer`, `wave-critic`, `wave-auditor`, `wave-design-reviewer`, `test-designer`, `test-executor` and `test-reviewer`, plus builders (`wave-builder`, frontend, backend, database, mobile, DevOps, game), `wave-researcher`, `code-reviewer`, advisors (business analyst, solution architect, UI/UX, security, performance) and `brief-judge`.
 
-Scripts: `wave` (ledger CLI), `proto-check.mjs`, `design-compare.mjs`, `brief.py`, `qa.py`.
+Scripts: `wave` (ledger CLI), `phase-a.py`, `proto-gen.mjs`, `proto-check.mjs`, `design-compare.mjs`, `brief.py`, `qa.py`.
+
+Agent sources live in two folders: `core/agents/` holds the Phase A reviewer, `base/agents/` the other 21 roles. The build merges both into `.claude/agents/`.
+
+Spec Kit names map to Feature Wave like this: specify → `task.md` (Phase A first when behavior changes) · plan → `spec.md` · analyze → `wave check-spec` · tasks → `W/tasks/<stage>-<owner>.md` · implement → builders, failing check first for P0 · verify → `wave verify` with an independent auditor. `wave status` prints the same phases on one line.
 
 ### Files a wave writes
 
@@ -187,7 +193,7 @@ Or call a skill directly:
 /acceptance-testing <feature> --wave <slug>
 ```
 
-Product knowledge (UI controls, CSS, help-site facts with sources) belongs in a per-product **pack**, never in the shared skill. See `skills/feature-wave/packs.md`.
+Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with sources) belongs in a per-product **pack**, never in the shared skill. `phase-a.py lint pack` checks that every fact cites a primary source or says `unverified`. See `skills/feature-wave/packs.md`.
 
 ## Design choices
 
@@ -197,7 +203,7 @@ Product knowledge (UI controls, CSS, help-site facts with sources) belongs in a 
 | People approve only what agents cannot judge | Playbook | Gates 1 and 2 only; the plan gate is an agent |
 | Research record before asking | GitHub Spec Kit, AWS AI-DLC | Five-rung unknown log |
 | Open questions are answered or carried forward | Playbook stage 2 | Section in `req.md`, checked by the concept reviewer |
-| Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req` |
+| Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req`, `wave check-spec`, `phase-a.py lint` |
 | Fixed budgets, circuit breakers | Shape Up | Review, critic and repair round limits |
 
 Full mapping and sources: [docs/playbook-mapping.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/playbook-mapping.md) and [docs/research-enterprise-processes.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/research-enterprise-processes.md) (both in Vietnamese).

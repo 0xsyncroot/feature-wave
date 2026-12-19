@@ -1,6 +1,5 @@
 # Intent: <tên ngắn>
-Status: draft | approved (<time>, <who>: "<verbatim reply>")
-Version: 1 · Wave: <slug> · Request: raw.md · Evidence: discovery.md · Decisions: decisions.md
+Status: draft v1 | approved v<n> (<time>, <who>: "<verbatim reply>")
 
 ## Vấn đề
 <Ai, đang làm việc gì, bị chặn ở đâu. 2–4 câu, có nguồn.>
@@ -29,4 +28,8 @@ Version: 1 · Wave: <slug> · Request: raw.md · Evidence: discovery.md · Decis
 - LEAD: <lựa chọn đảo ngược được + lý do>
 
 ## Câu hỏi mở
-<none | Q-n · câu hỏi · U-n (nhật ký 5 bậc trong discovery.md) · vì sao chưa tự quyết được · lựa chọn → hệ quả (đề xuất trước) · trạng thái>
+<none, hoặc mỗi câu một khối:>
+- Q-n · <câu hỏi, 1 câu đời thường> · căn cứ: <1–2 fact có nguồn> · U-n
+  - (Đề xuất) <phương án, ≤5 từ> → <hệ quả · chi phí/rủi ro>
+  - <phương án, ≤5 từ> → <hệ quả · chi phí/rủi ro>
+  - Trạng thái: open · owner <ai quyết>

@@ -1,6 +1,6 @@
 # Autonomous execution
 
-Edition rule: approvals and stopping points in [gates.md](gates.md) override this file. In the enterprise edition no build stage starts before Gate 3 is approved.
+Edition rule: approvals and stopping points in [gates.md](gates.md) override this file. {{enterprise:No build stage starts before Gate 3 is approved.}}
 
 The user delegates an outcome. Keep working within that scope until verified delivery or a concrete blocker. No forced sprint cadence. The Lead runs this loop in the current session, with one writer for the ledger. No daemon, extra subscriptions, global permission changes, or implicit deployment. Use session facilities already available. An active Claude Code /goal may drive continuation, but its verdict never replaces evidence. Recheck permission boundaries after resuming.
 
@@ -14,7 +14,7 @@ The user delegates an outcome. Keep working within that scope until verified del
 
 Use `wave route` on a work group, then apply the recommendation through assignments. Count independent items, not files. The result is a recommendation, not proof of dispatch. A group can be reevaluated after a failed probe or changed dependencies.
 
-- `--coupled` keeps shared edits or serial work together. One bounded change defaults to solo. `--specialist` calls one ordinary agent if needed.
+- `--coupled` keeps shared edits or serial work together. One bounded change defaults to the lead working alone. `--specialist` calls one ordinary agent if needed.
 - `--items N` for independent work suggests parallel unnamed subagents. Batch to fit policy.json limits.
 - Add `--dialogue --interactive --teams-available` only when peers need sustained direct exchanges and the actual session supports Agent Teams. Register those owners with `--team`. In print mode or SDK sessions omit these flags. Validate actual membership and messaging before relying on them. Fall back to lead-routed subagents on capability mismatch, reconcile live workers before reassignment.
 - Add `--repeated --workflows-available` only for many similar independent items and an available Workflow tool. The local threshold is configurable. Use bounded batches of read-only probes or verification, aggregate findings, deduplicate and retry only failed items. Inspect orchestration before running. Keep writes under registered ownership. If unavailable, use ordinary agents in batches. Never bypass an explicit tool denial.

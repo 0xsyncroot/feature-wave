@@ -363,6 +363,100 @@ def fresh(w, d, sid):
     )
 
 
+PLACEHOLDER = re.compile(r"\bTBD\b|\?\?\?|\[NEEDS CLARIFICATION\]", re.I)
+
+
+def spec_check(w, d, sids=None):
+    """Pre-build consistency of task.md, spec.md and the registered plan (Spec Kit's analyze, as a script)."""
+    spec = read(w / "spec.md")
+    lines = spec.splitlines()
+    rows = {}
+    for line in lines:
+        m = re.match(r"^\s*(?:[-*|]\s*)?(AC-\d+)\s*\|(.*)$", line)
+        if m:
+            rows.setdefault(m.group(1), m.group(2))
+    log = spec.split("## Change log", 1)[1] if "## Change log" in spec else ""
+    probs = []
+    for ac in d["required"]:
+        if ac not in rows and not re.search(rf"\b{ac}\b", log):
+            probs.append(f"{ac} of task.md is missing from spec.md and has no Change log line")
+    for ac, rest in rows.items():
+        if "verify:" not in rest:
+            probs.append(f"{ac} has no 'verify:' command or steps")
+        if not re.search(r"\bP[0-2]\b", rest):
+            probs.append(f"{ac} has no priority P0/P1/P2")
+    for sid in sids if sids is not None else list(d["stages"]):
+        acs = d["stages"][sid]["ac"]
+        for ac in acs:
+            if ac not in rows:
+                probs.append(f"{sid} plans {ac}, which spec.md does not define")
+        known = [rows[ac] for ac in acs if ac in rows]
+        if known and all(re.search(r"verify:\s*manual", r, re.I) for r in known):
+            probs.append(f"{sid} has only manual checks; give at least one AC an automated verify")
+    marks = [str(n) for n, line in enumerate(lines, 1) if PLACEHOLDER.search(line)]
+    if marks:
+        probs.append("placeholders (TBD, ???, [NEEDS CLARIFICATION]) at spec.md lines " + ", ".join(marks[:8]))
+    limit = POL["modes"][d["tier"]]["spec_lines"]
+    if limit and len(lines) > limit:
+        probs.append(f"spec.md has {len(lines)} lines; the tier {d['tier']} budget is {limit}")
+    if d["tier"] in ("M", "L") and (ROOT / "CLAUDE.md").is_file():
+        part = spec.split("## Project rules applied", 1)
+        body = part[1].split("\n", 1)[1].split("\n## ", 1)[0] if len(part) == 2 and "\n" in part[1] else ""
+        if not re.search(r"^\s*\|?\s*[^|#\s-][^|]*\|", body, re.M):
+            probs.append("project CLAUDE.md exists but spec.md has no '## Project rules applied' rows")
+    return probs
+
+
+def spec_state(w):
+    """What Gate 3 approved: the spec digest and how many Change log lines it had."""
+    spec = read(w / "spec.md") if (w / "spec.md").is_file() else ""
+    log = spec.split("## Change log", 1)[1].split("\n", 1)[-1] if "## Change log" in spec else ""
+    return dict(spec=digest(w / "spec.md") if spec else None,
+                log=sum(1 for x in log.splitlines() if re.match(r"^\s*(?:[-*|]\s*)?\d{4}-\d{2}-\d{2}", x)))  # dated entries only
+
+
+def ledgerless(w):
+    """Enough of a ledger for check-spec before init (enterprise: before Gate 3)."""
+    text = read(w / "task.md")
+    m = re.search(r"Tier:\s*([SML])", text)
+    check(m, "task.md has no Tier")
+    return dict(required=sorted(set(re.findall(r"^\s*(AC-\d+)\s*\|", text, re.M))), tier=m.group(1),
+                stages={}, running=[], verified={}, accepted={})
+
+
+def build_check(w, d, sid):
+    """Tasks and test-first, read from files (prompts.md): what `wave verify` needs besides the spec."""
+    probs = []
+    tasks = sorted((w / "tasks").glob(f"{sid}-*.md"))
+    if not tasks:
+        probs.append(f"no task list W/tasks/{sid}-<owner>.md")
+    for t in tasks:
+        for n, line in enumerate(read(t).splitlines(), 1):
+            if re.match(r"^\s*- \[ \]", line) and "skipped:" not in line:
+                probs.append(f"{t.name}:{n} is not done and not `skipped: <reason>`")
+    spec = read(w / "spec.md")
+    notes = "\n".join(read(x) for x in [*tasks, *sorted((w / "handoff").glob("*.md"))])
+    for ac in d["stages"][sid]["ac"]:
+        row = re.search(rf"^\s*(?:[-*|]\s*)?{ac}\s*\|(.*)$", spec, re.M)
+        if row and re.search(r"\bP0\b", row.group(1)) and not re.search(r"verify:\s*manual", row.group(1), re.I):
+            if not re.search(rf"^.*RED:\s*{ac}\b.*(?:exit\s*[1-9]|n/a:\s*\S)", notes, re.M):
+                probs.append(f"{ac} is P0 with an automated check but has no `RED: {ac} <cmd> → exit <n>` (or `RED: {ac} n/a: <reason>`)")
+    return probs
+
+
+def phases(w, d):
+    """One line with the Spec Kit names, so the user sees where the wave is."""
+    stages = d["stages"]
+    try:
+        probs = spec_check(w, d)
+        analyze = "✓" if not probs else f"✗ {len(probs)}"
+    except OSError:
+        analyze = "–"
+    done = sum(1 for s in stages if s in d["verified"] or s in d["accepted"])
+    return (f"Phases: Spec (task.md) ✓ · Plan (spec.md) {len(stages)} stage(s) · Analyze {analyze} · "
+            f"Tasks (wave.json missions) · Build {len(d['running'])} running · Verify {done}/{len(stages)}")
+
+
 def ready(w, d, sid):
     st = d["stages"][sid]
     check(st["owners"], "Assign files first")
@@ -456,6 +550,7 @@ def summary(w, d):
         f"{d['mode']} · {d['slug']} · " + ("closed" if d.get("closed") else "open")
     ]
     lines.append("Review: " + ("autonomous" if auto(d) else "manual"))
+    lines.append(phases(w, d))
     for name, rs in sorted(d.get("repos", {}).items()):
         lines.append(f"Repo {name} · BASE {rs['base']} · dirty at start {rs['dirty']} · diff: git -C {name} diff {rs['base']}")
     if d.get("released"):
@@ -593,7 +688,9 @@ def parser():
         p.add_argument("--" + option, action="store_true")
     p = sub("init", "initialize from an approved task.md in .wave/slug")
     p.add_argument(
+        "--fast",
         "--solo",
+        dest="solo",
         nargs="+",
         metavar="FILE",
         help="Standard, one lead-owned stage without UI or samples",
@@ -675,6 +772,7 @@ def parser():
         "--quote", required=True
     )
     sub("start", "check dependencies and open stage", True)
+    sub("check-spec", "check task.md, spec.md and the plan agree; write review/analyze.md")
     sub("snapshot", "print input fingerprint before CI and audit", True).add_argument(
         "--env", required=True
     )
@@ -787,7 +885,7 @@ def initialize(w, a):
         misses=[],
     )
     if gates:
-        d["gates"] = gates
+        d["gates"] = {**gates, **spec_state(w)}
     return d
 
 
@@ -867,7 +965,20 @@ def operate(w, a):
         persist(w, d, c)
         budget(d)
         return
-    d = json.loads(read(w / "wave.json"))
+    if c == "check-spec" and not (w / "wave.json").exists():
+        d = ledgerless(w)
+    else:
+        d = json.loads(read(w / "wave.json"))
+    if c == "check-spec":
+        probs = spec_check(w, d)
+        (w / "review").mkdir(exist_ok=True)
+        body = "\n".join(f"- {x}" for x in probs) or "- none"
+        (w / "review" / "analyze.md").write_text(
+            f"# Analyze: task.md ↔ spec.md ↔ plan ({now()})\n\nProblems: {len(probs)}\n{body}\n", encoding="utf-8")
+        print(phases(w, d))
+        check(not probs, "Spec check failed:\n" + body)
+        print("Spec check: PASS")
+        return
     if c in ("status", "resume", "report"):
         if d["task"] != digest(w / "task.md"):
             print("WARNING: task.md changed. Reconcile the approved brief.")
@@ -955,7 +1066,7 @@ def operate(w, a):
     elif c == "consent":
         check(d["destructive"], "No destructive step declared")
         if EDITION == "enterprise":
-            d["gates"] = gate_check(w)  # the tech lead approves the concrete destructive action (gates.md Gate 3.4)
+            d["gates"] = {**(d.get("gates") or {}), **gate_check(w)}  # the tech lead approves the concrete destructive action (gates.md Gate 3.4)
         d["consent"] = dict(spec=digest(w / "spec.md"), quote=a.quote, time=now())
     elif c in ("approve", "design-check"):
         check(
@@ -992,8 +1103,16 @@ def operate(w, a):
         )
     elif c == "start":
         if EDITION == "enterprise":
-            d["gates"] = gate_check(w)
+            g, prev, cur = gate_check(w), d.get("gates") or {}, spec_state(w)
+            check(
+                not prev.get("spec") or cur["spec"] == prev["spec"] or cur["log"] > prev.get("log", 0)
+                or g["evidence"] != prev.get("evidence"),
+                "spec.md changed after Gate 3 with no Change log line: log the change (spec-phase.md) or record a new plan review",
+            )
+            d["gates"] = {**g, **(cur if cur["spec"] != prev.get("spec") else {k: prev[k] for k in ("spec", "log") if k in prev})}
         ready(w, d, sid)
+        probs = spec_check(w, d, [sid])
+        check(not probs, "Spec check failed (wave check-spec SLUG for the report):\n" + "\n".join(f"- {x}" for x in probs))
         check(
             sid not in d["running"] and sid not in d["verified"],
             "Already started or verified, use reopen",
@@ -1056,6 +1175,9 @@ def operate(w, a):
                 "Reopen with dependents before reverification",
             )
         ready(w, d, sid)
+        if c == "verify":  # also covers the S fast lane, whose stage starts at init before the spec is written
+            probs = spec_check(w, d, [sid]) + build_check(w, d, sid)
+            check(not probs, "Spec check failed (wave check-spec SLUG for the report):\n" + "\n".join(f"- {x}" for x in probs))
         sig = fingerprint(w, d, st, a.env)
         if c == "snapshot":
             print(sig)
@@ -1283,7 +1405,7 @@ def main():
     if a.cmd in ("resume", "status", "report") and not (w / "wave.json").exists():
         print("Legacy wave: use recovery.md and existing STATUS.md.")
         return
-    if a.cmd in ("mission", "next", "build-id"):
+    if a.cmd in ("mission", "next", "build-id", "check-spec"):
         operate(w, a)
         return
     lock = w / ".wave-lock"

@@ -11,20 +11,21 @@ Read the `front.md` and `gates.md` paths the lead gives (default `${CLAUDE_CONFI
 
 ## Mission `intent` (A4)
 
-Inputs: `raw.md`, `discovery.md`, `decisions.md`, `intent.md` in the intent directory the lead names. Check, citing line numbers:
+Inputs: `raw.md`, `discovery.md`, `decisions.md`, `intent.md` in the intent directory the lead names, and the `phase-a.py lint` output. Do not re-report what the lint checks (structure, cell formats, options, cross-references); judge what a script cannot: whether facts are true and complete. Type every blocker: `dropped ask` · `contradicted by <quoted source>` · `entry ≠ person and moment` · `unsafe` · `missing system`; an untyped point is a major or minor. Check, citing line numbers:
 1. Every distinct ask in raw.md is covered in intent.md (as goal, Y, constraint or non-goal). A dropped ask is a blocker.
 2. X is a problem, not a restated solution. Each Y is classified; a fixed Y is quoted, not replaced.
 3. Every fact cites discovery.md, decisions.md or raw.md, and the cited line says it and traces to a primary source (request, code, product docs, screenshot). A business fact whose only source is an agent's own note or assumption is a blocker.
 4. Open questions: each states what was searched, why the agent cannot decide and the consequence of each option. A question that discovery.md or the repo already answers is a blocker. A business or policy decision taken silently as LEAD is a blocker.
 5. Unknown log: every question and business `LEAD assumption` cites a `U-n` in discovery.md with all five ladder cells (request, code, web with the product names tried, app or `n/a: reason`, decisions/pack). A missing or reasonless cell is a blocker.
-6. Falsify (round 1 only; a re-check round with a diff checks only earlier findings and whether the diff adds a blocker): for each open question and business `LEAD assumption`, try to answer it yourself with at most 5 searches (Grep/Glob over the repos named in discovery.md, workspace docs, WebSearch/WebFetch on the product's help and release pages, using every product name in discovery.md). An answer you find is a blocker: quote it with its source. Record searches tried, found or not, in a short `## Falsify` table.
-7. The journey has a real entry point (screen or trigger with a reference image or source) and a result the user can see.
-8. Affected users and systems name who reads, who writes and what fails.
+6. Falsify the attach candidates too: try to find a place where the person of raw.md is at that moment that the candidate list lacks (help pages, pack capabilities). A missing one is an `entry ≠ person and moment` blocker.
+7. Falsify (round 1 only; a re-check round with a diff checks only earlier findings and whether the diff adds a blocker): for each open question and business `LEAD assumption`, try to answer it yourself with at most 5 searches (Grep/Glob over the repos named in discovery.md, workspace docs, WebSearch/WebFetch on the product's help and release pages, using every product name in discovery.md). An answer you find is a blocker: quote it with its source. Record searches tried, found or not, in a short `## Falsify` table.
+8. The journey has a real entry point (screen or trigger with a reference image or source) and a result the user can see. The entry point fits the person and moment in raw.md (who, first use or routine, after what). Search the pack's capabilities.md and lessons.md for the person and moment terms, not only the object terms. An entry point a pack line contradicts, or one picked as the nearest existing feature when the person starts elsewhere, is a blocker.
+9. Affected users and systems name who reads, who writes and what fails.
 
 ## Mission `concept` (A7, QA walk)
 
 Inputs: `intent.md` (approved), `req.md`, `prototype.html`, `review/proto-check.json` and screenshots. Check:
-1. Every intent decision and constraint is honored in req.md rules and in the prototype.
+1. Every intent decision and constraint is honored in req.md rules and in the prototype. When the pack has `ux.md`, the flow follows its patterns (entry, import steps, confirmations, states); an unexplained break is a finding.
 2. Every breadboard connection exists in the prototype; every R-rule is demonstrated on at least one place; every state in the states table (empty, loading, error, permission denied, many/long) is reachable.
 3. Walk each path by reading the place sections and data-go targets: success, error, recovery. List missing or dead paths.
 4. Mock data only: no realistic personal identifiers, credentials or customer names copied from sources.

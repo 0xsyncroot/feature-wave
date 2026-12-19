@@ -1,6 +1,5 @@
 # Concept & requirement: <tên ngắn>
-Status: draft | approved at Gate 2 (<time>, <who>: "<verbatim reply>" | merge <sha>)
-Intent: intent.md v<n> · Prototype: prototype.html · Skills: feature-wave <version>; <policy skill> <version> | none
+Status: draft, from intent v<n> | approved at Gate 2 (<time>, <who>: "<verbatim reply>"{{enterprise: | merge <sha>}})
 
 ## Phương án
 | # | Cách làm (≤3 dòng) | Ưu | Nhược |

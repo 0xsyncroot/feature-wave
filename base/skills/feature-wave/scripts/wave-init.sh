@@ -10,7 +10,7 @@ root="${2:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 W="$root/.wave/$slug"
 now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-mkdir -p "$W"/{research,reviews,audit,handoff,inbox,wt,scratch,compare,evidence}
+mkdir -p "$W"/{research,review,audit,handoff,inbox,wt,scratch,compare,evidence}
 # Engines/tools that scan the project tree must skip wave state (Godot honours .gdignore).
 [[ -e "$root/.wave/.gdignore" ]] || : > "$root/.wave/.gdignore"
 
@@ -145,6 +145,7 @@ put "$W/spec.md" <<'EOF'
 ## Decisions — D-n | decision | source: USER (time, verbatim) / LEAD / CRITIC r<n>
 ## Risks & rollback
 ## Out of scope
+## Project rules applied — rule | source file:line | how honored (M/L with a project CLAUDE.md or pack)
 ## Left to the builder
 ## Assumptions
 ## Change log — time · change · why · ACs/owners affected

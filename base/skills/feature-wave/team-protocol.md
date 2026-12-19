@@ -24,7 +24,7 @@ Everything that must survive compaction, a usage limit or a new session lives in
 | `spec.md` (+ `spec.r<n>.md`) | lead | Ratified design: stage plan, ACs, decisions with provenance, change log. |
 | `BRIEF.md` | lead | Binding team rules: ownership, private ports/scratch, scoped checks, lead decisions, done definition. |
 | `research/<key>.md` | researcher | Facts with `file:line`. |
-| `reviews/` | critic | `critic-<lens>-r<n>.md`, `spec-delta-r<n>.diff`. |
+| `review/` | critic | `critic-<lens>-r<n>.md`, `spec-delta-r<n>.diff`. |
 | `audit/` | auditor | `audit-<stage>-r<n>.md`: AC table + routed gaps + verdict. |
 | `inbox/<owner>.md` | everyone appends | Open requests TO that owner. Resolved items move to `inbox/_archive.md` at stage end. |
 | `handoff/<name>.md` | each teammate | ≤60 lines, updated before every run ends: STATUS · done · open · next · files · EVIDENCE. |

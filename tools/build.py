@@ -4,13 +4,14 @@
 python3 tools/build.py [solo|enterprise ...]   (default: both)
 Then run tools/lint.py on each result. Output: dist/<edition>/ and dist/feature-wave-<version>-<edition>.zip
 """
+import re
 import shutil
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "5.1.1"
+VERSION = "5.1.2"
 
 
 def overlay(src: Path, dst: Path) -> None:
@@ -49,6 +50,33 @@ def sanitize(payload: Path) -> None:
         f.write_text(text, encoding="utf8")
 
 
+EDITION_TAG = re.compile(r"\{\{(solo|enterprise):(.*?)\}\}")
+OTHER_NAME = {"solo": re.compile(r"\benterprise\b", re.I), "enterprise": re.compile(r"(?<!--)\bsolo\b", re.I)}
+
+
+def split_editions(payload: Path, edition: str):
+    """Keep {{<edition>:text}}, drop the other edition's text. Each payload holds one edition only:
+    an instruction file that still names the other edition fails the build."""
+    leaks = []
+    for f in payload.rglob("*.md"):
+        t = f.read_text(encoding="utf8")
+        if "{{solo:" in t or "{{enterprise:" in t:
+            out = []
+            for line in t.split("\n"):
+                new = EDITION_TAG.sub(lambda m: m.group(2) if m.group(1) == edition else "", line)
+                if new.strip() or not line.strip():  # a line that held only the other edition's text goes away
+                    out.append(new)
+            t = "\n".join(out)
+            f.write_text(t, encoding="utf8")
+        if "{{solo:" in t or "{{enterprise:" in t:
+            leaks.append(f"{f.relative_to(payload)}: unclosed edition tag")
+        for n, line in enumerate(t.split("\n"), 1):
+            if OTHER_NAME[edition].search(line) and "/evals/" not in f.as_posix():
+                leaks.append(f"{f.relative_to(payload)}:{n}: {line.strip()[:100]}")
+    if leaks:
+        raise SystemExit(f"build {edition}: text for the other edition left in the payload:\n  " + "\n  ".join(leaks))
+
+
 def build(edition: str) -> Path:
     out = ROOT / "dist" / edition
     if out.exists():
@@ -72,6 +100,7 @@ def build(edition: str) -> Path:
         if 'EDITION = "solo"' not in t:
             raise SystemExit(f"build: edition constant missing in {rel}")
         f.write_text(t.replace('EDITION = "solo"', f'EDITION = "{edition}"', 1), encoding="utf8")
+    split_editions(payload, edition)
     if edition == "enterprise":
         sanitize(payload)
     for name in ("CLAUDE-snippet.md", "claude-block.md"):  # installer inputs, not files for ~/.claude

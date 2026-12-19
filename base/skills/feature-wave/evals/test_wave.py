@@ -93,12 +93,29 @@ class Wave(unittest.TestCase):
             self.assertNotIn("Traceback", r.stderr)
         return (r.stdout + r.stderr).strip()
 
+    def spec_ac(self, *ids):
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            for ac in ids or ("AC-1",):
+                f.write(f"{ac} | The items shall preserve order | verify: python3 -I check_order.py | S1 | P0\n")
+
     def init(self, *extra):
         self.cli("init", *extra)
+        self.spec_ac()
         self.cli("plan", "S1", "--ac", "AC-1")
         self.cli("assign", "S1", "b-api", "items.py")
 
+    def build_notes(self, sid="S1", acs=("AC-1",)):
+        (self.w / "tasks").mkdir(exist_ok=True)
+        (self.w / "tasks" / f"{sid}-b-api.md").write_text(
+            "".join(f"- [x] T{i} [{ac}] items.py — keep order\n" for i, ac in enumerate(acs, 1)), encoding="utf-8")
+        (self.w / "handoff").mkdir(exist_ok=True)
+        with (self.w / "handoff" / "b-api.md").open("a", encoding="utf-8") as f:
+            for ac in acs:
+                f.write(f"RED: {ac} python3 -I check_order.py → exit 1\n")
+
     def proof(self, ok=True):
+        if not (self.w / "tasks").is_dir():
+            self.build_notes()
         sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
         (self.w / "evidence/ci").write_text("Result: PASS\n")
         (self.w / "evidence/p0").write_text("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
@@ -231,7 +248,7 @@ class Wave(unittest.TestCase):
         (self.root / "design/ref/orders-390.png").write_bytes(png())
         (self.root / "design/screens/orders.md").write_text("fixture")
         self.cli("approve", "S1", "--quote", "test", ok=False)
-        review = self.w / "reviews/design.md"
+        review = self.w / "review/design.md"
         review.write_text("Verdict: PASS\nVerdict: REVISE")
         self.cli(
             "approve",
@@ -239,11 +256,11 @@ class Wave(unittest.TestCase):
             "--quote",
             "test",
             "--review",
-            "reviews/design.md",
+            "review/design.md",
             ok=False,
         )
         review.write_text("Verdict: PASS")
-        self.cli("approve", "S1", "--quote", "test", "--review", "reviews/design.md")
+        self.cli("approve", "S1", "--quote", "test", "--review", "review/design.md")
         self.cli("start", "S1")
         call = json.loads(self.cli("mission", "S1", "front"))
         self.assertEqual(call["subagent_type"], "frontend-engineer")
@@ -255,6 +272,7 @@ class Wave(unittest.TestCase):
             BRIEF.replace("UI: no · Design: n/a", "UI: yes · Design: needed")
         )
         self.init()
+        self.spec_ac("AC-2")
         self.cli("plan", "S1", "--ac", "AC-1", "--screens", "list-390", "--pilot")
         self.cli("assign", "S1", "lead", "items.py")
         self.cli("plan", "S2", "--ac", "AC-2", "--screens", "detail-390")
@@ -266,8 +284,8 @@ class Wave(unittest.TestCase):
             (self.root / f"design/ref/{name}-390.png").write_bytes(png())
             (self.root / f"design/screens/{name}.md").write_text("Fixture")
         self.cli("approve", "S1", "--quote", "fixture", ok=False)
-        (self.w / "reviews/design").write_text("Verdict: PASS")
-        self.cli("approve", "S1", "--review", "reviews/design", "--quote", "fixture")
+        (self.w / "review/design").write_text("Verdict: PASS")
+        self.cli("approve", "S1", "--review", "review/design", "--quote", "fixture")
         self.cli("approve", "S2", "--quote", "fixture")
         self.cli("start", "S1")
         self.cli("start", "S2", ok=False)
@@ -292,6 +310,8 @@ class Wave(unittest.TestCase):
         p.write_text(BRIEF)
         self.cli("init", "--solo", "items.py")
         self.assertIn("running", self.cli("status"))
+        self.proof(ok=False)  # the S fast lane starts at init; verify checks the spec written since
+        self.spec_ac()
         self.proof()
         self.accept()
         self.cli("close")
@@ -375,6 +395,7 @@ class Wave(unittest.TestCase):
     def test_auto_chain_no_fake_acceptance(self):
         self.auto_brief()
         self.init()
+        self.spec_ac("AC-2")
         self.cli("plan", "S2", "--after", "S1", "--ac", "AC-2")
         self.cli("assign", "S2", "lead", "other.py")
         self.cli("start", "S2", ok=False)
@@ -389,6 +410,7 @@ class Wave(unittest.TestCase):
         )
         self.cli("assign", "S1", "lead", "other.py", ok=False)
         self.cli("start", "S2")
+        self.build_notes("S2", ("AC-2",))
         sig = self.cli("snapshot", "S2", "--env", "v2")
         (self.w / "audit/two").write_text("AC-2 | MET | fixture\n## Verdict: PASS\n")
         self.cli(
@@ -451,11 +473,11 @@ class Wave(unittest.TestCase):
             (self.root / "design" / folder).mkdir(parents=True)
         (self.root / "design/ref/list-390.png").write_bytes(png())
         (self.root / "design/screens/list.md").write_text("fixture")
-        review = self.w / "reviews/ux.md"
+        review = self.w / "review/ux.md"
         review.write_text("Verdict: REVISE")
-        self.cli("design-check", "S1", "--review", "reviews/ux.md", ok=False)
+        self.cli("design-check", "S1", "--review", "review/ux.md", ok=False)
         review.write_text("Verdict: PASS")
-        self.cli("design-check", "S1", "--review", "reviews/ux.md")
+        self.cli("design-check", "S1", "--review", "review/ux.md")
         self.assertIsNone(self.state()["approved"]["S1"]["quote"])
         self.cli("start", "S1")
         (self.w / "compare/S1").mkdir()
@@ -469,10 +491,10 @@ class Wave(unittest.TestCase):
         self.auto_brief("M", "needed")
         self.init()
         self.cli("plan", "S1", "--ac", "AC-1", "--screens", "list-390", "--pilot")
-        (self.w / "reviews/ux.md").write_text("Verdict: PASS")
+        (self.w / "review/ux.md").write_text("Verdict: PASS")
         self.assertIn(
             "requires user",
-            self.cli("design-check", "S1", "--review", "reviews/ux.md", ok=False),
+            self.cli("design-check", "S1", "--review", "review/ux.md", ok=False),
         )
 
     def test_evidence_levels(self):
@@ -501,6 +523,8 @@ class Wave(unittest.TestCase):
         return self.p0_try(text, True)
 
     def p0_try(self, text, ok):
+        if not (self.w / "tasks").is_dir():
+            self.build_notes()
         (self.w / "evidence/p0").write_text(text)
         (self.w / "evidence/ci").write_text("Result: PASS\n")
         (self.w / "audit/one").write_text("AC-1 | MET | run\n## Verdict: PASS\n")
@@ -545,7 +569,7 @@ class Wave(unittest.TestCase):
     def test_scripts_use_utf8(self):
         """Windows defaults to cp1252: every text read or write in a shipped script names its encoding."""
         scripts = [SKILL / "scripts/wave", SKILL / "scripts/wave-cost.py",
-                   SKILL.parent / "task-brief/scripts/brief.py", SKILL.parent / "acceptance-testing/scripts/qa.py"]
+                   SKILL.parent / "task-brief/scripts/brief.py", SKILL / "scripts/phase-a.py", SKILL.parent / "acceptance-testing/scripts/qa.py"]
         bad = []
         for f in scripts:
             for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
@@ -593,9 +617,17 @@ class Wave(unittest.TestCase):
         (self.w / "review").mkdir()
         (self.w / "review/plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
         (self.w / "GATES.md").write_text("| Gate 3 · plan | approved | LEAD self-check | review/plan-r1.md | 2026-12-19 |\n")
+        (self.w / "spec.md").write_text("# Spec\n## Change log — time · change · why\n", encoding="utf-8")
+        self.spec_ac()
+        self.assertIn("Spec check: PASS", run("check-spec", SLUG))  # before init: the plan is checked before Gate 3
         run("init", SLUG)
         run("plan", SLUG, "S1", "--ac", "AC-1")
         run("assign", SLUG, "S1", "b-api", "items.py")
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("AC-1 note: changed after the plan review\n")
+        self.assertIn("changed after Gate 3", run("start", SLUG, "S1", ok=False))
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("2026-12-19 · note on AC-1 · clarified wording · AC-1\n")
         run("start", SLUG, "S1")
         self.assertEqual(json.loads((self.w / "wave.json").read_text())["gates"]["evidence"], "review/plan-r1.md")
 
@@ -635,6 +667,48 @@ class Wave(unittest.TestCase):
                 [sys.executable, "-I", CLI, "route", *args.split()], cwd=self.root
             )
             self.assertEqual(json.loads(out)["strategy"], expected)
+
+    def test_spec_check(self):
+        """Spec Kit's analyze as a script: task.md, spec.md and the plan must agree before a stage starts."""
+        self.cli("init")
+        self.cli("plan", "S1", "--ac", "AC-1")
+        self.cli("assign", "S1", "b-api", "items.py")
+        out = self.cli("start", "S1", ok=False)
+        self.assertIn("AC-1 of task.md is missing from spec.md", out)
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("AC-1 | The items shall preserve order | verify: manual — look | S1\nOpen point: TBD\n")
+        out = self.cli("check-spec", ok=False)
+        for want in ("no priority", "only manual checks", "placeholders"):
+            self.assertIn(want, out)
+        self.assertIn("Problems: 3", (self.w / "review/analyze.md").read_text(encoding="utf-8"))
+        spec = (self.w / "spec.md").read_text(encoding="utf-8")
+        (self.w / "spec.md").write_text(spec.replace("verify: manual — look | S1", "verify: python3 -I t.py | S1 | P0").replace("Open point: TBD\n", ""), encoding="utf-8")
+        self.assertIn("Spec check: PASS", self.cli("check-spec"))
+        self.cli("start", "S1")
+        self.assertIn("Phases: Spec (task.md) ✓ · Plan (spec.md) 1 stage(s) · Analyze ✓", self.cli("status"))
+        # M/L with a project CLAUDE.md: the spec must say which project rules it honors
+        (self.root / "CLAUDE.md").write_text("- Rule: keep order\n", encoding="utf-8")
+        data = json.loads((self.w / "wave.json").read_text(encoding="utf-8"))
+        data["tier"] = "M"
+        (self.w / "wave.json").write_text(json.dumps(data), encoding="utf-8")
+        self.assertIn("Project rules applied", self.cli("check-spec", ok=False))
+        spec = (self.w / "spec.md").read_text(encoding="utf-8")
+        (self.w / "spec.md").write_text(spec.replace("## Left to the builder", "keep order | CLAUDE.md:1 | AC-1 checks it\n## Left to the builder"), encoding="utf-8")
+        self.assertIn("Spec check: PASS", self.cli("check-spec"))
+
+    def test_build_check(self):
+        """Tasks and test-first are read from files at verify, not left to prompt text."""
+        self.init()
+        self.cli("start", "S1")
+        (self.w / "tasks").mkdir()
+        (self.w / "tasks/S1-b-api.md").write_text("- [ ] T1 [AC-1] items.py — keep order\n", encoding="utf-8")
+        out = self.p0_fail("Level: E3\nData: order list\nResult: PASS\n")
+        self.assertIn("not done and not `skipped", out)
+        self.assertIn("no `RED: AC-1", out)
+        (self.w / "tasks/S1-b-api.md").write_text("- [ ] T1 [AC-1] items.py — keep order skipped: done by T2\n- [x] T2 [AC-1] items.py\n", encoding="utf-8")
+        (self.w / "handoff").mkdir(exist_ok=True)
+        (self.w / "handoff/b-api.md").write_text("RED: AC-1 n/a: the check needs the real list, see p0\n", encoding="utf-8")
+        self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
 
     def test_mismatch_and_convergence(self):
         self.init()
@@ -740,6 +814,197 @@ class Wave(unittest.TestCase):
         dep.write_text(f"Result: PASS\nTarget: mock\n{bid}")
         self.cli("released", *args)
         self.assertIn("RELEASED", self.cli("report"))
+
+
+NODE = __import__("shutil").which("node")
+
+
+@unittest.skipUnless(NODE, "node not installed")
+class ProtoGen(unittest.TestCase):
+    """proto-gen.mjs: same storyboard -> same bytes; fails early on what it can check without a browser."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        ui = self.root / "pack/ui"
+        (ui / "assets/img").mkdir(parents=True)
+        (ui / "assets/img/logo.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
+        (ui / "tokens.css").write_text(":root{--c:#123}\n.top{background:url(assets/img/logo.svg)}\n", encoding="utf-8")
+        (ui / "widget.css").write_text("button{color:red}\n", encoding="utf-8")
+        (ui / "components.md").write_text("# Catalog\n\n### Top bar (`.top`) — template\n```html\n<div class=\"top\">Lương ✓</div>\n```\n", encoding="utf-8")
+        self.I = self.root / "I"
+        self.I.mkdir()
+        (self.I / "req.md").write_text("- R-1 · When the user opens the page, the system shall show it\n- R-2 · If the server fails, no-proto: server only\n", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def gen(self, story, ok=True):
+        (self.I / "storyboard.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([NODE, str(SKILL / "scripts/proto-gen.mjs"), "--story", str(self.I / "storyboard.json"),
+                            "--out", str(self.I / "prototype.html"), "--req", str(self.I / "req.md")],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def story(self, **kw):
+        s = {"title": "Thử", "pack": "../pack", "css": ["tokens.css", {"file": "widget.css", "scope": ".w"}],
+             "init": "a=1", "frames": {"app": "{{snippet:Top bar}}<main>{{content}}</main>"}, "main": ["start", "done"],
+             "places": [{"id": "start", "title": "Bắt đầu", "rules": ["R-1"], "frame": "app",
+                         "html": "<button type=\"button\" data-go=\"done\">Tiếp</button>"},
+                        {"id": "done", "title": "Xong", "rules": ["R-1"], "html": "<p>OK</p>"}]}
+        s.update(kw)
+        return s
+
+    def test_deterministic_and_complete(self):
+        self.gen(self.story())
+        first = (self.I / "prototype.html").read_bytes()
+        self.gen(self.story())
+        self.assertEqual(first, (self.I / "prototype.html").read_bytes())
+        html = first.decode("utf-8")
+        self.assertIn(":root{--c:#123}", html)
+        self.assertIn("@scope (.w) {\nbutton{color:red}", html)
+        self.assertIn('<div class="top">Lương ✓</div><main><button', html)
+        self.assertIn('<div class="fw-note">Rules: R-1</div>', html)
+        self.assertIn('<body data-init="a=1">', html)
+        self.assertNotIn('data-place="start" data-title="Điểm vào"', html)
+        self.assertTrue((self.I / "assets/img/logo.svg").is_file())
+
+    def test_rejects_what_it_can_check(self):
+        bad = self.story()
+        bad["places"][0]["html"] = '<button data-go="nowhere">x</button>'
+        self.assertIn('data-go="nowhere"', self.gen(bad, ok=False))
+        self.assertIn("unknown snippet", self.gen(self.story(frames={"app": "{{snippet:Nope}}{{content}}"}), ok=False))
+        self.assertIn('unknown key "colour"', self.gen(self.story(colour="red"), ok=False))
+        bad = self.story()
+        bad["places"][1]["html"] = "<script>alert(1)</script>"
+        self.assertIn("no <script>", self.gen(bad, ok=False))
+        bad = self.story()
+        for p in bad["places"]:
+            p["rules"] = []
+        self.assertIn("R-1 of req.md is on no place", self.gen(bad, ok=False))
+        self.assertFalse((self.I / "prototype.html").exists())
+
+    def test_entry_matches_intent(self):
+        (self.I / "intent.md").write_text("# Intent: x\nStatus: draft v1\n\n## Hành trình\n| Bước | Nội dung | Nguồn |\n|---|---|---|\n| Điểm vào | Màn bắt đầu (C-1) | discovery.md |\n", encoding="utf-8")
+        args = ["--intent", str(self.I / "intent.md")]
+        def gen(story, ok=True):
+            (self.I / "storyboard.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+            r = subprocess.run([NODE, str(SKILL / "scripts/proto-gen.mjs"), "--story", str(self.I / "storyboard.json"),
+                                "--out", str(self.I / "prototype.html"), *args], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+            return r.stdout + r.stderr
+        self.assertIn("entry: required", gen(self.story(), ok=False))
+        gen(self.story(entry={"candidate": "C-1", "place": "start"}))
+        self.assertIn("does not cite C-2", gen(self.story(entry={"candidate": "C-2", "place": "start"}), ok=False))
+        self.assertIn("must be the first place", gen(self.story(entry={"candidate": "C-1", "place": "done"}), ok=False))
+
+
+PHASE_A = SKILL / "scripts/phase-a.py"
+RAW = "Help a first-time user import their payroll spreadsheet.\n"
+LESSONS = """| Date | Lesson | Source |
+|---|---|---|
+| 2026-01-01 | A first-time user starts at the welcome checklist, not the payroll screen. | https://help.example/start |
+| 2026-01-01 | Exports go through the report menu. | https://help.example/report |
+"""
+DISCOVERY_OK = """# Discovery: x
+Pack: {pack} · Help sites searched: help.example
+
+## Person and moment
+- Who: a first-time user · Moment: first use · Source: raw.md:1
+
+## Attach candidates
+| ID | Where | System · owner | Fits | Already does | Source |
+|---|---|---|---|---|---|
+| C-1 | Welcome checklist | app · us | yes | lists setup steps | https://help.example/start |
+| C-2 | Payroll screen | app · us | no: routine use | edits a sheet | https://help.example/payroll |
+
+## Pack lessons
+| Lesson | Verdict |
+|---|---|
+| lessons.md:3 | applies: start at the checklist |
+
+## Unknown log
+- U-1 · Which sheets? · 1 request: not said · 2 code: importer.py · 3 web: "import payroll" on help.example · 4 app: n/a: no login · 5 decisions/pack: none → open
+"""
+INTENT_OK = """# Intent: Import payroll
+Status: draft v1
+
+## Vấn đề
+A first-time user rebuilds the sheet by hand.
+
+## Hành trình
+| Bước | Nội dung | Nguồn |
+|---|---|---|
+| Điểm vào | Welcome checklist (C-1) | discovery.md |
+
+## Câu hỏi mở
+- Q-1 · Which sheets first? · căn cứ: the request names none · U-1
+  - (Đề xuất) Three real files → closest to need · needs files
+  - One common sheet → faster · may miss others
+  - Trạng thái: open · owner PO
+"""
+
+
+class PhaseA(unittest.TestCase):
+    """phase-a.py: Phase A1-A4 and the pack checked by script; generic fixtures, no product data."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.pack = self.root / "pack"
+        self.pack.mkdir()
+        (self.pack / "README.md").write_text("# Example\n- Help sites: https://help.example/\n", encoding="utf-8")
+        (self.pack / "lessons.md").write_text(LESSONS, encoding="utf-8")
+        self.I = self.root / "I"
+        self.I.mkdir()
+        (self.I / "raw.md").write_text(RAW, encoding="utf-8")
+        (self.I / "discovery.md").write_text(DISCOVERY_OK.format(pack=self.pack), encoding="utf-8")
+        (self.I / "intent.md").write_text(INTENT_OK, encoding="utf-8")
+
+    def run_(self, *args, ok=True):
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), *args], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout
+
+    def edit(self, name, old, new):
+        p = self.I / name
+        p.write_text(p.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+    def test_good_files_pass(self):
+        self.run_("lint", "discovery", str(self.I))
+        self.run_("lint", "intent", str(self.I))
+        self.run_("lint", "pack", str(self.pack))
+
+    def test_discovery_failures(self):
+        self.edit("discovery.md", "| lessons.md:3 | applies: start at the checklist |\n", "")
+        self.edit("discovery.md", "4 app: n/a: no login", "4 app: n/a")
+        self.edit("discovery.md", "- Who: a first-time user · Moment: first use", "- Who: someone")
+        out = self.run_("lint", "discovery", str(self.I), ok=False)
+        for want in ("lessons.md:3 shares terms", "U-1: rung 4", "Person and moment"):
+            self.assertIn(want, out)
+
+    def test_intent_entry_and_questions(self):
+        self.edit("intent.md", "Welcome checklist (C-1)", "Payroll screen (C-2)")
+        self.edit("intent.md", "  - (Đề xuất) Three real files", "  - Three real files")
+        self.edit("intent.md", "Status: draft v1", "Status: draft v1\nVersion: 1 · Wave: x · Request: raw.md")
+        out = self.run_("lint", "intent", str(self.I), ok=False)
+        for want in ("entry is not C-1", "exactly one option", "Header"):
+            self.assertIn(want, out)
+        self.edit("intent.md", "Payroll screen (C-2)", "Payroll screen (C-2, not C-1: the checklist cannot open files)")
+        self.assertNotIn("entry is not C-1", self.run_("lint", "intent", str(self.I), ok=False))
+
+    def test_pack_sources(self):
+        (self.pack / "lessons.md").write_text(LESSONS + "| 2026-01-02 | Agent note | `CX:notes.md` |\n", encoding="utf-8")
+        self.assertIn("lessons.md:5: no primary source", self.run_("lint", "pack", str(self.pack), ok=False))
+
+    def test_card_has_options_and_no_ids(self):
+        out = self.run_("card", str(self.I))
+        self.assertIn("Three real files (Recommended) →", out)
+        self.assertIn("One common sheet →", out)
+        for internal in ("Q-1", "U-1", "C-1"):
+            self.assertNotIn(internal, out)
 
 
 if __name__ == "__main__":

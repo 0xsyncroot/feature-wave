@@ -14,7 +14,7 @@ Use exact types from roles.json and job titles in descriptions. W is the absolut
 
 - `ui-ux-designer` — "UI/UX Designer · <flow>". Send the user job, token and component paths, device widths, actual copy extremes, constraints and approved references. Request a state-by-state handoff. The lead builds the design artifact. Require an independent UX Reviewer for automated design checks and significant changes.
 - `performance-engineer` — "Performance Engineer · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements.
-- `wave-design-reviewer` — "UX Reviewer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at W/reviews/design.md.
+- `wave-design-reviewer` — "UX Reviewer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at W/review/design.md.
 
 ## Research (step 1, M/L) — all in ONE message, unnamed
 
@@ -36,12 +36,12 @@ Agent({ subagent_type: "wave-critic", run_in_background: true,
   description: "Critique spec <lens>",
   prompt: `Critique <W>/spec.md through the lens: <lens — what to attack>.
 Approved intent: <W>/task.md (asks verbatim, ACs, keep-working, non-goals) — block on drift from it.
-Research evidence: <W>/research/. Return the review for <W>/reviews/critic-<lens>-r1.md.` })
+Research evidence: <W>/research/. Return the review for <W>/review/critic-<lens>-r1.md.` })
 ```
 Re-review (same critic, by agent ID — keeps its context):
 ```
-SendMessage({ to: "<critic agent id>", message: `Round <n>. Diff: <W>/reviews/spec-delta-r<n>.diff (spec edited in place).
-Check only that each earlier blocker is resolved and the diff adds none. Return the review for <W>/reviews/critic-<lens>-r<n>.md.` })
+SendMessage({ to: "<critic agent id>", message: `Round <n>. Diff: <W>/review/spec-delta-r<n>.diff (spec edited in place).
+Check only that each earlier blocker is resolved and the diff adds none. Return the review for <W>/review/critic-<lens>-r<n>.md.` })
 ```
 
 ## Implementation (step 3)
@@ -51,6 +51,8 @@ Run `wave mission SLUG Sn OWNER` after start. Use its subagent_type, description
 ```
 Size: areas <n> · files <n> · est. turns <n>
 Code map: <path:lines and planned edit per file>
+Tasks: write <W>/tasks/<Sn>-<owner>.md first, one line per edit from the code map: `- [ ] T<n> [AC-x] <path> — <edit>`; tick each when done, `skipped: <reason>` otherwise.
+Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records `RED: <cmd> → exit <n>` before the passing run.
 Read <W>/BRIEF.md and spec.md Contracts + your stage. Current assignment and shared constraints: <...>.
 Deliver: <one verifiable outcome> · ACs: <ids, observable results and checks>.
 UI if applicable: <approved refs, states, viewport and comparison instructions>.
@@ -70,7 +72,7 @@ Agent({ subagent_type: "wave-auditor", run_in_background: true,
 Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids> in <W>/spec.md.
 P0 flows to run on real data: <AC-id: flow in one line, data/account to use>.
 UI screens × viewports: <screen>-<w> → ref <repo>/design/ref/<screen>-<w>.png · url <url> · real-data state in design/screens/<screen>.md.
-Builders' evidence: <W>/handoff/<names>.md. Ownership for routing gaps: <W>/BRIEF.md §2.
+Builders' evidence: <W>/handoff/<names>.md and task lists <W>/tasks/<Sn>-*.md (a P0 AC with an automated verify and no `RED:` line in the handoff is a gap; so is an unticked task without `skipped: <reason>`). Ownership for routing gaps: <W>/BRIEF.md §2.
 Ports: <ports>. Scratch: <W>/scratch/verify-<Sn>/. Compare sheets: <W>/compare/<Sn>/. P0 evidence: <W>/evidence/p0-<Sn>.md, minimum level E<n>. Write <W>/audit/<Sn>-r1.md.` })
 ```
 Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence file only after observing success, with one `Level: E<n>` line and one `Data:` line.
