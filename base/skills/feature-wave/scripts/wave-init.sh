@@ -23,6 +23,16 @@ if git -C "$root" rev-parse --git-dir >/dev/null 2>&1; then
   grep -qxF '/.wave/' "$ex" 2>/dev/null || echo '/.wave/' >> "$ex"
   base="$(git -C "$root" rev-parse --verify HEAD 2>/dev/null || echo '(no commits)')"
   dirty="$(git -C "$root" status --short 2>/dev/null | wc -l | tr -d ' ')"
+else
+  # A parent folder holding several repos: record each child repo's baseline.
+  repos=""
+  for d in "$root"/*/; do
+    d="${d%/}"; [[ -e "$d/.git" ]] || continue
+    h="$(git -C "$d" rev-parse --verify HEAD 2>/dev/null || echo '(no commits)')"
+    n="$(git -C "$d" status --short 2>/dev/null | wc -l | tr -d ' ')"
+    repos="$repos${repos:+ · }$(basename "$d")@$h dirty $n"
+  done
+  [[ -n "$repos" ]] && base="(parent folder) repos: $repos"
 fi
 
 put() { [[ -e "$1" ]] || cat > "$1"; }
@@ -127,6 +137,7 @@ put "$W/spec.md" <<'EOF'
 <!-- Budget: see policy.json modes.spec_lines. Signatures/schemas only. Rules: spec-phase.md -->
 ## Problem — ASKS IDs, why, current state (file:line)
 ## Approach (chosen) · Rejected alternatives (why)
+## Reuse — capability | REUSE/EXTEND/CREATE/UNKNOWN | source file:line · tests: existing → extend → new on the real handler
 ## Before → after (refactors: simpler)
 ## Contracts — interfaces / signatures / API shapes / data model & migrations (expand → contract)
 ## Stage plan — per stage: "## Sn: <behaviour>" · Blocked by · Owns: paths → builder · ACs · fits one fresh context

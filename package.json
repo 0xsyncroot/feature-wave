@@ -30,7 +30,7 @@
     "docs/images/"
   ],
   "scripts": {
-    "prepack": "python3 tools/build.py && python3 tools/lint.py dist/solo/.claude solo && python3 tools/lint.py dist/enterprise/.claude enterprise"
+    "prepack": "python3 tools/build.py && python3 tools/lint.py dist/solo/.claude solo && python3 tools/lint.py dist/enterprise/.claude enterprise && python3 -I base/skills/feature-wave/evals/test_wave.py && python3 tools/test_install.py"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

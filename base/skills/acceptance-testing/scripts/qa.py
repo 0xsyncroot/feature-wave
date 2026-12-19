@@ -30,14 +30,15 @@ if hasattr(sys.stdout, 'reconfigure'):  # Windows console = cp1252: Vietnamese /
 try:
     import yaml
 except ImportError:  # pragma: no cover
-    # install.sh (this package) puts PyYAML in <skill>/.venv: Homebrew Python refuses system-wide pip
+    # PyYAML may live in <skill>/.venv: Homebrew Python refuses system-wide pip
     # (PEP 668) and `python3 -I` ignores `pip --user`. Re-exec under that venv so every documented
     # `python3 -I …/qa.py` command keeps working unchanged.
     _venv = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.venv')
     _py = os.path.join(_venv, 'Scripts', 'python.exe') if os.name == 'nt' else os.path.join(_venv, 'bin', 'python')
     if os.path.exists(_py) and os.path.realpath(sys.prefix) != os.path.realpath(_venv):
         os.execv(_py, [_py, '-I', os.path.abspath(__file__), *sys.argv[1:]])
-    sys.exit('PyYAML missing: run install.sh from this package (creates <skill>/.venv), or: pip install pyyaml')
+    sys.exit('PyYAML missing. Once: python3 -m venv ' + _venv + ' && ' + _py + ' -m pip install pyyaml '
+             '(or install PyYAML for this Python). `npx feature-wave check` shows the same command.')
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TPL = os.path.join(SKILL, 'templates')
@@ -118,7 +119,9 @@ class Run:
         rd = os.path.join(self.dir, 'runs')
         if not os.path.isdir(rd):
             return []
-        return sorted(r for r in os.listdir(rd) if os.path.isfile(os.path.join(rd, r, 'results.json')))
+        runs = [r for r in os.listdir(rd) if os.path.isfile(os.path.join(rd, r, 'results.json'))]
+        # Collection order, not name order: 'r04-w044' must not count as later than 'r04-final'.
+        return sorted(runs, key=lambda r: (os.path.getmtime(os.path.join(rd, r, 'results.json')), r))
 
     def results(self, run_id):
         with open(os.path.join(self.dir, 'runs', run_id, 'results.json'), encoding='utf-8') as f:

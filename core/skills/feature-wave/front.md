@@ -89,7 +89,7 @@ Two independent reviewers, both different from the author, fresh context:
 - `intent-reviewer` (mission `concept`): req.md rules and states against the prototype; walks every path; checks that intent decisions are honored; lists missing paths.
 Save both reports in `I/review/`.
 
-Fix findings, re-check at most 3 rounds, later rounds diff-based as in A4 (feedback from the approver starts a new count; a reviewer that already passed sees a later diff only when it touches what it reviewed); if a blocker is still open, stop and present with the open findings listed (a self-checking edition does not continue to the build). Gate 2 asks: **is the proposal right and is the scenario realistic?** Present intent.md, req.md and prototype.html together per gates.md.
+Fix findings, re-check at most 2 more rounds (past runs: round 3 was still REVISE because each fix raised new findings), later rounds diff-based as in A4: a new finding in a re-check must cite the diff line that caused it. Give the design reviewer only the screenshots of places the diff touched; a screenshot it did not open is UNVERIFIED and blocks PASS for that place (feedback from the approver starts a new count; a reviewer that already passed sees a later diff only when it touches what it reviewed); if a blocker is still open, stop and present with the open findings listed (a self-checking edition does not continue to the build). Gate 2 asks: **is the proposal right and is the scenario realistic?** Present intent.md, req.md and prototype.html together per gates.md.
 
 Feedback routing at Gate 2: layout or interaction change → fix prototype (and req.md if a rule changes), re-review, re-present. Business change → back to A4 (intent changes require Gate 1 again).
 

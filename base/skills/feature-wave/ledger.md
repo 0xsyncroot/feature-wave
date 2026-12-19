@@ -1,6 +1,6 @@
 # Lead-only ledger
 
-Run from the repo root. Define `wave() { python3 -I "$HOME/.claude/skills/feature-wave/scripts/wave" "$@"; }` in the same shell as each example, or invoke the script by absolute path. Use `wave <command> --help`. W is .wave/<slug>. Use one writer. Only the CLI updates wave.json and the marked block of STATUS. Preserve narrative decisions and the baseline in STATUS, ownership rules in BRIEF, verbatim requests in ASKS and the AC text in spec.md. No secrets in CLI arguments or evidence. The CLI checks structure, paths and hashes. It cannot attest a human decision, test truth or access to an agent.
+Run from the repo root, or from the parent folder of a wave that spans several repos (see Multi-repo waves); the CLI also finds the wave from a child repo. Define `wave() { python3 -I "$HOME/.claude/skills/feature-wave/scripts/wave" "$@"; }` in the same shell as each example, or invoke the script by absolute path. Use `wave <command> --help`. W is .wave/<slug>. Use one writer. Only the CLI updates wave.json and the marked block of STATUS. Preserve narrative decisions and the baseline in STATUS, ownership rules in BRIEF, verbatim requests in ASKS and the AC text in spec.md. No secrets in CLI arguments or evidence. The CLI checks structure, paths and hashes. It cannot attest a human decision, test truth or access to an agent.
 
 ## Review policy and runtime
 
@@ -43,8 +43,28 @@ wave verify inbox-ui S1 --snapshot "$before" --env "$env_id" --ci evidence/ci-S1
 wave next inbox-ui
 ```
 
-- Before snapshot ensure the environment key names runtime, flags, browser, CI command revision and dataset revision. Compare with the actual environment again before verify and accept. On drift, restart from snapshot. Preserve CI command, exit and log pointers with a standalone `Result: PASS` only after observed success. For auto waves include exactly one standalone `Result: PASS` in the separate P0 file after a passing run. P0 evidence names each flow, real data state, observed result and trace or log. Include any justified n/a. Independent audit needs one line `AC-1 | MET | evidence` per criterion and `## Verdict: PASS`. Final sheets live at W/compare/S1/<screen>-<width>.png. Preserve metrics alongside. Keep builder sheets under W/scratch/<builder>/.
+- Before snapshot ensure the environment key names runtime, flags, browser, CI command revision and dataset revision. Compare with the actual environment again before verify and accept. On drift, restart from snapshot. Preserve CI command, exit and log pointers with a standalone `Result: PASS` only after observed success. For auto waves include exactly one standalone `Result: PASS` in the separate P0 file after a passing run. P0 evidence names each flow, real data state, observed result and trace or log, plus one `Level: E<n>` line and one `Data:` line (data and environment used). `wave verify` requires the stage minimum and rejects mock, synthetic or fixture data at E3 or above. Include any justified n/a. Independent audit needs one line `AC-1 | MET | evidence` per criterion and `## Verdict: PASS`. Final sheets live at W/compare/S1/<screen>-<width>.png. Preserve metrics alongside. Keep builder sheets under W/scratch/<builder>/.
 - Record a rejection with `wave return SLUG S1 --quote '...'`, address feedback, start again and reverify. A new approval is needed only for changed design or sample scope. Reconcile any later edits to accepted paths, including shared inputs, before closing. Review raw evidence even on a green ledger.
+
+## Evidence levels
+
+| Level | Meaning |
+| --- | --- |
+| E0 | Claim only: an agent says it works |
+| E1 | Static: read, typecheck, lint, unit test with mocks or fixtures |
+| E2 | Integration: the real handler or service runs on test data; external systems may be doubles |
+| E3 | Real app: the running app end to end (browser, API, job) on representative data in a safe environment |
+| E4 | Target: observed in the target environment (production-like staging, or after an authorized release) |
+
+P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only when the real path cannot run, and say why: `wave plan SLUG S1 --ac AC-1 --p0-level 2 --limit 'vendor sandbox unavailable'`. The close report lists each stage's level and limit as residual risk. A level is a claim about the run, so the auditor checks it against the trace.
+
+## Repair classes
+
+`wave retry SLUG S1 --failure ID --class impl|harness|solution|requirement|infra|evidence` prints where the failure goes back to. `impl`, `harness`, `solution` and `requirement` count toward `fix_rounds` (up to `autonomy.max_fix_rounds` with measured `--progress`; the same failure twice without progress stops). `infra` and `evidence` count toward `autonomy.env_retries` and stop with an environment blocker. The report counts failures by class.
+
+## Multi-repo waves
+
+When the wave root is a plain folder that holds several git repos (for example `api/`, `web/`, `ai/`), init records each child repo's HEAD and dirty count. `wave status` prints one `git -C <repo> diff <BASE>` per repo; the auditor diffs each one and checks untracked files with `git -C <repo> status --porcelain`. Assign files with their repo prefix (`api/src/x.ts`). Commands run from a child repo find the parent wave.
 
 ## Cost and quality
 

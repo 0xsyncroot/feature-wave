@@ -67,15 +67,15 @@ For foundation work, have the lead or one assigned engineer lock shared contract
 Agent({ subagent_type: "wave-auditor", run_in_background: true,
   description: "Verify stage <Sn>",
   prompt: `Verify wave "<slug>" stage <Sn>. TREE CLEAN at <time>.
-Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md). ACs: <AC-ids> in <W>/spec.md.
+Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids> in <W>/spec.md.
 P0 flows to run on real data: <AC-id: flow in one line, data/account to use>.
 UI screens × viewports: <screen>-<w> → ref <repo>/design/ref/<screen>-<w>.png · url <url> · real-data state in design/screens/<screen>.md.
 Builders' evidence: <W>/handoff/<names>.md. Ownership for routing gaps: <W>/BRIEF.md §2.
-Ports: <ports>. Scratch: <W>/scratch/verify-<Sn>/. Compare sheets: <W>/compare/<Sn>/. P0 evidence: <W>/evidence/p0-<Sn>.md. Write <W>/audit/<Sn>-r1.md.` })
+Ports: <ports>. Scratch: <W>/scratch/verify-<Sn>/. Compare sheets: <W>/compare/<Sn>/. P0 evidence: <W>/evidence/p0-<Sn>.md, minimum level E<n>. Write <W>/audit/<Sn>-r1.md.` })
 ```
-Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence file only after observing success.
+Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence file only after observing success, with one `Level: E<n>` line and one `Data:` line.
 
-Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed (see inbox/_archive.md <times>). Re-verify only those + regressions in what the fixes touched, re-run their compare sheets. Write …-r<n>.md." })`
+Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed (see inbox/_archive.md <times>). Re-verify those gaps, re-run every P0 flow of the stage and the compare sheets the fixes touched. Write …-r<n>.md." })`
 
 ## Testing (tier L / release) — see the acceptance-testing skill
 

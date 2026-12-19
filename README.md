@@ -63,7 +63,8 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 - Researchers are sent only for real unknowns. The agent asks at most four material questions; everything the approved brief settled is never re-asked.
 - `spec.md` holds the contracts, vertical stages, and EARS acceptance criteria. Each criterion has a verify command, a stage and a priority.
-- `wave-critic` challenges the spec as the engineer who must build it, for at most three diff-based rounds. In enterprise, its APPROVE is recorded as Gate 3 before `wave start`.
+- `wave-critic` challenges the spec as the engineer who must build it: round 1 for M/L work with contract, data, destructive or multi-owner risk, round 2 on the diff only, never a round 3. In enterprise, its APPROVE is recorded as Gate 3 before `wave start`.
+- The spec starts with a Reuse table (what exists, what to extend, what to create), and stage 1 probes the riskiest real path end to end.
 
 ### 5. Build
 
@@ -77,9 +78,22 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 ![Stage 6: merged CI, wave-auditor, P0 on the real app, repair loop, acceptance-testing, hand-off, delivery per edition](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/6-verify.svg)
 
-- CI runs once per build. A separate `wave-auditor` checks every criterion against the diff. P0 paths run on the real app with safe data.
-- Gaps go back to the owning builder within a fixed repair budget and are re-audited. An open blocker is never turned into a PASS.
+- CI runs once per build. A separate `wave-auditor` checks every stage that changes code, against every criterion. P0 paths run on the real app with representative data: `wave verify` rejects P0 evidence below level E3, or E3 evidence that names mock or fixture data.
+- Each gap goes back by failure class (code, test, solution, requirement, environment, evidence) within a fixed repair budget, and the re-audit re-runs every P0 flow. An open blocker is never turned into a PASS.
+- Before close, an outcome check runs the user's goal on real data.
 - `acceptance-testing` designs, reviews and runs browser tests, then writes a report with evidence. Solo stops at a demo. Enterprise opens draft PRs and never merges or deploys.
+
+### Automation in detail
+
+These three views show who does what after the concept is approved, and where you can look or step in (the eye marks).
+
+![Build flow: brief, spec, three review tracks, locked plan, builders and test automation, independent QC, outcome check and hand-off](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-build.svg)
+
+![Repair flow: a failed check goes back by class: impl, harness, solution, requirement, infra, evidence; budget and stop](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-repair.svg)
+
+![Orchestration: one work group goes to solo, subagents, Agent Teams or a dynamic workflow; the lead stays the single writer](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-orchestration.svg)
+
+How these loops were tuned, with evidence from 70 real waves: [docs/automation-audit.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/automation-audit.md). How the package is kept current with Claude Code: [MAINTENANCE.md](https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md).
 
 ## Editions
 
@@ -198,20 +212,24 @@ Measured on a real customer request (not published) with two independent runs to
 
 ## Development
 
-`base/` holds the build machinery carried from 3.x, `core/` the shared Phase A overlay, and `editions/` the per-edition files.
+`base/` holds the build machinery carried from 3.x, `core/` the shared Phase A overlay and the `wave` CLI, and `editions/` the per-edition files. A file lives in base or core, never both: the build fails on a duplicate. Editions may override.
 
 ```bash
 python3 tools/build.py
 python3 tools/lint.py dist/solo/.claude solo
 python3 tools/lint.py dist/enterprise/.claude enterprise
 node tools/test_prototype_shell.mjs core/skills/feature-wave/templates/prototype-shell.html
+python3 -I base/skills/feature-wave/evals/test_wave.py   # wave CLI, run against the built solo payload
 python3 tools/test_install.py               # installer scenarios: upgrade from 4.x, rollback, restore, CLAUDE.md block
-python3 tools/flow_diagrams.py              # regenerates docs/images/*.svg and docs/diagrams-src/
+python3 tools/flow_diagrams.py              # regenerates the stage diagrams docs/images/[0-6]-*.svg
+python3 tools/card_diagrams.py              # regenerates the automation cards docs/images/flow-*.svg from tools/flow_content.py
 ```
 
 Put private product or project names that must never appear in the shared skill in `tools/private-terms.txt`, one per line. The file is git-ignored; lint fails when any name appears.
 
-Rule for changes: a lesson about one product goes into that product's pack. Change the shared skill only when a defect reproduces on two products.
+`npm pack` runs build, lint and both test suites first (`prepack`).
+
+Rule for changes: a lesson about one product goes into that product's pack. Change the shared skill only when a defect reproduces on two products. When to re-check the package against Claude Code: [MAINTENANCE.md](https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md).
 
 ## License
 

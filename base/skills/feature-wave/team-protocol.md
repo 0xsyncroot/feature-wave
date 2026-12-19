@@ -35,7 +35,7 @@ The lead works from these files, not chat memory. Notifications can be summarize
 
 - **Separate title, owner and runtime.** The type selects expertise. The Owner ID identifies files, handoff, inbox and scratch across runs. Record the actual returned agent ID in the roster. Use title plus area in descriptions and progress. Track ordinary subagents by ID, including on re-review. Never assume the Owner ID can receive messages.
 - **Default to ordinary subagents.** Omit the Agent call's name, even for writers. Launch independent work concurrently. Reuse an active agent by ID if supported, otherwise create a replacement from its handoff. Use the named teammate lifecycle and shared task list below only for explicitly selected Agent Teams. For independent work the lead routes dependencies.
-- **Opt in to Agent Teams** with --team on each participant that must exchange findings directly over time. Check interactive support and feature availability first. Use the assigned Owner as name. For sequential dependencies or noninteractive runs choose ordinary subagents. Reconcile actual mode and permissions. Do not assume teammate support for frontmatter skills, hook settings or turn limits. Pass required reference paths explicitly.
+- **Opt in to Agent Teams** with --team on each participant that must exchange findings directly over time. Agent Teams are experimental: they need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` and an interactive session (never `-p` or the SDK), one team per session, no nested teams. Check both first. Use the assigned Owner as name. For sequential dependencies or noninteractive runs choose ordinary subagents. Reconcile actual mode and permissions. Do not assume teammate support for frontmatter skills, hook settings or turn limits. Pass required reference paths explicitly.
 - **Model:** respect the session model and role frontmatter. Record the observed model when available. Stop unneeded workers after verification. Use policy ceilings for every implementation role.
 - **Worktrees** only when two live slices must mutate the same files, or for a parallel stage run apart from main. Create them under `.wave/<slug>/wt/<name>` (git-excluded, survives reboot), never in `/tmp`; remove each with `git worktree remove` once its branch is merged. Pitfalls: `isolation` on the call turns a named teammate into a plain subagent; a worktree branches from the default branch, so uncommitted foundation work is invisible unless `worktree.baseRef: "head"` or the foundation is committed (needs the commit policy); a worktree is a fresh checkout (re-install deps, copy `.env`); ports, databases and caches are NOT isolated. Pattern that worked: builder in worktree → `patches/<slice>.patch` → lead applies on an integration tree, resolves conflicts, runs the gate.
 
@@ -66,7 +66,7 @@ The user may write mid-run: answer yourself. New asks → ASKS.md, then the curr
 Messaging discipline:
 - Put tasks in files (BRIEF, spec, inbox) and send short pointers. Batch everything for one teammate into one message.
 - A message that changes a mission starts with `CHANGE MISSION:`; a halt with `STOP:`. Anything else is info.
-- Before resuming or spawning, reconcile STATUS roster + `ListAgents` + handoff notes; never spawn a second copy of a live teammate, never re-spawn a slice whose handoff says `STATUS: DONE` with green evidence.
+- Before resuming or spawning, reconcile STATUS roster + `ListAgents` (when the session has it) + handoff notes; never spawn a second copy of a live teammate, never re-spawn a slice whose handoff says `STATUS: DONE` with green evidence.
 
 ## Coordination files
 
@@ -87,6 +87,7 @@ Messaging discipline:
 - Half-finished edits turn everyone's typecheck red. Rule: typecheck-clean after every edit batch; scoped checks only while others edit; big refactors in `<scratch>/<name>/`, landed in one step.
 - Gate scripts are the CI commands (format checks included) and print ≤20 lines; full logs go to a file.
 - The lead declares `TREE CLEAN` (full typecheck + lint + tests on the merged tree) before audit, QA lanes or commits.
+- **Shared outputs are lead-owned:** build output (`dist/`, bundles), seeded data, test databases and caches. Builders build into their scratch dir or worktree and never push commits that are not the wave's. Past collisions: one builder's rebuild replaced another's dist under test; two QA runs shared one Redis.
 - **Lead-only operations:** dependency install / lockfile, migrations & schema applies (with the restart they need; expand → contract), root configs, `CLAUDE.md`, restarting shared services, git commit/stash/reset/checkout/clean/apply. One installer per wave (the foundation).
 - No lead temp files inside typechecked paths — use scratch. No production build into a directory a running dev server uses (`.next`, `dist`).
 

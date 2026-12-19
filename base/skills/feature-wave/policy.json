@@ -54,6 +54,22 @@
     "default": "auto",
     "max_fix_rounds": 4,
     "repeat_limit": 2,
-    "workflow_min_items": 12
+    "workflow_min_items": 12,
+    "env_retries": 3
+  },
+  "evidence": {
+    "p0_min_level": 3,
+    "levels": {
+      "E0": "claim only: an agent says it works",
+      "E1": "static: read, typecheck, lint, unit test with mocks or fixtures",
+      "E2": "integration: the real handler or service runs on test data; external systems may be doubles",
+      "E3": "real app: the running app end to end (browser, API, job) on representative data in a safe environment",
+      "E4": "target: observed in the target environment (production-like staging or after an authorized release)"
+    }
+  },
+  "maintenance": {
+    "claude_code_checked": "2.1.353",
+    "checked_on": "2026-12-19",
+    "recheck_after_releases": 25
   }
 }

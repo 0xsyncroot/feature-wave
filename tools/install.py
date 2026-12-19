@@ -28,6 +28,7 @@ import os
 import platform
 import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -750,12 +751,51 @@ def cmd_check(target: Path, a) -> int:
             rows.append(("fail", f"{name} has {n} Feature Wave 4.x hooks; run install to remove them"))
     except Refused as e:
         rows.append(("fail", str(e)))
+    rows.append(claude_code_row(target))
+    rows.append(pyyaml_row(target))
     packs = sorted(p.name for p in (target / "packs").iterdir() if p.is_dir()) if (target / "packs").is_dir() else []
     rows.append(("ok", "Product packs: " + (", ".join(packs) if packs else "none")))
     mark = {"ok": "OK  ", "warn": "WARN", "fail": "FAIL"}
     for lvl, msg in rows:
         print(f"{mark[lvl]}  {msg}")
     return 1 if any(l == "fail" for l, _ in rows) else 0
+
+
+def pyyaml_row(target: Path):
+    """acceptance-testing's qa.py needs PyYAML, from this Python or from the skill's own .venv."""
+    venv = target / "skills/acceptance-testing/.venv"
+    py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if py.exists():
+        return ("ok", "PyYAML: acceptance-testing uses its own .venv")
+    try:
+        import yaml  # noqa: F401
+        return ("ok", "PyYAML available for acceptance-testing")
+    except ImportError:
+        return ("warn", f"PyYAML missing (acceptance-testing needs it). Once: python3 -m venv {venv.as_posix()} && {py.as_posix()} -m pip install pyyaml")
+
+
+def claude_code_row(target: Path):
+    """Compare the local Claude Code with the version this package was last checked against (maintenance trigger)."""
+    try:
+        m = json.loads((target / "skills/feature-wave/policy.json").read_text(encoding="utf-8")).get("maintenance", {})
+    except (OSError, ValueError):
+        m = {}
+    exe = shutil.which("claude")
+    if not exe:
+        return ("warn", "Claude Code not found on PATH")
+    try:
+        out = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ("warn", "Claude Code did not answer --version")
+    have = re.search(r"(\d+)\.(\d+)\.(\d+)", out)
+    checked = re.search(r"(\d+)\.(\d+)\.(\d+)", m.get("claude_code_checked", ""))
+    if not have or not checked:
+        return ("ok", f"Claude Code {out.strip()[:40]}")
+    h, c = tuple(map(int, have.groups())), tuple(map(int, checked.groups()))
+    text = f"Claude Code {have.group(0)} (package checked against {checked.group(0)} on {m.get('checked_on', '?')})"
+    if h > c and (h[:2] != c[:2] or h[2] - c[2] >= m.get("recheck_after_releases", 25)):
+        return ("warn", text + ": update Feature Wave; if already latest, run the maintenance check: https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md")
+    return ("ok", text)
 
 
 def main() -> int:

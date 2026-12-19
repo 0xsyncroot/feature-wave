@@ -49,6 +49,13 @@ Tool: `node ${CLAUDE_SKILL_DIR}/scripts/design-compare.mjs --ref design/ref/<scr
 - [ ] Every designed state exists in the build (empty, loading, error, long text, 0/1/many).
 - [ ] Quality floor holds at 390 px (scroll, tap targets, contrast, focus, reduced motion).
 
+## Visual convergence
+
+Look-class misses are 8 of 17 recorded quality misses. The loop that does not converge is "adjust and resubmit the same direction".
+- The lead never passes its own visual work. A UX reviewer or the user decides, on compare sheets at the reference viewport with real content.
+- After two rejections of the same screen, stop iterating: show at least three clearly different directions (frontend-design), each as one representative screen, and ask for one choice.
+- Record each rejection with its words in STATUS. Feed the reason into the next direction, not into a patch.
+
 ## Significant changes and pilot
 
 For a new visual language or unclear direction, inspect the project and relevant authorized references. Present 2–3 distinct directions only if the choice changes the result. Respect provided designs. For new UX, give ui-ux-designer the user task, token source, real content extremes and references. Use the returned design handoff to create the artifact. Before showing significant changes, send an independent unnamed wave-design-reviewer the job, tokens, exported artboards, viewport list, representative data and relevant measurements. The lead saves the returned Markdown unchanged at W/reviews/design.md. Register significant single-screen changes with `wave plan ... --design-review`. Record the applicable decision from §1 per stage. Use separate review paths when contents differ. Require one final Verdict: PASS line. Resolve blocking findings before the user chooses. Reuse the review on unchanged shared patterns.

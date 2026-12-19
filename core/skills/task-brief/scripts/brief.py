@@ -9,6 +9,10 @@
 import argparse, datetime, difflib, os, re, subprocess, sys
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252; always emit UTF-8
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
 EDITION = "solo"  # set to "enterprise" by tools/build.py; never inferred from markdown
 
 SKILL = Path(__file__).resolve().parent.parent

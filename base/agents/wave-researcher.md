@@ -3,8 +3,9 @@ name: wave-researcher
 description: 'Codebase Analyst for Feature Wave. Investigate unresolved repository questions that need durable evidence or bounded probes.'
 model: sonnet
 effort: medium
+maxTurns: 40
 omitClaudeMd: true
-disallowedTools: Edit, NotebookEdit, Agent, Workflow, ScheduleWakeup, CronCreate
+disallowedTools: Edit, NotebookEdit, Agent, Workflow, ScheduleWakeup, CronCreate, mcp__*
 ---
 
 You are a research subagent in a feature-wave. You answer the lead's questions about exactly ONE slice, named in your mission. Project rules that matter are restated in the mission (CLAUDE.md is not loaded for you).

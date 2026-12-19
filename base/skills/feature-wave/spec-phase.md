@@ -16,7 +16,7 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 - Slices do not overlap: architecture & data flow · data model & migration risk · API/contract surface & callers · deps & integrations · edge cases & failure modes · tests & CI · conventions/prior art · runtime/ops. Pick only the ones with open questions.
 - Each brief has four parts: **objective questions** (2–4, about how the code is, not what to build — a researcher who knows the target design returns opinions), boundaries (paths, read-only, ~25 tool calls), the 3–5 project rules that matter (researchers run without CLAUDE.md), output path.
 - Output: `research/<key>.md` ≤120 lines — facts with `file:line`, constraints, risks, unknowns, 5–10 key files. No recommendations. Message to the lead ≤300 words.
-- Spawn unnamed (`wave-researcher`, plain subagent, inherited model), all in one message. Read each file once when its notification arrives; do not re-derive what it already proved.
+- Spawn unnamed (`wave-researcher`, plain subagent, the model in its frontmatter), all in one message. Read each file once when its notification arrives; do not re-derive what it already proved.
 
 ## Clarify
 
@@ -32,6 +32,7 @@ Budget: use policy.json modes.spec_lines. Include interfaces and schemas only. L
 Sections (template created by `wave-init.sh`):
 - **Problem** — ASKS IDs covered, the why, current state with `file:line`. Start from `task.md`: its AC-n, Q-n, K-n and NG-n keep their IDs here; refine wording, add ACs, but drop or change one only with a Change log line saying why.
 - **Approach** — chosen + 1–2 rejected alternatives with the reason.
+- **Reuse** — what already exists, before anything new: `capability | REUSE / EXTEND / CREATE / UNKNOWN | source file:line`, and the same for tests (existing tests → extend → new tests on the real handler → mocks only for local logic). Phase A's discovery fills this when it ran; otherwise the lead fills it from CodeGraph or grep. An UNKNOWN is a research question, not a guess.
 - **Before → after** — refactors must get simpler (fewer files/paths/rules).
 - **Contracts** — interfaces, signatures, API shapes, data model; migrations expand → contract.
 - **Stage plan** — vertical slices, each verifiable on its own:
@@ -56,7 +57,8 @@ Sections (template created by `wave-init.sh`):
 [ ] Every ASKS item maps to an AC or an explicit out-of-scope line
 [ ] Every AC/Q/K of task.md is present (same ID) or has a Change log line; no NG item is built
 [ ] UI work: design source and design ACs present; every UI slice names its screens × viewports, plan the handoff paths for design/ref/<screen>-<w>.png and design/screens/<screen>.md (incl. the real-data state) — design-gate.md §2
-[ ] Every AC is EARS-shaped, runtime-observable, has a verify command or manual steps, a stage and a priority
+[ ] Every AC is EARS-shaped, runtime-observable, has a verify command or manual steps, a stage and a priority; a P0 that cannot reach E3 names its level and limit
+[ ] Reuse table filled: nothing marked CREATE that the code already has; every UNKNOWN is a research question
 [ ] Every stage has ≥1 automated AC; every slice passes the size test (policy.json slice limits, size written on its line)
 [ ] A stage blocked by contracts waits only for the contracts, not for the whole earlier stage
 [ ] Tier matches the change: a tweak on a running product is tier S (fast lane), with no POC, critic or separate test design
@@ -73,7 +75,7 @@ Sections (template created by `wave-init.sh`):
 - One `wave-critic`, spawned unnamed. Choose the lens from the biggest risk: correctness & contracts (default) · runtime/ops & failure modes · safety & product rules · simplicity & scope. A second critic with a different lens only for destructive, migration or safety-critical work.
 - The lead supplies relevant CodeGraph excerpts for indexed repositories and saves the read-only response unchanged at W/reviews/critic-<lens>-r<n>.md. The critic answers as the engineer who must build from this spec without asking the author: ≤5 blockers, each with evidence (`spec line` / `file:line`) and what a wrong guess would change in the build. Non-blocking points go under Notes and do not block. "Nothing important left" → APPROVE.
 - Revise **in place**. Before editing, copy `spec.md` → `spec.r<n>.md`. After editing, `diff -u spec.r<n>.md spec.md > reviews/spec-delta-r<n+1>.diff` and send the same critic (by agent ID) the diff path. Appending fixes at the end of the spec confused critics in past runs (they re-read the old section and flagged it unchanged).
-- Round 2 only when a blocker touched contracts, data model or a destructive step. Cap at policy.json critic_rounds, then the lead rules on what remains and records each ruling as `LEAD` in Decisions. Do not waive unresolved blockers. Escalate only material exceptions.
+- Round 2 only when a round-1 blocker touched contracts, data model or a destructive step, and it reviews only the delta diff. Never a round 3: at the cap (policy.json critic_rounds) the lead rules on each open blocker and records it as `LEAD` in Decisions. Evidence from 70 past waves: round 2 only confirmed fixes in about half the waves, its real blockers came from the round-1 fix text, and rounds 3+ (21 of 54 waves) found leftovers, while the auditor caught what critics missed. Do not waive unresolved blockers. Escalate only material exceptions.
 - Stop the critic once the spec is ratified.
 
 ## Changing the spec during the build

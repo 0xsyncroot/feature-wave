@@ -212,7 +212,7 @@ def spec_plan():
     d.path([(550, 96), (550, 128), (130, 128), (130, 158)])
     d.node(40, 160, 180, "spec.md", "contracts, stages, ACs", "doc", ask="What sections does spec.md have?")
     d.node(250, 160, 180, "Self-check", "lead checklist", "check")
-    d.node(460, 160, 180, "wave-critic", "3 rounds max, diff-based", "check", ask="How does the wave-critic review the plan?")
+    d.node(460, 160, 180, "wave-critic", "2 rounds max, r2 on the diff", "check", ask="How does the wave-critic review the plan?")
     d.line(222, 188, 248, 188); d.line(432, 188, 458, 188)
     d.path([(550, 216), (550, 252), (240, 252), (240, 288)])
     d.node(150, 290, 180, "Gate 3 (enterprise)", "APPROVE in GATES.md", "gate")

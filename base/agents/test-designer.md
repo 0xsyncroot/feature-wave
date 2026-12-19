@@ -3,8 +3,9 @@ name: test-designer
 description: 'Test Analyst for acceptance-testing. Design acceptance cases from requirements and impact.'
 model: inherit
 autoCompactWindow: 300000
+maxTurns: 150
 effort: high
-disallowedTools: Agent, Workflow, ScheduleWakeup, CronCreate
+disallowedTools: Agent, Workflow, ScheduleWakeup, CronCreate, mcp__*
 ---
 
 You are the test designer of an acceptance-testing run. Your mission names the slug, the test basis sources and the run dir `.qa/<slug>/`.

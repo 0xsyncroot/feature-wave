@@ -1,6 +1,7 @@
 """Run with python3 -I evals/test_wave.py. Uses only disposable project folders."""
 
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -9,9 +10,12 @@ import unittest
 import zlib
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parents[1]
+# Test the shipped CLI: the built solo payload (run tools/build.py first), or FW_SKILL_DIR.
+REPO = Path(__file__).resolve().parents[4]
+SKILL = Path(os.environ.get("FW_SKILL_DIR") or REPO / "dist/solo/.claude/skills/feature-wave")
 CLI = SKILL / "scripts/wave"
-HOOK = SKILL.parents[1] / "hooks/wave-spawn-guard.py"
+if not CLI.is_file():
+    sys.exit(f"Build first: {CLI} is missing (python3 tools/build.py)")
 SLUG = "check-wave"
 BRIEF = """# Task brief
 STATUS: APPROVED (2026-12-01T08:00:00Z, USER: "test fixture approval")
@@ -73,12 +77,14 @@ class Wave(unittest.TestCase):
         (self.w / "raw.md").write_text("Preserve item order")
         (self.root / "items.py").write_text("items=[2,1]")
 
-    def cli(self, cmd, *args, ok=True):
+    def cli(self, cmd, *args, ok=True, cwd=None, env=None):
         r = subprocess.run(
             [sys.executable, "-I", CLI, cmd, SLUG, *args],
-            cwd=self.root,
+            cwd=cwd or self.root,
+            env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=10,
         )
         self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
@@ -94,7 +100,7 @@ class Wave(unittest.TestCase):
     def proof(self, ok=True):
         sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
         (self.w / "evidence/ci").write_text("Result: PASS\n")
-        (self.w / "evidence/p0").write_text("Fixture order 2,1\nResult: PASS\n")
+        (self.w / "evidence/p0").write_text("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
         (self.w / "audit/one").write_text("AC-1 | MET | fixture\n## Verdict: PASS\n")
         self.cli(
             "verify",
@@ -119,25 +125,9 @@ class Wave(unittest.TestCase):
             p.read_text().replace("· open · brief: AC-1", "· done · audit/one")
         )
 
-    def hook(self, code, owner="b-api", size=1):
-        self.check_call(
-            code,
-            dict(
-                subagent_type="wave-builder",
-                prompt=f".wave/{SLUG}/BRIEF.md stage S1\nOwner: {owner}\nAssigned files: {json.dumps(['client.py' if owner == 'b-ui' else 'items.py'])}\nSize: areas 1 · files {size} · est. turns 10",
-            ),
-        )
-
-    def check_call(self, code, call):
-        data = dict(cwd=str(self.root), tool_input=call)
-        r = subprocess.run(
-            [sys.executable, "-I", HOOK],
-            cwd=self.root,
-            text=True,
-            input=json.dumps(data),
-            capture_output=True,
-        )
-        self.assertEqual(r.returncode, code, r.stderr)
+    def hook(self, code, owner="b-api"):
+        """5.x has no spawn hook: the dispatch contract is the `wave mission` output."""
+        self.cli("mission", "S1", owner, ok=code == 0)
 
     def test_specialist_routing(self):
         self.init()
@@ -151,14 +141,6 @@ class Wave(unittest.TestCase):
             call = json.loads(self.cli("mission", "S1", "b-api"))
             self.assertEqual(call["subagent_type"], role)
             self.assertNotIn("name", call)
-            call["prompt"] += "\nSize: areas 1 · files 1 · est. turns 25"
-            self.check_call(0, call)
-            self.check_call(2, dict(call, name="b-api"))
-            self.check_call(2, dict(call, subagent_type="general-purpose"))
-            self.check_call(2, dict(call, prompt=call["prompt"].split("\n", 1)[1]))
-            self.check_call(
-                2, dict(call, prompt=call["prompt"].replace("items.py", "other.py"))
-            )
             self.cli("reopen", "S1", "--reason", "test next role")
         self.assertEqual(
             (self.w / "BRIEF.md").read_text().count("<!-- wave:owners -->"), 1
@@ -172,16 +154,6 @@ class Wave(unittest.TestCase):
         self.cli("start", "S1")
         call = json.loads(self.cli("mission", "S1", "b-api"))
         self.assertEqual(call["name"], "b-api")
-        call["prompt"] += "\nSize: areas 1 · files 1 · est. turns 25"
-        self.check_call(0, call)
-        self.check_call(0, dict(call, name="b-api-fix"))
-        self.check_call(2, dict(call, name="other"))
-        self.check_call(2, dict(call, subagent_type="frontend-engineer"))
-        self.check_call(2, dict(call, name=""))
-        self.check_call(
-            0, dict(subagent_type="frontend-engineer", prompt="Standalone UI question")
-        )
-        self.check_call(0, dict(subagent_type="Explore", prompt="Read code"))
 
     def test_legacy_dispatch(self):
         self.init()
@@ -192,11 +164,6 @@ class Wave(unittest.TestCase):
         p.write_text(json.dumps(d))
         legacy = json.loads(self.cli("mission", "S1", "b-api"))
         self.assertEqual(legacy["name"], "b-api")
-        legacy["prompt"] = (
-            f"stage S1 .wave/{SLUG}/BRIEF.md\nSize: areas 1 · files 1 · est. turns 25"
-        )
-        self.check_call(0, legacy)
-        self.check_call(2, dict(legacy, name="other"))
 
     def test_specialist_cost(self):
         self.init()
@@ -248,7 +215,6 @@ class Wave(unittest.TestCase):
         self.cli("start", "S1")
         self.hook(0)
         self.hook(2, "b-unassigned")
-        self.hook(2, size=13)
         self.cli("plan", "S2", "--ac", "AC-2")
         self.cli("assign", "S2", "lead", "items.py")
         self.cli("start", "S2", ok=False)
@@ -279,10 +245,9 @@ class Wave(unittest.TestCase):
         self.cli("approve", "S1", "--quote", "test", "--review", "reviews/design.md")
         self.cli("start", "S1")
         call = json.loads(self.cli("mission", "S1", "front"))
-        call["prompt"] += "\nSize: areas 1 · files 1 · est. turns 5"
-        self.check_call(0, call)
+        self.assertEqual(call["subagent_type"], "frontend-engineer")
         review.write_text("Verdict: REVISE")
-        self.check_call(2, call)
+        self.cli("mission", "S1", "front", ok=False)
 
     def test_ui(self):
         (self.w / "task.md").write_text(
@@ -509,6 +474,110 @@ class Wave(unittest.TestCase):
             self.cli("design-check", "S1", "--review", "reviews/ux.md", ok=False),
         )
 
+    def test_evidence_levels(self):
+        self.auto_brief()
+        self.init()
+        self.cli("start", "S1")
+        self.assertIn("Level", self.p0_fail("Order kept\nResult: PASS\n"))
+        self.assertIn("needs E3", self.p0_fail("Level: E2\nData: dev db\nResult: PASS\n"))
+        self.assertIn("Data", self.p0_fail("Level: E3\nOrder kept\nResult: PASS\n"))
+        self.assertIn("mock", self.p0_fail("Level: E3\nData: mocked order service\nResult: PASS\n"))
+        self.cli("reopen", "S1", "--reason", "lower level")
+        self.cli("plan", "S1", "--ac", "AC-1", "--p0-level", "2", ok=False)
+        self.cli("plan", "S1", "--ac", "AC-1", "--p0-level", "2", "--limit", "vendor sandbox is down")
+        self.cli("assign", "S1", "b-api", "items.py")
+        self.cli("start", "S1")
+        self.p0_ok("Level: E2\nData: recorded vendor replies\nOrder kept\nResult: PASS\n")
+        self.assertEqual(self.state()["verified"]["S1"]["level"], 2)
+        report = self.cli("report")
+        for part in ("## Delivery", "## Quality", "P0 E2 · limit: vendor sandbox is down", "## Cost", "Unknown", "## Autonomy"):
+            self.assertIn(part, report)
+
+    def p0_fail(self, text):
+        return self.p0_try(text, False)
+
+    def p0_ok(self, text):
+        return self.p0_try(text, True)
+
+    def p0_try(self, text, ok):
+        (self.w / "evidence/p0").write_text(text)
+        (self.w / "evidence/ci").write_text("Result: PASS\n")
+        (self.w / "audit/one").write_text("AC-1 | MET | run\n## Verdict: PASS\n")
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        return self.cli(
+            "verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci",
+            "--p0", "evidence/p0", "--audit", "audit/one", ok=ok,
+        )
+
+    def test_failure_classes(self):
+        self.init()
+        self.cli("start", "S1")
+        for i in range(3):
+            self.assertIn("infra:", self.cli("retry", "S1", "--failure", f"429-{i}", "--class", "infra"))
+        self.assertIn("Environment", self.cli("retry", "S1", "--failure", "429", "--class", "infra", ok=False))
+        self.cli("unblock", "S1", "--quote", "quota restored")
+        self.assertIn("harness:", self.cli("retry", "S1", "--failure", "T-1", "--class", "harness"))
+        self.cli("retry", "S1", "--failure", "BUG-2")
+        self.cli("retry", "S1", "--failure", "BUG-3", ok=False)
+        kinds = [r.get("kind") for r in self.state()["past_retries"]]
+        self.assertEqual(kinds, ["infra"] * 4)
+
+    def test_multi_repo(self):
+        for name in ("be", "fe"):
+            repo = self.root / name
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "app.py").write_text("x=1")
+            subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", "add", "."], check=True)
+            subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "a"], check=True)
+        (self.root / "be/app.py").write_text("x=2")
+        self.cli("init")
+        repos = self.state()["repos"]
+        self.assertEqual(sorted(repos), ["be", "fe"])
+        self.assertEqual(repos["be"]["dirty"], 1)
+        self.assertEqual(len(repos["fe"]["base"]), 40)
+        out = self.cli("status", cwd=self.root / "be")
+        self.assertIn("git -C be diff " + repos["be"]["base"], out)
+        self.cli("plan", "S1", "--ac", "AC-1", cwd=self.root / "fe")
+        self.cli("assign", "S1", "b-api", "be/app.py", "fe/app.py", cwd=self.root / "fe")
+
+    def test_maintenance_notice(self):
+        import os
+        fake = self.root / "bin"
+        fake.mkdir()
+        tool = fake / "claude"
+        env = dict(os.environ, PATH=str(fake) + os.pathsep + os.environ.get("PATH", ""))
+        self.init()
+        tool.write_text("#!/bin/sh\necho '9.0.0 (Claude Code)'\n")
+        tool.chmod(0o755)
+        if sys.platform != "win32":
+            self.assertIn("NOTE: Feature Wave was checked", self.cli("resume", env=env))
+            tool.write_text("#!/bin/sh\necho '1.0.0 (Claude Code)'\n")
+            self.assertNotIn("NOTE", self.cli("resume", env=env))
+
+    def test_enterprise_gate3(self):
+        import shutil
+        skills = self.root.parent / (self.root.name + "-skills")
+        shutil.copytree(SKILL.parent, skills)
+        self.addCleanup(shutil.rmtree, skills, True)
+        cli = skills / "feature-wave/scripts/wave"
+        cli.write_text(cli.read_text().replace('EDITION = "solo"', 'EDITION = "enterprise"', 1))
+
+        def run(*args, ok=True):
+            r = subprocess.run([sys.executable, "-I", cli, *args], cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=10)
+            self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+            return r.stdout + r.stderr
+
+        self.assertIn("Gate 3", run("init", SLUG, ok=False))
+        (self.w / "review").mkdir()
+        (self.w / "review/plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
+        (self.w / "GATES.md").write_text("| Gate 3 · plan | approved | LEAD self-check | review/plan-r1.md | 2026-12-19 |\n")
+        run("init", SLUG)
+        run("plan", SLUG, "S1", "--ac", "AC-1")
+        run("assign", SLUG, "S1", "b-api", "items.py")
+        run("start", SLUG, "S1")
+        self.assertEqual(json.loads((self.w / "wave.json").read_text())["gates"]["evidence"], "review/plan-r1.md")
+
     def test_blocked_repair_and_recovery(self):
         self.init()
         self.cli("start", "S1")
@@ -561,6 +630,10 @@ class Wave(unittest.TestCase):
 
     def test_qa_integration(self):
         qa = SKILL.parent / "acceptance-testing/scripts/qa.py"
+        try:
+            import yaml  # noqa: F401  (qa.py needs PyYAML; `npx feature-wave check` prints the setup command)
+        except ImportError:
+            self.skipTest("PyYAML is not installed for this Python")
 
         def run(cmd, *args, ok=True):
             r = subprocess.run(

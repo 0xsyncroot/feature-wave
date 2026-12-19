@@ -54,6 +54,15 @@ def build(edition: str) -> Path:
     if out.exists():
         shutil.rmtree(out)
     payload = out / ".claude"
+    layers = [ROOT / "base", ROOT / "core", ROOT / "editions" / edition]
+    seen = {}
+    for layer in layers[:2]:  # an edition may override a file on purpose; base and core may not (5.0 shipped a stale copy)
+        for f in layer.rglob("*"):
+            if f.is_file() and "__pycache__" not in f.parts:
+                rel = f.relative_to(layer).as_posix()
+                if rel in seen:
+                    raise SystemExit(f"build: {rel} exists in base/ and core/; keep one source")
+                seen[rel] = layer
     overlay(ROOT / "base", payload)
     overlay(ROOT / "core", payload)
     overlay(ROOT / "editions" / edition, payload)

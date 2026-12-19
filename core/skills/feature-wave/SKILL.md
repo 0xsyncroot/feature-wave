@@ -21,9 +21,9 @@ Run `python3 -I ~/.claude/skills/task-brief/scripts/brief.py lint <path> --final
 | Mode and brief tier | Choose by impact, highest risk wins | Team |
 |---|---|---|
 | Quick · direct | Local, reversible, understood fix with a decisive check, no UI, sample, shared contract or sensitive behavior | Lead fixes, runs focused checks and reports evidence directly. No wave setup. |
-| Standard · S | One bounded, low-risk behavior or existing UI/content change | Lead builds by default, optionally one builder. Automated checks for simple non-UI work. Independent auditor on risk. |
-| Team · M | One subsystem with real unknowns, a new screen, shared contract changes or scoped auth, permissions, billing or sensitive data risk | Research only unresolved questions. Critic for contract/data or high-risk behavior. Parallelize independent work. |
-| Full · L | New subsystem, integration or data model, multiple apps, migration, destructive work or broad impact | Critic, early test design, independent verification, full acceptance suite. |
+| Standard · S | One bounded, low-risk behavior or existing UI/content change | Lead builds by default, optionally one builder. No researchers, critic or test design. One independent auditor for any product-code change. |
+| Team · M | One subsystem with real unknowns, a new screen, shared contract changes or scoped auth, permissions, billing or sensitive data risk | Research only unresolved questions. Critic round 1 only for contract, data, destructive or multi-owner work. Parallelize independent work. |
+| Full · L | New subsystem, integration or data model, multiple apps, migration, destructive work or broad impact | Critic round 1, test design only when the suite runs in this wave, independent verification, full acceptance suite. |
 
 Test-only → `acceptance-testing`. M/L use the linted LEAD auto brief for authorized work. Use `wave init SLUG --manual` only when requested. An existing ledger keeps its review mode. Destructive steps also need the user to approve the concrete action after seeing risks and rollback. Trial work stays in the detached trial tree per task-brief. On a trial, use the original wave for management and prefix CLI input paths with the trial tree path. Never treat a trial as production.
 
@@ -58,7 +58,7 @@ Run a focused test as soon as each behavior works. Smoke the riskiest real path 
 ## 4 · Verify
 
 1. Snapshot the declared inputs. Run merged CI (typecheck, lint, tests as applicable) once for that build. Record commands and observed results. Reuse successful deterministic checks only with matching inputs, command, environment, dataset and scope. Repeat stale, flaky, suspicious or high-risk checks. Check affected keep-working items.
-2. Except for the low-risk S path in autonomous.md, a separate `wave-auditor` checks the diff including new files against every stage AC. Always run P0 on the real app with real data in a safe environment. For UI independently recheck design fidelity and compare sheets. The lead checks evidence and resolves gaps. Never claim a pass from a file name, hash or agent assertion.
+2. For every stage that changes product code, including hotfix and deploy lanes, a separate `wave-auditor` checks the diff including new files against every stage AC. Always run P0 on the real app with real data in a safe environment. For UI independently recheck design fidelity and compare sheets. The lead checks evidence and resolves gaps. Never claim a pass from a file name, hash or agent assertion.
 3. Return P0/P1 gaps to the owner. Recheck fixes and impacted regressions. Register failures with `wave retry` before repairing. Respect the persisted stop and budget limits. Never turn an unresolved blocker into PASS. Register fresh evidence with `wave verify`.
 
 ## 5 · Converge
