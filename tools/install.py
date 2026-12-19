@@ -229,6 +229,9 @@ def render_block(version: str, edition: str, info: dict) -> str:
     tpl = (HERE / "claude-block.md").read_text(encoding="utf8").strip("\n")
     py = info["python"] if sys.platform == "win32" else "python3"
     lines = [f"- Python for the skill scripts: `{py}`."]
+    if sys.platform == "win32":  # python3 is missing or the Microsoft Store stub on most Windows machines
+        lines[0] = (f"- Python for the skill scripts: `{py}`. Where a skill says `python3 -I`, run `{py} -I` "
+                    "instead; do not try `python3` first.")
     if sys.platform == "win32":
         lines.append(f"- {info['name'].split(' (')[0]}: Claude Code runs commands in Git Bash. "
                      "Command equivalents: `~/.claude/skills/feature-wave/windows.md`.")
@@ -773,7 +776,8 @@ def pyyaml_row(target: Path):
         import yaml  # noqa: F401
         return ("ok", "PyYAML available for acceptance-testing")
     except ImportError:
-        return ("warn", f"PyYAML missing (acceptance-testing needs it). Once: python3 -m venv {venv.as_posix()} && {py.as_posix()} -m pip install pyyaml")
+        base = Path(sys.executable).as_posix() if os.name == "nt" else "python3"  # no python3 on many Windows machines
+        return ("warn", f"PyYAML missing (acceptance-testing needs it). Once: {base} -m venv {venv.as_posix()} && {py.as_posix()} -m pip install pyyaml")
 
 
 def claude_code_row(target: Path):

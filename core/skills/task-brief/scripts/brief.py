@@ -114,24 +114,24 @@ def cmd_init(a):
     (W / "judge").mkdir(parents=True, exist_ok=True)
     gd = root / ".wave" / ".gdignore"
     if not gd.exists():
-        gd.write_text("")
+        gd.write_text("", encoding="utf-8")
     try:
         if subprocess.run(["git", "-C", str(root), "rev-parse", "--git-dir"], capture_output=True, timeout=10).returncode == 0:
             ex = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-path", "info/exclude"],
                                 capture_output=True, text=True, timeout=10).stdout.strip()
             ex = Path(ex) if os.path.isabs(ex) else root / ex
             ex.parent.mkdir(parents=True, exist_ok=True)
-            cur = ex.read_text() if ex.exists() else ""
+            cur = ex.read_text(encoding="utf-8") if ex.exists() else ""
             if "/.wave/" not in cur.splitlines():
-                ex.write_text(cur + ("" if cur.endswith("\n") or not cur else "\n") + "/.wave/\n")
+                ex.write_text(cur + ("" if cur.endswith("\n") or not cur else "\n") + "/.wave/\n", encoding="utf-8")
     except Exception as e:
         print(f"warn: git exclude not updated: {e}")
     raw = W / "raw.md"
     if not raw.exists():
-        raw.write_text(f"# Raw request ({a.slug}) — verbatim, captured {now()}. Do not paraphrase.\n\n")
+        raw.write_text(f"# Raw request ({a.slug}) — verbatim, captured {now()}. Do not paraphrase.\n\n", encoding="utf-8")
     task = W / "task.md"
     if not task.exists():
-        task.write_text(TEMPLATE.read_text().replace("<slug>", a.slug).replace("<root>", str(root)))
+        task.write_text(TEMPLATE.read_text(encoding="utf-8").replace("<slug>", a.slug).replace("<root>", str(root)), encoding="utf-8")
     print(f"brief dir: {W}\n  raw.md  (paste the request verbatim)\n  task.md (fill from the template)\n  judge/")
 
 
@@ -154,14 +154,14 @@ def lint(path, final=False):
     errs, warns = [], []
     if not path.exists():
         return [f"{path} not found"], []
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     raw_path = path.parent / "raw.md"
-    raw = raw_path.read_text() if raw_path.exists() else ""
+    raw = raw_path.read_text(encoding="utf-8") if raw_path.exists() else ""
     ptr = re.match(r"\s*See:\s*(\S+)\s*$", raw)
     if ptr:  # one-line pointer to the committed request (enterprise: I/raw.md), never two copies
         tgt = Path(ptr.group(1)).expanduser()
         tgt = tgt if tgt.is_absolute() else (path.parent / tgt).resolve()
-        raw = tgt.read_text() if tgt.is_file() else ""
+        raw = tgt.read_text(encoding="utf-8") if tgt.is_file() else ""
     raw_user = re.split(r"^##\s+Lead notes\b.*$", raw, maxsplit=1, flags=re.M)[0]  # lead annotations are not the user's words
     raw_body = "\n".join(l for l in raw_user.splitlines() if not l.startswith("# Raw request"))
     if not raw_body.strip():
@@ -383,7 +383,7 @@ def cmd_lint(a):
 
 def cmd_show(a):
     path = resolve(a.target, a.root)
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     sec = sections(text)
     status, route, tier, destructive = header(text)
     goal = " ".join(l.strip() for l in sec.get("Goal", []) if l.strip())
@@ -401,17 +401,17 @@ def cmd_show(a):
 def cmd_seed(a):
     path = resolve(a.target, a.root)
     W = path.parent
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     sec = sections(text)
     t = now()
     asks = table_rows(sec.get("Asks", []), "A")
     asks_md = W / "ASKS.md"
     if asks_md.exists():
-        cur = asks_md.read_text()
+        cur = asks_md.read_text(encoding="utf-8")
         if "<the user's ask, verbatim>" in cur:
             rows = "\n".join(f"- {c[0]} · {t} · {c[1]} · open · brief: {c[3]}" for c in asks if len(c) >= 4)
             cur = re.sub(r"^- A1 · .*<the user's ask, verbatim>.*$", lambda _: rows, cur, flags=re.M)
-            asks_md.write_text(cur)
+            asks_md.write_text(cur, encoding="utf-8")
             print(f"ASKS.md seeded with {len(asks)} asks")
         else:
             print("ASKS.md already has asks — not touched")
@@ -420,10 +420,10 @@ def cmd_seed(a):
     st = W / "STATUS.md"
     keeps = id_rows(sec.get("Keep working", []), "K")
     if st.exists() and keeps:
-        cur = st.read_text()
+        cur = st.read_text(encoding="utf-8")
         if re.search(r"^- K1 …$", cur, re.M):
             rows = "\n".join(f"- {k} · " + " · ".join(v) for k, v in keeps.items())
-            st.write_text(re.sub(r"^- K1 …$", lambda _: rows, cur, flags=re.M))
+            st.write_text(re.sub(r"^- K1 …$", lambda _: rows, cur, flags=re.M), encoding="utf-8")
             print(f"STATUS.md keep-working seeded with {len(keeps)} items")
         else:
             print("STATUS.md keep-working list already filled — not touched")

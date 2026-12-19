@@ -5,7 +5,7 @@ exist or behaves differently there — use the right column.
 
 | Linux / macOS | Windows (Git Bash) |
 |---|---|
-| `python3 -I <script.py>` | `python3` may be the Microsoft Store stub (exit 9009, prints nothing) → `py -3 -I <script.py>` or `python -I <script.py>`. `qa.py` re-runs itself under `~/.claude/skills/acceptance-testing/.venv` (PyYAML) by itself. |
+| `python3 -I <script.py>` | `python3` may be the Microsoft Store stub (exit 9009, prints nothing) → `py -3 -I <script.py>` or `python -I <script.py>`. `qa.py` re-runs itself under `~/.claude/skills/acceptance-testing/.venv` (PyYAML) by itself. The skill scripts read and write UTF-8 themselves; for any other script add `-X utf8` (`PYTHONUTF8=1` is ignored under `-I`). |
 | `ss -ltnp` / `lsof -nP -iTCP -sTCP:LISTEN` | `netstat -ano -p tcp \| grep LISTENING` (last column = PID) |
 | `… \| grep :<port>` | `netstat -ano -p tcp \| grep LISTENING \| grep ":<port> "` |
 | `ps -o pid,etime,cmd -u $USER` | `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" \| Select ProcessId,ParentProcessId,CommandLine \| Format-List"` |

@@ -1,5 +1,6 @@
 """Run with python3 -I evals/test_wave.py. Uses only disposable project folders."""
 
+import ast
 import json
 import os
 import struct
@@ -540,6 +541,26 @@ class Wave(unittest.TestCase):
         self.assertIn("git -C be diff " + repos["be"]["base"], out)
         self.cli("plan", "S1", "--ac", "AC-1", cwd=self.root / "fe")
         self.cli("assign", "S1", "b-api", "be/app.py", "fe/app.py", cwd=self.root / "fe")
+
+    def test_scripts_use_utf8(self):
+        """Windows defaults to cp1252: every text read or write in a shipped script names its encoding."""
+        scripts = [SKILL / "scripts/wave", SKILL / "scripts/wave-cost.py",
+                   SKILL.parent / "task-brief/scripts/brief.py", SKILL.parent / "acceptance-testing/scripts/qa.py"]
+        bad = []
+        for f in scripts:
+            for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+                if not isinstance(n, ast.Call):
+                    continue
+                name = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
+                kws = {k.arg for k in n.keywords}
+                if name in ("read_text", "write_text") and "encoding" not in kws:
+                    bad.append(f"{f.name}:{n.lineno} {name}")
+                elif name == "open" and "encoding" not in kws:
+                    mode = n.args[1] if isinstance(n.func, ast.Name) and len(n.args) > 1 else (n.args[0] if isinstance(n.func, ast.Attribute) and n.args else None)
+                    mode = next((k.value for k in n.keywords if k.arg == "mode"), mode)
+                    if not (isinstance(mode, ast.Constant) and "b" in str(mode.value)):
+                        bad.append(f"{f.name}:{n.lineno} open")
+        self.assertEqual(bad, [])
 
     def test_maintenance_notice(self):
         import os
