@@ -1,6 +1,6 @@
 {
   "name": "feature-wave",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Claude Code skills for an AI-native SDLC, built on Anthropic's playbook: agree on intent and a clickable prototype, then plan, build and verify autonomously. Solo and enterprise editions. Unofficial.",
   "keywords": [
     "claude-code",

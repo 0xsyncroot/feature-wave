@@ -2,7 +2,7 @@
 
 **Claude Code skills for an AI-native SDLC.** The agent agrees on intent and a clickable prototype first, then plans, builds and verifies on its own. Built on Anthropic's [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook). Ships as a **solo** edition for one developer and an **enterprise** edition with PO gates on pull requests.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 5.0](https://img.shields.io/badge/version-5.0-informational) ![Claude Code](https://img.shields.io/badge/Claude%20Code-skills-d97706)
+[![npm](https://img.shields.io/npm/v/feature-wave)](https://www.npmjs.com/package/feature-wave) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/0xsyncroot/feature-wave/blob/main/LICENSE) [![GitHub](https://img.shields.io/badge/GitHub-0xsyncroot%2Ffeature--wave-181717?logo=github)](https://github.com/0xsyncroot/feature-wave) ![Claude Code](https://img.shields.io/badge/Claude%20Code-skills-d97706)
 
 > Unofficial community project. Not affiliated with or endorsed by Anthropic.
 
@@ -19,7 +19,7 @@ Everything after that runs autonomously, with independent agents and determinist
 
 Start with the map, then open one stage at a time.
 
-![Overview: six stages, Gate 1 and Gate 2 close Phase A, an agent plan check opens the autonomous build](docs/images/0-overview.svg)
+![Overview: six stages, Gate 1 and Gate 2 close Phase A, an agent plan check opens the autonomous build](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/0-overview.svg)
 
 | Stage | Question it answers | Output | Who checks |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 ### 1. Intake
 
-![Stage 1: request, split asks, measure quality, lint, judge, route to direct fix, feature-wave or acceptance-testing](docs/images/1-intake.svg)
+![Stage 1: request, split asks, measure quality, lint, judge, route to direct fix, feature-wave or acceptance-testing](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/1-intake.svg)
 
 - Every ask in the request becomes an acceptance criterion or an explicit non-goal. Vague words ("clean", "fast", "nice") get a measurable bar.
 - A deterministic lint and an independent judge with fresh context check the brief before anything is built.
@@ -42,7 +42,7 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 ### 2. Intent
 
-![Stage 2: research ladder, discovery.md, frame X and Y, sort unknowns, intent.md, intent-reviewer, Gate 1](docs/images/2-intent.svg)
+![Stage 2: research ladder, discovery.md, frame X and Y, sort unknowns, intent.md, intent-reviewer, Gate 1](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/2-intent.svg)
 
 - **Research ladder.** Facts come from five sources, tried in order: the request, the code, docs and the web (every product name, every help site), the running app, and earlier decisions or the product pack.
 - **Unknown log.** A gap may become a question only after all five rungs are recorded for it. This stops "forced" questions whose answer is already in the repo or the help center.
@@ -51,7 +51,7 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 ### 3. Concept and prototype
 
-![Stage 3: intent, discovery and pack feed req.md and prototype.html; proto-check, design-compare and two reviewers; Gate 2; task.md](docs/images/3-concept.svg)
+![Stage 3: intent, discovery and pack feed req.md and prototype.html; proto-check, design-compare and two reviewers; Gate 2; task.md](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/3-concept.svg)
 
 - `req.md` is the lightest spec that is enough to design from. It holds the options, a breadboard, EARS rules (`R-n`) with a worked example for each computing rule, and states. Every open question from the intent is answered or carried forward.
 - `prototype.html` is one self-contained file built from the product's real controls and CSS, with mock data taken from the rule examples. Its toolbar switch **Dấu thay đổi** shows or hides the review marks *Mới* (added), *Đã đổi* (changed) and *≈* (no matching control). `?clean=1` shows exactly what users will see.
@@ -59,7 +59,7 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 ### 4. Spec and plan
 
-![Stage 4: task.md, research, clarify, spec.md, self-check, wave-critic, Gate 3 in enterprise, wave start](docs/images/4-spec-plan.svg)
+![Stage 4: task.md, research, clarify, spec.md, self-check, wave-critic, Gate 3 in enterprise, wave start](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/4-spec-plan.svg)
 
 - Researchers are sent only for real unknowns. The agent asks at most four material questions; everything the approved brief settled is never re-asked.
 - `spec.md` holds the contracts, vertical stages, and EARS acceptance criteria. Each criterion has a verify command, a stage and a priority.
@@ -67,7 +67,7 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 ### 5. Build
 
-![Stage 5: wave start, lock contracts, assign owners, specialist builders in parallel, focused tests, wave next](docs/images/5-build.svg)
+![Stage 5: wave start, lock contracts, assign owners, specialist builders in parallel, focused tests, wave next](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/5-build.svg)
 
 - Shared contracts lock first. Every file has exactly one writer.
 - Specialist agents (frontend, backend, database, mobile, DevOps) work in parallel only when their writes do not overlap.
@@ -75,7 +75,7 @@ Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fix
 
 ### 6. Verify and hand-off
 
-![Stage 6: merged CI, wave-auditor, P0 on the real app, repair loop, acceptance-testing, hand-off, delivery per edition](docs/images/6-verify.svg)
+![Stage 6: merged CI, wave-auditor, P0 on the real app, repair loop, acceptance-testing, hand-off, delivery per edition](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/6-verify.svg)
 
 - CI runs once per build. A separate `wave-auditor` checks every criterion against the diff. P0 paths run on the real app with safe data.
 - Gaps go back to the owning builder within a fixed repair budget and are re-audited. An open blocker is never turned into a PASS.
@@ -123,18 +123,30 @@ Solo                                   Enterprise
 
 ## Install
 
-Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+ and Python 3.9+. `proto-check`, `design-compare` and `acceptance-testing` also need Playwright. Works on Linux, macOS and Windows.
-
-With npm:
+Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+ and Python 3.9+. Tested on Windows 10/11 (Git Bash), macOS and Linux (including WSL). `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
 
 ```bash
-npx feature-wave --dry-run                  # preview: files to copy and to overwrite
-npx feature-wave                            # solo edition into $CLAUDE_CONFIG_DIR or ~/.claude
+npx feature-wave --dry-run                  # show the plan: files added, updated, removed; CLAUDE.md change
+npx feature-wave                            # install or upgrade the solo edition into $CLAUDE_CONFIG_DIR or ~/.claude
 npx feature-wave --edition enterprise       # enterprise edition
-npx feature-wave --clean-legacy             # upgrading from 4.x: moves 4.x-only files and hooks to backups/
+npx feature-wave check                      # read-only health check
+npx feature-wave restore                    # undo the last install, upgrade or uninstall
+npx feature-wave uninstall                  # remove the skills and the CLAUDE.md block
 ```
 
-The installer backs up what it overwrites, deletes nothing, and refuses to replace the other edition without `--force`.
+On Windows, run the same commands in PowerShell, cmd or Git Bash. `npx feature-wave@latest` always fetches the newest version. Restart Claude Code after installing.
+
+### What the installer changes, and how to undo it
+
+| It owns | How it is controlled |
+|---|---|
+| The skill and agent files it copies | Listed with their SHA-256 in `feature-wave-version.json`. An upgrade adds, updates and removes only these. A file you edited is reported and saved to the backup. |
+| One block in your `CLAUDE.md` | Only the text between `<!-- feature-wave:start -->` and `<!-- feature-wave:end -->`. Your own text, BOM and line endings stay as they are. A hand-edited block, broken markers or two blocks stop the installer with nothing written; `--force` replaces a hand-edited block, `--no-claude-md` leaves the file alone. |
+| 4.x leftovers | The 4.x `CLAUDE.md` block is replaced. 4.x hooks are removed from `settings.json`; other hooks and keys stay. 4.x launchers and profiles move to the backup (`--keep-legacy` skips this). |
+
+Every run saves what it overwrites or removes in `backups/feature-wave-<time>/` with a journal, and rolls back by itself if any step fails. It never touches `packs/`, `.qa/`, `node_modules/` or your other settings. Upgrading keeps the installed edition; switching editions needs `--force`.
+
+Enterprise: also paste `CLAUDE-snippet.md` (printed by the installer) into the project or organisation `CLAUDE.md` and fill in the roles: PO, tech lead, policy owners, intents repo.
 
 From source:
 
@@ -142,11 +154,8 @@ From source:
 git clone https://github.com/0xsyncroot/feature-wave.git
 cd feature-wave
 python3 tools/build.py                      # writes dist/solo, dist/enterprise and zips
-python3 dist/solo/install.py --dry-run      # preview
-python3 dist/solo/install.py                # installs into $CLAUDE_CONFIG_DIR or ~/.claude, backs up what it overwrites
+node cli.cjs --dry-run                      # same CLI as npx, run from the checkout
 ```
-
-From source, use `dist/enterprise/install.py` for the enterprise edition. For enterprise, paste `CLAUDE-snippet.md` into the project or organisation `CLAUDE.md` and fill in the roles (PO, tech lead, policy owners, intents repo). Restart Claude Code after installing.
 
 ## Use
 
@@ -177,7 +186,7 @@ Product knowledge (UI controls, CSS, help-site facts with sources) belongs in a 
 | Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req` |
 | Fixed budgets, circuit breakers | Shape Up | Review, critic and repair round limits |
 
-Full mapping and sources: [docs/playbook-mapping.md](docs/playbook-mapping.md) and [docs/research-enterprise-processes.md](docs/research-enterprise-processes.md) (both in Vietnamese).
+Full mapping and sources: [docs/playbook-mapping.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/playbook-mapping.md) and [docs/research-enterprise-processes.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/research-enterprise-processes.md) (both in Vietnamese).
 
 Measured on a real customer request (not published) with two independent runs to Gate 2: rule coverage on the prototype went from 26/33 to 29/29, for about 7% more output tokens.
 
@@ -196,6 +205,7 @@ python3 tools/build.py
 python3 tools/lint.py dist/solo/.claude solo
 python3 tools/lint.py dist/enterprise/.claude enterprise
 node tools/test_prototype_shell.mjs core/skills/feature-wave/templates/prototype-shell.html
+python3 tools/test_install.py               # installer scenarios: upgrade from 4.x, rollback, restore, CLAUDE.md block
 python3 tools/flow_diagrams.py              # regenerates docs/images/*.svg and docs/diagrams-src/
 ```
 
@@ -205,4 +215,4 @@ Rule for changes: a lesson about one product goes into that product's pack. Chan
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/0xsyncroot/feature-wave/blob/main/LICENSE).

@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "5.0.0"
+VERSION = "5.1.0"
 
 
 def overlay(src: Path, dst: Path) -> None:
@@ -65,10 +65,13 @@ def build(edition: str) -> Path:
         f.write_text(t.replace('EDITION = "solo"', f'EDITION = "{edition}"', 1), encoding="utf8")
     if edition == "enterprise":
         sanitize(payload)
-    snippet = payload / "CLAUDE-snippet.md"
-    if snippet.exists():
-        shutil.move(snippet, out / "CLAUDE-snippet.md")
+    for name in ("CLAUDE-snippet.md", "claude-block.md"):  # installer inputs, not files for ~/.claude
+        if (payload / name).exists():
+            shutil.move(payload / name, out / name)
+    if not (out / "claude-block.md").exists():
+        raise SystemExit(f"build: editions/{edition}/claude-block.md missing")
     shutil.copy2(ROOT / "tools" / "install.py", out / "install.py")
+    shutil.copy2(ROOT / "tools" / "legacy-files.txt", out / "legacy-files.txt")
     shutil.copy2(ROOT / "README.md", out / "README.md")
     (out / "VERSION").write_text(f"feature-wave {VERSION} {edition}\n")
     z = ROOT / "dist" / f"feature-wave-{VERSION}-{edition}.zip"
