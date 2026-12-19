@@ -198,6 +198,8 @@ def main():
         solo_only = [r for r in pre if r.startswith("skills/") and r not in st["files"]]
         check("--force switches edition and drops solo-only files", code == 0 and st["edition"] == "enterprise"
               and not extra and solo_only and "enterprise edition" in (t / "CLAUDE.md").read_text(), out + str(extra))
+        check("enterprise prints the CLAUDE.md snippet text, not a cache path",
+              "FEATURE_WAVE_ENTERPRISE_START" in out and "Roles: PO:" in out and "paste the block below" in out, out)
 
         # --- uninstall / restore
         t = tmp / "uninstall"

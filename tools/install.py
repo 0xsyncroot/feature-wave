@@ -604,8 +604,10 @@ def cmd_install(target: Path, a) -> int:
         return 1
     print(f"backup: {tx.dir}")
     snippet = HERE / "CLAUDE-snippet.md"
-    if snippet.exists():
-        print(f"Enterprise: paste {snippet} into the project or organisation CLAUDE.md and fill in the roles.")
+    if snippet.exists():  # print the text: under npx, HERE is a cache folder that npm may clear
+        print("\nEnterprise: paste the block below into the product (or organisation) CLAUDE.md and fill in every <...>.")
+        print("Same text: https://github.com/0xsyncroot/feature-wave/blob/main/editions/enterprise/CLAUDE-snippet.md\n")
+        print(snippet.read_text(encoding="utf8").strip("\n") + "\n")
     print("Done. Restart Claude Code to load the skills. Undo: npx feature-wave restore. Check: npx feature-wave check")
     return 0
 
