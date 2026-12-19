@@ -1,0 +1,59 @@
+{
+  "modes": {
+    "direct": {
+      "name": "Quick",
+      "researchers": 0,
+      "builders": 0,
+      "spec_lines": 0
+    },
+    "S": {
+      "name": "Standard",
+      "researchers": 0,
+      "builders": 1,
+      "spec_lines": 40
+    },
+    "M": {
+      "name": "Team",
+      "researchers": 2,
+      "builders": 2,
+      "spec_lines": 80
+    },
+    "L": {
+      "name": "Full",
+      "researchers": 4,
+      "builders": 3,
+      "spec_lines": 150
+    }
+  },
+  "slice": {
+    "areas": 3,
+    "files": 12,
+    "turns": 150
+  },
+  "critic_rounds": 2,
+  "fix_rounds": 2,
+  "budget_warning_fraction": 0.8,
+  "api_usd_per_million": {
+    "opus": [
+      4.0,
+      20.0,
+      0.2
+    ],
+    "sonnet": [
+      2.0,
+      10.0,
+      0.1
+    ],
+    "haiku": [
+      0.1,
+      0.5,
+      0.01
+    ]
+  },
+  "autonomy": {
+    "default": "auto",
+    "max_fix_rounds": 4,
+    "repeat_limit": 2,
+    "workflow_min_items": 12
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "brief-judge": {
+    "title": "Requirements Analyst",
+    "kind": "review",
+    "scope": "Check intent, scope and acceptance criteria against the original request."
+  },
+  "wave-researcher": {
+    "title": "Codebase Analyst",
+    "kind": "research",
+    "scope": "Investigate unresolved repository questions that need durable evidence or bounded probes."
+  },
+  "wave-critic": {
+    "title": "Architecture Reviewer",
+    "kind": "review",
+    "scope": "Challenge a proposed spec, contracts, migration risks and rollback before implementation."
+  },
+  "wave-builder": {
+    "title": "Software Engineer",
+    "kind": "builder",
+    "scope": "Implement mixed or general work without a dominant specialty."
+  },
+  "wave-design-reviewer": {
+    "title": "UX Reviewer",
+    "kind": "review",
+    "scope": "Independently critique visual hierarchy, accessibility, content extremes and user flows."
+  },
+  "wave-auditor": {
+    "title": "QA Engineer",
+    "kind": "verification",
+    "scope": "Independently verify the actual build against each criterion and run real P0 flows."
+  },
+  "test-designer": {
+    "title": "Test Analyst",
+    "kind": "test",
+    "scope": "Design acceptance cases from requirements and impact."
+  },
+  "test-reviewer": {
+    "title": "QA Reviewer",
+    "kind": "review",
+    "scope": "Independently review coverage, oracles and test evidence requirements."
+  },
+  "test-executor": {
+    "title": "Test Automation Engineer",
+    "kind": "test",
+    "scope": "Implement and run acceptance tests and retests on the target surface."
+  },
+  "frontend-engineer": {
+    "title": "Frontend Engineer",
+    "kind": "builder",
+    "scope": "Implement browser UI, responsive layouts, components and interaction states from approved designs."
+  },
+  "backend-engineer": {
+    "title": "Backend Engineer",
+    "kind": "builder",
+    "scope": "Implement server APIs, business rules, workers and service integration with focused tests."
+  },
+  "mobile-engineer": {
+    "title": "Mobile Engineer",
+    "kind": "builder",
+    "scope": "Implement Android, iOS or cross-platform app screens, navigation and device behavior."
+  },
+  "game-developer": {
+    "title": "Game Developer",
+    "kind": "builder",
+    "scope": "Implement game mechanics, simulation, controls, rendering integration and gameplay tests."
+  },
+  "database-engineer": {
+    "title": "Database Engineer",
+    "kind": "builder",
+    "scope": "Implement database queries, schema proposals, indexes and reversible migration scripts without applying changes to shared systems."
+  },
+  "devops-engineer": {
+    "title": "DevOps Engineer",
+    "kind": "builder",
+    "scope": "Implement assigned CI pipelines, build tooling and infrastructure configuration with local validation only."
+  },
+  "ui-ux-designer": {
+    "title": "UI/UX Designer",
+    "kind": "advisory",
+    "scope": "Design flows, states and layouts for new or substantially changed interfaces before implementation."
+  },
+  "performance-engineer": {
+    "title": "Performance Engineer",
+    "kind": "advisory",
+    "scope": "Analyze performance regressions using supplied traces, profiles, query plans and reproducible timing data."
+  },
+  "business-analyst": {
+    "title": "Business Analyst",
+    "kind": "advisory",
+    "scope": "Clarify complex workflows, business rules, exceptions and measurable outcomes before implementation."
+  },
+  "solution-architect": {
+    "title": "Solution Architect",
+    "kind": "advisory",
+    "scope": "Propose cross-service contracts, data flows, migrations and recovery strategies when architecture is uncertain."
+  },
+  "code-reviewer": {
+    "title": "Code Reviewer",
+    "kind": "review",
+    "scope": "Review supplied changes for logic defects, regressions, concurrency and maintainability risks."
+  },
+  "security-engineer": {
+    "title": "Security Engineer",
+    "kind": "review",
+    "scope": "Review authorized code changes for access control, privacy, secrets and trust boundaries."
+  }
+}

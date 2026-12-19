@@ -1,0 +1,12 @@
+{
+  "_comment": "Example for the organisation's managed settings. A second layer only: branch protection and required reviews on the Git server decide what merges. Verify keys against the current Claude Code settings documentation.",
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr review:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force:*)",
+      "Bash(npm publish:*)"
+    ]
+  }
+}

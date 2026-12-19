@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype · WAVE_TITLE</title>
+<style id="shell">
+  /* Prototype chrome only. Never product UI: it disappears with ?clean=1. */
+  :root{--fw-bar-h:46px}body.fw-clean{--fw-bar-h:0px}
+  .fw-bar{position:sticky;top:0;z-index:9999;box-sizing:border-box;min-height:46px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 12px;background:#1b2230;color:#eef1f5;border-bottom:2px solid #e3b341;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .fw-bar *{box-sizing:border-box}
+  .fw-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+  .fw-push{margin-left:auto}
+  .fw-tag{display:flex;flex-direction:column;line-height:1.2;padding-right:16px;border-right:1px solid #3a4456}
+  .fw-tag b{font-weight:650;color:#e3b341}
+  .fw-tag small{font-size:11px;color:#aab4c3}
+  .fw-bar button,.fw-bar select{font:inherit;color:inherit;min-height:30px;padding:0 10px;border-radius:6px;border:1px solid transparent;background:transparent;cursor:pointer}
+  .fw-bar button:hover,.fw-bar select:hover{background:#2a3344}
+  .fw-bar select{max-width:240px;border-color:#3a4456;background:#232b3a}
+  .fw-bar label{color:#aab4c3}
+  .fw-bar :focus-visible{outline:2px solid #79c0ff;outline-offset:1px}
+  .fw-switch{display:inline-flex;align-items:center;gap:8px}
+  .fw-knob{position:relative;flex:none;width:28px;height:16px;border-radius:8px;background:#4a5568;transition:background .15s}
+  .fw-knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+  .fw-switch[aria-checked="true"] .fw-knob{background:#2f81f7}
+  .fw-switch[aria-checked="true"] .fw-knob::after{transform:translateX(12px)}
+  .fw-key{display:inline-flex;gap:4px}
+  .fw-key i{font:600 11px/16px system-ui,sans-serif;font-style:normal;padding:0 5px;border-radius:3px;color:#fff}
+  .fw-key .k-new{background:#9a6700}.fw-key .k-chg{background:#0969da}.fw-key .k-apx{background:#8250df}
+  .fw-switch[aria-checked="false"] .fw-key{opacity:.35}
+  .fw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:640px){.fw-tag,.fw-bar label,.fw-hide-sm{display:none}.fw-nav{flex:1 1 100%;flex-wrap:nowrap}.fw-bar .fw-nav select{flex:1;min-width:0;max-width:none}.fw-push{margin-left:0}}
+  @media (prefers-reduced-motion:reduce){.fw-knob,.fw-knob::after{transition:none}}
+  body.fw-clean .fw-bar{display:none}
+  body.fw-clean .fw-new,body.fw-clean .fw-changed,body.fw-clean .fw-approx,body.fw-nomarks .fw-new,body.fw-nomarks .fw-changed,body.fw-nomarks .fw-approx{outline:none;box-shadow:none}
+  body.fw-clean .fw-new::after,body.fw-clean .fw-changed::after,body.fw-clean .fw-approx::before,body.fw-nomarks .fw-new::after,body.fw-nomarks .fw-changed::after,body.fw-nomarks .fw-approx::before{display:none}
+  .place{display:none}.place.fw-on{display:block}
+  .fw-new,.fw-changed{outline:2px dashed #bf8700;outline-offset:2px;position:relative}
+  .fw-new::after,.fw-changed::after{position:absolute;top:-10px;right:-6px;font:600 11px system-ui;background:#9a6700;color:#fff;padding:0 5px;border-radius:3px}
+  .fw-new::after{content:"Mới"}
+  .fw-changed{outline-color:#0969da}.fw-changed::after{content:"Đã đổi";background:#0969da}
+  .fw-approx{position:relative;box-shadow:inset 0 0 0 1px #8250df}
+  .fw-approx::before{content:"≈";position:absolute;top:-10px;left:-6px;font:600 11px system-ui;background:#8250df;color:#fff;padding:0 4px;border-radius:3px}
+  .fw-sim{font-style:italic}
+  .fw-note{display:none;margin:8px;padding:8px 10px;border-left:3px solid #0969da;background:#ddf4ff;color:#0a3069;font:13px/1.5 system-ui,sans-serif}
+  body.fw-notes .fw-note{display:block;position:relative;z-index:9998;box-shadow:0 1px 3px rgba(31,35,40,.25)}
+  .fw-hidden{display:none !important}
+</style>
+<style id="product">
+  /* Paste the product pack ui/tokens.css and ui/components.css here. Only product CSS. */
+</style>
+<style id="proto">
+  /* Prototype-only helpers (layout glue the pack lacks). Keep small; list them as approximations. */
+</style>
+</head>
+<!-- data-init: starting state, e.g. "batch=none;role=manager". Reset returns to it. -->
+<body data-init="">
+<div class="fw-bar" role="toolbar" aria-label="Điều khiển prototype">
+  <div class="fw-tag"><b>Prototype</b><small>Dữ liệu giả, không lưu thật</small></div>
+  <div class="fw-group fw-nav">
+    <label for="fw-jump">Màn</label>
+    <select id="fw-jump" title="Xem nhanh một màn. Thứ tự này không phải luồng thật."></select>
+    <button type="button" id="fw-back" aria-label="Quay lại">←<span class="fw-hide-sm"> Quay lại</span></button>
+    <button type="button" id="fw-reset">Làm lại<span class="fw-hide-sm"> từ đầu</span></button>
+  </div>
+  <div class="fw-group fw-push">
+    <button type="button" class="fw-switch" id="fw-marks" role="switch" aria-checked="true" title="Viền và nhãn cho phần thêm mới (Mới), phần sửa trên màn có sẵn (Đã đổi), control chưa có trong bộ giao diện (≈). Tắt để xem như người dùng."><span class="fw-knob"></span><span class="fw-hide-sm">Dấu thay đổi</span><span class="fw-key" aria-hidden="true"><i class="k-new">Mới</i><i class="k-chg">Đã đổi</i><i class="k-apx">≈</i></span></button>
+    <button type="button" class="fw-switch" id="fw-notes" role="switch" aria-checked="false" title="Hiện quy tắc R-n mà màn này thể hiện"><span class="fw-knob"></span>Ghi chú quy tắc</button>
+  </div>
+  <span id="fw-where" class="fw-sr" aria-live="polite"></span>
+</div>
+
+<!--
+Markup contract (see prototype.md):
+  <section class="place" data-place="id" data-title="Tên" [data-enter="k=v;k2=v2"]>  one per breadboard place; first = real attach point
+  data-go="place"            navigate (may be combined with data-set)
+  data-set="k=v;k2=v2"       change state
+  data-show-if="k=v,k2=v2"   visible only when all conditions hold;  value * = any non-empty value, ! prefix = not equal
+  data-hide-if="k=v"         hidden when all conditions hold
+  data-capture="k"           input whose value is stored in state on the next click
+  data-bind="k"              element text replaced by state[k]
+  data-static                existing control outside the scope of this change (no action needed)
+  class fw-new / fw-changed / fw-approx / fw-sim   added / changed / approximated control / simulated step
+-->
+<section class="place" data-place="start" data-title="Điểm vào">
+  <div class="fw-note">Rules: R-1</div>
+  <button type="button" data-go="start">Example</button>
+</section>
+
+<script>
+(function () {
+  var places = Array.prototype.slice.call(document.querySelectorAll('.place'));
+  var byId = {}; places.forEach(function (p) { byId[p.dataset.place] = p; });
+  var history = [], state = {}, current = null;
+  var jump = document.getElementById('fw-jump');
+  if (/[?&]clean=1/.test(location.search)) document.body.classList.add('fw-clean');
+  function parse(s, sep) {
+    var out = {}; (s || '').split(sep).forEach(function (pair) {
+      if (!pair.trim()) return; var i = pair.indexOf('='); out[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
+    }); return out;
+  }
+  function holds(cond) {
+    return (cond || '').split(',').filter(function (x) { return x.trim(); }).every(function (pair) {
+      var i = pair.indexOf('='), k = pair.slice(0, i).trim(), want = pair.slice(i + 1).trim(), have = state[k] || '';
+      if (want === '*') return have !== '';
+      if (want.charAt(0) === '!') return have !== want.slice(1);
+      return have === want;
+    });
+  }
+  function init() { state = parse(document.body.dataset.init, ';'); }
+  places.forEach(function (p) {
+    var o = document.createElement('option'); o.value = p.dataset.place;
+    o.textContent = p.dataset.title || p.dataset.place; jump.appendChild(o);
+  });
+  function apply() {
+    document.querySelectorAll('[data-show-if],[data-hide-if]').forEach(function (el) {
+      var show = (!el.dataset.showIf || holds(el.dataset.showIf)) && !(el.dataset.hideIf && holds(el.dataset.hideIf));
+      el.classList.toggle('fw-hidden', !show);
+    });
+    document.querySelectorAll('[data-bind]').forEach(function (el) {
+      if (state[el.dataset.bind] !== undefined) el.textContent = state[el.dataset.bind];
+    });
+  }
+  function show(id, push) {
+    if (!byId[id]) { console.error('Unknown place: ' + id); return; }
+    if (push && current) history.push([current, JSON.stringify(state)]);
+    var enter = parse(byId[id].dataset.enter, ';'); Object.keys(enter).forEach(function (k) { state[k] = enter[k]; });
+    places.forEach(function (p) { p.classList.toggle('fw-on', p.dataset.place === id); });
+    current = id; jump.value = id;
+    document.getElementById('fw-where').textContent = byId[id].dataset.title || id;
+    apply(); window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go],[data-set]'); if (!t || t.closest('.fw-bar')) return;
+    e.preventDefault();
+    document.querySelectorAll('.place.fw-on [data-capture]').forEach(function (inp) { state[inp.dataset.capture] = inp.value; });
+    var set = parse(t.dataset.set, ';'); Object.keys(set).forEach(function (k) { state[k] = set[k]; });
+    if (t.dataset.go) show(t.dataset.go, true); else apply();
+  });
+  document.getElementById('fw-back').onclick = function () {
+    if (!history.length) return; var h = history.pop(); state = JSON.parse(h[1]); show(h[0], false);
+  };
+  function sw(id, onChange) {
+    var b = document.getElementById(id);
+    b.onclick = function () { var on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(on)); onChange(on); };
+  }
+  sw('fw-notes', function (on) { document.body.classList.toggle('fw-notes', on); });
+  sw('fw-marks', function (on) { document.body.classList.toggle('fw-nomarks', !on); });
+  var bar = document.querySelector('.fw-bar');
+  function barHeight() { if (!document.body.classList.contains('fw-clean')) document.documentElement.style.setProperty('--fw-bar-h', bar.offsetHeight + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(barHeight).observe(bar); else window.addEventListener('resize', barHeight);
+  barHeight();
+  document.getElementById('fw-reset').onclick = function () { history = []; init(); show(places[0].dataset.place, false); };
+  jump.onchange = function () { show(jump.value, true); };
+  window.__fw = {
+    places: places.map(function (p) { return p.dataset.place; }),
+    show: show,
+    state: function () { return JSON.parse(JSON.stringify(state)); },
+    current: function () { return current; },
+    restore: function (id, st) { history = []; state = JSON.parse(JSON.stringify(st)); places.forEach(function (p) { p.classList.toggle('fw-on', p.dataset.place === id); }); current = id; jump.value = id; document.getElementById('fw-where').textContent = byId[id].dataset.title || id; apply(); }
+  };
+  init();
+  var q = new URLSearchParams(location.search);
+  if (q.get('place') && byId[q.get('place')]) {
+    show(q.get('place'), false);
+    var st = parse(q.get('state') || '', ';'); Object.keys(st).forEach(function (k) { state[k] = st[k]; }); apply();
+  } else show(places[0].dataset.place, false);
+})();
+</script>
+</body>
+</html>

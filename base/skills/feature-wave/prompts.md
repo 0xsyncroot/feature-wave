@@ -1,0 +1,86 @@
+# Spawn & message templates
+
+Use exact types from roles.json and job titles in descriptions. W is the absolute .wave/<slug> path. Omit name except for registered teammates or legacy assignments. Record returned agent IDs in STATUS for follow-up and route ordinary subagent dependencies through the lead. Send only necessary paths and instructions, at most 40 lines. For read-only reviewers and advisors, the lead saves the full returned Markdown unchanged after every round. Provide indexed code maps, actual images, traces or lint outputs when applicable.
+
+## Optional specialists
+
+- `business-analyst` → map ambiguous rules, exceptions and AC deltas from the request. `brief-judge` independently checks intent.
+- `solution-architect` → propose contracts and rollback for cross-system changes. `wave-critic` challenges them separately.
+- `code-reviewer` → send current diff including new files, callers, tests and scope. Ask for reproducible failures.
+- `security-engineer` → send redacted trust boundaries, authorization rules and relevant diffs. Ask for risks and defensive tests.
+- Return findings to the Lead. No permission, acceptance or deployment authority. Never send credentials.
+
+## Product and performance advice (only when relevant)
+
+- `ui-ux-designer` — "UI/UX Designer · <flow>". Send the user job, token and component paths, device widths, actual copy extremes, constraints and approved references. Request a state-by-state handoff. The lead builds the design artifact. Require an independent UX Reviewer for automated design checks and significant changes.
+- `performance-engineer` — "Performance Engineer · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements.
+- `wave-design-reviewer` — "UX Reviewer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at W/reviews/design.md.
+
+## Research (step 1, M/L) — all in ONE message, unnamed
+
+```
+Agent({ subagent_type: "wave-researcher", run_in_background: true,
+  description: "Research <key> slice",
+  prompt: `Repo <repo>. Slice: <key>. Answer as facts, do not propose designs.
+Questions: 1) <how does X flow from A to B?> 2) <which files define Y?> 3) <what covers Z?>
+Boundaries: read-only, paths <dirs>, ~25 tool calls. Out of scope: <neighbouring slices>.
+Project rules that matter here (CLAUDE.md is not loaded): <3–5 rules>.
+Already known (do not re-derive): <facts the lead verified>.
+Write <W>/research/<key>.md.` })
+```
+
+## Critic (step 1, per risk table) — one, unnamed
+
+```
+Agent({ subagent_type: "wave-critic", run_in_background: true,
+  description: "Critique spec <lens>",
+  prompt: `Critique <W>/spec.md through the lens: <lens — what to attack>.
+Approved intent: <W>/task.md (asks verbatim, ACs, keep-working, non-goals) — block on drift from it.
+Research evidence: <W>/research/. Return the review for <W>/reviews/critic-<lens>-r1.md.` })
+```
+Re-review (same critic, by agent ID — keeps its context):
+```
+SendMessage({ to: "<critic agent id>", message: `Round <n>. Diff: <W>/reviews/spec-delta-r<n>.diff (spec edited in place).
+Check only that each earlier blocker is resolved and the diff adds none. Return the review for <W>/reviews/critic-<lens>-r<n>.md.` })
+```
+
+## Implementation (step 3)
+
+Run `wave mission SLUG Sn OWNER` after start. Use its subagent_type, description, optional name and prompt prefix unchanged. Append the following fields. Resolve all placeholders. A code map is required on indexed projects. Keep role and owner stable when fixing or replacing a worker.
+
+```
+Size: areas <n> · files <n> · est. turns <n>
+Code map: <path:lines and planned edit per file>
+Read <W>/BRIEF.md and spec.md Contracts + your stage. Current assignment and shared constraints: <...>.
+Deliver: <one verifiable outcome> · ACs: <ids, observable results and checks>.
+UI if applicable: <approved refs, states, viewport and comparison instructions>.
+Scoped tests: <commands>. Dependencies: <what must land before which check>.
+Private ports: <ports>. Scratch: <W>/scratch/<owner>/. Inbox: <W>/inbox/<owner>.md.
+Handoff: <W>/handoff/<owner>.md with status and evidence per AC.
+```
+
+For foundation work, have the lead or one assigned engineer lock shared contracts and isolate shared entry points before parallel changes. Installs stay with the lead. Send independent calls together. If a pre-upgrade stage lacks wave.json, use its original wave-builder assignment with explicit stage, BRIEF and ownership.
+
+## Verifier (step 4) — one per stage, unnamed (`wave-auditor`)
+
+```
+Agent({ subagent_type: "wave-auditor", run_in_background: true,
+  description: "Verify stage <Sn>",
+  prompt: `Verify wave "<slug>" stage <Sn>. TREE CLEAN at <time>.
+Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md). ACs: <AC-ids> in <W>/spec.md.
+P0 flows to run on real data: <AC-id: flow in one line, data/account to use>.
+UI screens × viewports: <screen>-<w> → ref <repo>/design/ref/<screen>-<w>.png · url <url> · real-data state in design/screens/<screen>.md.
+Builders' evidence: <W>/handoff/<names>.md. Ownership for routing gaps: <W>/BRIEF.md §2.
+Ports: <ports>. Scratch: <W>/scratch/verify-<Sn>/. Compare sheets: <W>/compare/<Sn>/. P0 evidence: <W>/evidence/p0-<Sn>.md. Write <W>/audit/<Sn>-r1.md.` })
+```
+Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence file only after observing success.
+
+Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed (see inbox/_archive.md <times>). Re-verify only those + regressions in what the fixes touched, re-run their compare sheets. Write …-r<n>.md." })`
+
+## Testing (tier L / release) — see the acceptance-testing skill
+
+Spawn templates for `test-designer`, `test-reviewer`, `test-executor` live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: `.wave/<slug>/spec.md` (ACs, stage plan), `ASKS.md`, STATUS keep-working list, BRIEF ports, `inbox/<owner>.md` for defects, run dir `.qa/<slug>/`.
+
+## Fix or resume
+
+Send the current agent ID (or actual teammate name) the gap IDs, audit path, evidence, ACs and scoped rerun. For a landed dependency, send what changed and the handoff pointer. Preserve the original mission. If the worker stopped, confirm no live copy, get the same mission prefix, append the implementation fields and tell the replacement to reconcile the actual diff and resume from the same handoff. Only named replacements may use -fix or -2 as a name suffix. Keep the original Owner line. Respect policy.json fix_rounds. Record the actual replacement ID in STATUS.

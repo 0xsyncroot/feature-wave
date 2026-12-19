@@ -1,0 +1,1112 @@
+#!/usr/bin/env python3
+"""Lead-only Feature Wave ledger. No shell evaluation of plan, evidence or project data."""
+
+import argparse
+import datetime
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+POL = json.loads((HERE.parent / "policy.json").read_text(encoding="utf8"))
+ROLES = json.loads((HERE.parent / "roles.json").read_text(encoding="utf8"))
+BUILDERS = [key for key, value in ROLES.items() if value["kind"] == "builder"]
+ROOT = Path.cwd().resolve()
+BRIEF = HERE.parents[1] / "task-brief/scripts/brief.py"
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def check(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def read(p):
+    return p.read_text(encoding="utf8")
+
+
+def save(p, data):
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf8", dir=p.parent, delete=False
+    ) as f:
+        f.write(data)
+    os.replace(f.name, p)
+
+
+def digest(p):
+    check(p.is_file() and p.stat().st_size, f"Missing or empty: {p}")
+    return hash_file(p)
+
+
+def hash_file(p):
+    sha = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            sha.update(chunk)
+    return sha.hexdigest()
+
+
+def path(name, root=ROOT):
+    check(
+        isinstance(name, str) and name.strip() and not Path(name).is_absolute(),
+        f"Expected relative path: {name}",
+    )
+    p = (root / name).resolve()
+    check(root in p.parents, f"Path outside scope: {name}")
+    return p
+
+
+def run(*args):
+    return subprocess.run(
+        args, check=True, timeout=90, capture_output=True, text=True
+    ).stdout
+
+
+def snapshot(stage, env):
+    check(env.strip(), "Give a non-secret environment + dataset revision")
+    names = set(stage["inputs"])
+    for files in stage["owners"].values():
+        names.update(files)
+    rows = []
+    for name in sorted(names):
+        p = path(name)
+        check(not p.is_dir(), f"Use concrete files, not a directory: {name}")
+        rows.append((name, hash_file(p) if p.is_file() else None))
+    return hashlib.sha256(
+        json.dumps([stage, rows, env], sort_keys=True).encode()
+    ).hexdigest()
+
+
+def artifacts(w, files):
+    return {f: digest(path(f, w)) for f in files}
+
+
+def refs(st):
+    out = {}
+    for key in st["screens"]:
+        m = re.fullmatch(r"([a-zA-Z0-9_-]+)-(\d+)", key)
+        check(m, f"Screen must be name-width: {key}")
+        for n in (f"design/ref/{key}.png", f"design/screens/{m[1]}.md"):
+            p = path(n)
+            out[n] = digest(p)
+            if n.endswith(".png"):
+                with p.open("rb") as f:
+                    header = f.read(24)
+                check(
+                    header.startswith(b"\x89PNG\r\n\x1a\n")
+                    and int.from_bytes(header[16:20], "big") == int(m[2]),
+                    f"Invalid PNG or width: {n}",
+                )
+    return out
+
+
+def validate(d):
+    cap = POL["modes"][d["tier"]]["builders"]
+    seen = set()
+    for sid, st in d["stages"].items():
+        check(re.fullmatch(r"S[1-9]\d*", sid), "Stage id must be S1, S2, ...")
+        check(set(st["after"]) <= seen, "Dependencies must be planned earlier")
+        seen.add(sid)
+        check(
+            st["ac"] and all(re.fullmatch(r"AC-\d+", x) for x in st["ac"]),
+            "List AC ids",
+        )
+        check(len(set(st["owners"]) - {"lead"}) <= cap, f"Builder limit is {cap}")
+        owned = set()
+        for owner, names in st["owners"].items():
+            check(
+                re.fullmatch("[A-Za-z0-9_-]+", owner) and names,
+                "Invalid owner or empty assignment",
+            )
+            for name in names:
+                p = path(name)
+                check(
+                    not p.is_dir()
+                    and p not in owned
+                    and not any(p in q.parents or q in p.parents for q in owned),
+                    f"Conflicting or non-file ownership: {name}",
+                )
+                owned.add(p)
+        for name in st["inputs"]:
+            path(name)
+        check(
+            not (st["pilot"] or st.get("design_review")) or st["screens"],
+            "Design review needs at least one screen",
+        )
+        if st["pilot"]:
+            check(
+                not any(d["stages"][k]["screens"] for k in seen - {sid}),
+                "Plan UI pilot before other screens",
+            )
+    ui_stages = [s for s in d["stages"].values() if s["screens"]]
+    if len(ui_stages) > 1:
+        check(ui_stages[0]["pilot"], "Plan a pilot before UI rollout")
+    check(
+        sum(s["pilot"] for s in d["stages"].values()) <= 1,
+        "One representative pilot per wave",
+    )
+
+
+def auto(d):
+    # No implicit migration of an existing ledger or its pending approvals.
+    return d.get("review_mode") == "auto"
+
+
+def finished(d):
+    return d["verified"] if auto(d) else d["accepted"]
+
+
+def fingerprint(w, d, st, env):
+    base = snapshot(st, env)
+    if not auto(d):
+        return base
+    return hashlib.sha256((base + digest(w / "spec.md")).encode()).hexdigest()
+
+
+def dependencies(d, sid):
+    st = d["stages"][sid]
+    upstream = set(st["after"])
+    if st["screens"] and not st["pilot"]:
+        upstream.update(k for k, s in d["stages"].items() if s["pilot"])
+    return upstream
+
+
+def needs_budget(d):
+    return d.get("budget") is not None and (
+        d.get("usd", 0) >= d["budget"]
+        or (d.get("forecast", d.get("estimate")) or 0) > d["budget"]
+    )
+
+
+def strategy(st):
+    jobs = list(st.get("dispatch", {}).values())
+    if any(j["mode"] == "team" for j in jobs):
+        return "agent-teams"
+    n = len(set(st["owners"]) - {"lead"})
+    return "parallel-subagents" if n > 1 else "subagent" if n else "solo"
+
+
+def recommend(a):
+    check(a.items >= 1, "Positive item count required")
+    if a.coupled:
+        choice, why = "solo", "Sequential or shared edits"
+    elif (
+        a.repeated
+        and a.workflows_available
+        and a.items >= POL["autonomy"]["workflow_min_items"]
+    ):
+        choice, why = (
+            "dynamic-workflow",
+            "Repeated independent probes, combine and verify outputs",
+        )
+    elif a.items > 1 and a.dialogue and a.teams_available and a.interactive:
+        choice, why = (
+            "agent-teams",
+            "Long-lived direct exchange between independent owners",
+        )
+    elif a.items > 1:
+        choice, why = (
+            "parallel-subagents",
+            "Independent tasks, batch within policy limits",
+        )
+    elif a.specialist:
+        choice, why = "subagent", "Isolated specialist context"
+    else:
+        choice, why = "solo", "One bounded task"
+    print(json.dumps(dict(strategy=choice, reason=why)))
+
+
+def fresh(w, d, sid):
+    st = d["stages"][sid]
+    approval = d["approved"].get(sid)
+    if approval:
+        check(
+            approval["files"] == artifacts(w, approval["files"]),
+            f"{sid}: stale approved samples",
+        )
+    v = d["verified"].get(sid)
+    check(
+        v
+        and v["snapshot"] == fingerprint(w, d, st, v["env"])
+        and v["files"] == artifacts(w, v["files"])
+        and v["refs"] == refs(st),
+        f"{sid}: missing or stale verification",
+    )
+
+
+def ready(w, d, sid):
+    st = d["stages"][sid]
+    check(st["owners"], "Assign files first")
+    check(
+        not d.get("blocked", {}).get(sid),
+        "Fix limit hit, resolve blocker before continuing",
+    )
+    check(
+        not needs_budget(d),
+        "Budget reached or forecast over cap, reconcile before more work",
+    )
+    pending = list(dependencies(d, sid))
+    seen = set()
+    while pending:
+        parent = pending.pop()
+        if parent in seen:
+            continue
+        seen.add(parent)
+        check(parent in finished(d), f"Waiting for {parent}")
+        fresh(w, d, parent)
+        pending.extend(dependencies(d, parent))
+    if d["ui"] and not any(s["screens"] for s in d["stages"].values()):
+        raise ValueError("Plan UI screens before starting")
+    if (
+        st["screens"]
+        and len({key.rsplit("-", 1)[0] for key in st["screens"]}) > 1
+        and not any(s["pilot"] for s in d["stages"].values())
+    ):
+        raise ValueError("Plan a representative UI pilot before multi-screen rollout")
+    check(sid not in d["accepted"], "Stage already accepted")
+    for other, prev in d["stages"].items():
+        if other != sid and other in d["running"]:
+            overlap = {path(x) for files in prev["owners"].values() for x in files} & {
+                path(x) for files in st["owners"].values() for x in files
+            }
+            check(not overlap, f"Files busy in {other}: {overlap}")
+    if st["screens"] or d["sample"]:
+        a = d["approved"].get(sid)
+        check(
+            a and a["refs"] == refs(st) and a["files"] == artifacts(w, a["files"]),
+            "Need current sample/design approval",
+        )
+    if d["destructive"]:
+        check(
+            d.get("consent") and d["consent"]["spec"] == digest(w / "spec.md"),
+            "Need explicit destructive consent for current spec",
+        )
+
+
+def build_id(w, d):
+    check(
+        d["stages"] and d["stages"].keys() == finished(d).keys(),
+        "Unverified or missing stages",
+    )
+    for sid in d["stages"]:
+        fresh(w, d, sid)
+    data = [d["slug"], d["task"], digest(w / "spec.md"), d["verified"]]
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def next_actions(w, d):
+    if d.get("closed"):
+        return [{"action": "closed", "released": bool(d.get("released"))}]
+    if not d["stages"]:
+        return [{"action": "plan"}]
+    result = []
+    for sid, st in d["stages"].items():
+        try:
+            if sid in d["verified"]:
+                fresh(w, d, sid)
+                if sid not in finished(d):
+                    result.append(dict(stage=sid, action="await-user"))
+                continue
+            ready(w, d, sid)
+            result.append(
+                dict(
+                    stage=sid,
+                    action="execute-or-verify" if sid in d["running"] else "start",
+                    strategy=strategy(st),
+                )
+            )
+        except (ValueError, OSError) as e:
+            result.append(dict(stage=sid, action="blocked", reason=str(e)))
+    return result or [
+        dict(action="converge-and-close", full_qa=d["tier"] == "L" or d["release"])
+    ]
+
+
+def summary(w, d):
+    lines = [
+        f"{d['mode']} · {d['slug']} · " + ("closed" if d.get("closed") else "open")
+    ]
+    lines.append("Review: " + ("autonomous" if auto(d) else "manual"))
+    if d.get("released"):
+        lines.append("RELEASED · " + d["released"]["target"])
+    for sid, st in d["stages"].items():
+        if sid in d["accepted"]:
+            try:
+                if not d.get("closed"):
+                    fresh(w, d, sid)
+                status = "accepted"
+            except (ValueError, OSError) as e:
+                status = f"stale after acceptance: {e}"
+        elif sid in d["verified"]:
+            try:
+                fresh(w, d, sid)
+                status = "VERIFIED" if auto(d) else "verified, awaiting user"
+            except (ValueError, OSError) as e:
+                status = "stale: " + str(e)
+        else:
+            try:
+                ready(w, d, sid)
+                status = "running" if sid in d["running"] else "ready"
+            except (ValueError, OSError) as e:
+                status = str(e)
+        roster = []
+        for owner in st["owners"]:
+            job = st.get("dispatch", {}).get(owner)
+            if job:
+                roster.append(f"{ROLES[job['role']]['title']} ({owner}, {job['mode']})")
+            else:
+                roster.append("Tech Lead" if owner == "lead" else owner)
+        lines.append(f"{sid} {status} · {', '.join(st['ac'])} · {', '.join(roster)}")
+    for p in sorted((w / "handoff").glob("*.md")):
+        m = re.search(r"^STATUS:\s*(WAITING|BLOCKED).*", read(p), re.M)
+        if m:
+            lines.append(f"{p.stem}: {m[0]}")
+    if d.get("lead_last", 0) > 450000:
+        lines.append("WARNING: hand over at next stage boundary")
+    if "usd" in d:
+        lines.append(
+            f"API estimate ${d['usd']:.3f} · output {d['out']} · forecast ${d['forecast']:.3f}"
+        )
+    return "\n".join(lines)
+
+
+def update_owners(w, d):
+    """Update only the owned block. Retain the lead's handwritten grants and notes."""
+    p = w / "BRIEF.md"
+    before = read(p)
+    rows = []
+    for sid, st in d["stages"].items():
+        for owner, files in st["owners"].items():
+            job = st.get("dispatch", {}).get(owner)
+            if not job and owner != "lead":
+                continue
+            title = ROLES[job["role"]]["title"] if job else "Tech Lead"
+            labels = ", ".join(
+                x.replace("|", "&#124;").replace("\n", " ").replace("\r", " ")
+                for x in files
+            )
+            rows.append(f"| {owner} | {title} | {sid} | {labels} |")
+    block = "\n".join(
+        [
+            "<!-- wave:owners -->",
+            "| Owner | Job title | Stage | Assigned files |",
+            "| --- | --- | --- | --- |",
+            *rows,
+            "<!-- /wave:owners -->",
+        ]
+    )
+    if "<!-- wave:owners -->" in before:
+        after = re.sub(
+            r"<!-- wave:owners -->.*?<!-- /wave:owners -->",
+            lambda m: block,
+            before,
+            flags=re.S,
+        )
+    elif rows:
+        mark = before.find("\nGrants (lead only)")
+        if mark == -1:
+            mark = len(before)
+        after = before[:mark] + "\n" + block + "\n" + before[mark:]
+    else:
+        return
+    if after != before:
+        save(p, after)
+
+
+def persist(w, d, event):
+    d["events"].append([now(), event])
+    save(w / "wave.json", json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    if event.split()[0] in ("init", "plan", "assign", "start"):
+        update_owners(w, d)
+    p = w / "STATUS.md"
+    s = read(p)
+    mark = "<!-- wave:auto -->"
+    block = mark + "\n" + summary(w, d) + "\n<!-- /wave:auto -->"
+    s = (
+        re.sub(
+            r"<!-- wave:auto -->.*?<!-- /wave:auto -->", lambda m: block, s, flags=re.S
+        )
+        if mark in s
+        else s.rstrip() + "\n\n" + block + "\n"
+    )
+    save(p, s)
+
+
+def parser():
+    ap = argparse.ArgumentParser(description=__doc__)
+    subs = ap.add_subparsers(dest="cmd", required=True)
+
+    def sub(name, desc, stage=False):
+        q = subs.add_parser(name, help=desc)
+        q.add_argument("slug")
+        if stage:
+            q.add_argument("stage")
+        return q
+
+    subs.add_parser("roles", help="list job titles, agent types and responsibilities")
+    subs.add_parser("policy", help="print limits and modes")
+    p = subs.add_parser(
+        "route",
+        help="recommend execution for one work group, pass confirmed capabilities only",
+    )
+    p.add_argument("--items", type=int, default=1)
+    for option in (
+        "coupled",
+        "specialist",
+        "dialogue",
+        "interactive",
+        "teams-available",
+        "repeated",
+        "workflows-available",
+    ):
+        p.add_argument("--" + option, action="store_true")
+    p = sub("init", "initialize from an approved task.md in .wave/slug")
+    p.add_argument(
+        "--solo",
+        nargs="+",
+        metavar="FILE",
+        help="Standard, one lead-owned stage without UI or samples",
+    )
+    p.add_argument(
+        "--manual", action="store_true", help="require actual user acceptance per stage"
+    )
+    p.add_argument("--estimate", type=float)
+    p.add_argument("--budget", type=float)
+    p.add_argument("--release", action="store_true")
+    p = sub("plan", "define a stage or replace an unstarted stage", True)
+    p.add_argument("--ac", nargs="+", required=True)
+    for flag in ("inputs", "screens", "after"):
+        p.add_argument("--" + flag, nargs="+", default=[])
+    p.add_argument("--pilot", action="store_true")
+    p.add_argument(
+        "--design-review",
+        action="store_true",
+        help="require independent UX review even for one screen",
+    )
+    p = sub("assign", "replace one owner’s concrete path list", True)
+    p.add_argument("owner")
+    p.add_argument(
+        "--role",
+        choices=BUILDERS,
+        help="implementation agent type, defaults to wave-builder",
+    )
+    p.add_argument(
+        "--team",
+        action="store_true",
+        help="request a named teammate for direct coordination",
+    )
+    p.add_argument("files", nargs="+")
+    q = sub(
+        "mission",
+        "print the registered Agent routing and ownership for a running stage",
+        True,
+    )
+    q.add_argument("owner")
+    p = sub("approve", "record actual user sample or design approval", True)
+    p.add_argument("--quote", required=True)
+    p.add_argument("--sample", nargs="+")
+    p.add_argument("--review")
+    sub(
+        "design-check", "record independent review of established design", True
+    ).add_argument("--review", required=True)
+    p = sub("retry", "register a failed attempt before automatic repair", True)
+    p.add_argument(
+        "--failure", required=True, help="stable issue ID or failure signature"
+    )
+    p.add_argument(
+        "--progress",
+        action="store_true",
+        help="measured reduction in outstanding failures",
+    )
+    sub("unblock", "resume after the user resolves a retry limit", True).add_argument(
+        "--quote", required=True
+    )
+    sub("next", "JSON actions from current evidence")
+    sub("build-id", "fingerprint verified build before full QA")
+    p = sub("released", "record an observed authorized release, never deploy")
+    for flag in ("quote", "target", "evidence"):
+        p.add_argument("--" + flag, required=True)
+    sub("consent", "record explicit destructive-action decision").add_argument(
+        "--quote", required=True
+    )
+    sub("start", "check dependencies and open stage", True)
+    sub("snapshot", "print input fingerprint before CI and audit", True).add_argument(
+        "--env", required=True
+    )
+    p = sub("verify", "check audit, CI and P0 evidence for this build", True)
+    for flag in ("env", "snapshot", "ci", "audit", "p0"):
+        p.add_argument("--" + flag, required=True)
+    for cmd in ("accept", "return"):
+        sub(cmd, "record user decision", True).add_argument("--quote", required=True)
+    sub("reopen", "invalidate stage and dependent evidence", True).add_argument(
+        "--reason", required=True
+    )
+    for cmd in ("status", "resume", "report"):
+        sub(cmd, "inspect ledger and handoffs")
+    p = sub("cost", "update API estimate from complete session set")
+    p.add_argument("sessions", nargs="+")
+    p.add_argument("--remaining", type=float)
+    p = sub("miss", "record complaint and regression case")
+    p.add_argument("category")
+    p.add_argument("--quote", required=True)
+    p.add_argument("--test", required=True)
+    p = sub("close", "check handover requirements")
+    p.add_argument("--qa")
+    p.add_argument("--release", action="store_true")
+    return ap
+
+
+def initialize(w, a):
+    task = w / "task.md"
+    check(task.is_file(), "Run task-brief first")
+    run(sys.executable, "-I", BRIEF, "lint", task, "--final")
+    text = read(task)
+    m = re.search(
+        r"^Route:\s*feature-wave\s*·\s*Tier:\s*([SML])\s*·\s*Destructive:\s*(yes|no)",
+        text,
+        re.M,
+    )
+    check(m, "Only feature-wave briefs enter the ledger. Quick uses direct.")
+    tier, destructive = m.groups()
+    check(destructive == "no" or tier == "L", "Escalate destructive work to Full")
+    if a.solo:
+        check(
+            a.budget is None or a.estimate is None or a.estimate <= a.budget,
+            "Estimate exceeds budget, narrow scope before solo initialization",
+        )
+        check(
+            tier == "S"
+            and not re.search(r"^(?:UI|Sample gate):\s*yes", text, re.M | re.I),
+            "Solo requires Standard without UI or samples",
+        )
+        for n in a.solo:
+            check(not path(n).is_dir(), "Use concrete files")
+        check(len({path(n) for n in a.solo}) == len(a.solo), "Duplicate solo files")
+    if a.manual or destructive == "yes" or re.search(r"^Review: manual$", text, re.M):
+        check(
+            re.search(r'^STATUS:.*APPROVED.*USER[^\n]*["“].+["”]', text, re.M),
+            "Manual or destructive work needs verbatim user approval",
+        )
+    check(len(re.findall(r"^UI:", text, re.M)) == 1, "Use a single UI declaration")
+    for n in (a.estimate, a.budget):
+        check(n is None or (math.isfinite(n) and n > 0), "Use positive USD estimates")
+    check(not (w / "wave.json").exists(), "Already initialized, use resume")
+    if (w / "STATUS.md").exists():
+        check(
+            not re.search(r"^Tier [SML]\b(?!/)", read(w / "STATUS.md"), re.M),
+            "Use legacy recovery for an active pre-upgrade wave",
+        )
+    print(run("bash", HERE / "wave-init.sh", a.slug, ROOT).strip())
+    run(sys.executable, "-I", BRIEF, "seed", task)
+    mode = POL["modes"][tier]["name"]
+    p = w / "STATUS.md"
+    save(
+        p,
+        re.sub(
+            r"^Tier S/M/L .*$",
+            f"Tier {tier} — {mode} per task.md · destructive: {destructive}",
+            read(p),
+            flags=re.M,
+        ),
+    )
+    return dict(
+        slug=a.slug,
+        started=now(),
+        review_mode="manual"
+        if a.manual or re.search(r"^Review: manual$", text, re.M)
+        else POL["autonomy"]["default"],
+        design_auto=bool(
+            re.search(r"^UI: yes · Design: (?:system|provided) +\S", text, re.M)
+        ),
+        retries={},
+        blocked={},
+        mode=mode,
+        tier=tier,
+        task=digest(task),
+        destructive=destructive == "yes",
+        sample=bool(re.search("^Sample gate: *yes", text, re.M | re.I)),
+        ui=bool(re.search("^UI: *yes", text, re.M)),
+        required=sorted(set(re.findall(r"^\s*(AC-\d+)\s*\|", text, re.M))),
+        release=a.release,
+        estimate=a.estimate,
+        budget=a.budget,
+        stages={},
+        running=[],
+        verified={},
+        accepted={},
+        approved={},
+        events=[],
+        returns={},
+        misses=[],
+    )
+
+
+def budget(d):
+    est = d.get("forecast", d["estimate"])
+    if est is None:
+        return
+    print("API estimate USD", round(est, 3), "budget", d["budget"])
+    if d["budget"] and est >= d["budget"] * POL["budget_warning_fraction"]:
+        print("WARNING: near or over planned budget, review before next dispatch")
+
+
+def report(w, d):
+    content = summary(w, d) + "\n"
+    accepted = len(d["accepted"])
+    failures = len(d.get("past_retries", [])) + sum(
+        map(len, d.get("retries", {}).values())
+    )
+    content += f"Verified {len(d['verified'])}/{len(d['stages'])} · user accepted {accepted} · reported failures {failures}\n"
+    first = sum(s not in d["returns"] for s in d["accepted"])
+    elapsed = datetime.datetime.fromisoformat(
+        d.get("closed", now())
+    ) - datetime.datetime.fromisoformat(d["started"])
+    count = len(
+        re.findall(r"^- A\d+\s*·.*·\s*done\s*·\s*\S", read(w / "ASKS.md"), re.M | re.I)
+    )
+    content += f"Elapsed {elapsed} · first-pass accepts {first}/{accepted} · returns {sum(d['returns'].values())} · misses {len(d['misses'])}\n"
+    content += f"Recorded user decisions {sum(e.split()[0] in ('accept', 'return', 'approve', 'consent', 'unblock', 'released') for _, e in d['events'])}\n"
+    if count and "usd" in d:
+        content += f"API USD per completed ask {d['usd'] / count:.3f}\n"
+    for sid, v in d["verified"].items():
+        content += f"{sid} {v['env']} · " + ", ".join(v["files"]) + "\n"
+    for role, stat in sorted(d.get("usage_by_role", {}).items()):
+        title = ROLES.get(role, {}).get("title", role)
+        content += f"{title} · Agents {stat['agents']} · Turns {stat['turns']} · API USD {stat['usd']:.3f}\n"
+    for item in d["misses"]:
+        content += f"Regression [{item['category']}] {item['test']}\n"
+    return content + "\n" + read(w / "ASKS.md")
+
+
+def operate(w, a):
+    c = a.cmd
+    if c == "init":
+        d = initialize(w, a)
+        if a.solo:
+            d["stages"]["S1"] = dict(
+                ac=d["required"],
+                inputs=[],
+                screens=[],
+                after=[],
+                pilot=False,
+                owners={"lead": a.solo},
+            )
+            validate(d)
+            ready(w, d, "S1")
+            d["running"].append("S1")
+        persist(w, d, c)
+        budget(d)
+        return
+    d = json.loads(read(w / "wave.json"))
+    if c in ("status", "resume", "report"):
+        if d["task"] != digest(w / "task.md"):
+            print("WARNING: task.md changed. Reconcile the approved brief.")
+        print(report(w, d) if c == "report" else summary(w, d))
+        if c == "resume":
+            print(
+                "Reconcile STATUS, ASKS, BRIEF, inbox, live agents, handoffs, env and baseline before dispatch."
+            )
+        budget(d)
+        return
+    check(not d.get("closed") or c in ("accept", "released", "next"), "Wave closed")
+    check(
+        digest(w / "task.md") == d["task"],
+        "Approved brief changed. Reconcile scope in a new brief.",
+    )
+    sid = getattr(a, "stage", None)
+    st = d["stages"].get(sid)
+    if sid and c != "plan":
+        check(st is not None, "Unknown stage")
+    if hasattr(a, "quote"):
+        check(a.quote.strip(), "User quote required")
+    if c == "next":
+        print(json.dumps(next_actions(w, d), ensure_ascii=False, indent=2))
+        return
+    if c == "build-id":
+        print(build_id(w, d))
+        return
+    if c in ("plan", "assign"):
+        check(
+            sid not in d["running"] and sid not in d["verified"],
+            "Reopen before changing the plan",
+        )
+        if c == "plan":
+            d["stages"][sid] = dict(
+                ac=a.ac,
+                inputs=a.inputs,
+                screens=a.screens,
+                after=a.after,
+                pilot=a.pilot,
+                design_review=a.design_review,
+                owners={},
+            )
+            d["approved"].pop(sid, None)
+        else:
+            check(
+                a.owner != "lead" or not (a.role or a.team),
+                "Lead executes directly without --role or --team",
+            )
+            st["owners"][a.owner] = a.files
+            if a.owner != "lead":
+                st.setdefault("dispatch", {})[a.owner] = {
+                    "role": a.role or "wave-builder",
+                    "mode": "team" if a.team else "subagent",
+                }
+        validate(d)
+    elif c == "mission":
+        check(sid in d["running"], "Start stage first")
+        ready(w, d, sid)
+        check(
+            a.owner in st["owners"] and a.owner != "lead",
+            "Expected an assigned agent owner",
+        )
+        dispatch = st.get("dispatch", {}).get(
+            a.owner, {"role": "wave-builder", "mode": "legacy"}
+        )
+        role = dispatch["role"]
+        call = {
+            "subagent_type": role,
+            "run_in_background": True,
+            "description": ROLES[role]["title"] + " · " + sid + " · " + a.owner,
+            "prompt": f"Wave {w}/BRIEF.md stage {sid}\nOwner: {a.owner}\nAssigned files: "
+            + json.dumps(st["owners"][a.owner], ensure_ascii=False),
+        }
+        if dispatch["mode"] in ("team", "legacy"):
+            call["name"] = a.owner
+        print(json.dumps(call, ensure_ascii=False, indent=2))
+        return
+    elif c == "consent":
+        check(d["destructive"], "No destructive step declared")
+        d["consent"] = dict(spec=digest(w / "spec.md"), quote=a.quote, time=now())
+    elif c in ("approve", "design-check"):
+        check(
+            sid not in d["running"] and sid not in d["verified"],
+            "Reopen before changing approvals",
+        )
+        independent = c == "design-check"
+        if independent:
+            check(
+                auto(d) and d.get("design_auto") and st["screens"] and not d["sample"],
+                "New direction, explicit sample or manual mode requires user approval",
+            )
+        files = [] if independent else a.sample or []
+        check(
+            not d["sample"] or files or (not auto(d) and st["screens"]),
+            "Missing required sample",
+        )
+        check(files or st["screens"], "Provide sample evidence")
+        if st["pilot"] or st.get("design_review") or a.review:
+            check(
+                a.review
+                and re.findall(r"^Verdict:[ \t]*(.*)$", read(path(a.review, w)), re.M)
+                == ["PASS"]
+                and read(path(a.review, w)).strip().endswith("Verdict: PASS"),
+                "Need design reviewer PASS",
+            )
+            files.append(a.review)
+        d["approved"][sid] = dict(
+            source="review" if independent else "user",
+            quote=getattr(a, "quote", None),
+            time=now(),
+            refs=refs(st),
+            files=artifacts(w, files),
+        )
+    elif c == "start":
+        ready(w, d, sid)
+        check(
+            sid not in d["running"] and sid not in d["verified"],
+            "Already started or verified, use reopen",
+        )
+        d["running"].append(sid)
+    elif c == "retry":
+        check(
+            sid in d["running"] and sid not in d["verified"] and a.failure.strip(),
+            "Need failed running stage",
+        )
+        ready(w, d, sid)
+        attempts = d.setdefault("retries", {}).setdefault(sid, [])
+        attempts.append(
+            dict(time=now(), failure=a.failure.strip(), progress=a.progress)
+        )
+        pol = POL["autonomy"]
+        limit = pol["max_fix_rounds"] if a.progress else POL["fix_rounds"]
+        last = attempts[-pol["repeat_limit"] :]
+        if len(attempts) > limit or (
+            len(last) == pol["repeat_limit"]
+            and len({r["failure"] for r in last}) == 1
+            and not a.progress
+        ):
+            d.setdefault("blocked", {})[sid] = a.failure
+            persist(w, d, "blocked " + sid)
+            raise ValueError(
+                "Repair stalled or exceeded limit. Report the blocker, continue independent work."
+            )
+    elif c == "unblock":
+        check(d.get("blocked", {}).pop(sid, None), "No retry blocker")
+        d.setdefault("past_retries", []).extend(d["retries"].pop(sid))
+    elif c in ("snapshot", "verify"):
+        check(
+            sid in d["running"]
+            or (auto(d) and sid in d["verified"] and sid not in d["accepted"]),
+            "Start this stage first",
+        )
+        if sid in d["verified"] and auto(d):
+            check(
+                not any(
+                    sid in dependencies(d, other)
+                    for other in set(d["verified"]) | set(d["running"])
+                ),
+                "Reopen with dependents before reverification",
+            )
+        ready(w, d, sid)
+        sig = fingerprint(w, d, st, a.env)
+        if c == "snapshot":
+            print(sig)
+            return
+        check(sig == a.snapshot, "Build or dataset changed. Re-run affected checks.")
+        audit = read(path(a.audit, w))
+        check(
+            re.findall(r"^#+ Verdict:[ \t]*(.*)$", audit, re.M) == ["PASS"]
+            if auto(d)
+            else re.findall(r"^#+ Verdict:\s*(\w+)", audit, re.M) == ["PASS"],
+            "Need one independent PASS",
+        )
+        check(
+            re.findall(r"^Result:[ \t]*(.*)$", read(path(a.ci, w)), re.M) == ["PASS"],
+            "Missing CI PASS",
+        )
+        check(
+            not re.search(
+                r"^(?:Result|Verdict):[ \t]*(?:FAIL|BLOCKED|REVISE)\b",
+                read(path(a.p0, w)),
+                re.M | re.I,
+            ),
+            "P0 evidence reports failure",
+        )
+        if auto(d):
+            p0 = read(path(a.p0, w))
+            check(
+                re.findall(r"^Result:[ \t]*(.*)$", p0, re.M) == ["PASS"]
+                and re.sub(r"^Result:.*$", "", p0, flags=re.M).strip(),
+                "P0 requires observed evidence and one Result: PASS",
+            )
+            for ac in st["ac"]:
+                rows = re.findall(
+                    r"^[ \t]*[-*|]?[ \t]*" + ac + r"[ \t]*[|·:][ \t]*(.*)$", audit, re.M
+                )
+                check(
+                    len(rows) == 1
+                    and re.fullmatch(r"MET[ \t]*[|·:][ \t]*\S.*", rows[0]),
+                    f"Need one MET row with evidence: {ac}",
+                )
+        for ac in st["ac"]:
+            check(
+                re.search(r"^\s*[-*|]?\s*" + ac + r"\b\s*[|·:]\s*MET\b", audit, re.M),
+                f"Missing MET: {ac}",
+            )
+        files = [a.ci, a.audit, a.p0] + [
+            f"compare/{sid}/{key}.png" for key in st["screens"]
+        ]
+        for key in st["screens"]:
+            png = path(f"compare/{sid}/{key}.png", w)
+            with png.open("rb") as f:
+                check(f.read(8) == b"\x89PNG\r\n\x1a\n", f"Invalid sheet: {key}")
+        check(
+            len({path(f, w) for f in files}) == len(files),
+            "Separate CI, audit and P0 evidence required",
+        )
+        d["verified"][sid] = dict(
+            snapshot=sig,
+            env=a.env,
+            files=artifacts(w, files),
+            refs=refs(st),
+            time=now(),
+        )
+        if auto(d) and sid in d["running"]:
+            d["running"].remove(sid)
+    elif c == "accept":
+        check(
+            sid in d["verified"] and sid not in d["accepted"],
+            "Expected a verified, unaccepted stage",
+        )
+        if d.get("closed") and d.get("build_id"):
+            check(d["build_id"] == build_id(w, d), "Delivered build is stale")
+        if not auto(d):
+            check(sid in d["running"], "Stage inactive")
+            ready(w, d, sid)
+        fresh(w, d, sid)
+        d["accepted"][sid] = dict(time=now(), quote=a.quote)
+        if sid in d["running"]:
+            d["running"].remove(sid)
+    elif c in ("return", "reopen"):
+        if c == "return":
+            check(sid in d["verified"], "No verified result to return")
+            d["returns"][sid] = d["returns"].get(sid, 0) + 1
+        affected = {sid}
+        for key, s in d["stages"].items():
+            if affected.intersection(s["after"]) or (st["pilot"] and s["screens"]):
+                affected.add(key)
+        for key in affected:
+            for field in ("accepted", "verified"):
+                d[field].pop(key, None)
+            if key in d["running"]:
+                d["running"].remove(key)
+        print("Reopened", sorted(affected))
+    elif c == "cost":
+        check(
+            a.remaining is None or (math.isfinite(a.remaining) and a.remaining >= 0),
+            "Invalid remaining estimate",
+        )
+        usage = json.loads(
+            run(sys.executable, "-I", HERE / "wave-cost.py", "--json", *a.sessions)
+        )
+        check(usage["turns"] > 0, "No usage data")
+        d.update(usage)
+        d["forecast"] = (
+            usage["usd"] + a.remaining
+            if a.remaining is not None
+            else max(usage["usd"], d["estimate"] or 0)
+        )
+        budget(d)
+    elif c == "miss":
+        d["misses"].append(
+            dict(time=now(), category=a.category, quote=a.quote, test=a.test)
+        )
+    elif c == "released":
+        check(
+            d.get("closed") and d.get("qa") and not d.get("released"),
+            "Need closed release candidate with full QA",
+        )
+        check(
+            d.get("build_id") == build_id(w, d)
+            and digest(path(d["qa"]["path"])) == d["qa"]["sha256"],
+            "Release evidence stale",
+        )
+        check(
+            a.target.strip()
+            and re.findall(r"^Result: (.+)$", read(path(a.evidence, w)), re.M)
+            == ["PASS"]
+            and d["build_id"] in read(path(a.evidence, w))
+            and re.findall(r"^Target: (.+)$", read(path(a.evidence, w)), re.M)
+            == [a.target],
+            "Need observed deployment proof with build ID, Target and Result: PASS",
+        )
+        d["released"] = dict(
+            time=now(), quote=a.quote, target=a.target, proof=artifacts(w, [a.evidence])
+        )
+    elif c == "close":
+        d["build_id"] = build_id(w, d)
+        check(not d["running"], "Running stages remain")
+        planned = {ac for s in d["stages"].values() for ac in s["ac"]}
+        spec_acs = set(
+            re.findall(r"^\s*(?:[-*|]\s*)?(AC-\d+)\s*\|", read(w / "spec.md"), re.M)
+        )
+        check(spec_acs <= planned or not auto(d), "Uncovered spec ACs")
+        check(
+            not d["ui"] or any(s["screens"] for s in d["stages"].values()),
+            "Missing UI coverage",
+        )
+        check(
+            set(d["required"]) <= {ac for s in d["stages"].values() for ac in s["ac"]},
+            "Uncovered brief ACs",
+        )
+        asks = [
+            x for x in read(w / "ASKS.md").splitlines() if re.match(r"^- A\d+\s*·", x)
+        ]
+        expected = set(re.findall(r"^\s*\|\s*(A\d+)\s*\|", read(w / "task.md"), re.M))
+        if auto(d):
+            check(
+                all(
+                    re.search(r"·\s*done\s*·\s*\S", row, re.I)
+                    for row in asks
+                    if row.split()[1] in expected
+                ),
+                "Original requests must be done, rebrief explicit scope changes",
+            )
+        check(
+            expected <= {row.split()[1] for row in asks},
+            "Missing requests from task.md",
+        )
+        check(
+            asks
+            and all(re.search(r"·\s*(done|parked)\s*·\s*\S", x, re.I) for x in asks),
+            "Resolve ASKS with evidence or explicit deferral",
+        )
+        if d["tier"] == "L" or d["release"] or a.release:
+            check(a.qa, "Need acceptance report for Full or release")
+            check(
+                re.findall(r'<p class="verdict (\w+)">', read(path(a.qa))) == ["ok"],
+                "Expected passing acceptance-testing report.html",
+            )
+            if auto(d):
+                check(
+                    re.findall(
+                        r'<meta name="wave-build" content="([a-f0-9]{64})">',
+                        read(path(a.qa)),
+                    )
+                    == [d["build_id"]],
+                    "Wrong or missing QA build ID",
+                )
+            d["qa"] = dict(path=a.qa, sha256=digest(path(a.qa)))
+        d["closed"] = now()
+    event = " ".join(
+        filter(None, [c, sid, getattr(a, "quote", None), getattr(a, "reason", None)])
+    )
+    persist(w, d, event)
+    if d.get("closed"):
+        save(w / "report.md", report(w, d))
+    print(summary(w, d))
+
+
+def main():
+    a = parser().parse_args()
+    if a.cmd == "route":
+        recommend(a)
+        return
+    if a.cmd == "roles":
+        print("Engineering Manager / Tech Lead · main conversation")
+        for role, info in ROLES.items():
+            print(f"{info['title']} · {role} · {info['kind']} · {info['scope']}")
+        return
+    if a.cmd == "policy":
+        print(json.dumps(POL, indent=2))
+        return
+    check(re.fullmatch("[a-z0-9][a-z0-9-]{1,48}", a.slug), "Invalid slug")
+    w = path(".wave/" + a.slug)
+    check(
+        w == ROOT / ".wave" / a.slug, "Use the original wave directory, not a symlink"
+    )
+    check(w.is_dir(), "Missing wave directory")
+    if a.cmd in ("resume", "status", "report") and not (w / "wave.json").exists():
+        print("Legacy wave: use recovery.md and existing STATUS.md.")
+        return
+    if a.cmd in ("mission", "next", "build-id"):
+        operate(w, a)
+        return
+    lock = w / ".wave-lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        raise ValueError("Another writer or stale .wave-lock. Reconcile before retry.")
+    try:
+        operate(w, a)
+    finally:
+        lock.rmdir()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as e:
+        sys.exit(e.stdout or e.stderr or str(e))
+    except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as e:
+        sys.exit("wave: " + str(e))
