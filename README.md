@@ -17,38 +17,69 @@ Everything after that runs autonomously, with independent agents and determinist
 
 ## How it works
 
-![Feature Wave overview: request, task-brief, Phase A with Gate 1 and Gate 2, then the autonomous build](docs/images/overview.svg)
+Start with the map, then open one stage at a time.
 
-| Step | What happens | Output |
-|---|---|---|
-| Intake | `task-brief` turns each ask into an acceptance criterion or a non-goal, then picks a route and a size tier | `task.md` |
-| Phase A1-A4 | The agent researches before it asks, frames the real problem, writes the intent, and an independent reviewer checks it | `intent.md`, Gate 1 |
-| Phase A5-A7 | Rules, states and a clickable prototype built from the product's own controls; checked by `proto-check` and two reviewers | `req.md`, `prototype.html`, Gate 2 |
-| Build | Plan, critic review, staged build by specialist agents, audit of every AC, browser acceptance tests | Demo (solo) or draft PRs (enterprise) |
+![Overview: six stages, Gate 1 and Gate 2 close Phase A, an agent plan check opens the autonomous build](docs/images/0-overview.svg)
 
-Phase A runs only when a change alters what users see or do. Fixes, refactors and test-only work go straight to the plan.
+| Stage | Question it answers | Output | Who checks |
+|---|---|---|---|
+| 1. Intake | What exactly was asked? | `task.md` brief | `brief.py lint` and `brief-judge` |
+| 2. Intent | Did we understand the problem? | `intent.md` | `intent-reviewer`, then **Gate 1** |
+| 3. Concept and prototype | Is the proposal right and the scenario real? | `req.md`, `prototype.html` | `proto-check`, two reviewers, then **Gate 2** |
+| 4. Spec and plan | How will it be built, in which stages? | `spec.md`, stage plan | self-check and `wave-critic` (Gate 3 in enterprise) |
+| 5. Build | Is each stage built by one owner per file? | code and tests | focused tests per behavior |
+| 6. Verify and hand-off | Does every criterion pass on the real app? | report, demo or PR | `wave-auditor`, `acceptance-testing` |
 
-### 1. Intent: research before asking
+Stages 2 and 3 (Phase A) run only when a change alters what users see or do. Fixes, refactors and test-only work go from intake straight to the plan.
 
-![Phase A1-A4: five-rung research ladder, unknown log, classification of unknowns, intent.md and intent-reviewer, Gate 1](docs/images/intent.svg)
+### 1. Intake
 
-- **Research ladder.** Every fact comes from one of five sources, tried in order: the request, the code, docs and the web, the running app, and earlier decisions. Every product name is searched, on every help site.
-- **Unknown log.** A gap becomes a question only after the agent has recorded what it searched on all five rungs. This stops "forced" questions whose answer is already in the repo or the help center.
-- **Falsify step.** In round 1 the `intent-reviewer` tries to answer each open question itself. An answer it finds is a blocker. Later rounds see the diff only, so reviews converge.
+![Stage 1: request, split asks, measure quality, lint, judge, route to direct fix, feature-wave or acceptance-testing](docs/images/1-intake.svg)
 
-### 2. Concept and prototype: show every rule
+- Every ask in the request becomes an acceptance criterion or an explicit non-goal. Vague words ("clean", "fast", "nice") get a measurable bar.
+- A deterministic lint and an independent judge with fresh context check the brief before anything is built.
+- The route follows risk: a direct fix, `feature-wave` at tier S, M or L, or `acceptance-testing` for test-only work.
 
-![Phase A5-A7: inputs, req.md and prototype.html, proto-check, design-compare and two reviewers, Gate 2, task.md](docs/images/concept.svg)
+### 2. Intent
 
-- **`req.md` is the lightest spec that is enough to design from.** It holds the options, a breadboard, EARS rules (`R-n`) with a worked example for each computing rule, states, affected users and systems, and every open question from the intent, either answered or carried forward.
-- **`prototype.html` is one self-contained file built from the product's real controls and CSS.** Its toolbar has a **change marks** switch: *Mới* (added), *Đã đổi* (changed) and *≈* (no matching control). Add `?clean=1` to the URL to see exactly what users will see.
-- **`proto-check` clicks every control in every reachable state.** With `--req` it fails when a rule is not shown on a reachable screen.
+![Stage 2: research ladder, discovery.md, frame X and Y, sort unknowns, intent.md, intent-reviewer, Gate 1](docs/images/2-intent.svg)
 
-### 3. Build: autonomous, with exceptions
+- **Research ladder.** Facts come from five sources, tried in order: the request, the code, docs and the web (every product name, every help site), the running app, and earlier decisions or the product pack.
+- **Unknown log.** A gap may become a question only after all five rungs are recorded for it. This stops "forced" questions whose answer is already in the repo or the help center.
+- **Sort unknowns.** Researchable means back to the ladder. A reversible design choice is decided by the lead. A business question becomes a `LEAD assumption` (solo) or goes to the PO (enterprise). An item owned by someone else becomes a concern with an owner.
+- **Review.** `intent-reviewer` tries to answer each open question itself in round 1. Later rounds see only the diff, so reviews converge.
 
-![After Gate 2: route, plan, wave-critic, build stages, verify with repair loop, acceptance testing, hand-off; stops only for destructive actions, missing permission, scope change or blockers](docs/images/build.svg)
+### 3. Concept and prototype
 
-The lead agent routes by risk (S, M, L), locks shared contracts first, gives each file one writer, and runs a separate `wave-auditor` against every acceptance criterion. It repairs within a fixed budget. It stops only for destructive actions, missing permissions, scope changes or a blocker it cannot fix.
+![Stage 3: intent, discovery and pack feed req.md and prototype.html; proto-check, design-compare and two reviewers; Gate 2; task.md](docs/images/3-concept.svg)
+
+- `req.md` is the lightest spec that is enough to design from. It holds the options, a breadboard, EARS rules (`R-n`) with a worked example for each computing rule, and states. Every open question from the intent is answered or carried forward.
+- `prototype.html` is one self-contained file built from the product's real controls and CSS, with mock data taken from the rule examples. Its toolbar switch **Dấu thay đổi** shows or hides the review marks *Mới* (added), *Đã đổi* (changed) and *≈* (no matching control). `?clean=1` shows exactly what users will see.
+- `proto-check` clicks every control in every reachable state. With `--req` it fails when any rule is missing from the screens.
+
+### 4. Spec and plan
+
+![Stage 4: task.md, research, clarify, spec.md, self-check, wave-critic, Gate 3 in enterprise, wave start](docs/images/4-spec-plan.svg)
+
+- Researchers are sent only for real unknowns. The agent asks at most four material questions; everything the approved brief settled is never re-asked.
+- `spec.md` holds the contracts, vertical stages, and EARS acceptance criteria. Each criterion has a verify command, a stage and a priority.
+- `wave-critic` challenges the spec as the engineer who must build it, for at most three diff-based rounds. In enterprise, its APPROVE is recorded as Gate 3 before `wave start`.
+
+### 5. Build
+
+![Stage 5: wave start, lock contracts, assign owners, specialist builders in parallel, focused tests, wave next](docs/images/5-build.svg)
+
+- Shared contracts lock first. Every file has exactly one writer.
+- Specialist agents (frontend, backend, database, mobile, DevOps) work in parallel only when their writes do not overlap.
+- A focused test runs as soon as each behavior works. `wave next` unlocks the stages that depended on it.
+
+### 6. Verify and hand-off
+
+![Stage 6: merged CI, wave-auditor, P0 on the real app, repair loop, acceptance-testing, hand-off, delivery per edition](docs/images/6-verify.svg)
+
+- CI runs once per build. A separate `wave-auditor` checks every criterion against the diff. P0 paths run on the real app with safe data.
+- Gaps go back to the owning builder within a fixed repair budget and are re-audited. An open blocker is never turned into a PASS.
+- `acceptance-testing` designs, reviews and runs browser tests, then writes a report with evidence. Solo stops at a demo. Enterprise opens draft PRs and never merges or deploys.
 
 ## Editions
 
@@ -152,7 +183,7 @@ python3 tools/build.py
 python3 tools/lint.py dist/solo/.claude solo
 python3 tools/lint.py dist/enterprise/.claude enterprise
 node tools/test_prototype_shell.mjs core/skills/feature-wave/templates/prototype-shell.html
-python3 tools/diagrams.py                   # regenerates docs/images/*.svg
+python3 tools/flow_diagrams.py              # regenerates docs/images/*.svg and docs/diagrams-src/
 ```
 
 Put private product or project names that must never appear in the shared skill in `tools/private-terms.txt`, one per line. The file is git-ignored; lint fails when any name appears.
