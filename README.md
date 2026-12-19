@@ -123,7 +123,20 @@ Solo                                   Enterprise
 
 ## Install
 
-Requirements: [Claude Code](https://claude.com/claude-code) and Python 3. `proto-check`, `design-compare` and `acceptance-testing` also need Node.js and Playwright.
+Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+ and Python 3.9+. `proto-check`, `design-compare` and `acceptance-testing` also need Playwright. Works on Linux, macOS and Windows.
+
+With npm:
+
+```bash
+npx feature-wave --dry-run                  # preview: files to copy and to overwrite
+npx feature-wave                            # solo edition into $CLAUDE_CONFIG_DIR or ~/.claude
+npx feature-wave --edition enterprise       # enterprise edition
+npx feature-wave --clean-legacy             # upgrading from 4.x: moves 4.x-only files and hooks to backups/
+```
+
+The installer backs up what it overwrites, deletes nothing, and refuses to replace the other edition without `--force`.
+
+From source:
 
 ```bash
 git clone https://github.com/0xsyncroot/feature-wave.git
@@ -133,7 +146,7 @@ python3 dist/solo/install.py --dry-run      # preview
 python3 dist/solo/install.py                # installs into $CLAUDE_CONFIG_DIR or ~/.claude, backs up what it overwrites
 ```
 
-Use `dist/enterprise/install.py` for the enterprise edition. Then paste `CLAUDE-snippet.md` into the project or organisation `CLAUDE.md` and fill in the roles (PO, tech lead, policy owners, intents repo). Restart Claude Code after installing.
+From source, use `dist/enterprise/install.py` for the enterprise edition. For enterprise, paste `CLAUDE-snippet.md` into the project or organisation `CLAUDE.md` and fill in the roles (PO, tech lead, policy owners, intents repo). Restart Claude Code after installing.
 
 ## Use
 

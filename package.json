@@ -1,0 +1,39 @@
+{
+  "name": "feature-wave",
+  "version": "5.0.0",
+  "description": "Claude Code skills for an AI-native SDLC, built on Anthropic's playbook: agree on intent and a clickable prototype, then plan, build and verify autonomously. Solo and enterprise editions. Unofficial.",
+  "keywords": [
+    "claude-code",
+    "claude-skills",
+    "ai-agents",
+    "sdlc",
+    "spec-driven-development",
+    "prototyping"
+  ],
+  "homepage": "https://github.com/0xsyncroot/feature-wave#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xsyncroot/feature-wave.git"
+  },
+  "bugs": "https://github.com/0xsyncroot/feature-wave/issues",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "feature-wave": "cli.cjs"
+  },
+  "files": [
+    "cli.cjs",
+    "dist/solo/",
+    "dist/enterprise/",
+    "docs/images/"
+  ],
+  "scripts": {
+    "prepack": "python3 tools/build.py && python3 tools/lint.py dist/solo/.claude solo && python3 tools/lint.py dist/enterprise/.claude enterprise"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

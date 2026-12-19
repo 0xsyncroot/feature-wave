@@ -78,6 +78,9 @@ def clean_legacy(target: Path, shipped: set, stamp: str) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252; never die on a printed arrow
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--target")
     ap.add_argument("--dry-run", action="store_true")
