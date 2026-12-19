@@ -50,3 +50,7 @@ node tools/test_prototype_shell.mjs core/skills/feature-wave/templates/prototype
 Put private product or project names that must never appear in the shared skill in `tools/private-terms.txt` (one per line, git-ignored); lint then fails on them.
 
 Rule: a lesson about one product goes into that product's pack. Change the shared skill only when a defect reproduces on two products.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
