@@ -1,6 +1,6 @@
 ---
 name: feature-wave
-description: 'Ground intent, requirement and a clickable prototype first (Phase A; checkpoints per edition: solo self-checks, enterprise PO and tech-lead gates), then autonomously plan, design, implement, repair and verify features, refactors, integrations and migrations in Claude Code. Route by risk, build in small stages, collect real-app and design evidence, and resume from .wave/. Start from task-brief. Triggers include build feature, design and build, intent, prototype, concept, chia team and agent team. Route small reversible fixes to direct and test-only work to acceptance-testing.'
+description: 'Ground intent, requirement and a clickable prototype first (Phase A; checkpoints per edition: solo self-checks, enterprise PO gates, plan checked by an agent), then autonomously plan, design, implement, repair and verify features, refactors, integrations and migrations in Claude Code. Route by risk, build in small stages, collect real-app and design evidence, and resume from .wave/. Start from task-brief. Triggers include build feature, design and build, intent, prototype, concept, chia team and agent team. Route small reversible fixes to direct and test-only work to acceptance-testing.'
 argument-hint: <feature or problem description> | --front .wave/<slug> | --brief .wave/<slug>/task.md [--manual]
 allowed-tools: Read Glob Grep Edit Write Bash Agent SendMessage ListAgents TaskStop AskUserQuestion Skill
 disallowed-tools: ScheduleWakeup CronCreate

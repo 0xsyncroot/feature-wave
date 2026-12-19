@@ -5,7 +5,7 @@ Nguồn: bản PDF đầy đủ của playbook (https://claude.com/resources/art
 ## Kết luận
 
 - **Bản doanh nghiệp** đi đúng chuỗi artifact của playbook: intent.md (PO duyệt) → spec (req.md + prototype.html, PO duyệt) → plan (agent độc lập duyệt) → diff + test → PR + review → intent mới.
-  - Có đủ 3 điểm duyệt của người: PO, PO, engineer hoặc tech lead.
+  - Người duyệt 2 điểm: PO ở Gate 1 và Gate 2. Plan (Gate 3) do `wave-critic` tự kiểm, không cần người; tech lead chỉ duyệt thao tác phá dữ liệu dùng chung.
   - Chỗ playbook không làm: CI/CD và triển khai production. Feature Wave dừng ở PR.
 - **Bản solo** theo đúng mô hình "headless" ở giai đoạn Maintain của playbook. Giữa các giai đoạn có "independent confidence gate, a deterministic check or an adversarial reviewing agent". Cổng này quyết định cho đi tiếp hay chuyển cho người.
   - Ở bản solo, cổng đó là `proto-check` (kiểm tất định) cộng `intent-reviewer` và `wave-design-reviewer` (review độc lập).
