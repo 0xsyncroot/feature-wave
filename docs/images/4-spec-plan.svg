@@ -1,19 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="438" viewBox="0 0 680 438" role="img"><title>Stage 4: spec and plan</title><desc>Research only real unknowns, clarify material choices, write the spec, self-check, critic, then Gate 3 in enterprise.</desc><style>
-svg{font-family:"Anthropic Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;--b:#c8c8c4;--t:#73726c}
-.bg{fill:#ffffff}
-.t{font-size:14px;fill:#2c2c2a}.ts{font-size:12px;fill:#5e5e5a}.th{font-size:14px;font-weight:600;fill:#2c2c2a}
-.box{fill:#f7f6f2;stroke:#b3b2ad}
-.arr{stroke:#73726c;stroke-width:1.5;fill:none}
-.ah{fill:none;stroke:#73726c}
-.c-teal>rect,rect.c-teal{fill:#E1F5EE;stroke:#0F6E56}.c-teal>.th,.c-teal>.t{fill:#085041}.c-teal>.ts{fill:#0F6E56}
-.c-amber>rect,rect.c-amber{fill:#FAEEDA;stroke:#854F0B}.c-amber>.th,.c-amber>.t{fill:#633806}.c-amber>.ts{fill:#854F0B}
-@media (prefers-color-scheme: dark){
-svg{--b:#5c5c58;--t:#a3a29c}
-.bg{fill:#1f1f1e}
-.t,.th{fill:#ecebe6}.ts{fill:#b3b2ad}
-.box{fill:#2a2a28;stroke:#6b6a66}
-.arr{stroke:#a3a29c}.ah{stroke:#a3a29c}
-.c-teal>rect,rect.c-teal{fill:#085041;stroke:#5DCAA5}.c-teal>.th,.c-teal>.t{fill:#E1F5EE}.c-teal>.ts{fill:#9FE1CB}
-.c-amber>rect,rect.c-amber{fill:#633806;stroke:#EF9F27}.c-amber>.th,.c-amber>.t{fill:#FAEEDA}.c-amber>.ts{fill:#FAC775}
-}
-</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M2 1 L8 5 L2 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect class="bg" width="680" height="438" rx="12"/><g><rect x="40" y="40" width="180" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="130.0" y="59.0" text-anchor="middle" dominant-baseline="central">task.md</text><text class="ts" x="130.0" y="77.0" text-anchor="middle" dominant-baseline="central">approved ACs</text></g><g><rect class="box" x="250" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="59.0" text-anchor="middle" dominant-baseline="central">Research</text><text class="ts" x="340.0" y="77.0" text-anchor="middle" dominant-baseline="central">only real unknowns</text></g><g><rect class="box" x="460" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="59.0" text-anchor="middle" dominant-baseline="central">Clarify</text><text class="ts" x="550.0" y="77.0" text-anchor="middle" dominant-baseline="central">4 questions max, material</text></g><line x1="222" y1="68" x2="248" y2="68" class="arr" marker-end="url(#arrow)"/><line x1="432" y1="68" x2="458" y2="68" class="arr" marker-end="url(#arrow)"/><path d="M550 96 L550 128 L130 128 L130 158" fill="none" class="arr" marker-end="url(#arrow)"/><g><rect x="40" y="160" width="180" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="130.0" y="179.0" text-anchor="middle" dominant-baseline="central">spec.md</text><text class="ts" x="130.0" y="197.0" text-anchor="middle" dominant-baseline="central">contracts, stages, ACs</text></g><g class="c-teal"><rect x="250" y="160" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="179.0" text-anchor="middle" dominant-baseline="central">Self-check</text><text class="ts" x="340.0" y="197.0" text-anchor="middle" dominant-baseline="central">lead checklist</text></g><g class="c-teal"><rect x="460" y="160" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="179.0" text-anchor="middle" dominant-baseline="central">wave-critic</text><text class="ts" x="550.0" y="197.0" text-anchor="middle" dominant-baseline="central">2 rounds max, r2 on the diff</text></g><line x1="222" y1="188" x2="248" y2="188" class="arr" marker-end="url(#arrow)"/><line x1="432" y1="188" x2="458" y2="188" class="arr" marker-end="url(#arrow)"/><path d="M550 216 L550 252 L240 252 L240 288" fill="none" class="arr" marker-end="url(#arrow)"/><g class="c-amber"><rect x="150" y="290" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="240.0" y="309.0" text-anchor="middle" dominant-baseline="central">Gate 3 (enterprise)</text><text class="ts" x="240.0" y="327.0" text-anchor="middle" dominant-baseline="central">APPROVE in GATES.md</text></g><g><rect class="box" x="360" y="290" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="450.0" y="309.0" text-anchor="middle" dominant-baseline="central">wave start</text><text class="ts" x="450.0" y="327.0" text-anchor="middle" dominant-baseline="central">build unlocked</text></g><line x1="332" y1="318" x2="358" y2="318" class="arr" marker-end="url(#arrow)"/><text class="ts" x="150" y="366" text-anchor="start" dominant-baseline="central">Solo: the critic runs for tier M and L; there is no gate</text><rect class="box" x="40" y="398" width="28" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="76" y="407" dominant-baseline="central">Agent step</text><rect x="174" y="398" width="28" height="18" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="ts" x="210" y="407" dominant-baseline="central">File</text><rect class="c-teal" x="266" y="398" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="302" y="407" dominant-baseline="central">Agent check</text><rect class="c-amber" x="407" y="398" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="443" y="407" dominant-baseline="central">Gate</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="880" height="281" viewBox="0 0 880 281" role="img" aria-labelledby="title desc">
+  <title id="title">Stage 4 · Spec and plan</title>
+  <desc id="desc">Research unknowns and clarify material questions. Write the spec and run wave check-spec. The wave-critic agent reviews the plan for up to two rounds before wave start.</desc>
+  <style>
+    text { font-size: 14px; font-family: Arial, "Liberation Sans", sans-serif }
+    .title { font-size: 23px; font-weight: 700; letter-spacing: -.45px }
+    .label { font-size: 16px; font-weight: 700 }
+    .bold { font-weight: 700 }
+    .small { font-size: 13px }
+    .mono { font-family: "Liberation Mono", Consolas, monospace }
+    .icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
+    .flow { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    .fileCard { stroke-width: 1.3; stroke-dasharray: 5 4 }
+    .canvas { fill: #ffffff }
+      text, .ink { fill: #15253b }
+      .muted { fill: #44566e; color: #44566e }
+      .line { stroke: #637992 }
+      .fileCard { fill: #ffffff; stroke: #637992 }
+      .panel { fill: #f6f8fb; stroke: #d8e1ea }
+      .rule { stroke: #d8e1ea }
+      .agent { fill: #1c56ba; color: #1c56ba }
+      .agentCard { fill: #eaf2ff; stroke: #b3cef9 }
+      .script { fill: #00695c; color: #00695c }
+      .scriptCard { fill: #e5f7f2; stroke: #96d6c8 }
+      .reviewer { fill: #6b36b5; color: #6b36b5 }
+      .reviewerCard { fill: #f2ecff; stroke: #cfb7f7 }
+      .person { fill: #934500; color: #934500 }
+      .personCard { fill: #fff3dd; stroke: #edc083 }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #0d1117 }
+      text, .ink { fill: #f0f5fb }
+      .muted { fill: #b8c7da; color: #b8c7da }
+      .line { stroke: #92a9c2 }
+      .fileCard { fill: #0d1117; stroke: #92a9c2 }
+      .panel { fill: #151c26; stroke: #2d3b4c }
+      .rule { stroke: #2d3b4c }
+      .agent { fill: #8cbbff; color: #8cbbff }
+      .agentCard { fill: #152e50; stroke: #33598a }
+      .script { fill: #59ddc0; color: #59ddc0 }
+      .scriptCard { fill: #0e332f; stroke: #2a6a5f }
+      .reviewer { fill: #c9a7ff; color: #c9a7ff }
+      .reviewerCard { fill: #2d2045; stroke: #654692 }
+      .person { fill: #ffbc72; color: #ffbc72 }
+      .personCard { fill: #3d2b17; stroke: #895c2f }
+    }
+  </style>
+  <defs>
+    <g id="agent" class="icon"><rect x="3" y="6" width="18" height="15" rx="4"/><path d="M12 6V2M10 2h4M1 12v3m22-3v3M8 11v2m8-2v2m-6 4h4"/></g>
+    <g id="file" class="icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></g>
+    <g id="script" class="icon"><rect x="2" y="3.5" width="20" height="17" rx="3"/><path d="m6 9 3.5 3L6 15m6.5 0H17"/></g>
+    <g id="reviewer" class="icon"><path d="M1.5 12Q12-4 22.5 12 12 28 1.5 12Z"/><circle cx="12" cy="12" r="3.6"/></g>
+    <g id="info" class="icon"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.3"/></g>
+  </defs>
+  <rect width="880" height="281" class="canvas"/>
+  <g transform="translate(18 14)">
+    <rect width="34" height="34" fill="#235fd3" rx="10"/>
+    <path d="M6 16q5.5-9 11-3t11-3M6 24q5.5-9 11-3t11-3" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <text x="64" y="39" class="title">Stage 4 · Spec and plan</text>
+  <!-- Role key -->
+  <use xlink:href="#agent" class="agent" transform="translate(433 22) scale(0.7500)"/>
+  <text x="457" y="36" class="small bold agent">Agent step</text>
+  <use xlink:href="#file" class="muted" transform="translate(545 22) scale(0.7500)"/>
+  <text x="569" y="36" class="small bold muted">File</text>
+  <use xlink:href="#script" class="script" transform="translate(612 22) scale(0.7500)"/>
+  <text x="636" y="36" class="small bold script">Script check</text>
+  <use xlink:href="#reviewer" class="reviewer" transform="translate(734 22) scale(0.7500)"/>
+  <text x="758" y="36" class="small bold reviewer">Agent reviewer</text>
+  <rect x="14" y="62" width="852" height="180" rx="15" class="panel"/>
+  <g class="card">
+    <rect x="28" y="76" width="252" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(40 92) scale(0.9583)"/>
+    <text x="73" y="99" class="ink bold mono">task.md</text>
+    <text x="73" y="118" class="muted">approved criteria</text>
+  </g>
+  <path d="M288 104H306m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="314" y="76" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(326 92) scale(0.9583)"/>
+    <text x="359" y="99" class="agent label">Research</text>
+    <text x="359" y="118" class="muted">only real unknowns</text>
+  </g>
+  <path d="M574 104H592m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="600" y="76" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(612 92) scale(0.9583)"/>
+    <text x="645" y="99" class="agent label">Clarify</text>
+    <text x="645" y="118" class="muted">at most 4 material questions</text>
+  </g>
+  <path d="M726 133V137q0 8-8 8H136q-8 0-8 8V156m-5-5 5 5 5-5" class="line flow"/>
+  <!-- Spec, checks and start -->
+  <g class="card">
+    <rect x="28" y="160" width="200" height="68" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(38 173) scale(0.8750)"/>
+    <text x="66" y="189" class="ink bold mono">spec.md</text>
+    <text x="38" y="210" class="muted small">contracts, stages, criteria, risks</text>
+  </g>
+  <path d="M233 194H249m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="254" y="160" width="174" height="68" rx="10" class="scriptCard"/>
+    <use xlink:href="#script" class="script" transform="translate(264 173) scale(0.8750)"/>
+    <text x="292" y="189" class="script bold mono">wave check-spec</text>
+    <text x="264" y="210" class="muted small">traced, testable, risk lines</text>
+  </g>
+  <path d="M433 194H449m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="454" y="160" width="151" height="68" rx="10" class="reviewerCard"/>
+    <use xlink:href="#reviewer" class="reviewer" transform="translate(464 167) scale(0.8750)"/>
+    <text x="492" y="183" class="reviewer label">Plan check</text>
+    <text x="492" y="199" class="reviewer mono small">wave-critic</text>
+    <text x="464" y="216" class="muted small">2 rounds at most</text>
+  </g>
+  <path d="M610 194H626m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="631" y="160" width="221" height="68" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(641 173) scale(0.8750)"/>
+    <text x="669" y="189" class="agent bold mono">wave start</text>
+    <text x="641" y="210" class="muted small">refuses until <tspan class="mono">check-spec</tspan> passes</text>
+  </g>
+  <use xlink:href="#info" class="muted" transform="translate(21 252) scale(0.7500)"/>
+  <text x="47" y="266" class="muted small">Files for login, tokens, payments, uploads or migrations force a security line; queries, jobs or time limits force a performance budget.</text>
+</svg>

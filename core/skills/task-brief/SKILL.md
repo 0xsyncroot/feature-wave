@@ -98,7 +98,7 @@ The judge has read-only tools. Include repository maps from CodeGraph when index
 
 ## I7 Record readiness
 
-{{enterprise:- Gates: `LEAD auto` never approves a feature-wave route; follow `../feature-wave/gates.md` (Gate 3 for routes without Phase A). Direct and acceptance-testing routes are unchanged.}}
+{{enterprise:- Gates: `LEAD auto` never approves a feature-wave route; follow `../feature-wave/gates.md` (the automatic plan check for routes without Phase A). Direct and acceptance-testing routes are unchanged.}}
 - For a clear authorized request, including M/L, resolve reversible defaults as LEAD, pass lint and the applicable judge, set `STATUS: APPROVED (<time>, LEAD auto: <tier>)` with the exact route tier and continue immediately. No approval dialog. Keep the existing task.md as durable intent. No separate intent.md needed.
 - On explicit `--manual` or a request for stage-by-stage approval add `Review: manual` and pass `--manual` through dispatch. For manual mode or destructive work show the readable scope, affected data, risks and rollback, obtain actual approval and use `STATUS: APPROVED (<time>, USER: "exact reply")`. A scope decision does not authorize unmentioned destructive or external actions. Reuse an explicit decision only for the identical authorized action.
 - Unresolved consequential choices, missing permission or a lead proposal outside delegated scope stay DRAFT. Work on separable authorized asks. Never approve on silence. If the user only requests planning, stop after returning the plan.

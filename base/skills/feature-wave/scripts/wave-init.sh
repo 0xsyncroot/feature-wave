@@ -143,7 +143,7 @@ put "$W/spec.md" <<'EOF'
 ## Stage plan — per stage: "## Sn: <behaviour>" · Blocked by · Owns: paths → builder · ACs · fits one fresh context
 ## Acceptance criteria — AC-n | EARS sentence | verify: command / manual steps | stage | P0/P1
 ## Decisions — D-n | decision | source: USER (time, verbatim) / LEAD / CRITIC r<n>
-## Risks & rollback
+## Risks & rollback — `security: S1 — why` · `performance: S2 — budget (p95 < 300 ms on 10k rows)` · or `security: none — reason`
 ## Out of scope
 ## Project rules applied — rule | source file:line | how honored (M/L with a project CLAUDE.md or pack)
 ## Left to the builder

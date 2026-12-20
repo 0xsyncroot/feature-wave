@@ -40,14 +40,14 @@ EDITION = "solo"  # set to "enterprise" by tools/build.py; never inferred from m
 
 
 def gate_check(w):
-    """Enterprise: no build stage starts before the plan self-check (Gate 3) is recorded in W/GATES.md
+    """Enterprise: no build stage starts before the automatic plan check is recorded in W/GATES.md
     with an independent wave-critic report that says APPROVE. The record lives outside task.md."""
     if EDITION != "enterprise":
         return None
     g = w / "GATES.md"
-    row = re.search(r"^\|\s*Gate 3[^|]*\|\s*approved\s*\|([^|\n]*)\|\s*([^|\n]*?)\s*\|", read(g), re.M) if g.is_file() else None
-    hint = ("Enterprise: Gate 3 (plan self-check) not passed. Run wave-critic on spec + plan, save its report as "
-            "W/review/plan-r<n>.md, then record | Gate 3 · plan | approved | LEAD self-check | review/plan-r<n>.md | <time> |")
+    row = re.search(r"^\|\s*(?:Plan check|Gate 3)[^|]*\|\s*approved\s*\|([^|\n]*)\|\s*([^|\n]*?)\s*\|", read(g), re.M) if g.is_file() else None  # "Gate 3": waves before 5.1.3
+    hint = ("Enterprise: the automatic plan check is not recorded. Run wave check-spec, then wave-critic on spec + plan, save its report as "
+            "W/review/plan-r<n>.md, then record | Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |")
     check(row, hint)
     rep = (w / row.group(2)).resolve()
     check(rep.is_file() and re.search(r"^##\s*Verdict:\s*APPROVE\s*$", read(rep), re.M), hint + f" (report {row.group(2)!r} missing or not APPROVE)")
@@ -366,6 +366,41 @@ def fresh(w, d, sid):
 PLACEHOLDER = re.compile(r"\bTBD\b|\?\?\?|\[NEEDS CLARIFICATION\]", re.I)
 
 
+SENSITIVE = re.compile(r"(?i)(auth|login|logout|session|token|passw|secret|credential|crypt|permission|role|acl|polic|"
+                       r"payment|billing|invoice|checkout|webhook|upload|migration|\.sql$|\.env)")
+HEAVY = re.compile(r"(?i)(quer(y|ies)|repositor|\.sql$|index|cache|worker|queue|batch|import|export|report)")
+HEAVY_AC = re.compile(r"(?i)(\b\d+\s*ms\b|latency|throughput|\bp9[059]\b|per second|timeout|\b\d[\d,.]*\s*(rows|records)\b)")
+
+
+def risks(spec):
+    """`## Risks` lines `security: S1, S2 — why`, `performance: S2 — budget …` or `security: none — <reason>`."""
+    body = "\n".join(x.split("\n## ", 1)[0] for x in re.split(r"^## Risks[^\n]*\n", spec, flags=re.M)[1:])
+    out = {"security": set(), "performance": set()}
+    for kind, val in re.findall(r"^\s*[-*]?\s*(security|performance)\s*:\s*(.+)$", body, re.M | re.I):
+        kind = kind.lower()
+        if re.match(r"none\s*[—:-]+\s*\S", val, re.I):
+            out[kind].add("none")
+        out[kind] |= set(re.findall(r"\bS\d+\b", val))
+    return out
+
+
+def risk_problems(d, sid, spec, rows):
+    """A stage that touches security-sensitive or heavy code must say so in `## Risks` (or say why not)."""
+    probs, r = [], risks(spec)
+    files = [f for names in d["stages"][sid].get("owners", {}).values() for f in names]
+    hit = next((f for f in files if SENSITIVE.search(f)), None)
+    if hit and sid not in r["security"] and "none" not in r["security"]:
+        probs.append(f"{sid} owns {hit} (auth, permission, payment, upload, migration…): add `security: {sid} — <why>` under ## Risks, "
+                     "or `security: none — <reason>`")
+    if d["tier"] in ("M", "L"):
+        heavy = next((f for f in files if HEAVY.search(f)), None) or next(
+            (ac for ac in d["stages"][sid]["ac"] if HEAVY_AC.search(rows.get(ac, ""))), None)
+        if heavy and sid not in r["performance"] and "none" not in r["performance"]:
+            probs.append(f"{sid} touches {heavy} (queries, jobs, imports, a time or volume limit): add `performance: {sid} — <budget>` "
+                         "under ## Risks, or `performance: none — <reason>`")
+    return probs
+
+
 def spec_check(w, d, sids=None):
     """Pre-build consistency of task.md, spec.md and the registered plan (Spec Kit's analyze, as a script)."""
     spec = read(w / "spec.md")
@@ -390,6 +425,7 @@ def spec_check(w, d, sids=None):
         for ac in acs:
             if ac not in rows:
                 probs.append(f"{sid} plans {ac}, which spec.md does not define")
+        probs += risk_problems(d, sid, spec, rows)
         known = [rows[ac] for ac in acs if ac in rows]
         if known and all(re.search(r"verify:\s*manual", r, re.I) for r in known):
             probs.append(f"{sid} has only manual checks; give at least one AC an automated verify")
@@ -408,7 +444,7 @@ def spec_check(w, d, sids=None):
 
 
 def spec_state(w):
-    """What Gate 3 approved: the spec digest and how many Change log lines it had."""
+    """What the plan check approved: the spec digest and how many Change log lines it had."""
     spec = read(w / "spec.md") if (w / "spec.md").is_file() else ""
     log = spec.split("## Change log", 1)[1].split("\n", 1)[-1] if "## Change log" in spec else ""
     return dict(spec=digest(w / "spec.md") if spec else None,
@@ -416,7 +452,7 @@ def spec_state(w):
 
 
 def ledgerless(w):
-    """Enough of a ledger for check-spec before init (enterprise: before Gate 3)."""
+    """Enough of a ledger for check-spec before init (enterprise: before the plan check)."""
     text = read(w / "task.md")
     m = re.search(r"Tier:\s*([SML])", text)
     check(m, "task.md has no Tier")
@@ -434,7 +470,23 @@ def build_check(w, d, sid):
         for n, line in enumerate(read(t).splitlines(), 1):
             if re.match(r"^\s*- \[ \]", line) and "skipped:" not in line:
                 probs.append(f"{t.name}:{n} is not done and not `skipped: <reason>`")
+    if d.get("tier") in ("M", "L"):  # code review by the agent team (gates.md / SKILL.md), not by the author
+        reviews = sorted((w / "review").glob(f"code-{sid}*.md"), key=lambda f: f.stat().st_mtime)  # the latest round decides
+        verdicts = re.findall(r"^#*\s*Verdict:\s*(\w+)", read(reviews[-1]), re.M) if reviews else []
+        if not reviews or verdicts[-1:] != ["PASS"]:
+            probs.append(f"no code review with `Verdict: PASS` in W/review/code-{sid}.md (code-reviewer, tier M/L)")
     spec = read(w / "spec.md")
+    r = risks(spec)
+    if sid in r["security"]:
+        sec = sorted((w / "review").glob(f"security-{sid}*.md"), key=lambda f: f.stat().st_mtime)
+        if not sec or re.findall(r"^#*\s*Verdict:\s*(\w+)", read(sec[-1]), re.M)[-1:] != ["PASS"]:
+            probs.append(f"{sid} is a security risk in spec.md: need security-engineer `Verdict: PASS` in W/review/security-{sid}.md")
+    if sid in r["performance"]:
+        perf = sorted((w / "evidence").glob(f"perf-{sid}*"), key=lambda f: f.stat().st_mtime)
+        body = read(perf[-1]) if perf else ""
+        if not (re.search(r"^Budget:\s*\S", body, re.M) and re.search(r"^Measured:\s*\S", body, re.M)
+                and re.findall(r"^Result:\s*(\w+)", body, re.M)[-1:] == ["PASS"]):
+            probs.append(f"{sid} is a performance risk in spec.md: need W/evidence/perf-{sid}.md with Budget:, Measured: and Result: PASS")
     notes = "\n".join(read(x) for x in [*tasks, *sorted((w / "handoff").glob("*.md"))])
     for ac in d["stages"][sid]["ac"]:
         row = re.search(rf"^\s*(?:[-*|]\s*)?{ac}\s*\|(.*)$", spec, re.M)
@@ -1066,7 +1118,7 @@ def operate(w, a):
     elif c == "consent":
         check(d["destructive"], "No destructive step declared")
         if EDITION == "enterprise":
-            d["gates"] = {**(d.get("gates") or {}), **gate_check(w)}  # the tech lead approves the concrete destructive action (gates.md Gate 3.4)
+            d["gates"] = {**(d.get("gates") or {}), **gate_check(w)}  # the plan check must exist; the quote is the standing authorization line (gates.md, Plan check 4)
         d["consent"] = dict(spec=digest(w / "spec.md"), quote=a.quote, time=now())
     elif c in ("approve", "design-check"):
         check(
@@ -1107,7 +1159,7 @@ def operate(w, a):
             check(
                 not prev.get("spec") or cur["spec"] == prev["spec"] or cur["log"] > prev.get("log", 0)
                 or g["evidence"] != prev.get("evidence"),
-                "spec.md changed after Gate 3 with no Change log line: log the change (spec-phase.md) or record a new plan review",
+                "spec.md changed after the plan check with no Change log line: log the change (spec-phase.md) or record a new plan review",
             )
             d["gates"] = {**g, **(cur if cur["spec"] != prev.get("spec") else {k: prev[k] for k in ("spec", "log") if k in prev})}
         ready(w, d, sid)

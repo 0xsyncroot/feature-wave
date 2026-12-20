@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prototype self-check for Phase A6. Generic: knows nothing about any product.
 //
-// node proto-check.mjs --file <I>/prototype.html --places start,review,done --out <I>/review/ [--req <I>/req.md] [--main start>review>done] [--no-shots] [--limit 400]
+// node proto-check.mjs --file <I>/prototype.html --places start,review,done --out <I>/review/ [--req <I>/req.md] [--main start>review>done] [--ux <pack>/ux.md] [--no-shots] [--limit 400]
 //
 // Explores every reachable (place, state) configuration breadth-first by clicking each visible data-go / data-set
 // control, so conditional paths are exercised. Fails (exit 1) when: a place listed in req.md is missing, a place
@@ -10,6 +10,14 @@
 // horizontal scroll at 390 px, console errors, or (with --req) a rule R-n of req.md that no reachable place cites in its
 // fw-note (traceability rule → place); a rule line containing `no-proto: <reason>` is exempt. Screenshots show each place in the state reached along the
 // main path (--main, the happy path from req.md); without --main, the first (shortest-path) visit. Writes proto-check.json and <place>-1440.png / <place>-390.png.
+// With --ux, every reachable state is also checked against the product's UX patterns: each table row `| UX-n | … | Check | … | Source |`
+// whose Check cell holds rules (grammar below) is run; a failure is a problem, or a warning when the row's source says `unverified`.
+// Rows whose Check cell starts with `review:` are listed in proto-check.json for the reviewer, who must answer each one.
+//   rule  := [ ("when" | "after") SEL ":" ] op          several rules: separated by " ; "
+//   op    := "has" SEL | "none" SEL | "max" SEL N | "order" SEL "<" SEL "in" SEL
+//   SEL   := `css` [ /regex/flags ]                      the regex filters on the element's visible text; write | as \| in a table
+// Without when/after a rule holds in every state; "when S:" only in states where S is visible; "after S:" in the state
+// reached by clicking a control that matches S. Rules a run never exercises are reported, never counted as passed.
 // Playwright is resolved from $PW_PATH, ./.qa/node_modules, ./node_modules.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
@@ -75,6 +83,90 @@ const controls = await page.evaluate(() => {
 for (const c of controls.list) if (c.go && !inFile.includes(c.go)) problems.push(`${c.place}: "${c.label}" goes to unknown place ${c.go}`);
 for (const s of controls.inert) problems.push(`button without action ${s} (add data-go/data-set, or data-static for an existing out-of-scope control)`);
 
+// UX patterns (--ux): parse the table rows into rules.
+const ux = { rules: [], review: [], bad: [] };
+if (typeof args.ux === 'string') {
+  if (!existsSync(args.ux)) problems.push('--ux file not found: ' + args.ux);
+  else {
+    let checkCol = -1;
+    for (const line of readFileSync(args.ux, 'utf8').split(/\r?\n/)) {
+      if (!line.trim().startsWith('|')) { checkCol = -1; continue; }  // a new table starts after any other line
+      const cells = line.trim().replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));  // \| is a literal bar
+      if (checkCol === -1) { checkCol = cells.findIndex(c => /^(Kiểm|Check)$/i.test(c)); if (checkCol === -1) checkCol = -2; continue; }
+      const id = (cells[0] || '').match(/^UX-\d+$/)?.[0];
+      if (!id || checkCol < 0) continue;
+      const cell = cells[checkCol] || '', name = cells[1] || '', unverified = /unverified/i.test(cells[cells.length - 1] || '');
+      if (/^review:\s*\S/i.test(cell)) { ux.review.push({ id, name, what: cell.replace(/^review:\s*/i, '') }); continue; }
+      for (const text of cell.split(/\s+;\s+/)) {
+        const r = parseRule(text);
+        if (r.error) ux.bad.push(`${id}: ${r.error} in "${text}"`);
+        else ux.rules.push({ id, name, unverified, text, ...r, hits: 0, fails: [] });
+      }
+    }
+    for (const b of ux.bad) problems.push('ux.md ' + b);
+    if (!ux.rules.length && !ux.review.length) warnings.push('--ux: no `| UX-n |` rows under a table with a Check/Kiểm column');
+  }
+}
+function parseRule(t) {
+  const SEL = '`([^`]+)`(?:\\s*/((?:[^/\\\\]|\\\\.)+)/([a-z]*))?';
+  const sel = (m, i) => ({ css: m[i], re: m[i + 1] ? [m[i + 1], m[i + 2] || ''] : null });
+  let m = t.match(new RegExp(`^(?:(when|after)\\s+${SEL}\\s*:\\s*)?(.*)$`));
+  const scope = m[1] ? { kind: m[1], sel: sel(m, 2) } : null;
+  const op = m[5];
+  if ((m = op.match(new RegExp(`^(has|none)\\s+${SEL}$`)))) return { scope, op: m[1], a: sel(m, 2) };
+  if ((m = op.match(new RegExp(`^max\\s+${SEL}\\s+(\\d+)$`)))) return { scope, op: 'max', a: sel(m, 1), n: Number(m[4]) };
+  if ((m = op.match(new RegExp(`^order\\s+${SEL}\\s*<\\s*${SEL}\\s+in\\s+${SEL}$`)))) return { scope, op: 'order', a: sel(m, 1), b: sel(m, 4), in: sel(m, 7) };
+  return { error: 'unknown rule (has, none, max, order)' };
+}
+// Runs in the page: evaluate rules in the current state. Returns [{i, applies, ok, detail}].
+const UX_EVAL = ([rules, afterHits]) => {
+  const vis = el => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true) && el.getClientRects().length > 0;
+  const txt = el => (el.innerText || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim();
+  const find = (s, root = document) => {
+    let list; try { list = [...root.querySelectorAll(s.css)]; } catch { return null; }
+    list = list.filter(vis);
+    if (s.re) { const re = new RegExp(s.re[0], s.re[1]); list = list.filter(el => re.test(txt(el))); }
+    return list;
+  };
+  return rules.map((r, i) => {
+    if (r.scope?.kind === 'after' && !afterHits.includes(i)) return { i, applies: false };
+    if (r.scope?.kind === 'when') { const w = find(r.scope.sel); if (!w) return { i, applies: true, ok: false, detail: 'bad selector ' + r.scope.sel.css }; if (!w.length) return { i, applies: false }; }
+    const a = find(r.a);
+    if (!a) return { i, applies: true, ok: false, detail: 'bad selector ' + r.a.css };
+    if (r.op === 'has') return { i, applies: true, ok: a.length > 0, detail: 'nothing matches' };
+    if (r.op === 'none') return { i, applies: true, ok: a.length === 0, detail: 'found "' + (a[0] && txt(a[0]).slice(0, 40)) + '"' };
+    if (r.op === 'max') return { i, applies: true, ok: a.length <= r.n, detail: a.length + ' > ' + r.n };
+    const boxes = find(r.in) || [];
+    let applies = false;
+    for (const box of boxes) {
+      const x = find(r.a, box)[0], y = find(r.b, box)[0];
+      if (!x || !y) continue;
+      applies = true;
+      if (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_PRECEDING) return { i, applies, ok: false, detail: `"${txt(y).slice(0, 30)}" comes before "${txt(x).slice(0, 30)}"` };
+    }
+    return { i, applies, ok: true };
+  });
+};
+const uxWire = ux.rules.map(r => ({ scope: r.scope, op: r.op, a: r.a, b: r.b, in: r.in, n: r.n }));
+async function uxCheck(place, afterHits = []) {
+  if (!uxWire.length) return;
+  for (const res of await page.evaluate(UX_EVAL, [uxWire, afterHits])) {
+    if (!res.applies) continue;
+    const r = ux.rules[res.i];
+    r.hits++;
+    if (!res.ok && r.fails.length < 3 && !r.fails.some(f => f.place === place)) r.fails.push({ place, detail: res.detail, after: afterHits.length > 0 });
+  }
+}
+const afterRules = ux.rules.map((r, i) => (r.scope?.kind === 'after' ? i : -1)).filter(i => i >= 0);
+async function afterMatches(fid) {
+  if (!afterRules.length) return [];
+  return page.evaluate(([fid, list]) => {
+    const el = document.querySelector(`[data-fw-id="${fid}"]`);
+    const txt = (el.innerText || el.getAttribute('aria-label') || '').trim();
+    return list.filter(([, s]) => { try { return el.matches(s.css) && (!s.re || new RegExp(s.re[0], s.re[1]).test(txt)); } catch { return false; } }).map(([i]) => i);
+  }, [fid, afterRules.map(i => [i, ux.rules[i].scope.sel])]);
+}
+
 // Breadth-first exploration of (place, state).
 const key = (place, st) => place + '|' + JSON.stringify(Object.keys(st).sort().map(k => [k, st[k]]));
 const startCfg = await page.evaluate(() => ({ place: window.__fw.current(), state: window.__fw.state() }));
@@ -89,12 +181,15 @@ let clicks = 0, truncated = false;
 while (queue.length) {
   const cfg = queue.shift();
   await page.evaluate(c => window.__fw.restore(c.place, c.state), cfg);
+  await uxCheck(cfg.place);
   const visible = await page.evaluate(pid => [...document.querySelectorAll(`.place[data-place="${pid}"] [data-fw-id]`)]
     .filter(el => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0) && el.getClientRects().length > 0).map(el => el.dataset.fwId), cfg.place);
   for (const fid of visible) {
     await page.evaluate(c => window.__fw.restore(c.place, c.state), cfg);
     const meta = controls.list.find(c => c.id === fid);
+    const hits = await afterMatches(fid);
     await page.locator(`[data-fw-id="${fid}"]`).click();
+    if (hits.length) await uxCheck(await page.evaluate(() => window.__fw.current()), hits);
     clicks++;
     clicked.add(fid);
     const next = await page.evaluate(() => ({ place: window.__fw.current(), state: window.__fw.state() }));
@@ -158,14 +253,24 @@ if (typeof args.req === 'string') {
     if (!defined.length) warnings.push('--req: no rule lines "- R-n · ..." found');
   }
 }
+for (const r of ux.rules) {
+  const where = r.fails.map(f => `${f.place}${f.after ? ' (after click)' : ''}: ${f.detail}`).join('; ');
+  if (r.fails.length) (r.unverified ? warnings : problems).push(`${r.id} ${r.name}: \`${r.text}\` fails at ${where}`);
+}
+const uxResult = typeof args.ux === 'string' ? {
+  checked: ux.rules.map(r => ({ id: r.id, rule: r.text, states: r.hits, pass: r.hits > 0 && !r.fails.length, fails: r.fails })),
+  notExercised: [...new Set(ux.rules.filter(r => !r.hits).map(r => r.id))],
+  review: ux.review,
+} : null;
 for (const e of consoleErrors) problems.push('console: ' + e);
 await browser.close();
 
 const result = {
   file, places: inFile, expected, reachable: Object.keys(firstVisit), states: seen.size, clicks,
-  controls: controls.list.length, controlsClicked: clicked.size, shotPaths: Object.fromEntries(inFile.filter(i => firstVisit[i]).map(i => [i, shotCfg(i).path])), rules, problems, warnings, shots, pass: problems.length === 0,
+  controls: controls.list.length, controlsClicked: clicked.size, shotPaths: Object.fromEntries(inFile.filter(i => firstVisit[i]).map(i => [i, shotCfg(i).path])), rules, ux: uxResult, problems, warnings, shots, pass: problems.length === 0,
 };
 writeFileSync(join(args.out, 'proto-check.json'), JSON.stringify(result, null, 2));
+if (uxResult) console.log(`UX: ${uxResult.checked.filter(c => c.pass).length}/${uxResult.checked.length} rules pass, ${uxResult.notExercised.length} not exercised (${uxResult.notExercised.join(', ') || '-'}), ${uxResult.review.length} for the reviewer`);
 console.log(JSON.stringify({ pass: result.pass, places: inFile.length, states: seen.size, controls: controls.list.length, controlsClicked: clicked.size, problems: problems.length, warnings: warnings.length }));
 for (const p of problems) console.log(' - ' + p);
 for (const w of warnings) console.log(' ~ ' + w);

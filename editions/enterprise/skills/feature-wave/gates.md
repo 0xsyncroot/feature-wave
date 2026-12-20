@@ -1,10 +1,10 @@
 # Gates — enterprise edition
 
-Edition: **enterprise**. **This file overrides every approval, autonomy or "no approval dialog" rule in SKILL.md, autonomous.md, task-brief and other feature-wave files.** In this edition `LEAD auto` never approves a Phase A brief. Model: Anthropic's AI-native SDLC playbook. People approve only what agents cannot judge: Gate 1 (did the agent understand the intent) and Gate 2 (is the concept the right scenario). From the plan on, the build is autonomous and checked by independent agents (playbook stage 6: an independent confidence gate between stages); the organisation's PR review decides what merges.
+Edition: **enterprise**. **This file overrides every approval, autonomy or "no approval dialog" rule in SKILL.md, autonomous.md, task-brief and other feature-wave files.** In this edition `LEAD auto` never approves a Phase A brief. Model: Anthropic's AI-native SDLC playbook. People approve exactly two things, the ones agents cannot judge: Gate 1 (did the agent understand the intent) and Gate 2 (is the concept and prototype the right scenario). There is no other gate. From the plan on, everything is automatic and checked by the agent team (playbook stage 6: an independent confidence check between stages): plan check, destructive-step review, code review, audit. What finally merges is decided by the organisation's branch protection, outside this flow.
 
 ## Configuration (from the project CLAUDE.md, see CLAUDE-snippet.md)
 
-`PO`, `Tech lead`, `Engineers`, policy owners, `Intents repo` (path + remote), `Phase A scope`, standing authorization. A missing role: stop and ask the requester who holds it; never assume the requester holds it.
+`PO`, policy owners, `Intents repo` (path + remote), `Systems we change`, `Phase A scope`, standing authorization. A missing role: stop and ask the requester who holds it; never assume the requester holds it.
 
 ## Paths
 
@@ -18,12 +18,11 @@ Edition: **enterprise**. **This file overrides every approval, autonomy or "no a
 | Requester | Raises the request, answers questions about the problem | Approves unless also PO |
 | PO | Decides business questions; approves Gates 1 and 2 | Writes the spec |
 | Policy owners | Resolve concerns assigned to them (security, compliance, brand, data) | — |
-| Tech lead | Approves destructive or irreversible actions on shared data; reviews code PRs under the repo's rules | Approves plans (agents check them) |
-| Agent | Writes all documents, prototypes and code; opens PRs | Approves, merges, deploys, or records an approval it did not see on the PR |
+| Agent team | Writes all documents, prototypes and code; checks the plan (`wave-critic`), reviews each destructive step (`wave-critic`, safety lens), reviews code (`code-reviewer`) and audits each stage (`wave-auditor`); opens draft PRs | Approves Gate 1 or 2, merges, deploys, or records an approval it did not see on the PR |
 
 ## Phase A scope
 
-Phase A runs for every change a PO must sign off: any user-visible behaviour, journey or business-rule change (`Phase A scope` may narrow this). Every brief states `Front: yes|no`; `UI: yes` counts as user-visible. Bug fixes restoring documented behaviour, refactors without behaviour change and test-only work use `Front: no` and skip Gates 1–2; the plan self-check still applies.
+Phase A runs for every change a PO must sign off: any user-visible behaviour, journey or business-rule change (`Phase A scope` may narrow this). Every brief states `Front: yes|no`; `UI: yes` counts as user-visible. Bug fixes restoring documented behaviour, refactors without behaviour change and test-only work use `Front: no` and skip Gates 1–2; the automatic plan check still applies.
 
 ## Approvals
 
@@ -53,13 +52,13 @@ Before committing: replace personal data and secrets in raw.md with placeholders
 3. Gate 2 stays `waiting (policy)` while a concern is open; a concern closes with its owner's answer on the PR, copied verbatim. Reviewer findings still open after the last review round (front.md A7) are listed in the PR. An open blocker, or intent.md and req.md disagreeing, keeps Gate 2 `waiting (fix)` until fixed or waived by the PO in the PR with a reason. A merge alone never waives a blocker.
 4. After the merge, compile `W/task.md` with `Front: yes` and `STATUS: APPROVED (<time>, PO <name> merge <PR link or sha>)`.
 
-## Gate 3 — plan self-check (agents, no human approval)
+## Plan check (automatic, no person)
 
-Applies to every feature-wave route at tier S, M or L, with or without Phase A.
+Not a gate: no person approves it. Applies to every feature-wave route at tier S, M or L, with or without Phase A.
 1. Write the technical spec and stage plan in `W` (SKILL.md §1, spec-phase.md): stages, owners, ACs per stage traced to req.md rules (`AC-n ← R-m`), contracts, rollback, tests, destructive actions by name.
 2. Run the spec-phase self-check, then an independent `wave-critic` on spec and plan (≤2 rounds; round 2 on the diff only, spec-phase.md). Save its report unchanged as `W/review/plan-r<n>.md`.
-3. On `## Verdict: APPROVE` record in `W/GATES.md`: `| Gate 3 · plan | approved | LEAD self-check | review/plan-r<n>.md | <time> |`. `wave start` refuses until that row exists and the report says APPROVE. Still REVISE after round 2: stop and report the open findings.
-4. Destructive or irreversible actions on shared data (migrations, deletes, bulk writes) need the tech lead's approval of that action before it runs; this is a permission exception, not a gate.
+3. `wave check-spec` must pass first. On `## Verdict: APPROVE` record in `W/GATES.md`: `| Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |`. `wave start` refuses until that row exists and the report says APPROVE, and refuses a spec changed afterwards without a Change log line. Still REVISE after round 2: stop and report the open findings.
+4. Destructive or irreversible actions on shared data (migrations, deletes, bulk writes) are reviewed by `wave-critic` with the safety lens: exact action, target, backup, dry run, rollback. The action runs only when the standing authorization in the project CLAUDE.md covers that kind of action on that environment; `wave consent SLUG --quote` records that authorization line verbatim. Not covered: skip that action, continue the rest, and report it as a permission exception. This is a safety limit, not a gate.
 5. A plan change that alters a req.md rule or the approved scenario reopens Gate 2; other departures update the spec and plan in the same build PR.
 
 ## Design tooling
@@ -72,8 +71,8 @@ Mostly run from the CLI. The prototype is always `I/prototype.html` (prototype.m
 
 - Standing authorization (snippet) normally allows: create `feature/<slug>` branches in child repos, commit there, push those branches, open draft PRs. Never merge, never push to protected branches, never deploy.
 - Each PR links intent, req, the plan self-check report, AC evidence, acceptance-testing report and screenshots versus the prototype.
-- Code review follows the repo's `REVIEW.md` when present. The authoring agent never approves; the organisation's branch protection and required reviews decide what merges.
+- Code review is done by the agent team: `code-reviewer` on the diff of every M/L stage (following the repo's `REVIEW.md` when present; `wave verify` needs its PASS) and `wave-auditor` against every AC; their reports are linked in the PR. The authoring agent never reviews its own code. The organisation's branch protection decides what merges, outside this flow.
 
 ## Records and after release
 
-Every gate records who, when, which PR and commit, and verbatim words. Production signals that leave the normal range become a new `I/raw.md` and restart Phase A. Measures, read from git without new tooling (playbook): time raw.md → Gate 1 merge, share of intents merged rather than closed, intent.md and req.md commits after Gate 2 (rework).
+Gates 1 and 2 record who, when, which PR and commit, and verbatim words; the plan check records its report. Production signals that leave the normal range become a new `I/raw.md` and restart Phase A. Measures, read from git without new tooling (playbook): time raw.md → Gate 1 merge, share of intents merged rather than closed, intent.md and req.md commits after Gate 2 (rework).

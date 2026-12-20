@@ -112,6 +112,8 @@ class Wave(unittest.TestCase):
         with (self.w / "handoff" / "b-api.md").open("a", encoding="utf-8") as f:
             for ac in acs:
                 f.write(f"RED: {ac} python3 -I check_order.py → exit 1\n")
+        (self.w / "review").mkdir(exist_ok=True)
+        (self.w / "review" / f"code-{sid}.md").write_text("No defects found.\nVerdict: PASS\n", encoding="utf-8")
 
     def proof(self, ok=True):
         if not (self.w / "tasks").is_dir():
@@ -613,19 +615,19 @@ class Wave(unittest.TestCase):
             self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
             return r.stdout + r.stderr
 
-        self.assertIn("Gate 3", run("init", SLUG, ok=False))
+        self.assertIn("plan check", run("init", SLUG, ok=False))
         (self.w / "review").mkdir()
         (self.w / "review/plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
-        (self.w / "GATES.md").write_text("| Gate 3 · plan | approved | LEAD self-check | review/plan-r1.md | 2026-12-19 |\n")
+        (self.w / "GATES.md").write_text("| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n")
         (self.w / "spec.md").write_text("# Spec\n## Change log — time · change · why\n", encoding="utf-8")
         self.spec_ac()
-        self.assertIn("Spec check: PASS", run("check-spec", SLUG))  # before init: the plan is checked before Gate 3
+        self.assertIn("Spec check: PASS", run("check-spec", SLUG))  # before init: the spec is checked before the plan check
         run("init", SLUG)
         run("plan", SLUG, "S1", "--ac", "AC-1")
         run("assign", SLUG, "S1", "b-api", "items.py")
         with (self.w / "spec.md").open("a", encoding="utf-8") as f:
             f.write("AC-1 note: changed after the plan review\n")
-        self.assertIn("changed after Gate 3", run("start", SLUG, "S1", ok=False))
+        self.assertIn("changed after the plan check", run("start", SLUG, "S1", ok=False))
         with (self.w / "spec.md").open("a", encoding="utf-8") as f:
             f.write("2026-12-19 · note on AC-1 · clarified wording · AC-1\n")
         run("start", SLUG, "S1")
@@ -708,6 +710,37 @@ class Wave(unittest.TestCase):
         (self.w / "tasks/S1-b-api.md").write_text("- [ ] T1 [AC-1] items.py — keep order skipped: done by T2\n- [x] T2 [AC-1] items.py\n", encoding="utf-8")
         (self.w / "handoff").mkdir(exist_ok=True)
         (self.w / "handoff/b-api.md").write_text("RED: AC-1 n/a: the check needs the real list, see p0\n", encoding="utf-8")
+        self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
+
+    def test_code_review_for_m(self):
+        """Tier M/L: wave verify needs the code-reviewer's PASS, written by the agent team, not the author."""
+        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M"))
+        self.init()
+        self.cli("start", "S1")
+        self.build_notes()
+        (self.w / "review/code-S1.md").write_text("Off-by-one in items.py:3\nVerdict: REVISE\n", encoding="utf-8")
+        self.assertIn("no code review with `Verdict: PASS`", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
+        (self.w / "review/code-S1-r2.md").write_text("Fixed.\nVerdict: PASS\n", encoding="utf-8")
+        self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
+
+    def test_risk_gates(self):
+        """Security-sensitive or heavy files need a ## Risks line; a named risk needs its own evidence at verify."""
+        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M"))
+        self.cli("init")
+        self.spec_ac()
+        self.cli("plan", "S1", "--ac", "AC-1")
+        self.cli("assign", "S1", "b-api", "auth/session_query.py")
+        out = self.cli("check-spec", ok=False)
+        self.assertIn("security: S1", out)
+        self.assertIn("performance: S1", out)
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("## Risks & rollback\n- security: S1 — session tokens change\n- performance: none — one row per login\n")
+        self.cli("check-spec")
+        self.cli("start", "S1")
+        self.build_notes()
+        out = self.p0_fail("Level: E3\nData: order list\nResult: PASS\n")
+        self.assertIn("security-engineer `Verdict: PASS`", out)
+        (self.w / "review/security-S1.md").write_text("Tokens rotate on login.\nVerdict: PASS\n", encoding="utf-8")
         self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
 
     def test_mismatch_and_convergence(self):
@@ -899,6 +932,78 @@ class ProtoGen(unittest.TestCase):
         self.assertIn("does not cite C-2", gen(self.story(entry={"candidate": "C-2", "place": "start"}), ok=False))
         self.assertIn("must be the first place", gen(self.story(entry={"candidate": "C-1", "place": "done"}), ok=False))
 
+    def concept(self, ok=True):
+        r = subprocess.run([sys.executable, "-I", str(SKILL / "scripts/phase-a.py"), "lint", "concept", str(self.I)],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout
+
+    def test_lint_concept(self):
+        """Gate 2 by script: generator output only, proto-check passed with UX, every UX pattern left to a person answered."""
+        (self.root / "pack/ux.md").write_text("| ID | Pattern | Rule | Check | Source |\n|---|---|---|---|---|\n| UX-1 | a | b | review: x | unverified |\n", encoding="utf-8")
+        self.gen(self.story())
+        self.assertIn("proto-check.json missing", self.concept(ok=False))
+        (self.I / "review").mkdir()
+        pc = self.I / "review/proto-check.json"
+        pc.write_text(json.dumps({"pass": True, "problems": []}), encoding="utf-8")
+        self.assertIn("run proto-check with --ux", self.concept(ok=False))
+        pc.write_text(json.dumps({"pass": True, "problems": [], "ux": {"checked": [], "notExercised": ["UX-2"],
+                                                                       "review": [{"id": "UX-1", "name": "a", "what": "x"}]}}), encoding="utf-8")
+        self.assertIn("no review/concept-r<n>.md", self.concept(ok=False))
+        (self.I / "review/concept-r1.md").write_text("UX-1 · ok\n", encoding="utf-8")
+        self.assertIn("no line `UX-2", self.concept(ok=False))
+        (self.I / "review/concept-r2.md").write_text("UX-1 · ok\nUX-2 · n/a: no dialog in this flow\n", encoding="utf-8")
+        self.concept()
+        html = (self.I / "prototype.html").read_text(encoding="utf-8")
+        (self.I / "prototype.html").write_text(html.replace("Tiếp", "Tiếp tục"), encoding="utf-8")
+        os.utime(pc)
+        self.assertIn("differs from what proto-gen makes", self.concept(ok=False))
+
+
+def find_playwright():
+    for p in [os.environ.get("PW_PATH"), *(str(d / ".qa/node_modules/playwright") for d in [ROOT_DIR, *ROOT_DIR.parents])]:
+        if p and Path(p).is_dir():
+            return p
+    return None
+
+
+ROOT_DIR = Path(__file__).resolve().parent
+PW = find_playwright() if NODE else None
+
+
+@unittest.skipUnless(PW, "playwright not found (set PW_PATH)")
+class ProtoCheckUX(ProtoGen):
+    """proto-check --ux runs the pack's UX rules in every reachable state and reports what it could not decide."""
+    test_deterministic_and_complete = test_rejects_what_it_can_check = test_entry_matches_intent = test_lint_concept = None
+
+    def test_ux_rules(self):
+        story = self.story()
+        story["places"][0]["html"] = ('<div role="dialog"><footer><button type="button" data-go="done">Đồng ý</button>'
+                                      '<button type="button" data-static>Hủy</button></footer></div>')
+        story["places"][1]["html"] = '<p>Exception: stack trace</p>'
+        self.gen(story)
+        (self.root / "ux.md").write_text("""| ID | Pattern | Rule | Check | Source |
+|---|---|---|---|---|
+| UX-1 | Cancel first | x | when `[role=dialog]`: order `button` /Hủy/ < `button` /Đồng ý/ in `[role=dialog] footer` | https://a «x y z» |
+| UX-2 | No tech errors | x | none `p` /Exception\\|stack trace/ | unverified |
+| UX-3 | Confirm after delete | x | after `button` /^Xóa/: has `[role=dialog]` | https://a «x y z» |
+| UX-4 | Icons | x | review: icon set | https://a «x y z» |
+| UX-5 | Has a title | x | when `[role=dialog]`: has `.top` | https://a «x y z» |
+""", encoding="utf-8")
+        r = subprocess.run([NODE, str(SKILL / "scripts/proto-check.mjs"), "--file", str(self.I / "prototype.html"),
+                            "--out", str(self.I / "review"), "--ux", str(self.root / "ux.md"), "--no-shots"],
+                           capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PW_PATH": PW})
+        out = r.stdout + r.stderr
+        self.assertEqual(r.returncode, 1, out)
+        res = json.loads((self.I / "review/proto-check.json").read_text(encoding="utf-8"))["ux"]
+        state = {c["id"]: c["pass"] for c in res["checked"]}
+        self.assertFalse(state["UX-1"])           # sourced pattern broken: a problem
+        self.assertIn("UX-1 Cancel first", out)
+        self.assertIn("~ UX-2", out)               # unverified pattern broken: a warning only
+        self.assertEqual(res["notExercised"], ["UX-3"])
+        self.assertEqual([x["id"] for x in res["review"]], ["UX-4"])
+        self.assertTrue(state["UX-5"])
+
 
 PHASE_A = SKILL / "scripts/phase-a.py"
 RAW = "Help a first-time user import their payroll spreadsheet.\n"
@@ -998,6 +1103,28 @@ class PhaseA(unittest.TestCase):
     def test_pack_sources(self):
         (self.pack / "lessons.md").write_text(LESSONS + "| 2026-01-02 | Agent note | `CX:notes.md` |\n", encoding="utf-8")
         self.assertIn("lessons.md:5: no primary source", self.run_("lint", "pack", str(self.pack), ok=False))
+
+    def test_pack_quotes_are_checked(self):
+        """A made-up quote, a quote at the wrong lines and a ux.md row without quote or check all fail."""
+        repo = self.root / "repo"
+        (repo / "app").mkdir(parents=True)
+        (repo / "app/dialog.ts").write_text("// one\n// two\nconst cancelFirst = 'Cancel comes before OK in every dialog';\n", encoding="utf-8")
+        (self.pack / "ux.md").write_text("""| ID | Pattern | Rule | Where | Check | Source |
+|---|---|---|---|---|---|
+| UX-1 | Cancel first | x | dialogs | review: order | `app/dialog.ts:3` «Cancel comes before OK» |
+| UX-2 | Made up | x | dialogs | review: x | `app/dialog.ts:3` «OK comes before Cancel» |
+| UX-3 | Wrong lines | x | dialogs | review: x | `app/dialog.ts:40-41` «Cancel comes before OK» |
+| UX-4 | No quote | x | dialogs | review: x | `app/dialog.ts:3` |
+| X-5 | No ID | x | dialogs | maybe | unverified |
+""", encoding="utf-8")
+        out = self.run_("lint", "pack", str(self.pack), "--verify", "--repo", str(repo), "--offline", ok=False)
+        self.assertIn("1 quote(s) found", out)
+        self.assertIn("ux.md:4: quote «OK comes before Cancel» not found", out)
+        self.assertIn("at line 3, not at 40-41", out)
+        self.assertIn("ux.md:6: primary source without a «verbatim quote»", out)
+        self.assertIn("ux.md:7: first cell must be the pattern ID", out)
+        self.assertIn("ux.md:7: Check cell needs", out)
+        self.assertNotIn("ux.md:3", out)
 
     def test_card_has_options_and_no_ids(self):
         out = self.run_("card", str(self.I))

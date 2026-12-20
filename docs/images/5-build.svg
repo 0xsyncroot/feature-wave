@@ -1,19 +1,128 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="456" viewBox="0 0 680 456" role="img"><title>Stage 5: build</title><desc>Stages open in the ledger, contracts lock first, owners are assigned, specialists build in parallel, tests run per behavior.</desc><style>
-svg{font-family:"Anthropic Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;--b:#c8c8c4;--t:#73726c}
-.bg{fill:#ffffff}
-.t{font-size:14px;fill:#2c2c2a}.ts{font-size:12px;fill:#5e5e5a}.th{font-size:14px;font-weight:600;fill:#2c2c2a}
-.box{fill:#f7f6f2;stroke:#b3b2ad}
-.arr{stroke:#73726c;stroke-width:1.5;fill:none}
-.ah{fill:none;stroke:#73726c}
-.c-teal>rect,rect.c-teal{fill:#E1F5EE;stroke:#0F6E56}.c-teal>.th,.c-teal>.t{fill:#085041}.c-teal>.ts{fill:#0F6E56}
-.c-amber>rect,rect.c-amber{fill:#FAEEDA;stroke:#854F0B}.c-amber>.th,.c-amber>.t{fill:#633806}.c-amber>.ts{fill:#854F0B}
-@media (prefers-color-scheme: dark){
-svg{--b:#5c5c58;--t:#a3a29c}
-.bg{fill:#1f1f1e}
-.t,.th{fill:#ecebe6}.ts{fill:#b3b2ad}
-.box{fill:#2a2a28;stroke:#6b6a66}
-.arr{stroke:#a3a29c}.ah{stroke:#a3a29c}
-.c-teal>rect,rect.c-teal{fill:#085041;stroke:#5DCAA5}.c-teal>.th,.c-teal>.t{fill:#E1F5EE}.c-teal>.ts{fill:#9FE1CB}
-.c-amber>rect,rect.c-amber{fill:#633806;stroke:#EF9F27}.c-amber>.th,.c-amber>.t{fill:#FAEEDA}.c-amber>.ts{fill:#FAC775}
-}
-</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M2 1 L8 5 L2 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect class="bg" width="680" height="456" rx="12"/><g><rect class="box" x="40" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130.0" y="59.0" text-anchor="middle" dominant-baseline="central">wave start</text><text class="ts" x="130.0" y="77.0" text-anchor="middle" dominant-baseline="central">ledger opens stages</text></g><g><rect class="box" x="250" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="59.0" text-anchor="middle" dominant-baseline="central">Lock contracts</text><text class="ts" x="340.0" y="77.0" text-anchor="middle" dominant-baseline="central">shared files first</text></g><g><rect class="box" x="460" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="59.0" text-anchor="middle" dominant-baseline="central">Assign owners</text><text class="ts" x="550.0" y="77.0" text-anchor="middle" dominant-baseline="central">one writer per file</text></g><line x1="222" y1="68" x2="248" y2="68" class="arr" marker-end="url(#arrow)"/><line x1="432" y1="68" x2="458" y2="68" class="arr" marker-end="url(#arrow)"/><path d="M550 96 L550 130" fill="none" class="arr"/><path d="M130 130 L550 130" fill="none" class="arr"/><line x1="130" y1="130" x2="130" y2="168" class="arr" marker-end="url(#arrow)"/><line x1="340" y1="130" x2="340" y2="168" class="arr" marker-end="url(#arrow)"/><line x1="550" y1="130" x2="550" y2="168" class="arr" marker-end="url(#arrow)"/><g><rect class="box" x="40" y="170" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130.0" y="189.0" text-anchor="middle" dominant-baseline="central">frontend-engineer</text><text class="ts" x="130.0" y="207.0" text-anchor="middle" dominant-baseline="central">screens</text></g><g><rect class="box" x="250" y="170" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="189.0" text-anchor="middle" dominant-baseline="central">backend-engineer</text><text class="ts" x="340.0" y="207.0" text-anchor="middle" dominant-baseline="central">APIs, workers</text></g><g><rect class="box" x="460" y="170" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="189.0" text-anchor="middle" dominant-baseline="central">database-engineer</text><text class="ts" x="550.0" y="207.0" text-anchor="middle" dominant-baseline="central">queries, migrations</text></g><path d="M130 226 L130 262 L550 262" fill="none" class="arr"/><path d="M550 226 L550 262" fill="none" class="arr"/><path d="M340 226 L340 262" fill="none" class="arr"/><line x1="235" y1="262" x2="235" y2="298" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="145" y="300" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="235.0" y="319.0" text-anchor="middle" dominant-baseline="central">Focused tests</text><text class="ts" x="235.0" y="337.0" text-anchor="middle" dominant-baseline="central">one per behavior</text></g><g><rect class="box" x="355" y="300" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="445.0" y="319.0" text-anchor="middle" dominant-baseline="central">wave next</text><text class="ts" x="445.0" y="337.0" text-anchor="middle" dominant-baseline="central">unlock dependents</text></g><line x1="327" y1="328" x2="353" y2="328" class="arr" marker-end="url(#arrow)"/><text class="ts" x="340" y="386" text-anchor="middle" dominant-baseline="central">Builders run in parallel only when their writes do not overlap</text><rect class="box" x="40" y="416" width="28" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="76" y="425" dominant-baseline="central">Agent step</text><rect class="c-teal" x="174" y="416" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="210" y="425" dominant-baseline="central">Agent check</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="880" height="353" viewBox="0 0 880 353" role="img" aria-labelledby="title desc">
+  <title id="title">Stage 5 · Build</title>
+  <desc id="desc">Open the stage ledger, lock shared contracts and assign task lists to owners. Frontend, backend and database engineers may work in parallel on separate files. Test first, then use wave next to unlock dependent stages.</desc>
+  <style>
+    text { font-size: 14px; font-family: Arial, "Liberation Sans", sans-serif }
+    .title { font-size: 23px; font-weight: 700; letter-spacing: -.45px }
+    .label { font-size: 16px; font-weight: 700 }
+    .bold { font-weight: 700 }
+    .small { font-size: 13px }
+    .mono { font-family: "Liberation Mono", Consolas, monospace }
+    .icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
+    .flow { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    .fileCard { stroke-width: 1.3; stroke-dasharray: 5 4 }
+    .canvas { fill: #ffffff }
+      text, .ink { fill: #15253b }
+      .muted { fill: #44566e; color: #44566e }
+      .line { stroke: #637992 }
+      .fileCard { fill: #ffffff; stroke: #637992 }
+      .panel { fill: #f6f8fb; stroke: #d8e1ea }
+      .rule { stroke: #d8e1ea }
+      .agent { fill: #1c56ba; color: #1c56ba }
+      .agentCard { fill: #eaf2ff; stroke: #b3cef9 }
+      .script { fill: #00695c; color: #00695c }
+      .scriptCard { fill: #e5f7f2; stroke: #96d6c8 }
+      .reviewer { fill: #6b36b5; color: #6b36b5 }
+      .reviewerCard { fill: #f2ecff; stroke: #cfb7f7 }
+      .person { fill: #934500; color: #934500 }
+      .personCard { fill: #fff3dd; stroke: #edc083 }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #0d1117 }
+      text, .ink { fill: #f0f5fb }
+      .muted { fill: #b8c7da; color: #b8c7da }
+      .line { stroke: #92a9c2 }
+      .fileCard { fill: #0d1117; stroke: #92a9c2 }
+      .panel { fill: #151c26; stroke: #2d3b4c }
+      .rule { stroke: #2d3b4c }
+      .agent { fill: #8cbbff; color: #8cbbff }
+      .agentCard { fill: #152e50; stroke: #33598a }
+      .script { fill: #59ddc0; color: #59ddc0 }
+      .scriptCard { fill: #0e332f; stroke: #2a6a5f }
+      .reviewer { fill: #c9a7ff; color: #c9a7ff }
+      .reviewerCard { fill: #2d2045; stroke: #654692 }
+      .person { fill: #ffbc72; color: #ffbc72 }
+      .personCard { fill: #3d2b17; stroke: #895c2f }
+    }
+  </style>
+  <defs>
+    <g id="agent" class="icon"><rect x="3" y="6" width="18" height="15" rx="4"/><path d="M12 6V2M10 2h4M1 12v3m22-3v3M8 11v2m8-2v2m-6 4h4"/></g>
+    <g id="file" class="icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></g>
+    <g id="script" class="icon"><rect x="2" y="3.5" width="20" height="17" rx="3"/><path d="m6 9 3.5 3L6 15m6.5 0H17"/></g>
+    <g id="info" class="icon"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.3"/></g>
+  </defs>
+  <rect width="880" height="353" class="canvas"/>
+  <g transform="translate(18 14)">
+    <rect width="34" height="34" fill="#235fd3" rx="10"/>
+    <path d="M6 16q5.5-9 11-3t11-3M6 24q5.5-9 11-3t11-3" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <text x="64" y="39" class="title">Stage 5 · Build</text>
+  <!-- Role key -->
+  <use xlink:href="#agent" class="agent" transform="translate(571 22) scale(0.7500)"/>
+  <text x="595" y="36" class="small bold agent">Agent step</text>
+  <use xlink:href="#file" class="muted" transform="translate(683 22) scale(0.7500)"/>
+  <text x="707" y="36" class="small bold muted">File</text>
+  <use xlink:href="#script" class="script" transform="translate(750 22) scale(0.7500)"/>
+  <text x="774" y="36" class="small bold script">Script check</text>
+  <rect x="14" y="62" width="852" height="252" rx="15" class="panel"/>
+  <g class="card">
+    <rect x="28" y="76" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(40 92) scale(0.9583)"/>
+    <text x="73" y="99" class="agent bold mono">wave start</text>
+    <text x="73" y="118" class="muted">ledger opens stages</text>
+  </g>
+  <path d="M288 104H306m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="314" y="76" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(326 92) scale(0.9583)"/>
+    <text x="359" y="99" class="agent label">Lock contracts</text>
+    <text x="359" y="118" class="muted">shared files first</text>
+  </g>
+  <path d="M574 104H592m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="600" y="76" width="252" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(612 92) scale(0.9583)"/>
+    <text x="645" y="99" class="ink label">Task lists</text>
+    <text x="645" y="118" class="muted">one per stage and owner</text>
+  </g>
+  <!-- Parallel builders -->
+  <path d="M726 133V156m-5-5 5 5 5-5" class="line flow"/>
+  <path d="M726 145H162q-8 0-8 8v3m-5-5 5 5 5-5" class="line flow"/>
+  <path d="M440 145V156m-5-5 5 5 5-5" class="line flow"/>
+  <g class="card">
+    <rect x="28" y="160" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(40 176) scale(0.9583)"/>
+    <text x="73" y="183" class="agent bold mono">frontend-engineer</text>
+    <text x="73" y="202" class="muted">screens</text>
+  </g>
+  <g class="card">
+    <rect x="314" y="160" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(326 176) scale(0.9583)"/>
+    <text x="359" y="183" class="agent bold mono">backend-engineer</text>
+    <text x="359" y="202" class="muted">APIs, workers</text>
+  </g>
+  <g class="card">
+    <rect x="600" y="160" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(612 176) scale(0.9583)"/>
+    <text x="645" y="183" class="agent bold mono">database-engineer</text>
+    <text x="645" y="202" class="muted">queries, migrations</text>
+  </g>
+  <path d="M726 217v4q0 8-8 8H162q-8 0-8-8v-4" class="line flow"/>
+  <path d="M440 217v12" class="line flow"/>
+  <path d="M225 229V240m-5-5 5 5 5-5" class="line flow"/>
+  <g class="card">
+    <rect x="28" y="244" width="395" height="56" rx="10" class="scriptCard"/>
+    <use xlink:href="#script" class="script" transform="translate(40 260) scale(0.9583)"/>
+    <text x="73" y="267" class="script label">Test first</text>
+    <text x="73" y="286" class="muted"><tspan class="mono">RED:</tspan> line, then green</text>
+  </g>
+  <path d="M431 272H449m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="457" y="244" width="395" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(469 260) scale(0.9583)"/>
+    <text x="502" y="267" class="agent bold mono">wave next</text>
+    <text x="502" y="286" class="muted">unlocks dependent stages</text>
+  </g>
+  <use xlink:href="#info" class="muted" transform="translate(21 324) scale(0.7500)"/>
+  <text x="47" y="338" class="muted">Builders run in parallel only when their files do not overlap; one writer per file.</text>
+</svg>

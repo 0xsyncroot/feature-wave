@@ -25,7 +25,7 @@ Inputs: `raw.md`, `discovery.md`, `decisions.md`, `intent.md` in the intent dire
 ## Mission `concept` (A7, QA walk)
 
 Inputs: `intent.md` (approved), `req.md`, `prototype.html`, `review/proto-check.json` and screenshots. Check:
-1. Every intent decision and constraint is honored in req.md rules and in the prototype. When the pack has `ux.md`, the flow follows its patterns (entry, import steps, confirmations, states); an unexplained break is a finding.
+1. Every intent decision and constraint is honored in req.md rules and in the prototype. When the pack has `ux.md`, proto-check `--ux` has run its scripted rules; do not re-check those. Answer every pattern in `proto-check.json` → `ux.review` and `ux.notExercised`, one line each: `UX-n · ok | n/a: <reason> | break: <finding>`, judged on the screenshots. An unexplained break is a blocker for a sourced pattern, a major for an `unverified` one. `phase-a.py lint concept` checks that every line is there.
 2. Every breadboard connection exists in the prototype; every R-rule is demonstrated on at least one place; every state in the states table (empty, loading, error, permission denied, many/long) is reachable.
 3. Walk each path by reading the place sections and data-go targets: success, error, recovery. List missing or dead paths.
 4. Mock data only: no realistic personal identifiers, credentials or customer names copied from sources.

@@ -33,6 +33,8 @@ Pick a pack by the product actually named in discovery (repo names, app URL), no
 
 ## Rules
 
+- `ux.md` tables: `| ID | Pattern | Rule | Where | Check | Source |`. ID is `UX-n`. Check holds proto-check rules (grammar in the header of `scripts/proto-check.mjs`) or `review: <what a person must look at>`. Every row with a primary source carries a «verbatim quote» from it; a row with only screenshots or simulation is `unverified`, and its failures are warnings.
+- `python3 -I <skill>/scripts/phase-a.py lint pack <pack> --verify --repo <code root>` checks that every «quote» appears in its own source: the help page (fetched and cached), or the repo file within the cited lines. An agent cannot pass it with a made-up source. Run it after every pack edit; without network it reports what it could not check.
 - `python3 -I <skill>/scripts/phase-a.py lint pack <pack>` must pass: the help-sites line, and in every table whose last column is the source, a URL, repo path or `screens/` path, or the word `unverified`.
 
 - Capture materials from the running product (DevTools CSS, DOM snippets, screenshots), with the capture date. A pack bootstrapped from an earlier capture or simulation is allowed: label it `captured simulation, not live` in README and CAPTURED.md, and replace it with live captures when access exists. Re-capture when the product changes visibly; old screenshots stay with their date.

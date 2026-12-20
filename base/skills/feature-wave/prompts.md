@@ -6,8 +6,8 @@ Use exact types from roles.json and job titles in descriptions. W is the absolut
 
 - `business-analyst` → map ambiguous rules, exceptions and AC deltas from the request. `brief-judge` independently checks intent.
 - `solution-architect` → propose contracts and rollback for cross-system changes. `wave-critic` challenges them separately.
-- `code-reviewer` → send current diff including new files, callers, tests and scope. Ask for reproducible failures.
-- `security-engineer` → send redacted trust boundaries, authorization rules and relevant diffs. Ask for risks and defensive tests.
+- `code-reviewer` → send current diff including new files, callers, tests and scope. Ask for reproducible failures and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/code-<stage>.md`.
+- `security-engineer` → send redacted trust boundaries, authorization rules and relevant diffs. Ask for risks, defensive tests and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/security-<stage>.md`.
 - Return findings to the Lead. No permission, acceptance or deployment authority. Never send credentials.
 
 ## Product and performance advice (only when relevant)

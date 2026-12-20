@@ -1,6 +1,6 @@
 # Autonomous execution
 
-Edition rule: approvals and stopping points in [gates.md](gates.md) override this file. {{enterprise:No build stage starts before Gate 3 is approved.}}
+Edition rule: approvals and stopping points in [gates.md](gates.md) override this file. {{enterprise:No build stage starts before the automatic plan check is recorded.}}
 
 The user delegates an outcome. Keep working within that scope until verified delivery or a concrete blocker. No forced sprint cadence. The Lead runs this loop in the current session, with one writer for the ledger. No daemon, extra subscriptions, global permission changes, or implicit deployment. Use session facilities already available. An active Claude Code /goal may drive continuation, but its verdict never replaces evidence. Recheck permission boundaries after resuming.
 

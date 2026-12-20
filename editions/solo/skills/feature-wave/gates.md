@@ -14,7 +14,7 @@ The user watches and interrupts when something is wrong; an interruption is feed
 
 - **Gate 1 — self-check.** After A4 the `intent-reviewer` must return PASS (≤2 fix rounds). Write G-1, post one progress line (X, chosen Y, entry → result), continue.
 - **Questions.** Research first (front.md A1–A3). A business or policy question research cannot settle becomes a `LEAD assumption` with the recommended option. Ask (AskUserQuestion, ≤4, one round) only when no option is safe to build: the wrong choice would be destructive or costly to undo.
-- **Gate 2 — self-check.** Pass when proto-check passes and both A7 reviewers return PASS (≤3 rounds). Write G-2, post the Gate 2 notice in the conversation, then continue to the build without waiting:
+- **Gate 2 — self-check.** Pass when proto-check passes and both A7 reviewers return PASS (≤3 rounds). Write G-2, post the concept summary in the conversation, then continue to the build without waiting:
   1. Intent in 5 lines.
   2. Decisions taken for the user: the business `LEAD assumption`s only (what a user would notice), at most 7, one line each with its consequence, in plain words without internal IDs; then the path to decisions.md for the rest.
   3. Links: prototype (artifact or file), req.md, main-path screenshots, open reviewer findings.
@@ -23,7 +23,7 @@ The user watches and interrupts when something is wrong; an interruption is feed
 
 ## Reporting
 
-Only in the conversation: the app's task list for steps, short progress lines, the Gate 2 notice and the hand-off, with clickable file paths or links. No dashboard, no local web server, no status page, no extra report files.
+Only in the conversation: the app's task list for steps, short progress lines, the concept summary and the hand-off, with clickable file paths or links. No dashboard, no local web server, no status page, no extra report files.
 
 ## Design tooling
 

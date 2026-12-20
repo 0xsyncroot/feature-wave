@@ -1,19 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="440" viewBox="0 0 680 440" role="img"><title>Stage 1: intake with task-brief</title><desc>The raw request becomes a linted brief, checked by an independent judge, then routed.</desc><style>
-svg{font-family:"Anthropic Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;--b:#c8c8c4;--t:#73726c}
-.bg{fill:#ffffff}
-.t{font-size:14px;fill:#2c2c2a}.ts{font-size:12px;fill:#5e5e5a}.th{font-size:14px;font-weight:600;fill:#2c2c2a}
-.box{fill:#f7f6f2;stroke:#b3b2ad}
-.arr{stroke:#73726c;stroke-width:1.5;fill:none}
-.ah{fill:none;stroke:#73726c}
-.c-teal>rect,rect.c-teal{fill:#E1F5EE;stroke:#0F6E56}.c-teal>.th,.c-teal>.t{fill:#085041}.c-teal>.ts{fill:#0F6E56}
-.c-amber>rect,rect.c-amber{fill:#FAEEDA;stroke:#854F0B}.c-amber>.th,.c-amber>.t{fill:#633806}.c-amber>.ts{fill:#854F0B}
-@media (prefers-color-scheme: dark){
-svg{--b:#5c5c58;--t:#a3a29c}
-.bg{fill:#1f1f1e}
-.t,.th{fill:#ecebe6}.ts{fill:#b3b2ad}
-.box{fill:#2a2a28;stroke:#6b6a66}
-.arr{stroke:#a3a29c}.ah{stroke:#a3a29c}
-.c-teal>rect,rect.c-teal{fill:#085041;stroke:#5DCAA5}.c-teal>.th,.c-teal>.t{fill:#E1F5EE}.c-teal>.ts{fill:#9FE1CB}
-.c-amber>rect,rect.c-amber{fill:#633806;stroke:#EF9F27}.c-amber>.th,.c-amber>.t{fill:#FAEEDA}.c-amber>.ts{fill:#FAC775}
-}
-</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M2 1 L8 5 L2 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect class="bg" width="680" height="440" rx="12"/><g><rect x="40" y="40" width="180" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="130.0" y="59.0" text-anchor="middle" dominant-baseline="central">Request</text><text class="ts" x="130.0" y="77.0" text-anchor="middle" dominant-baseline="central">text, images, links</text></g><g><rect class="box" x="250" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="59.0" text-anchor="middle" dominant-baseline="central">Split asks</text><text class="ts" x="340.0" y="77.0" text-anchor="middle" dominant-baseline="central">each to AC or non-goal</text></g><g><rect class="box" x="460" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="59.0" text-anchor="middle" dominant-baseline="central">Measure quality</text><text class="ts" x="550.0" y="77.0" text-anchor="middle" dominant-baseline="central">adjectives get numbers</text></g><line x1="222" y1="68" x2="248" y2="68" class="arr" marker-end="url(#arrow)"/><line x1="432" y1="68" x2="458" y2="68" class="arr" marker-end="url(#arrow)"/><path d="M550 96 L550 123 L130 123 L130 148" fill="none" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="40" y="150" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130.0" y="169.0" text-anchor="middle" dominant-baseline="central">brief.py lint</text><text class="ts" x="130.0" y="187.0" text-anchor="middle" dominant-baseline="central">deterministic checks</text></g><g class="c-teal"><rect x="250" y="150" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="169.0" text-anchor="middle" dominant-baseline="central">brief-judge</text><text class="ts" x="340.0" y="187.0" text-anchor="middle" dominant-baseline="central">fresh-context review</text></g><g><rect class="box" x="460" y="150" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="169.0" text-anchor="middle" dominant-baseline="central">Route</text><text class="ts" x="550.0" y="187.0" text-anchor="middle" dominant-baseline="central">pick path and tier</text></g><line x1="222" y1="178" x2="248" y2="178" class="arr" marker-end="url(#arrow)"/><line x1="432" y1="178" x2="458" y2="178" class="arr" marker-end="url(#arrow)"/><path d="M550 206 L550 238 L130 238 L130 268" fill="none" class="arr" marker-end="url(#arrow)"/><path d="M340 238 L340 268" fill="none" class="arr" marker-end="url(#arrow)"/><path d="M550 238 L550 268" fill="none" class="arr" marker-end="url(#arrow)"/><g><rect class="box" x="40" y="270" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130.0" y="289.0" text-anchor="middle" dominant-baseline="central">Direct fix</text><text class="ts" x="130.0" y="307.0" text-anchor="middle" dominant-baseline="central">small and reversible</text></g><g><rect class="box" x="250" y="270" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="289.0" text-anchor="middle" dominant-baseline="central">feature-wave</text><text class="ts" x="340.0" y="307.0" text-anchor="middle" dominant-baseline="central">tier S, M or L</text></g><g><rect class="box" x="460" y="270" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="289.0" text-anchor="middle" dominant-baseline="central">acceptance-testing</text><text class="ts" x="550.0" y="307.0" text-anchor="middle" dominant-baseline="central">test-only work</text></g><line x1="340" y1="326" x2="340" y2="346" class="arr"/><g class="c-amber"><rect x="220" y="346" width="240" height="24" rx="12" stroke-width="0.5"/><text class="ts" x="340.0" y="358" text-anchor="middle" dominant-baseline="central">Phase A when behavior changes</text></g><rect class="box" x="40" y="400" width="28" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="76" y="409" dominant-baseline="central">Agent step</text><rect x="174" y="400" width="28" height="18" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="ts" x="210" y="409" dominant-baseline="central">File</text><rect class="c-teal" x="266" y="400" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="302" y="409" dominant-baseline="central">Agent check</text><rect class="c-amber" x="407" y="400" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="443" y="409" dominant-baseline="central">Gate</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="880" height="360" viewBox="0 0 880 360" role="img" aria-labelledby="title desc">
+  <title id="title">Stage 1 · Intake</title>
+  <desc id="desc">Split the request into measurable asks. After lint and an independent review, route the work to a direct fix, feature-wave or acceptance-testing. Phase A runs for user-visible changes on the feature path.</desc>
+  <style>
+    text { font-size: 14px; font-family: Arial, "Liberation Sans", sans-serif }
+    .title { font-size: 23px; font-weight: 700; letter-spacing: -.45px }
+    .label { font-size: 16px; font-weight: 700 }
+    .bold { font-weight: 700 }
+    .small { font-size: 13px }
+    .mono { font-family: "Liberation Mono", Consolas, monospace }
+    .icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
+    .flow { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    .fileCard { stroke-width: 1.3; stroke-dasharray: 5 4 }
+    .canvas { fill: #ffffff }
+      text, .ink { fill: #15253b }
+      .muted { fill: #44566e; color: #44566e }
+      .line { stroke: #637992 }
+      .fileCard { fill: #ffffff; stroke: #637992 }
+      .panel { fill: #f6f8fb; stroke: #d8e1ea }
+      .rule { stroke: #d8e1ea }
+      .agent { fill: #1c56ba; color: #1c56ba }
+      .agentCard { fill: #eaf2ff; stroke: #b3cef9 }
+      .script { fill: #00695c; color: #00695c }
+      .scriptCard { fill: #e5f7f2; stroke: #96d6c8 }
+      .reviewer { fill: #6b36b5; color: #6b36b5 }
+      .reviewerCard { fill: #f2ecff; stroke: #cfb7f7 }
+      .person { fill: #934500; color: #934500 }
+      .personCard { fill: #fff3dd; stroke: #edc083 }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #0d1117 }
+      text, .ink { fill: #f0f5fb }
+      .muted { fill: #b8c7da; color: #b8c7da }
+      .line { stroke: #92a9c2 }
+      .fileCard { fill: #0d1117; stroke: #92a9c2 }
+      .panel { fill: #151c26; stroke: #2d3b4c }
+      .rule { stroke: #2d3b4c }
+      .agent { fill: #8cbbff; color: #8cbbff }
+      .agentCard { fill: #152e50; stroke: #33598a }
+      .script { fill: #59ddc0; color: #59ddc0 }
+      .scriptCard { fill: #0e332f; stroke: #2a6a5f }
+      .reviewer { fill: #c9a7ff; color: #c9a7ff }
+      .reviewerCard { fill: #2d2045; stroke: #654692 }
+      .person { fill: #ffbc72; color: #ffbc72 }
+      .personCard { fill: #3d2b17; stroke: #895c2f }
+    }
+  </style>
+  <defs>
+    <g id="agent" class="icon"><rect x="3" y="6" width="18" height="15" rx="4"/><path d="M12 6V2M10 2h4M1 12v3m22-3v3M8 11v2m8-2v2m-6 4h4"/></g>
+    <g id="file" class="icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></g>
+    <g id="script" class="icon"><rect x="2" y="3.5" width="20" height="17" rx="3"/><path d="m6 9 3.5 3L6 15m6.5 0H17"/></g>
+    <g id="reviewer" class="icon"><path d="M1.5 12Q12-4 22.5 12 12 28 1.5 12Z"/><circle cx="12" cy="12" r="3.6"/></g>
+  </defs>
+  <rect width="880" height="360" class="canvas"/>
+  <g transform="translate(18 14)">
+    <rect width="34" height="34" fill="#235fd3" rx="10"/>
+    <path d="M6 16q5.5-9 11-3t11-3M6 24q5.5-9 11-3t11-3" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <text x="64" y="39" class="title">Stage 1 · Intake</text>
+  <!-- Role key -->
+  <use xlink:href="#agent" class="agent" transform="translate(433 22) scale(0.7500)"/>
+  <text x="457" y="36" class="small bold agent">Agent step</text>
+  <use xlink:href="#file" class="muted" transform="translate(545 22) scale(0.7500)"/>
+  <text x="569" y="36" class="small bold muted">File</text>
+  <use xlink:href="#script" class="script" transform="translate(612 22) scale(0.7500)"/>
+  <text x="636" y="36" class="small bold script">Script check</text>
+  <use xlink:href="#reviewer" class="reviewer" transform="translate(734 22) scale(0.7500)"/>
+  <text x="758" y="36" class="small bold reviewer">Agent reviewer</text>
+  <rect x="14" y="62" width="852" height="284" rx="15" class="panel"/>
+  <!-- Request and criteria -->
+  <g class="card">
+    <rect x="28" y="76" width="252" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(40 92) scale(0.9583)"/>
+    <text x="73" y="99" class="ink label">Request</text>
+    <text x="73" y="118" class="muted">text, images, links</text>
+  </g>
+  <path d="M288 104H306m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="314" y="76" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(326 92) scale(0.9583)"/>
+    <text x="359" y="99" class="agent label">Split asks</text>
+    <text x="359" y="118" class="muted">each to a criterion or non-goal</text>
+  </g>
+  <path d="M574 104H592m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="600" y="76" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(612 92) scale(0.9583)"/>
+    <text x="645" y="99" class="agent label">Measure quality</text>
+    <text x="645" y="118" class="muted">vague words get numbers</text>
+  </g>
+  <path d="M726 133V137q0 8-8 8H162q-8 0-8 8V156m-5-5 5 5 5-5" class="line flow"/>
+  <!-- Check and route -->
+  <g class="card">
+    <rect x="28" y="160" width="252" height="56" rx="10" class="scriptCard"/>
+    <use xlink:href="#script" class="script" transform="translate(40 176) scale(0.9583)"/>
+    <text x="73" y="183" class="script bold mono">brief.py lint</text>
+    <text x="73" y="202" class="muted">deterministic checks</text>
+  </g>
+  <path d="M288 188H306m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="314" y="160" width="252" height="56" rx="10" class="reviewerCard"/>
+    <use xlink:href="#reviewer" class="reviewer" transform="translate(326 176) scale(0.9583)"/>
+    <text x="359" y="183" class="reviewer bold mono">brief-judge</text>
+    <text x="359" y="202" class="muted">fresh-context review</text>
+  </g>
+  <path d="M574 188H592m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="600" y="160" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(612 176) scale(0.9583)"/>
+    <text x="645" y="183" class="agent label">Route</text>
+    <text x="645" y="202" class="muted">pick path and tier</text>
+  </g>
+  <!-- Three alternative paths -->
+  <path d="M726 217V240m-5-5 5 5 5-5" class="line flow"/>
+  <path d="M726 229H162q-8 0-8 8v3m-5-5 5 5 5-5" class="line flow"/>
+  <path d="M440 229V240m-5-5 5 5 5-5" class="line flow"/>
+  <g class="card">
+    <rect x="28" y="244" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(40 260) scale(0.9583)"/>
+    <text x="73" y="267" class="agent label">Direct fix</text>
+    <text x="73" y="286" class="muted">small and reversible</text>
+  </g>
+  <g class="card">
+    <rect x="314" y="244" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(326 260) scale(0.9583)"/>
+    <text x="359" y="267" class="agent bold mono">feature-wave</text>
+    <text x="359" y="286" class="muted">tier S, M or L</text>
+  </g>
+  <g class="card">
+    <rect x="600" y="244" width="252" height="56" rx="10" class="agentCard"/>
+    <use xlink:href="#agent" class="agent" transform="translate(612 260) scale(0.9583)"/>
+    <text x="645" y="267" class="agent bold mono">acceptance-testing</text>
+    <text x="645" y="286" class="muted">test-only work</text>
+  </g>
+  <rect x="314" y="307" width="252" height="25" rx="12.5" class="canvas rule"/>
+  <text x="440" y="324" class="muted small" text-anchor="middle">Phase A runs when users see a change</text>
+</svg>

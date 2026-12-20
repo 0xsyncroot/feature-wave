@@ -1,19 +1,167 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="600" viewBox="0 0 680 600" role="img"><title>Stage 3: concept and prototype</title><desc>Inputs feed req.md and prototype.html; proto-check, design-compare and two reviewers run before Gate 2.</desc><style>
-svg{font-family:"Anthropic Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;--b:#c8c8c4;--t:#73726c}
-.bg{fill:#ffffff}
-.t{font-size:14px;fill:#2c2c2a}.ts{font-size:12px;fill:#5e5e5a}.th{font-size:14px;font-weight:600;fill:#2c2c2a}
-.box{fill:#f7f6f2;stroke:#b3b2ad}
-.arr{stroke:#73726c;stroke-width:1.5;fill:none}
-.ah{fill:none;stroke:#73726c}
-.c-teal>rect,rect.c-teal{fill:#E1F5EE;stroke:#0F6E56}.c-teal>.th,.c-teal>.t{fill:#085041}.c-teal>.ts{fill:#0F6E56}
-.c-amber>rect,rect.c-amber{fill:#FAEEDA;stroke:#854F0B}.c-amber>.th,.c-amber>.t{fill:#633806}.c-amber>.ts{fill:#854F0B}
-@media (prefers-color-scheme: dark){
-svg{--b:#5c5c58;--t:#a3a29c}
-.bg{fill:#1f1f1e}
-.t,.th{fill:#ecebe6}.ts{fill:#b3b2ad}
-.box{fill:#2a2a28;stroke:#6b6a66}
-.arr{stroke:#a3a29c}.ah{stroke:#a3a29c}
-.c-teal>rect,rect.c-teal{fill:#085041;stroke:#5DCAA5}.c-teal>.th,.c-teal>.t{fill:#E1F5EE}.c-teal>.ts{fill:#9FE1CB}
-.c-amber>rect,rect.c-amber{fill:#633806;stroke:#EF9F27}.c-amber>.th,.c-amber>.t{fill:#FAEEDA}.c-amber>.ts{fill:#FAC775}
-}
-</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M2 1 L8 5 L2 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect class="bg" width="680" height="600" rx="12"/><g><rect x="40" y="40" width="180" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="130.0" y="59.0" text-anchor="middle" dominant-baseline="central">intent.md</text><text class="ts" x="130.0" y="77.0" text-anchor="middle" dominant-baseline="central">passed Gate 1</text></g><g><rect x="250" y="40" width="180" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="340.0" y="59.0" text-anchor="middle" dominant-baseline="central">discovery + ref/</text><text class="ts" x="340.0" y="77.0" text-anchor="middle" dominant-baseline="central">facts, real screenshots</text></g><g><rect x="460" y="40" width="180" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="550.0" y="59.0" text-anchor="middle" dominant-baseline="central">Product pack</text><text class="ts" x="550.0" y="77.0" text-anchor="middle" dominant-baseline="central">real controls, CSS</text></g><line x1="130" y1="96" x2="130" y2="148" class="arr" marker-end="url(#arrow)"/><path d="M340 96 L340 120 L230 120 L230 148" fill="none" class="arr" marker-end="url(#arrow)"/><path d="M340 120 L430 120 L430 148" fill="none" class="arr" marker-end="url(#arrow)"/><line x1="550" y1="96" x2="550" y2="148" class="arr" marker-end="url(#arrow)"/><g><rect x="40" y="150" width="280" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="180.0" y="169.0" text-anchor="middle" dominant-baseline="central">req.md</text><text class="ts" x="180.0" y="187.0" text-anchor="middle" dominant-baseline="central">rules R-n, states, breadboard</text></g><g><rect x="360" y="150" width="280" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="500.0" y="169.0" text-anchor="middle" dominant-baseline="central">prototype.html</text><text class="ts" x="500.0" y="187.0" text-anchor="middle" dominant-baseline="central">real controls, mock data</text></g><line x1="322" y1="178" x2="358" y2="178" class="arr" marker-end="url(#arrow)"/><path d="M500 206 L500 238" fill="none" class="arr"/><path d="M130 238 L550 238" fill="none" class="arr"/><line x1="130" y1="238" x2="130" y2="268" class="arr" marker-end="url(#arrow)"/><line x1="340" y1="238" x2="340" y2="268" class="arr" marker-end="url(#arrow)"/><line x1="550" y1="238" x2="550" y2="268" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="40" y="270" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130.0" y="289.0" text-anchor="middle" dominant-baseline="central">proto-check</text><text class="ts" x="130.0" y="307.0" text-anchor="middle" dominant-baseline="central">controls, states, rules</text></g><g class="c-teal"><rect x="250" y="270" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="289.0" text-anchor="middle" dominant-baseline="central">design-compare</text><text class="ts" x="340.0" y="307.0" text-anchor="middle" dominant-baseline="central">vs real screenshots</text></g><g class="c-teal"><rect x="460" y="270" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550.0" y="289.0" text-anchor="middle" dominant-baseline="central">Two reviewers</text><text class="ts" x="550.0" y="307.0" text-anchor="middle" dominant-baseline="central">design and concept</text></g><path d="M130 326 L130 352 L550 352" fill="none" class="arr"/><path d="M550 326 L550 352" fill="none" class="arr"/><line x1="340" y1="326" x2="340" y2="378" class="arr" marker-end="url(#arrow)"/><g class="c-amber"><rect x="215" y="380" width="250" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340.0" y="399.0" text-anchor="middle" dominant-baseline="central">Gate 2</text><text class="ts" x="340.0" y="417.0" text-anchor="middle" dominant-baseline="central">right proposal, real scenario?</text></g><text class="ts" x="205" y="408" text-anchor="end" dominant-baseline="central">fix, 3 rounds max</text><line x1="340" y1="436" x2="340" y2="478" class="arr" marker-end="url(#arrow)"/><g><rect x="215" y="480" width="250" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="340.0" y="499.0" text-anchor="middle" dominant-baseline="central">task.md</text><text class="ts" x="340.0" y="517.0" text-anchor="middle" dominant-baseline="central">AC-n from R-n</text></g><rect class="box" x="40" y="560" width="28" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="76" y="569" dominant-baseline="central">Agent step</text><rect x="174" y="560" width="28" height="18" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="ts" x="210" y="569" dominant-baseline="central">File</text><rect class="c-teal" x="266" y="560" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="302" y="569" dominant-baseline="central">Agent check</text><rect class="c-amber" x="407" y="560" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="443" y="569" dominant-baseline="central">Gate</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="880" height="437" viewBox="0 0 880 437" role="img" aria-labelledby="title desc">
+  <title id="title">Stage 3 · Concept and prototype</title>
+  <desc id="desc">Combine approved intent, discovery and product references into rules and a storyboard. Generate the prototype, check it against rules and screenshots, and collect two reviews. Lint the result before Gate 2 and derive task.md from the rules.</desc>
+  <style>
+    text { font-size: 14px; font-family: Arial, "Liberation Sans", sans-serif }
+    .title { font-size: 23px; font-weight: 700; letter-spacing: -.45px }
+    .label { font-size: 16px; font-weight: 700 }
+    .bold { font-weight: 700 }
+    .small { font-size: 13px }
+    .mono { font-family: "Liberation Mono", Consolas, monospace }
+    .icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
+    .flow { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    .fileCard { stroke-width: 1.3; stroke-dasharray: 5 4 }
+    .canvas { fill: #ffffff }
+      text, .ink { fill: #15253b }
+      .muted { fill: #44566e; color: #44566e }
+      .line { stroke: #637992 }
+      .fileCard { fill: #ffffff; stroke: #637992 }
+      .panel { fill: #f6f8fb; stroke: #d8e1ea }
+      .rule { stroke: #d8e1ea }
+      .agent { fill: #1c56ba; color: #1c56ba }
+      .agentCard { fill: #eaf2ff; stroke: #b3cef9 }
+      .script { fill: #00695c; color: #00695c }
+      .scriptCard { fill: #e5f7f2; stroke: #96d6c8 }
+      .reviewer { fill: #6b36b5; color: #6b36b5 }
+      .reviewerCard { fill: #f2ecff; stroke: #cfb7f7 }
+      .person { fill: #934500; color: #934500 }
+      .personCard { fill: #fff3dd; stroke: #edc083 }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #0d1117 }
+      text, .ink { fill: #f0f5fb }
+      .muted { fill: #b8c7da; color: #b8c7da }
+      .line { stroke: #92a9c2 }
+      .fileCard { fill: #0d1117; stroke: #92a9c2 }
+      .panel { fill: #151c26; stroke: #2d3b4c }
+      .rule { stroke: #2d3b4c }
+      .agent { fill: #8cbbff; color: #8cbbff }
+      .agentCard { fill: #152e50; stroke: #33598a }
+      .script { fill: #59ddc0; color: #59ddc0 }
+      .scriptCard { fill: #0e332f; stroke: #2a6a5f }
+      .reviewer { fill: #c9a7ff; color: #c9a7ff }
+      .reviewerCard { fill: #2d2045; stroke: #654692 }
+      .person { fill: #ffbc72; color: #ffbc72 }
+      .personCard { fill: #3d2b17; stroke: #895c2f }
+    }
+  </style>
+  <defs>
+    <g id="file" class="icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></g>
+    <g id="script" class="icon"><rect x="2" y="3.5" width="20" height="17" rx="3"/><path d="m6 9 3.5 3L6 15m6.5 0H17"/></g>
+    <g id="reviewer" class="icon"><path d="M1.5 12Q12-4 22.5 12 12 28 1.5 12Z"/><circle cx="12" cy="12" r="3.6"/></g>
+    <g id="person" class="icon"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 11.5-4.6M14 18l2.5 2.5L22 15"/></g>
+    <g id="info" class="icon"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.3"/></g>
+  </defs>
+  <rect width="880" height="437" class="canvas"/>
+  <g transform="translate(18 14)">
+    <rect width="34" height="34" fill="#235fd3" rx="10"/>
+    <path d="M6 16q5.5-9 11-3t11-3M6 24q5.5-9 11-3t11-3" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <text x="64" y="39" class="title">Stage 3 · Concept and prototype</text>
+  <!-- Role key -->
+  <use xlink:href="#file" class="muted" transform="translate(426 22) scale(0.7500)"/>
+  <text x="450" y="36" class="small bold muted">File</text>
+  <use xlink:href="#script" class="script" transform="translate(493 22) scale(0.7500)"/>
+  <text x="517" y="36" class="small bold script">Script check</text>
+  <use xlink:href="#reviewer" class="reviewer" transform="translate(615 22) scale(0.7500)"/>
+  <text x="639" y="36" class="small bold reviewer">Agent reviewer</text>
+  <use xlink:href="#person" class="person" transform="translate(753 22) scale(0.7500)"/>
+  <text x="777" y="36" class="small bold person">Person gate</text>
+  <rect x="14" y="62" width="852" height="336" rx="15" class="panel"/>
+  <!-- Inputs -->
+  <g class="card">
+    <rect x="28" y="76" width="252" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(40 92) scale(0.9583)"/>
+    <text x="73" y="99" class="ink bold mono">intent.md</text>
+    <text x="73" y="118" class="muted">passed Gate 1</text>
+  </g>
+  <g class="card">
+    <rect x="314" y="76" width="252" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(326 92) scale(0.9583)"/>
+    <text x="359" y="99" class="ink bold"><tspan class="mono">discovery.md</tspan> + <tspan class="mono">ref/</tspan></text>
+    <text x="359" y="118" class="muted">facts, real screenshots</text>
+  </g>
+  <g class="card">
+    <rect x="600" y="76" width="252" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(612 92) scale(0.9583)"/>
+    <text x="645" y="99" class="ink label">Product pack</text>
+    <text x="645" y="118" class="muted">controls, CSS, <tspan class="mono">ux.md</tspan></text>
+  </g>
+  <path d="M726 133v4q0 8-8 8H154" class="line flow"/>
+  <path d="M440 133v12" class="line flow"/>
+  <path d="M154 133V156m-5-5 5 5 5-5" class="line flow"/>
+  <!-- Generate the prototype -->
+  <g class="card">
+    <rect x="28" y="160" width="252" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(40 176) scale(0.9583)"/>
+    <text x="73" y="183" class="ink bold mono">req.md</text>
+    <text x="73" y="202" class="muted">rules <tspan class="mono">R-n</tspan>, states</text>
+  </g>
+  <path d="M288 188H306m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="314" y="160" width="206" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(326 176) scale(0.9583)"/>
+    <text x="359" y="183" class="ink bold mono">storyboard.json</text>
+    <text x="359" y="202" class="muted">places, entry, main path</text>
+  </g>
+  <text x="565" y="183" class="muted mono small" text-anchor="middle">proto-gen</text>
+  <path d="M528 194H602m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="610" y="160" width="242" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(622 176) scale(0.9583)"/>
+    <text x="655" y="183" class="ink bold mono">prototype.html</text>
+    <text x="655" y="202" class="muted">generated, never hand-edited</text>
+  </g>
+  <!-- Parallel checks and reviews -->
+  <path d="M726 217V240m-5-5 5 5 5-5" class="line flow"/>
+  <path d="M726 229H162q-8 0-8 8v3m-5-5 5 5 5-5" class="line flow"/>
+  <path d="M440 229V240m-5-5 5 5 5-5" class="line flow"/>
+  <g class="card">
+    <rect x="28" y="244" width="252" height="56" rx="10" class="scriptCard"/>
+    <use xlink:href="#script" class="script" transform="translate(40 260) scale(0.9583)"/>
+    <text x="73" y="267" class="script bold mono">proto-check</text>
+    <text x="73" y="286" class="muted">every state, rules, UX rules</text>
+  </g>
+  <g class="card">
+    <rect x="308" y="244" width="232" height="56" rx="10" class="scriptCard"/>
+    <use xlink:href="#script" class="script" transform="translate(320 260) scale(0.9583)"/>
+    <text x="353" y="267" class="script bold mono">design-compare</text>
+    <text x="353" y="286" class="muted">vs real screenshots</text>
+  </g>
+  <g class="card">
+    <rect x="568" y="244" width="284" height="56" rx="10" class="reviewerCard"/>
+    <use xlink:href="#reviewer" class="reviewer" transform="translate(580 260) scale(0.9583)"/>
+    <text x="613" y="267" class="reviewer label">Two reviewers</text>
+    <text x="613" y="286" class="muted">concept + UX, answer each UX row</text>
+  </g>
+  <path d="M726 301v4q0 8-8 8H154" class="line flow"/>
+  <path d="M440 301v12" class="line flow"/>
+  <path d="M154 301V324m-5-5 5 5 5-5" class="line flow"/>
+  <!-- Reproducibility and Gate 2 -->
+  <g class="card">
+    <rect x="28" y="328" width="286" height="56" rx="10" class="scriptCard"/>
+    <use xlink:href="#script" class="script" transform="translate(40 344) scale(0.9583)"/>
+    <text x="73" y="351" class="script bold mono">phase-a lint concept</text>
+    <text x="73" y="370" class="muted">regenerate, compare bytes, answers</text>
+  </g>
+  <path d="M319 356H336m-6-5 6 5-6 5" class="line flow"/>
+  <g class="gate">
+    <rect x="341" y="328" width="249" height="56" rx="10" class="canvas rule"/>
+    <text x="369" y="361" class="bold" text-anchor="middle">Gate 2</text>
+    <path d="M397 328H580q10 0 10 10v18H397Z" class="personCard"/>
+    <use xlink:href="#person" class="person" transform="translate(403 333) scale(0.7500)"/>
+    <text x="425" y="347" class="small person"><tspan class="bold">Enterprise:</tspan> PO merges PR</text>
+    <path d="M397 356H590v18q0 10-10 10H397Z" class="scriptCard"/>
+    <use xlink:href="#script" class="script" transform="translate(403 361) scale(0.7500)"/>
+    <text x="425" y="375" class="small script"><tspan class="bold">Solo:</tspan> self-check, no wait</text>
+  </g>
+  <path d="M595 356H612m-6-5 6 5-6 5" class="line flow"/>
+  <g class="card">
+    <rect x="617" y="328" width="235" height="56" rx="10" class="fileCard"/>
+    <use xlink:href="#file" class="muted" transform="translate(629 344) scale(0.9583)"/>
+    <text x="662" y="351" class="ink bold mono">task.md</text>
+    <text x="662" y="370" class="muted">criteria <tspan class="mono">AC-n</tspan> from rules <tspan class="mono">R-n</tspan></text>
+  </g>
+  <use xlink:href="#info" class="muted" transform="translate(21 408) scale(0.7500)"/>
+  <text x="47" y="422" class="muted">A failed check goes back to the concept, 3 rounds at most.</text>
+</svg>

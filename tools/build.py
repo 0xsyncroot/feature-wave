@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "5.1.2"
+VERSION = "5.1.3"
 
 
 def overlay(src: Path, dst: Path) -> None:
