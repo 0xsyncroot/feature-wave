@@ -1,164 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="880" height="476" viewBox="0 0 880 476" role="img" aria-labelledby="title desc">
-  <title id="title">Enterprise: two PO gates, then automatic</title>
-  <desc id="desc">After the intent review, the product owner merges the intent PR. After the concept reviews, the product owner merges the concept PR. Agents then handle the spec, plan check, build, code review and verification. Agents design acceptance tests, an independent agent reviews them, and scripts run them in a browser. The agent opens a draft PR in each repository and never merges it.</desc>
-  <style>
-    text { font-size: 14px; font-family: Arial, "Liberation Sans", sans-serif }
-    .title { font-size: 23px; font-weight: 700; letter-spacing: -.45px }
-    .label { font-size: 16px; font-weight: 700 }
-    .bold { font-weight: 700 }
-    .small { font-size: 13px }
-    .mono { font-family: "Liberation Mono", Consolas, monospace }
-    .icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
-    .flow { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
-    .heading { font-size: 17px }
-    .canvas { fill: #ffffff }
-      text, .ink { fill: #15253b }
-      .muted { fill: #44566e; color: #44566e }
-      .line { stroke: #637992 }
-      .panel { fill: #f6f8fb; stroke: #d8e1ea }
-      .rule { stroke: #d8e1ea }
-      .agent { fill: #1c56ba; color: #1c56ba }
-      .agentCard { fill: #eaf2ff; stroke: #b3cef9 }
-      .script { fill: #00695c; color: #00695c }
-      .scriptCard { fill: #e5f7f2; stroke: #96d6c8 }
-      .reviewer { fill: #6b36b5; color: #6b36b5 }
-      .reviewerCard { fill: #f2ecff; stroke: #cfb7f7 }
-      .person { fill: #934500; color: #934500 }
-      .personCard { fill: #fff3dd; stroke: #edc083 }
-    @media (prefers-color-scheme: dark) {
-      .canvas { fill: #0d1117 }
-      text, .ink { fill: #f0f5fb }
-      .muted { fill: #b8c7da; color: #b8c7da }
-      .line { stroke: #92a9c2 }
-      .panel { fill: #151c26; stroke: #2d3b4c }
-      .rule { stroke: #2d3b4c }
-      .agent { fill: #8cbbff; color: #8cbbff }
-      .agentCard { fill: #152e50; stroke: #33598a }
-      .script { fill: #59ddc0; color: #59ddc0 }
-      .scriptCard { fill: #0e332f; stroke: #2a6a5f }
-      .reviewer { fill: #c9a7ff; color: #c9a7ff }
-      .reviewerCard { fill: #2d2045; stroke: #654692 }
-      .person { fill: #ffbc72; color: #ffbc72 }
-      .personCard { fill: #3d2b17; stroke: #895c2f }
-    }
-  </style>
-  <defs>
-    <g id="agent" class="icon"><rect x="3" y="6" width="18" height="15" rx="4"/><path d="M12 6V2M10 2h4M1 12v3m22-3v3M8 11v2m8-2v2m-6 4h4"/></g>
-    <g id="script" class="icon"><rect x="2" y="3.5" width="20" height="17" rx="3"/><path d="m6 9 3.5 3L6 15m6.5 0H17"/></g>
-    <g id="reviewer" class="icon"><path d="M1.5 12Q12-4 22.5 12 12 28 1.5 12Z"/><circle cx="12" cy="12" r="3.6"/></g>
-    <g id="person" class="icon"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 11.5-4.6M14 18l2.5 2.5L22 15"/></g>
-    <g id="stop" class="icon"><circle cx="12" cy="12" r="9.5"/><path d="M10 9v6m4-6v6"/></g>
-  </defs>
-  <rect width="880" height="476" class="canvas"/>
-  <g transform="translate(18 14)">
-    <rect width="34" height="34" fill="#235fd3" rx="10"/>
-    <path d="M6 16q5.5-9 11-3t11-3M6 24q5.5-9 11-3t11-3" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round"/>
-  </g>
-  <text x="64" y="39" class="title">Enterprise: two PO gates, then automatic</text>
-  <!-- Role key -->
-  <use xlink:href="#agent" class="agent" transform="translate(596 10) scale(0.7500)"/>
-  <text x="620" y="24" class="small bold agent">Agent step</text>
-  <use xlink:href="#script" class="script" transform="translate(732 10) scale(0.7500)"/>
-  <text x="756" y="24" class="small bold script">Script check</text>
-  <use xlink:href="#reviewer" class="reviewer" transform="translate(596 33) scale(0.7500)"/>
-  <text x="620" y="47" class="small bold reviewer">Agent reviewer</text>
-  <use xlink:href="#person" class="person" transform="translate(732 33) scale(0.7500)"/>
-  <text x="756" y="47" class="small bold person">Person gate</text>
-  <!-- Phase A -->
-  <rect x="14" y="62" width="852" height="168" rx="15" class="panel"/>
-  <text x="28" y="88" class="heading"><tspan class="bold">Phase A</tspan> — decide what to build</text>
-  <text x="852" y="88" text-anchor="end" class="muted">The only two points a person approves.</text>
-  <g class="card">
-    <rect x="28" y="101" width="252" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(40 117) scale(0.9583)"/>
-    <text x="73" y="124" class="agent label">1. Intake</text>
-    <text x="73" y="143" class="muted mono small">task-brief</text>
-  </g>
-  <path d="M288 129h18m-6-5 6 5-6 5" class="line flow"/>
-  <g class="card">
-    <rect x="314" y="101" width="252" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(326 117) scale(0.9583)"/>
-    <text x="359" y="124" class="agent label">2. Intent</text>
-    <text x="359" y="143" class="muted">Problem, who, when</text>
-  </g>
-  <path d="M574 129h18m-6-5 6 5-6 5" class="line flow"/>
-  <g class="card">
-    <rect x="600" y="101" width="252" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(612 117) scale(0.9583)"/>
-    <text x="645" y="124" class="agent label">3. Concept + prototype</text>
-    <text x="645" y="143" class="muted">Clickable</text>
-  </g>
-  <use xlink:href="#reviewer" class="reviewer" transform="translate(324 162) scale(0.7500)"/>
-  <text x="350" y="176" class="reviewer small">after intent-reviewer</text>
-  <g class="card">
-    <rect x="314" y="186" width="252" height="33" rx="9" class="personCard"/>
-    <use xlink:href="#person" class="person" transform="translate(324 193) scale(0.7917)"/>
-    <text x="350" y="208" class="person"><tspan class="bold">Gate 1</tspan> · PO merges intent PR</text>
-  </g>
-  <use xlink:href="#reviewer" class="reviewer" transform="translate(610 162) scale(0.7500)"/>
-  <text x="636" y="176" class="reviewer small">after concept reviewers</text>
-  <g class="card">
-    <rect x="600" y="186" width="252" height="33" rx="9" class="personCard"/>
-    <use xlink:href="#person" class="person" transform="translate(610 193) scale(0.7917)"/>
-    <text x="636" y="208" class="person"><tspan class="bold">Gate 2</tspan> · PO merges concept PR</text>
-  </g>
-  <!-- Both editions follow the same left-to-right build sequence. -->
-  <rect x="14" y="242" width="852" height="194" rx="15" class="panel"/>
-  <text x="28" y="269" class="heading"><tspan class="bold">Automatic</tspan> — same in both editions, no person</text>
-  <g class="card">
-    <rect x="28" y="282" width="178" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(40 298) scale(0.9583)"/>
-    <text x="73" y="305" class="agent label">4. Spec</text>
-    <use xlink:href="#script" class="script" transform="translate(178 291) scale(0.7917)"/>
-    <text x="73" y="324" class="muted">Criteria · check-spec</text>
-  </g>
-  <path d="M214 310h18m-6-5 6 5-6 5" class="line flow"/>
-  <g class="card">
-    <rect x="240" y="282" width="172" height="56" rx="10" class="reviewerCard"/>
-    <use xlink:href="#reviewer" class="reviewer" transform="translate(252 298) scale(0.9583)"/>
-    <text x="285" y="305" class="reviewer label">Plan check</text>
-    <text x="285" y="324" class="muted mono small">wave-critic</text>
-  </g>
-  <path d="M420 310h18m-6-5 6 5-6 5" class="line flow"/>
-  <g class="card">
-    <rect x="446" y="282" width="194" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(458 298) scale(0.9583)"/>
-    <text x="491" y="305" class="agent label">5. Build</text>
-    <text x="491" y="324" class="muted">Task lists · test first</text>
-  </g>
-  <path d="M648 310h18m-6-5 6 5-6 5" class="line flow"/>
-  <g class="card">
-    <rect x="674" y="282" width="178" height="56" rx="10" class="reviewerCard"/>
-    <use xlink:href="#reviewer" class="reviewer" transform="translate(686 298) scale(0.9583)"/>
-    <text x="719" y="305" class="reviewer label">Code review</text>
-    <text x="719" y="324" class="muted mono small">code-reviewer</text>
-  </g>
-  <path d="M763 339v4q0 8-8 8H144q-8 0-8 8v3m-5-5 5 5 5-5" class="flow line"/>
-  <g class="card">
-    <rect x="28" y="366" width="216" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(40 373) scale(0.9167)"/>
-    <text x="70" y="389" class="agent label">6. Verify</text>
-    <use xlink:href="#script" class="script" transform="translate(186 375) scale(0.7917)"/>
-    <use xlink:href="#reviewer" class="reviewer" transform="translate(213 375) scale(0.7917)"/>
-    <text x="40" y="410" class="muted small">wave verify + auditor · real data</text>
-  </g>
-  <path d="M252 394h18m-6-5 6 5-6 5" class="line flow"/>
-  <g class="card">
-    <rect x="278" y="366" width="246" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(290 373) scale(0.9167)"/>
-    <text x="320" y="389" class="agent label">Acceptance tests</text>
-    <use xlink:href="#script" class="script" transform="translate(466 375) scale(0.7917)"/>
-    <use xlink:href="#reviewer" class="reviewer" transform="translate(493 375) scale(0.7917)"/>
-    <text x="290" y="410" class="muted small">Designed, reviewed, run in a browser</text>
-  </g>
-  <path d="M532 394h18m-6-5 6 5-6 5" class="line flow"/>
-  <g class="card">
-    <rect x="558" y="366" width="294" height="56" rx="10" class="agentCard"/>
-    <use xlink:href="#agent" class="agent" transform="translate(570 373) scale(0.9167)"/>
-    <text x="600" y="389" class="agent label">Hand-off</text>
-    <text x="570" y="410" class="muted small">Draft PR per repo · never merged by the agent</text>
-  </g>
-  <use xlink:href="#stop" class="muted" transform="translate(21 447) scale(0.7500)"/>
-  <text x="47" y="461" class="muted"><tspan class="bold ink">Stops only for:</tspan> missing permission · destructive step not authorized · blocker after repair budget</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="724" viewBox="0 0 680 724" role="img"><title>Feature Wave, enterprise edition</title><desc>Swimlane. Columns: the agent doing the work, script checks, independent AI reviewers, the product owner. Each stage hands its file to the checks; a failure goes back to the agent; when all pass the next stage starts. The product owner merges a PR after stage 2 and after stage 3.</desc><style>
+svg{font-family:"Anthropic Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;--b:#c8c8c4}
+.bg{fill:#ffffff}
+.t{font-size:14px;fill:#2c2c2a}.ts{font-size:12px;fill:#5e5e5a}.th{font-size:14px;font-weight:600;fill:#2c2c2a}
+.box{fill:#f7f6f2;stroke:#b3b2ad}
+.arr{stroke:#73726c;stroke-width:1.5;fill:none}
+.ah{fill:none;stroke:#73726c}
+.c-teal>rect,rect.c-teal{fill:#E1F5EE;stroke:#0F6E56}.c-teal>.th{fill:#085041}.c-teal>.ts{fill:#0F6E56}
+.c-purple>rect,rect.c-purple{fill:#EEEDFE;stroke:#534AB7}.c-purple>.th{fill:#3C3489}.c-purple>.ts{fill:#534AB7}
+.c-amber>rect,rect.c-amber{fill:#FAEEDA;stroke:#854F0B}.c-amber>.th{fill:#633806}.c-amber>.ts{fill:#854F0B}
+@media (prefers-color-scheme: dark){
+svg{--b:#5c5c58}
+.bg{fill:#1f1f1e}
+.t,.th{fill:#ecebe6}.ts{fill:#b3b2ad}
+.box{fill:#2a2a28;stroke:#6b6a66}
+.arr{stroke:#a3a29c}.ah{stroke:#a3a29c}
+.c-teal>rect,rect.c-teal{fill:#085041;stroke:#5DCAA5}.c-teal>.th{fill:#E1F5EE}.c-teal>.ts{fill:#9FE1CB}
+.c-purple>rect,rect.c-purple{fill:#3C3489;stroke:#AFA9EC}.c-purple>.th{fill:#EEEDFE}.c-purple>.ts{fill:#CECBF6}
+.c-amber>rect,rect.c-amber{fill:#633806;stroke:#EF9F27}.c-amber>.th{fill:#FAEEDA}.c-amber>.ts{fill:#FAC775}
+}
+</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M2 1 L8 5 L2 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect class="bg" width="680" height="724" rx="12"/><rect x="44" y="20" width="190" height="604" rx="10" fill="none" stroke="var(--b)" stroke-width="0.5"/><text class="th" x="139.0" y="40" text-anchor="middle" dominant-baseline="central">Agent does the work</text><rect x="242" y="20" width="140" height="604" rx="10" fill="none" stroke="var(--b)" stroke-width="0.5"/><text class="th" x="312.0" y="40" text-anchor="middle" dominant-baseline="central">Script checks</text><rect x="390" y="20" width="140" height="604" rx="10" fill="none" stroke="var(--b)" stroke-width="0.5"/><text class="th" x="460.0" y="40" text-anchor="middle" dominant-baseline="central">AI reviewer</text><rect x="538" y="20" width="122" height="604" rx="10" fill="none" stroke="var(--b)" stroke-width="0.5"/><text class="th" x="599.0" y="40" text-anchor="middle" dominant-baseline="central">Product owner</text><g><rect class="box" x="56" y="64" width="166" height="56" rx="8" stroke-width="0.5"/><text class="th" x="139.0" y="83.0" text-anchor="middle" dominant-baseline="central">1. Intake</text><text class="ts" x="139.0" y="101.0" text-anchor="middle" dominant-baseline="central">writes task.md</text></g><line x1="224" y1="82" x2="250" y2="82" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="252" y="66" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="312.0" y="81.0" text-anchor="middle" dominant-baseline="central">Brief check</text><text class="ts" x="312.0" y="99.0" text-anchor="middle" dominant-baseline="central">brief.py lint</text></g><line x1="374" y1="82" x2="398" y2="82" class="arr" marker-end="url(#arrow)"/><g class="c-purple"><rect x="400" y="66" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="460.0" y="81.0" text-anchor="middle" dominant-baseline="central">Brief review</text><text class="ts" x="460.0" y="99.0" text-anchor="middle" dominant-baseline="central">brief-judge</text></g><path d="M490 114 L490 124 L236 124 L236 106 L224 106" fill="none" class="arr" stroke-dasharray="4 3" marker-end="url(#arrow)"/><text class="ts" x="244" y="133" text-anchor="start" dominant-baseline="central">fails: back to the agent</text><line x1="139.0" y1="120" x2="139.0" y2="146" class="arr" marker-end="url(#arrow)"/><text class="ts" x="147.0" y="134.0" text-anchor="start" dominant-baseline="central">all pass</text><g><rect class="box" x="56" y="148" width="166" height="56" rx="8" stroke-width="0.5"/><text class="th" x="139.0" y="167.0" text-anchor="middle" dominant-baseline="central">2. Intent</text><text class="ts" x="139.0" y="185.0" text-anchor="middle" dominant-baseline="central">writes intent.md</text></g><line x1="224" y1="166" x2="250" y2="166" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="252" y="150" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="312.0" y="165.0" text-anchor="middle" dominant-baseline="central">Intent check</text><text class="ts" x="312.0" y="183.0" text-anchor="middle" dominant-baseline="central">phase-a lint</text></g><line x1="374" y1="166" x2="398" y2="166" class="arr" marker-end="url(#arrow)"/><g class="c-purple"><rect x="400" y="150" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="460.0" y="165.0" text-anchor="middle" dominant-baseline="central">Intent review</text><text class="ts" x="460.0" y="183.0" text-anchor="middle" dominant-baseline="central">intent-reviewer</text></g><line x1="522" y1="166" x2="546" y2="166" class="arr" marker-end="url(#arrow)"/><g class="c-amber"><rect x="548" y="150" width="102" height="48" rx="8" stroke-width="0.5"/><text class="th" x="599.0" y="165.0" text-anchor="middle" dominant-baseline="central">Gate 1</text><text class="ts" x="599.0" y="183.0" text-anchor="middle" dominant-baseline="central">reads, merges PR</text></g><path d="M620 198 L620 208 L236 208 L236 190 L224 190" fill="none" class="arr" stroke-dasharray="4 3" marker-end="url(#arrow)"/><line x1="139.0" y1="204" x2="139.0" y2="230" class="arr" marker-end="url(#arrow)"/><g><rect class="box" x="56" y="232" width="166" height="56" rx="8" stroke-width="0.5"/><text class="th" x="139.0" y="251.0" text-anchor="middle" dominant-baseline="central">3. Concept</text><text class="ts" x="139.0" y="269.0" text-anchor="middle" dominant-baseline="central">writes the prototype</text></g><line x1="224" y1="250" x2="250" y2="250" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="252" y="234" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="312.0" y="249.0" text-anchor="middle" dominant-baseline="central">Screen check</text><text class="ts" x="312.0" y="267.0" text-anchor="middle" dominant-baseline="central">proto-check</text></g><line x1="374" y1="250" x2="398" y2="250" class="arr" marker-end="url(#arrow)"/><g class="c-purple"><rect x="400" y="234" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="460.0" y="249.0" text-anchor="middle" dominant-baseline="central">Concept review</text><text class="ts" x="460.0" y="267.0" text-anchor="middle" dominant-baseline="central">concept + UX</text></g><line x1="522" y1="250" x2="546" y2="250" class="arr" marker-end="url(#arrow)"/><g class="c-amber"><rect x="548" y="234" width="102" height="48" rx="8" stroke-width="0.5"/><text class="th" x="599.0" y="249.0" text-anchor="middle" dominant-baseline="central">Gate 2</text><text class="ts" x="599.0" y="267.0" text-anchor="middle" dominant-baseline="central">clicks, merges PR</text></g><path d="M620 282 L620 292 L236 292 L236 274 L224 274" fill="none" class="arr" stroke-dasharray="4 3" marker-end="url(#arrow)"/><path d="M34 148 L28 148 L28 298 L34 298" fill="none" stroke="var(--b)" stroke-width="1"/><text class="ts" transform="translate(20 223.0) rotate(-90)" text-anchor="middle" dominant-baseline="central">Phase A</text><line x1="139.0" y1="288" x2="139.0" y2="314" class="arr" marker-end="url(#arrow)"/><g><rect class="box" x="56" y="316" width="166" height="56" rx="8" stroke-width="0.5"/><text class="th" x="139.0" y="335.0" text-anchor="middle" dominant-baseline="central">4. Spec and plan</text><text class="ts" x="139.0" y="353.0" text-anchor="middle" dominant-baseline="central">writes spec.md</text></g><line x1="224" y1="334" x2="250" y2="334" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="252" y="318" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="312.0" y="333.0" text-anchor="middle" dominant-baseline="central">Spec check</text><text class="ts" x="312.0" y="351.0" text-anchor="middle" dominant-baseline="central">check-spec</text></g><line x1="374" y1="334" x2="398" y2="334" class="arr" marker-end="url(#arrow)"/><g class="c-purple"><rect x="400" y="318" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="460.0" y="333.0" text-anchor="middle" dominant-baseline="central">Plan review</text><text class="ts" x="460.0" y="351.0" text-anchor="middle" dominant-baseline="central">wave-critic</text></g><path d="M490 366 L490 376 L236 376 L236 358 L224 358" fill="none" class="arr" stroke-dasharray="4 3" marker-end="url(#arrow)"/><text class="ts" x="312.0" y="428" text-anchor="middle" dominant-baseline="central">checked in stage 6</text><line x1="139.0" y1="372" x2="139.0" y2="398" class="arr" marker-end="url(#arrow)"/><g><rect class="box" x="56" y="400" width="166" height="56" rx="8" stroke-width="0.5"/><text class="th" x="139.0" y="419.0" text-anchor="middle" dominant-baseline="central">5. Build</text><text class="ts" x="139.0" y="437.0" text-anchor="middle" dominant-baseline="central">writes code and tests</text></g><line x1="139.0" y1="456" x2="139.0" y2="468" class="arr" marker-end="url(#arrow)"/><g><rect class="box" x="56" y="470" width="166" height="56" rx="8" stroke-width="0.5"/><text class="th" x="139.0" y="489.0" text-anchor="middle" dominant-baseline="central">6. Verify</text><text class="ts" x="139.0" y="507.0" text-anchor="middle" dominant-baseline="central">runs the real app</text></g><line x1="224" y1="488" x2="250" y2="488" class="arr" marker-end="url(#arrow)"/><g class="c-teal"><rect x="252" y="472" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="312.0" y="487.0" text-anchor="middle" dominant-baseline="central">Tests, evidence</text><text class="ts" x="312.0" y="505.0" text-anchor="middle" dominant-baseline="central">wave verify</text></g><line x1="374" y1="488" x2="398" y2="488" class="arr" marker-end="url(#arrow)"/><g class="c-purple"><rect x="400" y="472" width="120" height="48" rx="8" stroke-width="0.5"/><text class="th" x="460.0" y="487.0" text-anchor="middle" dominant-baseline="central">Code, audit</text><text class="ts" x="460.0" y="505.0" text-anchor="middle" dominant-baseline="central">reviewers</text></g><path d="M490 520 L490 530 L236 530 L236 512 L224 512" fill="none" class="arr" stroke-dasharray="4 3" marker-end="url(#arrow)"/><line x1="139.0" y1="526" x2="139.0" y2="552" class="arr" marker-end="url(#arrow)"/><g><rect x="56" y="554" width="166" height="56" rx="4" fill="none" stroke="var(--b)" stroke-width="0.5" stroke-dasharray="4 3"/><text class="th" x="139.0" y="573.0" text-anchor="middle" dominant-baseline="central">Draft PR per repo</text><text class="ts" x="139.0" y="591.0" text-anchor="middle" dominant-baseline="central">never merges</text></g><path d="M34 316 L28 316 L28 610 L34 610" fill="none" stroke="var(--b)" stroke-width="1"/><text class="ts" transform="translate(20 463.0) rotate(-90)" text-anchor="middle" dominant-baseline="central">Automatic</text><text class="ts" x="20" y="638" text-anchor="start" dominant-baseline="central">Phase A runs only when users will see a change. A fix or refactor goes from intake straight to stage 4.</text><text class="ts" x="20" y="658" text-anchor="start" dominant-baseline="central">Each loop has a round limit. If a check still fails, the work stops and reports what is open.</text><rect class="box" x="40" y="688" width="28" height="18" rx="4" stroke-width="0.5"/><text class="ts" x="76" y="697" dominant-baseline="central">Agent step</text><rect class="c-teal" x="168" y="688" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="204" y="697" dominant-baseline="central">Script check</text><rect class="c-purple" x="310" y="688" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="346" y="697" dominant-baseline="central">Agent review</text><rect class="c-amber" x="452" y="688" width="28" height="18" rx="9" stroke-width="0.5"/><text class="ts" x="488" y="697" dominant-baseline="central">Person approves (merges a PR)</text></svg>
