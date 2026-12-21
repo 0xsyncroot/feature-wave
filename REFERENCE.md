@@ -48,7 +48,7 @@ These are three standard examples. A wave has two separate choices. The edition 
 
 ![After a scoped brief the lead plans the change, assigns separate owners, builds it, checks the exact revision and closes only when evidence holds. A failed check returns to its owner.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/auto.svg)
 
-For a given stage, a depends-on relationship determines which work must already be verified. Disjoint stages may overlap. Tier S also has a fast path for one lead-owned change without UI or a sample. The Enterprise spec guard still applies. A required authorization has to exist before an irreversible action can run.
+For a given stage, a depends-on relationship determines which work must already be verified. Disjoint stages may overlap. The fast lane registers one lead-owned stage without UI, samples or open questions in one call; it still starts after the test cases. The Enterprise spec guard still applies. A required authorization has to exist before an irreversible action can run.
 
 </details>
 
@@ -59,13 +59,24 @@ For a given stage, a depends-on relationship determines which work must already 
 
 The `task-brief` skill captures each original ask. A new journey or an open business decision goes to discovery before the final brief is compiled. A documented non-UI fix can start with a grounded brief. In Enterprise, marking UI work requires Phase A on a build brief. An isolated, reversible edit without UI or shared contracts can go directly to the lead. A test-only request goes to `acceptance-testing` and grants no authority to edit the product.
 
-| Tier | Typical scope | Planning and verification |
-|---|---|---|
-| S · Standard | One bounded, low-risk change | Lead builds by default. Product code still gets an independent audit. |
-| M · Team | One subsystem, a new screen or a shared contract | Specialists cover independent work. Review the code and audit each stage. |
-| L · Full | A migration, new integration or broad change | Include design for the full acceptance suite and run it on the final build. |
+There are two routes and no size tiers. Each step of a wave runs on its own condition.
 
-Enterprise uses an independent plan critic on all three tiers. Solo uses one on L and on M when the work involves contracts, data, destructive actions or multiple owners.
+| Route | When | What runs |
+|---|---|---|
+| direct | Small, reversible, root cause known, a decisive check; no UI, sample gate, shared contract or sensitive area | The lead writes the failing test first, fixes it and reports both runs. No wave. |
+| feature-wave | Everything else | The steps below, each on its own condition. |
+
+| Step | Runs when |
+|---|---|
+| Phase A (intent, requirement, prototype) | The brief says `Front: yes` |
+| Design gate | `UI: yes` |
+| Researchers | The plan has an open question (an UNKNOWN row) |
+| Plan check by `wave-critic` | Enterprise: every wave. Solo: shared contracts, a data model or migration, a destructive step or more than one owner |
+| Test cases | Every wave: designed and reviewed before the first `wave start`; a stage's P0 cases are its smoke; the final run on the delivered build before close |
+| Code review and independent audit | Every stage that changes product code |
+| Security or performance review | The plan's Risks names the stage |
+
+A wave started before 5.3 keeps the tier recorded in its ledger and that tier's rules.
 
 </details>
 
@@ -110,7 +121,7 @@ Start with the riskiest end-to-end path. Each owner records tasks before writing
 
 ![CI, review and independent audit use the same snapshot. Verify rejects stale or inadequate evidence. Close rechecks scope and QA, then records the handoff.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/6-verify.svg)
 
-Each product-code stage gets an audit by an agent who did not write the change. Code review applies to M/L. Security and performance checks depend on risk. Each report references the reviewed snapshot. Verification unlocks dependent work in automatic mode. At close, Git changes need an owner or a justified exclusion. A missing Git baseline is reported as a limitation.
+Each product-code stage gets an audit by an agent who did not write the change. Every stage gets a code review. Security and performance checks depend on risk. Each report references the reviewed snapshot. Verification unlocks dependent work in automatic mode. At close, Git changes need an owner or a justified exclusion. A missing Git baseline is reported as a limitation.
 
 </details>
 
@@ -188,7 +199,7 @@ A stage snapshot, an Enterprise plan hash and a build ID answer different questi
 
 ![Three groups of checks cover test definitions, execution and product defects. All groups must pass for the current build. Pending runs, stale reports and missing test points are blockers.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/qa-rules.svg)
 
-The CLI requires an acceptance report at tier L or when the release flag is set. Handover work should use that flag for full QA. On all other tiers, linked QA that has run is still checked. A case with two required viewports needs both. Evidence files that are referenced must exist. Notes may document a pass. The script cannot judge the contents of a screenshot.
+Every wave closes on a passing linked test run registered for the final build. Each stage's P0 cases ran earlier as its smoke, before `wave verify`. A case with two required viewports needs both. Evidence files that are referenced must exist. Notes may document a pass. The script cannot judge the contents of a screenshot.
 
 </details>
 

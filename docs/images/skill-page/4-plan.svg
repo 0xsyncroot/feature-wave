@@ -31,7 +31,7 @@
 <rect x="356" y="412" width="288" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="500" y="437.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">Plan review</text>
 <text x="500" y="461.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Enterprise checks every plan.</text>
-<text x="500" y="482.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Solo uses risk and tier.</text>
+<text x="500" y="482.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Solo: contracts, data, owners.</text>
 <rect x="682" y="412" width="288" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="826" y="437.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">Risk checks</text>
 <text x="826" y="461.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Flag sensitive paths and set</text>

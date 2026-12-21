@@ -4,7 +4,7 @@ ISTQB static testing of testware. The reviewer did not write the cases. It reads
 
 ## Procedure
 
-1. Inspect the current lead-provided output of `qa.py lint <slug>` (and `--spec <spec.md>` in wave mode). Every lint error is a finding; do not re-check what lint already proves.
+1. Inspect the current lead-provided output of `qa.py lint <slug>` (in wave mode it already checks the plan's ACs and the spec's scenarios). Every lint error is a finding; do not re-check what lint already proves.
 2. Walk the checklist below. Each finding: `F-n · blocker|major|minor · TC/basis id · problem · evidence (file:line or spec line) · what the designer should change`.
 3. Return the complete review for the lead to save in `.qa/<slug>/reviews/review-r<n>.md`; verdict APPROVE when no blocker or major remains.
 4. Re-review (round 2): only the findings listed + TCs whose `changes:` grew. Cap 2 rounds; the lead rules on what remains.
@@ -12,7 +12,7 @@ ISTQB static testing of testware. The reviewer did not write the cases. It reads
 ## Checklist
 
 **Coverage**
-- [ ] Every ask / AC / keep / rule item has ≥1 TC; every P0 AC has a negative or security TC (or a stated `n/a`).
+- [ ] Every ask / AC / keep / rule item has ≥1 TC; every spec R-n has at least one TC per scenario, and the TCs test what each scenario says (lint counts, you judge); every P0 AC has a negative or security TC (or a stated `n/a`).
 - [ ] Impact analysis is real: sample ≥3 IMP items and confirm the `reaches:` with `codegraph explore` / grep. Look for missing entry points — shared components, shared packages, DTOs, migrations used by other apps. A missed caller is a blocker.
 - [ ] Changed files in the diff that no IMP covers (lint warning) are explained or added.
 - [ ] Roles: guest / normal user / owner / admin / suspended — each that the feature touches has a TC.
@@ -31,7 +31,7 @@ ISTQB static testing of testware. The reviewer did not write the cases. It reads
 **Economy**
 - [ ] No duplicates; data-only variants merged into a data table.
 - [ ] `manual:` only with a real reason.
-- [ ] Nothing out of scope (spec "Out of scope") is tested as if required.
+- [ ] Nothing out of scope (task.md non-goals NG-n, the plan's "Out of scope") is tested as if required.
 
 ## Output file
 

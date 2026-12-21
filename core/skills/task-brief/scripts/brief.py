@@ -30,8 +30,9 @@ def P(W, key, new=False):
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}$")
 SECTIONS = ["Goal", "Asks", "Current state", "Acceptance criteria", "Quality bar", "Constraints",
             "Keep working", "Non-goals", "Open decisions", "Assumptions", "Decisions", "Left to the build"]
-ROUTES = {"direct": {"direct"}, "feature-wave": {"S", "M", "L"}, "acceptance-testing": {"direct", "S", "M", "L", "-"}}
-BUDGET = {"direct": 45, "S": 60, "M": 100, "L": 160}
+ROUTES = ("direct", "feature-wave", "acceptance-testing")  # 5.3: two build routes and test-only; no S/M/L tiers
+LEGACY_TIERS = {"direct", "S", "M", "L", "-"}  # an old brief may still carry `· Tier: X ·`; it is read and ignored
+BUDGET = {"direct": 45, "acceptance-testing": 100, "feature-wave": 160}
 ID_RE = re.compile(r"\b(AC|Q|C|K|NG)-\d+\b")
 PLACEHOLDER_RE = re.compile(r"<(…|\.\.\.|n|slug|root|one sentence[^>]*|observable[^>]*|fact|file:line|command[^>]*|"
                             r"check with[^>]*|constraint|existing behaviour[^>]*|not in this task|reason|"
@@ -112,10 +113,16 @@ def id_rows(lines, prefix):
     return rows
 
 
+def lead_auto(route, tier):
+    """`LEAD auto: <route>`; an old brief that still carries a Tier may say `LEAD auto: <tier>`."""
+    names = [re.escape(route or "")] + ([re.escape(tier)] if tier else [])
+    return "(?:" + "|".join(names) + ")"
+
+
 def header(text):
     status = re.search(r"^STATUS:\s*(.+)$", text, re.M)
-    route = re.search(r"^Route:\s*([^·\n]+?)\s*·\s*Tier:\s*([^·\n]+?)\s*·\s*Destructive:\s*(\S+)", text, re.M)
-    parts = tuple(g.strip() for g in route.groups()) if route else (None, None, None)
+    route = re.search(r"^Route:\s*([^·\n]+?)\s*·\s*(?:Tier:\s*([^·\n]+?)\s*·\s*)?Destructive:\s*(\S+)", text, re.M)
+    parts = tuple(g.strip() if g else None for g in route.groups()) if route else (None, None, None)
     return (status.group(1).strip() if status else None, *parts)
 
 
@@ -149,7 +156,10 @@ def cmd_init(a):
         raw.write_text(f"# Raw request ({a.slug}) — verbatim, captured {now()}. Do not paraphrase.\n\n", encoding="utf-8")
     task = W / "task.md"
     if not task.exists():
-        task.write_text(TEMPLATE.read_text(encoding="utf-8").replace("<slug>", a.slug).replace("<root>", str(root)), encoding="utf-8")
+        body = TEMPLATE.read_text(encoding="utf-8").replace("<slug>", a.slug).replace("<root>", str(root))
+        body = body.replace("Raw request: raw.md · Judge: judge/",
+                            f"Raw request: {raw.relative_to(W).as_posix()} · Judge: {P(W, 'judge').relative_to(W).as_posix()}/")
+        task.write_text(body, encoding="utf-8")
     print(f"brief dir: {W}\n  {raw.relative_to(W).as_posix()}  (paste the request verbatim)\n  task.md (fill from the template)\n"
           f"  {P(W, 'judge').relative_to(W).as_posix()}/")
 
@@ -198,8 +208,8 @@ def enterprise_final(path, text, route, front, front_yes, ui_yes, status):
                 or re.fullmatch(r'APPROVED \([^,\n]+, PO [^:\n"“]+ in session: ["“].+["”]\)', status)):
             errs.append("--final (enterprise): Phase A brief needs 'APPROVED (<time>, PO <name> merge <PR link or sha>)' as read on the Gate 2 PR,"
                         " or 'APPROVED (<time>, PO <name> in session: \"<words>\")' with no intents repo; never LEAD auto")
-    elif route == "feature-wave" and not re.fullmatch(r"APPROVED \([^,\n]+, LEAD auto: [SML]\)", status):
-        errs.append("--final (enterprise): Front: no feature-wave briefs use 'LEAD auto: <tier>'; the plan self-check is recorded in W/GATES.md")
+    elif route == "feature-wave" and not re.fullmatch(r"APPROVED \([^,\n]+, LEAD auto: (?:feature-wave|[SML])\)", status):
+        errs.append("--final (enterprise): Front: no feature-wave briefs use 'LEAD auto: feature-wave'; the plan self-check is recorded in W/GATES.md")
     return errs
 
 
@@ -223,12 +233,12 @@ def lint(path, final=False):
     if not status:
         errs.append("missing 'STATUS:' line")
     if not route:
-        errs.append("missing 'Route: … · Tier: … · Destructive: …' line")
+        errs.append("missing 'Route: … · Destructive: …' line")
     else:
         if route not in ROUTES:
             errs.append(f"Route '{route}' not one of {sorted(ROUTES)}")
-        elif tier not in ROUTES[route]:
-            errs.append(f"Tier '{tier}' invalid for route {route} (allowed {sorted(ROUTES[route])})")
+        elif tier is not None and tier not in LEGACY_TIERS:
+            errs.append(f"Tier '{tier}' is not a known old tier; drop the Tier field (5.3 has routes only)")
         if destructive not in ("yes", "no"):
             errs.append(f"Destructive must be yes|no, got '{destructive}'")
     # Origin / Need / Run: a lead-proposed task must cite evidence that the work is wanted; demos run throwaway.
@@ -394,8 +404,8 @@ def lint(path, final=False):
     if open_marks > 4:
         warns.append(f"{open_marks} open questions (>4): split the request or decide some as LEAD assumptions")
     lines = len([l for l in text.splitlines() if l.strip()])
-    if tier in BUDGET and lines > BUDGET[tier]:
-        warns.append(f"{lines} non-empty lines > budget {BUDGET[tier]} for tier {tier}")
+    if route in BUDGET and lines > BUDGET[route]:
+        warns.append(f"{lines} non-empty lines > budget {BUDGET[route]} for route {route}")
     if re.search(r"^```", text, re.M):
         warns.append("code block in the brief — altitude: WHAT/WHY only, move HOW to the build")
     if final:
@@ -417,8 +427,8 @@ def lint(path, final=False):
                     or re.fullmatch(r"APPROVED \([^,\n]+, LEAD self-check: [^\n)]+\)", status)):
                 errs.append("--final: Phase A brief needs USER: \"<reply>\" or 'LEAD self-check: <evidence>', never LEAD auto")
         elif not re.fullmatch(r'APPROVED \([^,\n]+, USER: ["“].+["”]\)', status):
-            if destructive == "yes" or re.search(r"^Review: manual$", text, re.M) or not re.fullmatch(r"APPROVED \([^,\n]+, LEAD auto: " + re.escape(tier or "") + r"\)", status):
-                errs.append("--final: need a real USER quote or matching LEAD auto tier for non-destructive work")
+            if destructive == "yes" or re.search(r"^Review: manual$", text, re.M) or not re.fullmatch(r"APPROVED \([^,\n]+, LEAD auto: " + lead_auto(route, tier) + r"\)", status):
+                errs.append(f"--final: need a real USER quote or 'LEAD auto: {route}' for non-destructive work")
         if open_marks:
             errs.append(f"--final: {open_marks} [NEEDS CLARIFICATION] marker(s) left")
         if front_yes and route == "feature-wave":
@@ -450,7 +460,7 @@ def cmd_show(a):
     cnt = {k: len(id_rows(sec.get(s, []), k)) for k, s in
            (("AC", "Acceptance criteria"), ("Q", "Quality bar"), ("C", "Constraints"), ("K", "Keep working"), ("NG", "Non-goals"))}
     print(f"Goal: {goal}")
-    print(f"Route: {route} · Tier: {tier} · Destructive: {destructive} · STATUS: {status}")
+    print(f"Route: {route} · Destructive: {destructive} · STATUS: {status}")
     print(f"Asks: {len(asks)} → " + ", ".join(f"{c[0]}→{c[3]}" for c in asks if len(c) >= 4))
     print("Counts: " + " · ".join(f"{k} {v}" for k, v in cnt.items()))
     print(f"Open decisions: {text.count('[NEEDS CLARIFICATION')} · Assumptions: "

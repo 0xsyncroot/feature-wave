@@ -84,7 +84,7 @@ Speed levers (use them; record which in STATUS):
 
 - `qa.py collect` reads `runs/<id>/pw.json` (+ `manual.yml`), maps tests to TC ids by tag, and writes `runs/<id>/results.json` (status per TC per viewport, error excerpt, evidence paths). The report reads only `results.json`. `qa.py status --json` prints the verdict for scripts (`wave close`).
 - A TC that lists `viewports` passes only when each listed viewport passed in the latest run that covered it. A manual row must then name one of them as `viewport:`; `collect` refuses a row without one. A failure the latest run saw on any other viewport still counts. Editing a case's steps, expected results, viewports, data, role, surface, `covers`, `type` or `priority` makes its earlier results stale: run it again.
-- `manual.yml` (TCs marked `manual:`, the mobile lane, and API-only waves: a script that calls the real endpoints writes one row per TC with its request/response log as evidence; omit viewports):
+- `manual.yml` (TCs marked `manual:`, the mobile lane, and API, job or CLI cases that cannot run in Playwright; prefer a spec in `tests/` tagged `@api` that uses `request` or child_process, so it runs in project `api` and pw.json reports it; omit viewports):
   ```yaml
   - tc: TC-M-004
     status: pass        # pass | fail | blocked | skipped
@@ -103,7 +103,7 @@ Template `templates/defect.md` → `.qa/<slug>/defects/BUG-<nnn>.md`. Fields fol
 - Severity (impact): **S1** blocker — data loss, security hole, P0 flow impossible · **S2** major — a P0/P1 rule wrong, no workaround · **S3** minor — workaround exists / cosmetic on a key screen · **S4** trivial.
 - Priority (fix order): P0 now · P1 this round · P2 may defer (user OK).
 - Reproduce twice before filing. One defect per file. Neutral wording, facts only; a root-cause hint (`file:line`) is welcome, a fix is not.
-- Owner: wave mode → the owner of the path from BRIEF §2; append to `.wave/<slug>/inbox/<owner>.md`: `## <ISO> FROM tx-<surface> — BUG-nnn <title>` + the BUG path + the exact re-run command (from `qa.py select <slug> --bug BUG-nnn`). Standalone → `owner: dev`, listed in the report's hand-off section.
+- Owner: wave mode → the owner of the path from BRIEF §2; append to `W/build/inbox/<owner>.md` (`W/inbox/` before 5.3): `## <ISO> FROM tx-<surface> — BUG-nnn <title>` + the BUG path + the exact re-run command (from `qa.py select <slug> --bug BUG-nnn`). Standalone → `owner: dev`, listed in the report's hand-off section.
 - Lifecycle: `new → open → fixed → retest → closed` · `retest → reopened → fixed…` · `deferred` (S3/S4 only, with the user's verbatim OK as a quoted string in `user_ok:`; without it the defect counts as open). A defect file whose front matter has no valid `severity` (S1–S4) and `status` stops `qa.py status` · `rejected` (works as specified — lead decision with reason). Append a `history:` line on every change.
 
 ## 8 Fix loop: confirmation + regression

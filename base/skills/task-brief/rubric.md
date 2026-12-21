@@ -15,7 +15,7 @@ Row 11 applies only when `UI: yes` (otherwise write n/a). Each row gets **PASS /
 | 7 | **Keep working** | Existing behaviour that the change can break and the user relies on is listed with a check | refactor/migration with an empty list |
 | 8 | **Ambiguity handled** | Every choice that changes architecture, data, UX or tests is either decided (with provenance) or an open question with a recommendation; no TBD/??? | a fork the builder must guess; "USER" decision without verbatim words |
 | 9 | **Altitude** | WHAT and WHY only; no function bodies, file-by-file plans or unrequested library picks | the brief is already a design or an implementation plan |
-| 10 | **Route & tier** | Route and tier follow the triage table (direct / S / M / L / acceptance-testing); destructive flagged; `Run: throwaway` for demos and trials | a low-risk pinpointed fix routed to a team; a multi-subsystem rewrite as S; migration not flagged destructive; a demo or trial with `Run: real` |
+| 10 | **Route** | `direct` only when every direct condition holds (small, reversible, root cause known, decisive check, no UI, no contract, no sensitive area); otherwise feature-wave; test-only → acceptance-testing; destructive flagged; `Run: throwaway` for demos and trials | a low-risk pinpointed fix sent to a wave; UI, contract or sensitive work routed direct; migration not flagged destructive; a demo or trial with `Run: real` |
 | 11 | **Design source** (only when `UI: yes`) | `Design:` is `provided` (link/file exists), `system` (paths exist) or `needed`; the user's words about the look are asks; a design AC names the screens and viewports | UI work with `Design: n/a`; "đẹp/hiện đại" left as an adjective; a provided design link not captured |
 
 ## Gate

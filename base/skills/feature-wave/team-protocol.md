@@ -21,9 +21,10 @@ Everything that must survive compaction, a usage limit or a new session lives in
 
 | File | Owner | Purpose |
 |---|---|---|
-| `STATUS.md` | lead | Ledger: tier, BASE, baseline, commit policy, keep-working list, stage log, roster (name · role · model · owns · state · handoff), AC board, open decisions. **Update after every phase event.** First thing to read on resume. |
+| `STATUS.md` | lead | Ledger: route and conditions (fast lane, plan check, destructive), BASE, baseline, commit policy, keep-working list, stage log, roster (name · role · model · owns · state · handoff), AC board, open decisions. **Update after every phase event.** First thing to read on resume. |
 | `ASKS.md` | lead | The user's asks/issues/added tasks verbatim with IDs, status, evidence. The final report follows it. |
-| `spec/spec.md` (`req.md`) | lead | The requirement: rules and scenarios (Phase A or the brief). |
+| `concept/req.md` (`req.md`) | lead | The requirement: the rules approved at Gate 2 (Phase A). |
+| `spec/spec.md` (5.3, Phase A waves) | lead | The behaviour spec: each approved rule with scenarios, data, messages, permissions and its check. |
 | `plan/plan.md` (`spec.md`) + earlier rounds in `plan/history/` | lead | Technical spec: contracts, stage plan, ACs, decisions with provenance, change log. |
 | `plan/tasks.md` (layout 2 only) | lead | The task list (spec-phase.md "Tasks"). Builders take their tasks from it and never re-split them. |
 | `BRIEF.md` | lead | Binding team rules: ownership, private ports/scratch, scoped checks, lead decisions, done definition. |
@@ -36,7 +37,7 @@ Everything that must survive compaction, a usage limit or a new session lives in
 | `build/handoff/<name>.md` (`handoff/`) | each teammate | ≤60 lines, rewritten after each task and before every run ends: STATUS · done · open · next · files · EVIDENCE. |
 | `build/design/ref/`, `build/design/screens/` (repo-root `design/`) | lead | Design refs and screen specs (design-gate.md). |
 | `work/scratch/<name>/`, `work/wt/<name>` (`scratch/`, `wt/`) | each teammate | Private notes, deleted at close; worktrees. |
-| `.qa/<slug>/probes/<name>/` (outside the wave) | each teammate | Probes, Playwright and other one-off scripts; deleted at close. A script inside the wave stops start, verify and close (layout 2). Lasting tests go to `.qa/<slug>/tests/` (acceptance-testing). |
+| `.qa/<slug>/probes/<name>/` (outside the wave) | each teammate | Probes, Playwright and other one-off scripts; deleted at close. A script inside the wave stops start, verify and close (layout 2). Acceptance tests go to `.qa/<slug>/tests/` (acceptance-testing); unit and integration tests go in the product repo next to the code. |
 
 The lead works from these files, not chat memory. Notifications can be summarized away by compaction; the files cannot.
 
@@ -114,7 +115,7 @@ Messaging discipline:
 
 ## Verifying claims
 
-- Confirm handoff evidence and current inputs. Always run real P0 flows. Use an independent verifier except on the narrow automated S path in autonomous.md. Reuse deterministic CI only under the conditions in SKILL.md §4.
+- Confirm handoff evidence and current inputs. Always run real P0 flows. Always use an independent verifier (`wave-auditor`). Reuse deterministic CI only under the conditions in SKILL.md §4.
 - Smoke before sweep: one run per P0 AC with the user's scenario; repeat runs, `--repeat-each` or full lanes only once the smoke is clean. Record ETA when estimable without waiting for a reply.
 - Re-check the keep-working list items a stage touched; regressions against old behaviour were the user's most frequent complaint.
 - No report after **2 nudges** → replace from the handoff note or do the slice yourself.

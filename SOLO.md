@@ -123,11 +123,12 @@ The table lists every step with what it reads and writes.
 | Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.py lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
 | Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves): approach, contracts, data model, stages; `plan/research/` | `wave check-spec`: every criterion has a test command and a priority |
 | Tasks | Lead | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish | `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file |
-| Plan check | `wave-critic` | `evidence/review/critic-*.md` | tier L, and tier M with data, contract or destructive changes |
-| Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify` |
-| Review and audit | `code-reviewer`, `wave-auditor`, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked | `wave verify` |
+| Plan check | `wave-critic` | `evidence/review/plan-r<n>.md` or `critic-*.md` | when the plan has shared contracts, a data model or migration, a destructive step or more than one owner; `wave start` refuses without its APPROVE |
+| Test cases | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's criteria and every scenario of `spec/spec.md`; `testcases.md`, the generated map a person reads | `qa.py lint`: a case per scenario; `wave start` refuses until the cases are ready and an independent review says APPROVE |
+| Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo |
+| Review and audit | `code-reviewer` and `wave-auditor` on every stage, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked; the stage's P0 test cases run as its smoke | `wave verify` refuses the stage until its smoke run passes |
 | Repair | The owner of the failing part | — | `wave retry`: round limits, then the wave stops |
-| QA | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`) | `qa.py`; required for tier L or a release |
+| Final test run | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html` | `qa.py`; `wave close` needs a passing run registered for the final build, in every wave |
 | Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.py lessons apply` |
 | Close | Lead | `report.md`; the approved rules merged into the product's living spec | `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder |
 | Hand-off | A person | Their verbatim reply | `wave accept` or `wave return` |
@@ -170,7 +171,9 @@ It installs into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) for all your projects. Re
 /task-brief <what you want, in your own words>
 ```
 
-Files go to `.wave/<slug>/` in your project: `raw.md` (the request), `discovery.md`, `decisions.md`, `intent.md`, `req.md`, `storyboard.json`, `prototype.html`, `ref/`, `review/`, `task.md`, `spec.md` and `wave.json` (the build ledger).
+`task-brief` picks one of two routes. **direct**: a small, reversible fix with a known cause; a failing test, then the fix. **feature-wave**: everything else; each step runs on its own condition, and the test cases are designed and reviewed before any code is built.
+
+Files go to `.wave/<slug>/` in your project, in the folders `intent/`, `concept/`, `spec/`, `plan/`, `build/`, `evidence/` and `work/` (`wave paths <slug>` prints each path), plus `task.md` and `wave.json` (the build ledger). Test cases and test runs go to `.qa/<slug>/`: `testcases.yml`, the generated map `testcases.md`, `tests/`, `runs/` and `report.html`.
 
 What's inside, design choices, known limits and development: see the [main page](https://github.com/0xsyncroot/feature-wave/blob/main/README.md#whats-inside).
 

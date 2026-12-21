@@ -1,6 +1,7 @@
 # Task brief: <slug>
 STATUS: DRAFT
-Route: direct | feature-wave | acceptance-testing · Tier: direct | S | M | L · Destructive: no
+Route: direct | feature-wave | acceptance-testing · Destructive: no
+Front: no
 UI: no · Design: n/a | provided <url/file> | system <token or component path> | needed
 Repo: <root> · Raw request: raw.md · Judge: judge/
 Origin: user · Run: real

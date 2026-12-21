@@ -9,7 +9,7 @@ FLOWS = [
         title="Build flow: from the approved brief to hand-off",
         desc="The lead plans; design, architecture and test design run as three tracks; builders work stage by stage; "
              "an independent auditor checks every code stage; failures go back by class; an outcome check on real data comes before hand-off.",
-        header=("Build · tier M/L with UI", EYE),
+        header=("Build · a feature wave with UI", EYE),
         rows=[
             [dict(title="Approved brief → Lead", role="task.md: every ask is an AC; the Reuse table comes first",
                   hl="Baseline recorded per repo, also for a parent folder", eye="STATUS.md · wave status", icon=None, tone="lead")],
@@ -72,7 +72,7 @@ FLOWS = [
             [dict(title="Solo", role="The lead does it", hl="Coupled work or one bounded task",
                   eye="Default for S", icon="code", tone="lead"),
              dict(title="Subagents", role="Specialist roles, unnamed, in parallel", hl="Independent items",
-                  eye="Default for M/L", icon="architecture", tone="blue")],
+                  eye="Default for a feature wave", icon="architecture", tone="blue")],
             {"join": False, "cards": [
              dict(title="Agent Teams", role="Named teammates, interactive sessions only", hl="Peers must talk directly",
                   eye="Experimental flag must be on", icon="research", tone="green"),

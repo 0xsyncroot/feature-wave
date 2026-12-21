@@ -61,7 +61,7 @@ put "$W/STATUS.md" <<EOF
 Started: $now · Repo: $root · Wave dir: $W
 
 ## Triage
-Tier S/M/L — reason: · researchers: · builders per stage: · destructive: yes/no
+Route: feature-wave — fast lane: yes/no · plan check: <reason or none> · researchers: <UNKNOWN rows> · builders per stage: · destructive: yes/no
 
 ## Baseline (before any edit)
 BASE: $base · dirty files at start: $dirty (separate pre-existing edits from wave edits)
@@ -161,7 +161,7 @@ EOF
 
 put "$plan" <<'EOF'
 # Plan: <title>
-<!-- Budget: see policy.json modes.spec_lines. Signatures/schemas only. Rules: spec-phase.md -->
+<!-- Budget: policy.json plan.spec_lines. Signatures/schemas only. Rules: spec-phase.md -->
 ## Problem — ASKS IDs, why, current state (file:line)
 ## Approach (chosen) · Rejected alternatives (why)
 ## Reuse — capability | REUSE/EXTEND/CREATE/UNKNOWN | source file:line · tests: existing → extend → new on the real handler
@@ -173,7 +173,7 @@ put "$plan" <<'EOF'
 ## Decisions — D-n | decision | source: USER (time, verbatim) / LEAD / CRITIC r<n>
 ## Risks & rollback — `security: S1 — why` · `performance: S2 — budget (p95 < 300 ms on 10k rows)` · or `security: none — reason`
 ## Out of scope
-## Project rules applied — rule | source file:line | how honored (M/L with a project CLAUDE.md or pack)
+## Project rules applied — rule | source file:line | how honored (whenever the project has a CLAUDE.md or a pack)
 ## Left to the builder
 ## Assumptions
 ## Change log — time · change · why · ACs/owners affected

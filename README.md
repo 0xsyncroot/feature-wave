@@ -125,11 +125,12 @@ The table lists every step with what it reads and writes.
 | Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.py lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
 | Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves): approach, contracts, data model, stages; `plan/research/` | `wave check-spec`: every criterion has a test command and a priority |
 | Tasks | Lead | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish | `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file |
-| Plan check | `wave-critic` | `evidence/review/plan-r<n>.md` | every tier; recorded in `GATES.md`; a later plan change needs a dated Change log line |
-| Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify` |
-| Review and audit | `code-reviewer`, `wave-auditor`, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked | `wave verify` |
+| Plan check | `wave-critic` | `evidence/review/plan-r<n>.md` | every wave; recorded in `GATES.md`; a later plan change needs a dated Change log line |
+| Test cases | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's criteria and every scenario of `spec/spec.md`; `testcases.md`, the generated map a person reads | `qa.py lint`: a case per scenario; `wave start` refuses until the cases are ready and an independent review says APPROVE |
+| Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo |
+| Review and audit | `code-reviewer` and `wave-auditor` on every stage, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked; the stage's P0 test cases run as its smoke | `wave verify` refuses the stage until its smoke run passes |
 | Repair | The owner of the failing part | — | `wave retry`: round limits, then the wave stops |
-| QA | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`) | `qa.py`; required for tier L or a release |
+| Final test run | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html` | `qa.py`; `wave close` needs a passing run registered for the final build, in every wave |
 | Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.py lessons apply` |
 | Close | Lead | `report.md`; the approved rules merged into the product's living spec | `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder |
 | Hand-off | A person | Their verbatim reply | `wave accept` or `wave return` |
@@ -179,7 +180,7 @@ What each row means, in plain words:
 | Wave folder stays tidy | Probes, Playwright scripts, copies and stray files spread across the wave | `wave start`, `verify` and `close` refuse a file outside the layout and any script or tool output inside the wave; scripts go to `.qa/<slug>/probes/`, deleted at close; close also refuses loose scripts at the `.qa` root |
 | Feedback changes every file | A review comment fixed in the prototype only, so the requirement and the build plan disagree with what was approved | `lint concept`: the storyboard has the requirement's screens, links and rules per screen; the newest reviews carry the fingerprints of the current `req.md` and `prototype.html`; the approved intent has not changed |
 | Prototype not hand-made | A prototype edited by hand to look right | `lint concept` rebuilds it from the storyboard and compares the bytes |
-| Code quality | Bugs and regressions in the diff | `code-reviewer` reviews each M/L stage; `wave verify` refuses the stage without its PASS |
+| Code quality | Bugs and regressions in the diff | `code-reviewer` reviews every stage; `wave verify` refuses the stage without its PASS |
 | Security | A change to login, tokens, permissions, payments, uploads or migrations that nobody reviewed for security | The script sees those file names and refuses the plan until it names the risk; then `security-engineer` must write a PASS before verify |
 | Performance | A slow query or job that nobody measured | The script sees queries, jobs, imports or a time/volume limit and requires a budget line; verify needs a file with `Budget:`, `Measured:` and `Result: PASS` |
 | Test first | A fix with no proof that the test could fail | Each P0 task records a `RED:` line, the failing check before the fix. The script checks that the line exists; the run itself is in the test transcript the auditor reads |
@@ -267,7 +268,7 @@ node cli.cjs --dry-run                      # same CLI as npx, run from the chec
 
 ## Use
 
-Describe the change in Claude Code. `task-brief` runs first and routes it:
+Describe the change in Claude Code. `task-brief` runs first and picks one of two routes. **direct**: a small, reversible fix with a known cause; the lead writes a failing test, then the fix. **feature-wave**: everything else; each step runs on its own condition, and the test cases are designed and reviewed before any code is built.
 
 ```text
 /task-brief Customers new to the product should get their monthly report set up from the spreadsheet they already use; they only confirm the final result.

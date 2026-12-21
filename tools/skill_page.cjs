@@ -139,11 +139,11 @@ function route(){
  arr(545,313,641,313);arr(805,220,805,272)
  pathline('M805 353V372Q805 384 793 384H186Q174 384 174 396V419','ink',1.7,true)
  arr(500,384,500,419);pathline('M805 369V374Q805 384 815 384H816Q826 384 826 394V419','ink',1.7,true)
- ;[[174,'Quick fix','Small, reversible, local','Lead fixes and checks','No wave ledger'],[500,'Feature wave','A change that needs stages','Plan → build → verify','Risk selects S, M or L'],[826,'Test only','Existing product under test','Design → run → report','No product edits']].forEach(([cx,b,c,d,e],i)=>{
+ ;[[174,'Direct','Small, reversible, local','Failing test, then the fix','No wave ledger'],[500,'Feature wave','A change that needs stages','Plan → tests → build → verify','Each step on its own condition'],[826,'Test only','Existing product under test','Design → run → report','No product edits']].forEach(([cx,b,c,d,e],i)=>{
    node(cx,421,288,72,b,c,i===1?'green':'ink',19,16);arr(cx,494,cx,520);node(cx,522,288,71,d,e,'paper',17.5,16)
  })
  text(28,632,'Enterprise requires 02–03 for UI changes. A non-UI fix restoring an existing rule can skip both.',18,'ink',400,'start')
- foot(663,'Brief review','Direct and S skip the separate brief judge. New behavior goes to discovery first.')
+ foot(663,'Brief review','Only direct skips the separate brief judge. New behavior goes to discovery first.')
  close()
 }
 route()
@@ -210,7 +210,7 @@ function plan(){
  pathline('M500 357V373Q500 383 490 383H184Q174 383 174 393V410','ink',1.8,true)
  arr(500,380,500,410)
  pathline('M500 372V373Q500 383 510 383H816Q826 383 826 393V410','ink',1.8,true)
- ;[['wave check-spec','Missing test or priority?','Stop before building.'],['Plan review','Enterprise checks every plan.','Solo uses risk and tier.'],['Risk checks','Flag sensitive paths and set','performance budgets if needed.']].forEach(([t,u,v],i)=>node(X[i],412,W,87,t,u+'|'+v,'paper',18,16.6))
+ ;[['wave check-spec','Missing test or priority?','Stop before building.'],['Plan review','Enterprise checks every plan.','Solo: contracts, data, owners.'],['Risk checks','Flag sensitive paths and set','performance budgets if needed.']].forEach(([t,u,v],i)=>node(X[i],412,W,87,t,u+'|'+v,'paper',18,16.6))
  pathline('M174 500V518Q174 528 184 528H816Q826 528 826 518V500','ink');arr(500,500,500,551);
  node(500,553,558,68,'wave start   /   Begin the first eligible stage','An approved plan still needs owners and valid dependencies.','green',18,16.5)
  text(28,653,'Enterprise ties its review to the plan’s hash. A changed rule goes back to the product decision.',17.7,'ink',400,'start')
@@ -245,7 +245,7 @@ function verify(){
  node(500,148,526,66,'wave snapshot   /   Identify the work under review','Declared files, inputs and the execution environment','ink',18,16.4)
  pathline('M174 266V248Q174 238 184 238H816Q826 238 826 248V266','ink')
  arr(500,215,500,265);for(const x of [174,826])arr(x,250,x,265)
- ;[['CI + critical flows','Run the integrated checks.','P0 normally needs E3.'],['Independent review','Review code on M/L. Add','security or speed checks by risk.'],['Independent audit','Try each requirement and','the behaviors marked K-n.']].forEach(([t,u,v],i)=>{
+ ;[['CI + critical flows','Run the integrated checks.','P0 normally needs E3.'],['Independent review','Review code on every stage.','Security or speed checks by risk.'],['Independent audit','Try each requirement and','the behaviors marked K-n.']].forEach(([t,u,v],i)=>{
     node(xx[i],267,290,89,t,u+'|'+v,'paper',18.5,16.6)
  })
  pathline('M174 357V368Q174 380 186 380H814Q826 380 826 368V357','ink');arr(500,357,500,404)
@@ -269,7 +269,7 @@ function qa(){
  'One critical test requires both viewports. Here the mobile list is deliberately shown in the wrong order.')
  const xp=[139,378,620,860]
  ;[['Design cases','testcases.yml'],['Register run','qa.py start + build ID'],['Run and collect','Browser or manual'],['Recompute','qa.py status --json']].forEach(([u,v],i)=>{node(xp[i],148,222,70,u,v,'ink',17.8,16.1);if(i<3)arr(xp[i]+112,183,xp[i+1]-113,183)})
- label(28,259,'Observed in Chromium','burn');text(971,259,'Tier M  /  Both editions  /  Local test page',16.4,'muted',400,'end')
+ label(28,259,'Observed in Chromium','burn');text(971,259,'Feature wave  /  Both editions  /  Local test page',16.4,'muted',400,'end')
  const widths=[195,146,143,245,215],left=[28,223,369,512,757]
  ;['Registration','Desktop','Mobile','Collection order','Can close?'].forEach((s,i)=>label(left[i]+14,304,s,'muted','start',13))
  const rows=[
@@ -476,7 +476,7 @@ function checks(){
  pathline('M175 472V488Q175 498 185 498H815Q825 498 825 488V472','ink')
  arr(500,472,500,522)
  node(500,524,760,69,'Only complete records for this build qualify','Collect all registered runs or abort with a reason. Regenerate any supplied report for the final run.','green',18.3,16.2)
- text(28,632,'Tier L and release-flagged work require final QA. Linked runs can block any tier, including S and M.',17.6,'ink',400,'start')
+ text(28,632,'Every wave needs a passing final run on its build. Each stage first passes its own P0 cases as a smoke.',17.6,'ink',400,'start')
  foot(659,'Failure','Fix the cause and run the affected scenarios again. A stale HTML report cannot pass.')
  close()
 }
@@ -577,14 +577,15 @@ function fileflows(solo){
       :['Gate 2   /   the product owner tries the prototype and merges','Feedback changes req.md first, then the storyboard, then a new prototype.','human'],
   ['Next','The build starts from the approved req.md and prototype.html.'])
  fileflow('files-3-build-'+ed,'W3'+S,'Build: from the approved concept to a verified build','How a wave runs  /  '+E,
-  'Detail every approved rule in spec.md, plan, split into tasks, build in parallel groups, verify on the real build, then close.',
+  'Detail every approved rule in spec.md, plan, split into tasks, design the test cases, build in parallel groups, verify on the real build, then close.',
   'Automatic after Gate 2. Scripts stay outside the wave folder, in .qa/<slug>/.',
   [['req.md, prototype.html|code, living spec','Detail every rule','behaviour spec','spec/spec.md|spec/checklists/requirements.md','lint spec: no rule req.md lacks'],
-   ['spec/spec.md, task.md|plan/research/','Plan the build','approach, contracts, stages','plan/plan.md',solo?'check-spec; wave-critic by risk':'check-spec; wave-critic on every plan'],
+   ['spec/spec.md, task.md|plan/research/','Plan the build','approach, contracts, stages','plan/plan.md',solo?'check-spec; wave-critic when it is needed':'check-spec; wave-critic on every plan'],
    ['plan/plan.md|spec/spec.md','Split into tasks','[P] = no shared file','plan/tasks.md','check-spec: owned files, no clash'],
-   ['plan/tasks.md, BRIEF.md','Build','one builder per [P] group','product code|build/handoff/, build/tasks/','a failing check first for each P0'],
-   ['spec/spec.md|the running build','Review, audit, verify','reviewer, auditor, Playwright','evidence/review, audit, checks|.qa/<slug>/probes/  (scripts)','wave verify: bound to this build'],
-   ['all of the above','Retro and close','lead','retro.md, report.md|specs/<domain>/spec.md  (living)','wave close: no stray file or script']],
+   ['task.md, plan/plan.md|spec/spec.md  (scenarios)','Design the test cases','test-designer · test-reviewer','.qa/<slug>/testcases.yml|.qa/<slug>/testcases.md  (map)','a case per scenario; before wave start'],
+   ['plan/tasks.md, BRIEF.md','Build','one builder per [P] group','product code, unit tests|build/handoff/, build/tasks/','a failing check first for each P0'],
+   ['the running build|.qa/<slug>/testcases.yml','Review, audit, verify','reviewer, auditor, stage smoke','evidence/review, audit, checks|.qa/<slug>/runs/  (smoke)','wave verify: the stage’s P0 cases pass'],
+   ['all of the above','Final run, retro, close','lead · test-executor','.qa/<slug>/report.html|retro.md, report.md, living spec','wave close: final run on this build']],
   ['A person tries the build','Only their own words accept or return it.','human'],
   ['Limit','Scripts check form and sources. Reviewers and the auditor judge whether the content is right.'])
 }
@@ -606,7 +607,7 @@ fileflow('files-4-lessons','W4','Lessons: what a wave learns and how the next on
 function waveOverview(solo){
  const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise'
  open('files-0-overview-'+ed,'W0'+(solo?' S':' E'),'How a wave runs, and the file each step leaves','How a wave runs  /  '+E,
-  'Before code: intent, then requirement and prototype, each passing a gate. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically.',662,
+  'Before code: intent, then requirement and prototype, each passing a gate. After Gate 2: behaviour spec, plan, tasks and test cases, build, verify and close run automatically.',662,
   solo?'Independent reviewers pass both gates. You answer only business questions research cannot settle.'
       :'The product owner approves both gates. Everything after Gate 2 is automatic.')
  const X=[110,305,500,695,890],W=164
@@ -619,7 +620,7 @@ function waveOverview(solo){
  pathline('M890 231V300Q890 312 878 312H122Q110 312 110 324V347','green',1.9,true)
  rect(26,330,948,162,'mint',10)
  label(46,360,'Auto   /   after Gate 2','green')
- const bot=[['Spec','each rule in detail','spec/spec.md'],['Plan','approach, tasks','plan.md|tasks.md'],['Build','one builder per group','product code'],['Verify','review, audit, QA','evidence/'],['Close','retro, living spec','retro.md|report.md']]
+ const bot=[['Spec','each rule in detail','spec/spec.md'],['Plan','approach, tasks, tests','plan.md|testcases.yml'],['Build','one builder per group','product code'],['Verify','review, audit, smoke','evidence/'],['Close','retro, living spec','retro.md|report.md']]
  bot.forEach(([t,u,file],i)=>{node(X[i],372,W,58,t,u,i===4?'green':'ink',18,14.6);chip(X[i],436-2,file);if(i<4)arr(X[i]+W/2+2,401,X[i+1]-W/2-3,401,'green')})
  // repair loop Verify -> Build, drawn above the row
  pathline('M695 372V354Q695 346 687 346H513Q505 346 505 354V370','burn',1.6,true,true)

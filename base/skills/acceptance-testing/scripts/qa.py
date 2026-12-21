@@ -2,7 +2,8 @@
 """Test-run CLI for the acceptance-testing skill. Works on <repo>/.qa/<slug>/.
 
   qa.py init    <slug> [--wave SLUG] [--base REV]    create .qa/<slug>/ (+ .qa/profile.yml, config, lib once per repo)
-  qa.py lint    <slug> [--spec PATH] [--impl] [--ready]  validate testcases.yml + coverage gate (exit 1 on errors)
+  qa.py lint    <slug> [--spec PATH] [--impl] [--ready]  validate testcases.yml + coverage gate (exit 1 on errors); writes testcases.md
+                                                   a linked wave's plan ACs and behaviour-spec scenarios are checked automatically
   qa.py select  <slug> [--since REV] [--bug BUG-n] [--stage Sn]  TCs to re-run (confirmation + regression) + --grep
   qa.py start   <slug> --run RUN-ID [--build-id SHA256]  register a run BEFORE executing it (order, build, case versions)
   qa.py abort   <slug> --run RUN-ID --reason TEXT    a registered run that produced no results
@@ -51,13 +52,16 @@ def _rel(p, start=os.curdir):
     """relpath with '/' — Windows gives backslashes, which break report links and path matching."""
     return os.path.relpath(p, start).replace(os.sep, '/')
 
-KINDS = ('ac', 'ask', 'keep', 'impact', 'rule', 'risk')
-KIND_ID = {'ac': r'AC-\d+', 'ask': r'A-?\d+', 'keep': r'K-?\d+', 'impact': r'IMP-\d+', 'rule': r'R-\d+', 'risk': r'RISK-\d+'}
+KINDS = ('ac', 'ask', 'keep', 'impact', 'rule', 'risk', 'spec', 'quality')
+# rule = a project rule (CLAUDE.md, pack) as PR-n; spec = a business rule R-n of the wave's spec/spec.md (5.3).
+# Before 5.3 project rules were R-n: such ids still load, with a warning, so earlier results stay valid.
+KIND_ID = {'ac': r'AC-\d+', 'ask': r'A-?\d+', 'keep': r'K-?\d+', 'impact': r'IMP-\d+', 'rule': r'PR-\d+', 'risk': r'RISK-\d+',
+           'spec': r'R-\d+[a-z]?', 'quality': r'Q-\d+'}
 TYPES = ('functional', 'business-rule', 'ui', 'negative', 'security', 'data', 'regression', 'a11y', 'compat', 'exploratory')
 TECHNIQUES = ('EP', 'BVA', 'decision-table', 'state-transition', 'use-case', 'error-guessing', 'checklist', 'exploratory')
 PRIORITIES = ('P0', 'P1', 'P2')
 CASE_STATUS = ('draft', 'ready', 'obsolete')
-EXPECT_KINDS = ('ui', 'url', 'net', 'db', 'audit', 'console', 'file', 'visual')
+EXPECT_KINDS = ('ui', 'url', 'net', 'db', 'audit', 'console', 'file', 'visual', 'exit', 'stdout', 'log')  # exit/stdout/log: job and CLI surfaces
 BUG_OPEN = ('new', 'open', 'fixed', 'retest', 'reopened')
 BUG_STATUS = BUG_OPEN + ('closed', 'deferred', 'rejected')
 SEVERITIES = ('S1', 'S2', 'S3', 'S4')
@@ -382,6 +386,9 @@ def cmd_init(a):
             with open(ex, 'a', encoding='utf-8', newline='\n') as f:
                 f.write('/.qa/\n')
             made.append('.git/info/exclude += /.qa/')
+    if not os.path.exists(os.path.join(run.dir, 'testcases.md')):
+        write_map(run)
+        made.append(_rel(os.path.join(run.dir, 'testcases.md'), root))
     print(f'test run: {run.dir}')
     print(f'BASE: {base} · mode: {mode}' + (f' · wave: .wave/{a.wave}' if a.wave else ''))
     for m in made:
@@ -462,8 +469,8 @@ def lint(run, spec=None, impl=False, ready=False):
             body = m.group(2)
             if VAGUE.search(body) and not re.search(r'["“”\'«»]|\d', body):
                 errors.append(f'{cid}: vague expected "{e}" — quote the exact text or give a number/predicate')
-        if c.get('priority') == 'P0' and not kinds & {'ui', 'db', 'net', 'audit', 'url', 'visual'}:
-            warns.append(f'{cid}: P0 case asserts only {sorted(kinds)} — add a ui/db/net check')
+        if c.get('priority') == 'P0' and not kinds & {'ui', 'db', 'net', 'audit', 'url', 'visual', 'exit', 'stdout', 'log'}:
+            warns.append(f'{cid}: P0 case asserts only {sorted(kinds)} — add a ui/db/net (or exit/stdout/log for a job) check')
         for vp in c.get('viewports') or []:
             if profile_vps and vp not in profile_vps:
                 errors.append(f'{cid}: viewport "{vp}" not in .qa/profile.yml viewports {sorted(profile_vps)}')
@@ -507,22 +514,146 @@ def lint(run, spec=None, impl=False, ready=False):
         if v not in used_vp:
             warns.append(f'viewport "{v}" is listed but no case runs on it')
 
-    if spec:
-        spec_acs = {}
-        for line in open(spec, encoding='utf-8'):
-            m = re.match(r'^\s*\|?\s*(AC-\d+)(?:\s*(?:←|<-)[^|\n]*)?\s*\|\s*([^|]+?)\s*\|', line)  # `AC-3 ← R-2 |` traces req.md
-            if m:
-                spec_acs[m.group(1)] = m.group(2)
-        norm = lambda s: re.sub(r'\W+', ' ', str(s)).strip().lower()
-        for ac, text in spec_acs.items():
-            if ac not in bids:
-                errors.append(f'{ac} is in the spec but not in basis (spec changed?)')
-            elif norm(bids[ac].get('text')) != norm(text):
-                warns.append(f'{ac}: text differs from the spec — reworded? update basis + affected cases')
-        for bid, b in bids.items():
-            if b.get('kind') == 'ac' and bid not in spec_acs:
-                warns.append(f'{bid}: not in the spec any more — mark its cases obsolete?')
+    e2, w2 = wave_docs(run, doc, bids, live, ready, spec)
+    errors += e2
+    warns += w2
     return errors, warns, rows, doc
+
+
+SPEC_HEAD = re.compile(r'^#{2,4}\s*\**(R-\d+[a-z]?)\b')  # the same as phase-a.py (behaviour spec sections)
+SCENARIO = re.compile(r'^\s*[-*]\s*\**(?:Kịch bản|Scenario)\b[^:]*:', re.I)
+AC_ROW = re.compile(r'^\s*\|?\s*(AC-\d+)(?:\s*(?:←|<-)[^|\n]*)?\s*\|\s*([^|]+?)\s*\|')  # `AC-3 ← R-2 |` traces req.md
+
+
+def wave_paths(run, doc):
+    """The linked wave's plan (its AC table) and behaviour spec, from the wave's own layout (feature-wave layout.json)."""
+    wave = doc.get('wave')
+    if not wave or wave == 'null':
+        return None, None
+    W = os.path.join(run.root, '.wave', str(wave))
+    if not os.path.isdir(W):
+        return None, None
+    lay = '1'
+    if os.path.isfile(os.path.join(W, 'LAYOUT')):
+        lay = open(os.path.join(W, 'LAYOUT'), encoding='utf-8').read().strip() or '1'
+    if lay == '2':
+        plan, spec = os.path.join(W, 'plan', 'plan.md'), os.path.join(W, 'spec', 'spec.md')
+        return (plan if os.path.isfile(plan) else None), (spec if os.path.isfile(spec) else None)
+    plan = os.path.join(W, 'spec.md')  # before 5.3 the plan was spec.md and there was no behaviour spec
+    return (plan if os.path.isfile(plan) else None), None
+
+
+def spec_rules(spec):
+    """{R-n: (number of scenarios, line)} from the behaviour spec's `### R-n` sections."""
+    out, cur = {}, None
+    for n, line in enumerate(open(spec, encoding='utf-8'), 1):
+        m = SPEC_HEAD.match(line)
+        if m:
+            cur = m.group(1)
+            out[cur] = [0, n]
+        elif re.match(r'^#{1,3}\s', line) and not SPEC_HEAD.match(line):
+            cur = None
+        elif cur and SCENARIO.match(line):
+            out[cur][0] += 1
+    return {k: tuple(v) for k, v in out.items()}
+
+
+def wave_docs(run, doc, bids, live, ready, spec=None):
+    """Test basis against the linked wave: every plan AC is a basis item with the same text, and every rule of the
+    behaviour spec is a `spec` item covered by at least as many cases as it has scenarios. `--spec` = an explicit AC file."""
+    errors, warns = [], []
+    plan, behaviour = (spec, None) if spec else wave_paths(run, doc)
+    if plan:
+        acs = {}
+        for line in open(plan, encoding='utf-8'):
+            m = AC_ROW.match(line)
+            if m:
+                acs[m.group(1)] = m.group(2)
+        norm = lambda x: re.sub(r'\W+', ' ', str(x)).strip().lower()
+        for ac, text in acs.items():
+            if ac not in bids:
+                errors.append(f'{ac} is in the plan but not in basis (plan changed?)')
+            elif norm(bids[ac].get('text')) != norm(text):
+                warns.append(f'{ac}: text differs from the plan — reworded? update basis + affected cases')
+        for bid, b in bids.items():
+            if b.get('kind') == 'ac' and bid not in acs:
+                warns.append(f'{bid}: not in the plan any more — mark its cases obsolete?')
+    if behaviour:
+        rel = _rel(behaviour, run.root)
+        rules = spec_rules(behaviour)
+        for rid, (k, line) in rules.items():
+            if rid not in bids:
+                errors.append(f'{rid} ({rel}:{line}) is a rule of the behaviour spec but not a basis item (kind: spec)')
+                continue
+            if bids[rid].get('kind') != 'spec':
+                errors.append(f'{rid}: kind must be spec (a rule of {rel}); project rules are PR-n')
+            cov = [c for c in live if rid in (c.get('covers') or []) and (c.get('status') == 'ready' or not ready)]
+            if len(cov) < max(k, 1):
+                errors.append(f'{rid}: {k} scenario(s) in {rel}:{line} but {len(cov)} {"ready " if ready else ""}case(s) cover it — '
+                              'one case per scenario at least')
+        for bid, b in bids.items():
+            if b.get('kind') == 'spec' and bid not in rules:
+                errors.append(f'{bid}: kind spec but {rel} has no `### {bid}` section')
+    return errors, warns
+
+
+MAP_HEAD = '<!-- TỰ SINH bởi qa.py từ testcases.yml. KHÔNG SỬA TAY: sửa testcases.yml rồi chạy qa.py lint. body:{} -->'
+
+
+def write_map(run, doc=None, errors=None, warns=None):
+    """testcases.md: the human map of testcases.yml (Vietnamese, like report.html). Written by init, lint, collect and report;
+    never by status, which wave close calls and which must not write."""
+    doc = doc or run.doc()
+    out = os.path.join(run.dir, 'testcases.md')
+    if os.path.isfile(out):
+        old = open(out, encoding='utf-8').read()
+        m = re.search(r'body:([0-9a-f]{12})', old.split('\n', 1)[0])
+        body_old = old.split('\n', 1)[1] if '\n' in old else ''
+        if m and hashlib.sha256(body_old.encode('utf-8')).hexdigest()[:12] != m.group(1):
+            print('WARN testcases.md was edited by hand; the edit is discarded (change testcases.yml instead)')
+    cases = [c for c in doc['cases'] if c.get('status') != 'obsolete']
+    try:
+        eff = effective(run, doc)
+    except Exception:
+        eff = {}
+    kinds = {'ac': 'tiêu chí', 'ask': 'yêu cầu nguyên văn', 'keep': 'giữ nguyên', 'impact': 'vùng ảnh hưởng',
+             'rule': 'quy tắc dự án', 'risk': 'rủi ro', 'spec': 'luật (spec.md)', 'quality': 'chất lượng'}
+    _, behaviour = wave_paths(run, doc)
+    scen = spec_rules(behaviour) if behaviour else {}
+    L = [f'# Ca test: {doc.get("feature") or run.slug}', '',
+         f'Wave: {doc.get("wave") or "-"} · mục cần test: {len(doc["basis"])} · ca: {len(cases)} '
+         f'(ready {sum(c.get("status") == "ready" for c in cases)}) · lint: {len(errors or [])} lỗi, {len(warns or [])} cảnh báo', '',
+         '## Bao phủ theo mục', '']
+    for b in doc['basis']:
+        bid = b.get('id')
+        cov = [c for c in cases if bid in (c.get('covers') or [])]
+        extra = f' · kịch bản: {scen[bid][0]}' if bid in scen else ''
+        L.append(f'### {bid} · {kinds.get(b.get("kind"), b.get("kind"))} · {b.get("priority", "")}{extra}')
+        L.append(f'{b.get("text", "")}' + (f' (nguồn: {b["source"]})' if b.get('source') else ''))
+        L.append('')
+        if not cov:
+            L += ['**Chưa có ca nào.**', '']
+            continue
+        L += ['| Ca | Tiêu đề | Loại | Ưu tiên | Bề mặt | Giai đoạn | Trạng thái | Kết quả mới nhất |', '|---|---|---|---|---|---|---|---|']
+        for c in cov:
+            e = eff.get(c.get('id'), {})
+            res = f'{e.get("status")} ({e.get("run")})' if e.get('status') else 'chưa chạy'
+            L.append(f'| {c.get("id")} | {c.get("title", "")} | {c.get("type", "")} | {c.get("priority", "")} | '
+                     f'{c.get("surface", "")} | {c.get("stage", "-")} | {c.get("status", "")} | {res} |')
+        L.append('')
+    if errors or warns:
+        L += ['## Lỗi và cảnh báo của lint', ''] + [f'- lỗi: {x}' for x in errors or []] + [f'- cảnh báo: {x}' for x in warns or []] + ['']
+    L += ['## Chi tiết ca', '']
+    for c in cases:
+        L.append(f'### {c.get("id")} — {c.get("title", "")}')
+        L.append(f'Bao phủ: {", ".join(c.get("covers") or [])} · tự động: {c.get("automation", "")}')
+        if c.get('preconditions'):
+            L.append(f'Tiền điều kiện: {c["preconditions"]}')
+        L += [f'{i}. {st}' for i, st in enumerate(c.get('steps') or [], 1)]
+        L += [f'- Mong đợi: {x}' for x in c.get('expected') or []]
+        L.append('')
+    body = '\n'.join(L) + '\n'
+    open(out, 'w', encoding='utf-8').write(MAP_HEAD.format(hashlib.sha256(body.encode('utf-8')).hexdigest()[:12]) + '\n' + body)
 
 
 def cmd_lint(a):
@@ -539,6 +670,8 @@ def cmd_lint(a):
         print(f'ERROR {e}')
     covered = sum(1 for r in rows if r[4] > 0)
     print(f'coverage: {covered}/{len(rows)} basis items · errors: {len(errors)} · warnings: {len(warns)}')
+    write_map(run, doc, errors, warns)
+    print(f'map: {_rel(os.path.join(run.dir, "testcases.md"), run.root)} (generated; read it, edit testcases.yml)')
     sys.exit(1 if errors else 0)
 
 
@@ -822,6 +955,7 @@ def cmd_collect(a):
     if not meta:
         print(f'  WARN unregistered run: ordered by collection time. Register runs with qa.py start before executing them;'
               ' wave close accepts only a registered final run.')
+    write_map(run)
 
 
 # ---------------------------------------------------------------- status / exit criteria
@@ -881,6 +1015,31 @@ def evaluate(run, doc):
     return crit, eff, bugs, runs
 
 
+def design_state(run, doc):
+    """Test design is done (feature-wave `wave start` reads it): ready cases, lint clean with --ready, an independent review
+    in reviews/review-r<n>.md whose last verdict is APPROVE."""
+    errors = lint(run, ready=True)[0]
+    rdir = os.path.join(run.dir, 'reviews')
+    revs = sorted((f for f in os.listdir(rdir) if re.fullmatch(r'review-r\d+\.md', f)), key=lambda f: int(re.findall(r'\d+', f)[0])) \
+        if os.path.isdir(rdir) else []
+    last = open(os.path.join(rdir, revs[-1]), encoding='utf-8').read() if revs else ''
+    verdict = (re.findall(r'^\W*Verdict:\W*(\w+)', last, re.M) or ['none'])[-1]
+    return {'ready_cases': sum(1 for c in doc['cases'] if c.get('status') == 'ready'), 'lint_errors': len(errors),
+            'reviewed': verdict == 'APPROVE', 'review': revs[-1] if revs else None}
+
+
+def stage_state(doc, eff):
+    """Per wave stage: its ready P0 cases and those whose latest result passed (the stage smoke)."""
+    out = {}
+    for c in doc['cases']:
+        if c.get('status') == 'ready' and c.get('priority') == 'P0' and c.get('stage'):
+            st = out.setdefault(str(c['stage']), {'p0': [], 'pass': []})
+            st['p0'].append(c['id'])
+            if eff.get(c['id'], {}).get('status') == 'pass':
+                st['pass'].append(c['id'])
+    return out
+
+
 def cmd_status(a):
     run = Run(repo_root(a.root), a.slug).need()
     run.upto = getattr(a, 'upto', None)
@@ -906,6 +1065,8 @@ def cmd_status(a):
                                         'fail': sum(1 for x in run.results(r)['results'] if x['status'] in ('fail', 'flaky', 'blocked'))} for r in runs],
                           'registered_builds': sorted({m.get('wave_build') for m in (run.meta(r) for r in os.listdir(os.path.join(run.dir, 'runs')))
                                                        if m.get('wave_build')} if os.path.isdir(os.path.join(run.dir, 'runs')) else []),
+                          'design': design_state(run, doc),
+                          'stages': stage_state(doc, eff),
                           'criteria': [{'name': n, 'ok': ok, 'value': v} for n, ok, v in crit]}, ensure_ascii=False))
         return
     print(f'runs: {", ".join(runs) or "none"}')
@@ -1179,6 +1340,7 @@ def cmd_report(a):
     o.append(f'</main><script>{JS}</script></body></html>')
     out = a.out or os.path.join(run.dir, 'plan.html' if plan else 'report.html')
     open(out, 'w', encoding='utf-8').write('\n'.join(o))
+    write_map(run, doc, None, warns)
     print(f'{out} · {verdict} · {len(live)} TC · {len(runs)} runs · {len(bugs)} defects ({len(openb)} open)')
 
 
@@ -1191,7 +1353,7 @@ def main():
     s = sub.add_parser('init', help='create .qa/<slug>/')
     s.add_argument('slug'); s.add_argument('--wave'); s.add_argument('--base')
     s = sub.add_parser('lint', help='validate testcases.yml + coverage gate')
-    s.add_argument('slug'); s.add_argument('--spec', help='wave spec.md: compare its AC table with basis')
+    s.add_argument('slug'); s.add_argument('--spec', help='an AC table file to compare with basis instead of the linked wave plan (legacy)')
     s.add_argument('--impl', action='store_true', help='ready TCs must have their @tag in the automation file')
     s.add_argument('--ready', action='store_true', help='coverage counts ready cases only')
     s = sub.add_parser('select', help='TCs to re-run after a fix')

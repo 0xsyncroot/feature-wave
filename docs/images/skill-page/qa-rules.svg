@@ -47,7 +47,7 @@
 <rect x="120" y="524" width="760" height="69" rx="6" fill="#28584a"/>
 <text x="500" y="551.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.3" font-weight="600" fill="#fffefa" data-width="748">Only complete records for this build qualify</text>
 <text x="500" y="575" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#eaf4f1" data-width="748">Collect all registered runs or abort with a reason. Regenerate any supplied report for the final run.</text>
-<text x="28" y="632" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18">Tier L and release-flagged work require final QA. Linked runs can block any tier, including S and M.</text>
+<text x="28" y="632" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18">Every wave needs a passing final run on its build. Each stage first passes its own P0 cases as a smoke.</text>
 <path d="M28 659L972 659" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="28" y="689" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">FAILURE</text>
 <text x="970" y="689" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Fix the cause and run the affected scenarios again. A stale HTML report cannot pass.</text>

@@ -32,6 +32,7 @@ Waves started with 5.3 use the folders in [layout.json](layout.json) (`wave path
 | plan | `plan/plan.md` (spec.md): approach, contracts, data model, stage plan, ACs with `verify:` | spec-phase.md self-check, critic |
 | tasks | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\`` (spec-phase.md "Tasks"); `wave plan` registers the stages and owners | `wave check-spec` |
 | analyze | `wave check-spec` → `evidence/review/analyze.md` | script; `wave start` and `wave verify` refuse on failure |
+| (test design) | `.qa/<slug>/testcases.yml` + generated `testcases.md`: cases from task.md, the plan's ACs and every spec.md scenario | `qa.py lint`, `test-reviewer`; `wave start` refuses until ready |
 | implement · converge | builders by `[P]` group, test first for P0 and bug fixes, independent `wave-auditor` on real data | `wave verify` |
 
 `wave status` prints the same phases in one line.
@@ -40,31 +41,48 @@ Waves started with 5.3 use the folders in [layout.json](layout.json) (`wave path
 
 Run `python3 -I ~/.claude/skills/task-brief/scripts/brief.py lint <path> --final` for an explicit brief. Without an approved matching brief and without Phase A, send the original request verbatim with the review preference to `task-brief` and stop this invocation. It dispatches back or routes elsewhere. Keep the original ask IDs, decisions, non-goals, regression checks and sample gates. Resolve conflicts with the brief before starting. A new risk changes the route even in one file.
 
-| Mode and brief tier | Choose by impact, highest risk wins | Team |
-|---|---|---|
-| Quick · direct | Local, reversible, understood fix with a decisive check, no UI, sample, shared contract or sensitive behavior | Lead fixes, runs focused checks and reports evidence directly. No wave setup. |
-| Standard · S | One bounded, low-risk behavior or existing UI/content change | Lead builds by default, optionally one builder. No researchers, critic or test design{{enterprise: (the plan check still runs one critic, gates.md)}}. One independent auditor for any product-code change. |
-| Team · M | One subsystem with real unknowns, a new screen, shared contract changes or scoped auth, permissions, billing or sensitive data risk | Research only unresolved questions. Critic round 1 only for contract, data, destructive or multi-owner work{{enterprise:; the plan check runs one for every route}}. Parallelize independent work. |
-| Full · L | New subsystem, integration or data model, multiple apps, migration, destructive work or broad impact | Critic round 1, test design only when the suite runs in this wave, independent verification, full acceptance suite. |
+### Routes
 
-Test-only → `acceptance-testing`. M/L use the linted LEAD auto brief for authorized work. Use `wave init SLUG --manual` only when requested. An existing ledger keeps its review mode. Destructive steps also need the user to approve the concrete action after seeing risks and rollback. Trial work stays in the detached trial tree per task-brief. On a trial, use the original wave for management and prefix CLI input paths with the trial tree path. Never treat a trial as production.
+Two routes, no size tiers. Choose by risk, the highest risk wins.
+
+| Route | When | What runs |
+|---|---|---|
+| direct | All hold: small, reversible, root cause known, a decisive check, no UI, no sample gate, no shared contract, no sensitive area (auth, permissions, billing, personal data, deletion, migration) | The lead writes the failing test (or names the decisive check) first, fixes, runs it again and reports both runs. No wave. |
+| feature-wave | Everything else | Each step below runs on its own condition, never on the size of the change. |
+
+| Step | Runs when |
+|---|---|
+| Phase A: intent, req.md, prototype (front.md) | the brief says `Front: yes` (a changed journey, flow or business rule) |
+| Design gate (design-gate.md) | `UI: yes` |
+| Researchers | the plan's Reuse table has an UNKNOWN row; one researcher per open question, at most `plan.researchers_max` |
+| Plan check by `wave-critic` | {{enterprise:every wave (gates.md)}}{{solo:the plan has a shared contract, a data model or migration, a destructive step or more than one owner; `wave start` refuses without its `Verdict: APPROVE`}} |
+| Fast lane (`wave init --fast`) | one lead-owned stage, no UI, no samples, no UNKNOWN row |
+| Test cases (acceptance-testing) | always: designed after the plan check, reviewed, ready before the first `wave start`; each stage's P0 cases are its smoke; the final run on the delivered build before close |
+| Code review by `code-reviewer` | always, for every stage that changes product code |
+| Security or performance review | the plan's `## Risks` names the stage (scripts force the line for sensitive or heavy files) |
+| Independent `wave-auditor` on the real app | always |
+
+Waves started before 5.3 keep the tier they recorded and its rules.
+
+Test-only → `acceptance-testing`. A feature-wave brief uses the linted `LEAD auto: feature-wave` brief for authorized work. Use `wave init SLUG --manual` only when requested. An existing ledger keeps its review mode. Destructive steps also need the user to approve the concrete action after seeing risks and rollback. Trial work stays in the detached trial tree per task-brief. On a trial, use the original wave for management and prefix CLI input paths with the trial tree path. Never treat a trial as production.
 
 ## Select roles only as needed
 
-Use [roles.json](roles.json) or `wave roles` for exact types and job titles. The mode called Team is a scope tier. Default to ordinary unnamed subagents for independent work in every tier. Use the routing procedure in autonomous.md for large repeated jobs. Only select Agent Teams for ongoing direct collaboration, with explicit `--team` in the assignment and an interactive session supporting it. Keep shared-context or sequential tasks with the lead. Reuse the session model for specialists unless the user requests a different model.
+Use [roles.json](roles.json) or `wave roles` for exact types and job titles. Default to ordinary unnamed subagents for independent work. Use the routing procedure in autonomous.md for large repeated jobs. Only select Agent Teams for ongoing direct collaboration, with explicit `--team` in the assignment and an interactive session supporting it. Keep shared-context or sequential tasks with the lead. Reuse the session model for specialists unless the user requests a different model.
 
-- Use built-in Explore for an isolated lookup that would flood the main context. Pass relevant project constraints and CodeGraph results when indexed. Reserve Codebase Analyst for an unresolved question needing durable research or runtime evidence. Use `business-analyst` for complex rules and `solution-architect` for uncertain cross-system design. `wave-critic` independently challenges architecture. `code-reviewer` reviews the diff of every M/L stage and of difficult S changes; save its report as `W/review/code-<stage>.md` (`wave verify` needs, for M/L, `Verdict: PASS` in every round that cites the current build's `Snapshot: <sig>`). Use `security-engineer` for sensitive boundaries. Keep simple work in the lead.
+- Use built-in Explore for an isolated lookup that would flood the main context. Pass relevant project constraints and CodeGraph results when indexed. Reserve Codebase Analyst for an unresolved question needing durable research or runtime evidence. Use `business-analyst` for complex rules and `solution-architect` for uncertain cross-system design. `wave-critic` independently challenges architecture. `code-reviewer` reviews the diff of every stage that changes product code; save its report as `W/evidence/review/code-<stage>.md` (`W/review/` before 5.3; `wave verify` needs `Verdict: PASS` in every round that cites the current build's `Snapshot: <sig>`). Use `security-engineer` for sensitive boundaries. Keep simple work in the lead.
 - Choose by the dominant deliverable. Browser UI → `frontend-engineer`, native or React Native → `mobile-engineer`, game runtime → `game-developer`, API or worker → `backend-engineer`, query/index/migration source → `database-engineer`, CI and build tooling → `devops-engineer`. For tightly coupled cross-stack tasks use one `wave-builder` (Software Engineer). Separate API and database ownership only if independently testable.
 - Consult `ui-ux-designer` before new UX or major changes. The lead owns the design artifact. A different `wave-design-reviewer` reviews it. For a performance question gather comparable profiles and consult `performance-engineer` before implementing the smallest justified fix. These advisory roles do not own implementation files.
 - Pure reviewers and advisors return reports to the lead. Save them verbatim at the requested paths. Provide required screenshots, lint output and code maps. Runtime QA still uses `wave-auditor`, independent of builders. External tools, deployment, secret access and model overrides require their own authorization.
 
 ## 1 · Plan
 
-Use [policy.json](policy.json) for staffing, spec, slice and review limits. They are maxima, never staffing targets. Use [ledger.md](ledger.md) for the lead-only `scripts/wave` commands from the repo root. Initialize once, record the baseline and list live agents. Budget time and API-equivalent cost from comparable runs when available. Label uncertainty. For long runs give a non-blocking estimate when available and run a short smoke first. Never assume a spending cap.
+Use [policy.json](policy.json) for plan (`plan.spec_lines`, `plan.researchers_max`), slice and review limits. They are maxima, never staffing targets. Use [ledger.md](ledger.md) for the lead-only `scripts/wave` commands from the repo root. Initialize once, record the baseline and list live agents. Budget time and API-equivalent cost from comparable runs when available. Label uncertainty. For long runs give a non-blocking estimate when available and run a short smoke first. Never assume a spending cap.
 
 - Before the spec, when the product has a knowledge folder ([packs.md](packs.md)) and Phase A did not run: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/phase-a.py lessons <pack> --request W/task.md`; apply the lessons it lists and name them in the spec.
-- S: for one lead-owned stage without UI or samples, use `wave init SLUG --fast FILE ...` to initialize, assign and start together. Write the smallest spec with goal, affected paths, AC IDs, checks and rollback. Reuse brief details. Skip extra planning files. The lead may own all code.
-- M/L: follow [spec-phase.md](spec-phase.md). Locate code via CodeGraph first when indexed. Investigate only real unknowns. Get critique per mode. For L, start acceptance-testing test design against the ACs while building.
+- Fast lane (one lead-owned stage, no UI, samples or UNKNOWN rows): `wave init SLUG --fast FILE ...` initializes and registers S1 with the lead as owner. Write the smallest plan with goal, affected paths, AC IDs, checks and rollback. Reuse brief details. The lead may own all code.
+- Every wave: follow [spec-phase.md](spec-phase.md): behaviour spec (Phase A waves), plan, tasks, `wave check-spec`, the plan check when its condition holds. Locate code via CodeGraph first when indexed. Investigate only real unknowns.
+- Then the test cases, before any build: `qa.py init <slug> --wave <slug>`, `test-designer` (or the lead for a small wave) writes them from task.md, the plan's ACs and spec/spec.md scenarios, `qa.py lint`, an independent `test-reviewer` (acceptance-testing T0–T2). `wave start` refuses until they are ready and reviewed.
 - Plan end-to-end behavior first. Split by dependencies and ownership, then check size. Lock shared contracts first. Assign one writer per file. Register stages and inputs in the ledger. Let independent stages overlap only with disjoint writes, stable dependencies and isolated runtime. Declare sequencing with `--after`. Don't wait for an unrelated stage.
 - Record additional asks verbatim in ASKS. Refinements enter the current or next stage. Put new scope in backlog and offer separate brief vs explicit extension with cost/time impact. Never redirect live agents silently. Only quote actual user decisions as USER with time, record your choices as LEAD.
 
@@ -74,14 +92,14 @@ For UI follow [design-gate.md](design-gate.md). A Phase A prototype approved at 
 
 ## 3 · Build
 
-Run `wave start` before dispatch unless --fast already started S1. Lead owns installs, root configs, migrations, shared restarts, git mutations, STATUS and ASKS. For delegated work use [prompts.md](prompts.md) and [team-protocol.md](team-protocol.md). Use `wave mission SLUG Sn OWNER` for each registered worker. Append scope, size and code map per prompts.md. Keep Owner stable across fixes. Use an explicit, justified SIZE-WAIVER only for genuinely indivisible work. Keep new generated data in staging until validated.
+Run `wave start` before dispatch (the fast lane too: `--fast` registers S1, it does not start it). Lead owns installs, root configs, migrations, shared restarts, git mutations, STATUS and ASKS. For delegated work use [prompts.md](prompts.md) and [team-protocol.md](team-protocol.md). Use `wave mission SLUG Sn OWNER` for each registered worker. Append scope, size and code map per prompts.md. Keep Owner stable across fixes. Use an explicit, justified SIZE-WAIVER only for genuinely indivisible work. Keep new generated data in staging until validated.
 
-Write the failing check first for P0 ACs and bug fixes (prompts.md, `RED:` line); otherwise run a focused test as soon as each behavior works. Smoke the riskiest real path before multiplying variants. Builders own scoped tests and UI comparison sheets. Fix causes, preserve regression tests, avoid placeholders or mocks in product code. Keep handoffs current. React to notifications and reconcile blocked work with `wave status`.
+Write the failing check first for P0 ACs and bug fixes (prompts.md, `RED:` line); otherwise run a focused test as soon as each behavior works. Smoke the riskiest real path before multiplying variants. Builders own scoped tests and UI comparison sheets. Unit and integration tests live in the product repo next to the code; acceptance tests live only in `.qa/<slug>/tests/`. Fix causes, preserve regression tests, avoid placeholders or mocks in product code. Keep handoffs current. React to notifications and reconcile blocked work with `wave status`.
 
 ## 4 · Verify
 
 1. Snapshot the declared inputs. Run merged CI (typecheck, lint, tests as applicable) once for that build. Record commands and observed results. Reuse successful deterministic checks only with matching inputs, command, environment, dataset and scope. Repeat stale, flaky, suspicious or high-risk checks. Check affected keep-working items.
-2. For every stage that changes product code, including hotfix and deploy lanes, a separate `wave-auditor` checks the diff including new files against every stage AC and the affected K-n rows. Give every reviewer and the auditor the build's sig from `wave snapshot`; each report carries `Snapshot: <sig>` (ledger.md). A new review round after verify means verify again. Always run P0 on the real app with real data in a safe environment. For UI independently recheck design fidelity and compare sheets. The lead checks evidence and resolves gaps. Never claim a pass from a file name, hash or agent assertion.
+2. For every stage that changes product code, including hotfix and deploy lanes, a separate `wave-auditor` checks the diff including new files against every stage AC and the affected K-n rows. Give every reviewer and the auditor the build's sig from `wave snapshot`; each report carries `Snapshot: <sig>` (ledger.md). A new review round after verify means verify again. Always run P0 on the real app with representative data (synthetic is fine when representative; nothing mocked) in a safe environment. Run the stage's P0 test cases as its smoke (`qa.py select <qa> --stage Sn`, `qa.py start`, run, `qa.py collect`): `wave verify` refuses the stage until they pass. For UI independently recheck design fidelity and compare sheets. The lead checks evidence and resolves gaps. Never claim a pass from a file name, hash or agent assertion.
 3. Return P0/P1 gaps to the owner. Recheck fixes and impacted regressions. Register failures with `wave retry` before repairing. Respect the persisted stop and budget limits. Never turn an unresolved blocker into PASS. Register fresh evidence with `wave verify`.
 
 ## 5 · Converge
@@ -90,6 +108,6 @@ Run `wave next SLUG` after meaningful events. Autonomous stages leave running on
 
 ## 6 · Close and deliver
 
-Full, release and hand-over require a passing linked `acceptance-testing` report on the final build: register the run with `qa.py start --build-id` before running it ([ledger.md](ledger.md) "Full QA"). `wave close` recomputes every given or linked QA result, and checks keep-working rows and changed files (ledger.md "Close checks"). Reconcile ASKS, preserve regression cases, record costs if available, stop owned services and agents, run the retro and apply its lessons ([ledger.md](ledger.md) "Retro"), run `wave close --demo "<how to open it>"` (or `--uat-none "<why>"`). Return one short result with demo or reproducible steps, checks actually run, links to evidence, residual risks and release state. No follow-up approval just to finish. Release only within explicit authorization and existing pipeline policy. See [windows.md](windows.md) for native Windows.
+Every wave closes with a passing linked `acceptance-testing` run on the final build: register it with `qa.py start --build-id` before running it ([ledger.md](ledger.md) "Final QA"). `wave close` recomputes every given or linked QA result, and checks keep-working rows and changed files (ledger.md "Close checks"). Reconcile ASKS, preserve regression cases, record costs if available, stop owned services and agents, run the retro and apply its lessons ([ledger.md](ledger.md) "Retro"), run `wave close --demo "<how to open it>"` (or `--uat-none "<why>"`). Return one short result with demo or reproducible steps, checks actually run, links to evidence, residual risks and release state. No follow-up approval just to finish. Release only within explicit authorization and existing pipeline policy. See [windows.md](windows.md) for native Windows.
 
 Then invite UAT without waiting (ledger.md "UAT after close", gates.md for where). Record only a person's verbatim reply: `wave accept SLUG all` or `wave return SLUG Sn`. Never record acceptance for anyone.

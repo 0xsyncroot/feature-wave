@@ -114,11 +114,22 @@ def layout_guard(w):
 
 
 TRACE = r"(?:\s*(?:←|<-)[^|\n]*)?"  # `AC-3 ← R-2 |`: the req.md rule a criterion comes from (front.md, after Gate 2)
-RULES = 2  # ledger rules version written at init; older ledgers keep the checks they started with
+RULES = 3  # ledger rules version written at init; older ledgers keep the checks they started with
+# 3 (5.3): no S/M/L tiers. Code review, test cases (a linked QA) and the final QA run are required in every wave.
 
 
 def v2(d):
     return d.get("rules", 1) >= 2
+
+
+def tiered(d):
+    """A ledger from before 5.3 carries its tier and keeps the tier's rules; a 5.3 wave has none."""
+    return bool(d.get("tier"))
+
+
+def team_checks(d):
+    """Checks that used to be tier M/L only: every 5.3 wave runs them."""
+    return not tiered(d) or d["tier"] in ("M", "L")
 
 
 def now():
@@ -616,7 +627,7 @@ def risk_problems(d, sid, spec, rows):
     if hit and sid not in r["security"] and "none" not in r["security"]:
         probs.append(f"{sid} owns {hit} (auth, permission, payment, upload, migration…): add `security: {sid} — <why>` under ## Risks, "
                      "or `security: none — <reason>`")
-    if d["tier"] in ("M", "L"):
+    if team_checks(d):
         heavy = next((f for f in files if HEAVY.search(f)), None) or next(
             (ac for ac in d["stages"][sid]["ac"] if HEAVY_AC.search(rows.get(ac, ""))), None)
         if heavy and sid not in r["performance"] and "none" not in r["performance"]:
@@ -678,7 +689,7 @@ def severity(msg):
         return "CRITICAL"
     if re.search(r"manual checks|verify|tasks\.md|no task|owns|\[P\]|stage plan", msg):
         return "HIGH"
-    if re.search(r"budget is|lines; the tier", msg):
+    if re.search(r"budget is", msg):
         return "LOW"
     return "MEDIUM"
 
@@ -728,10 +739,10 @@ def spec_check(w, d, sids=None):
     marks = [str(n) for n, line in enumerate(lines, 1) if PLACEHOLDER.search(line)]
     if marks:
         probs.append("placeholders (TBD, ???, [NEEDS CLARIFICATION]) at spec.md lines " + ", ".join(marks[:8]))
-    limit = POL["modes"][d["tier"]]["spec_lines"]
+    limit = POL["modes"][d["tier"]]["spec_lines"] if tiered(d) else POL["plan"]["spec_lines"]
     if limit and len(lines) > limit:
-        probs.append(f"spec.md has {len(lines)} lines; the tier {d['tier']} budget is {limit}")
-    if d["tier"] in ("M", "L") and (ROOT / "CLAUDE.md").is_file():
+        probs.append(f"spec.md has {len(lines)} lines; the budget is {limit}: split the wave or cut repetition")
+    if team_checks(d) and (ROOT / "CLAUDE.md").is_file():
         part = spec.split("## Project rules applied", 1)
         body = part[1].split("\n", 1)[1].split("\n## ", 1)[0] if len(part) == 2 and "\n" in part[1] else ""
         if not re.search(r"^\s*\|?\s*[^|#\s-][^|]*\|", body, re.M):
@@ -757,9 +768,8 @@ def spec_state(w):
 def ledgerless(w):
     """Enough of a ledger for check-spec before init (enterprise: before the plan check)."""
     text = read(P(w, "task"))
-    m = re.search(r"Tier:\s*([SML])", text)
-    check(m, "task.md has no Tier")
-    return dict(required=sorted(set(re.findall(r"^\s*(AC-\d+)" + TRACE + r"\s*\|", text, re.M))), tier=m.group(1), rules=RULES,
+    check(re.search(r"^Route:\s*feature-wave\b", text, re.M), "task.md is not a feature-wave brief (Route: feature-wave)")
+    return dict(slug=w.name, required=sorted(set(re.findall(r"^\s*(AC-\d+)" + TRACE + r"\s*\|", text, re.M))), rules=RULES,
                 keep=sorted(set(re.findall(r"^\s*(K-\d+)\s*\|", text, re.M))), stages={}, running=[], verified={}, accepted={})
 
 
@@ -791,12 +801,12 @@ def build_check(w, d, sid, sig=None):
         for kind, folder in (("code", "review"), ("security", "review"), ("perf", "checks")):
             for name in uncited(stage_files(P(w, folder), kind, sid)):
                 probs.append(f"W/{LAYOUT[layout(w)][folder]}/{name} needs exactly one `Snapshot: <sig>` line naming the build it reviewed (wave snapshot)")
-    if d.get("tier") in ("M", "L"):  # code review by the agent team (gates.md / SKILL.md), not by the author
+    if team_checks(d):  # code review by code-reviewer, never the author: every 5.3 wave (older ledgers: tier M/L)
         got = rounds(stage_files(P(w, "review"), "code", sid))
         if not got:
-            probs.append(f"no code review{cite} in {L(w, 'review')}/code-{sid}*.md (code-reviewer, tier M/L)")
+            probs.append(f"no code review{cite} in {L(w, 'review')}/code-{sid}*.md (code-reviewer)")
         elif not all(map(verdict, got)) and not v2(d):
-            probs.append(f"no code review with `Verdict: PASS` in {L(w, 'review')}/code-{sid}.md (code-reviewer, tier M/L)")
+            probs.append(f"no code review with `Verdict: PASS` in {L(w, 'review')}/code-{sid}.md (code-reviewer)")
     spec = read(P(w, "plan"))
     r = risks(spec)
     if sid in r["security"]:
@@ -829,7 +839,8 @@ def phases(w, d):
         analyze = "–"
     done = sum(1 for s in stages if s in d["verified"] or s in d["accepted"])
     return (f"Phases: Spec (task.md) ✓ · Plan ({L(w, 'plan')[2:]}) {len(stages)} stage(s) · Analyze {analyze} · "
-            f"Tasks (wave.json missions) · Build {len(d['running'])} running · Verify {done}/{len(stages)}")
+            f"Tasks ({L(w, 'tasks')[2:] if layout(w) == '2' else 'wave.json missions'}) · Tests {qa_phase(d)} · "
+            f"Build {len(d['running'])} running · Verify {done}/{len(stages)}")
 
 
 def ready(w, d, sid):
@@ -879,6 +890,52 @@ def ready(w, d, sid):
             d.get("consent") and d["consent"]["spec"] == digest(P(w, "plan")),
             "Need explicit destructive consent for current spec",
         )
+    if not tiered(d) and d.get("rules", 1) >= 3:  # 5.3: tests are designed and reviewed before any build
+        q, why = qa_design(d)
+        check(q, f"Design the test cases before the build: {why}")
+        if EDITION != "enterprise":  # enterprise: the plan check is gate_check's, for every wave
+            need = plan_check_needed(w, d)
+            if need:
+                got = [f for f in sorted(P(w, "review").glob("*.md")) if re.match(r"(?:plan|critic-[\w-]+)-r\d+\.md$", f.name)]
+                ok = any(re.search(r"^\W*Verdict:\W*APPROVE\b", read(f), re.M) for f in got)
+                check(ok, f"Plan check needed ({need}): wave-critic review with `Verdict: APPROVE` in "
+                          f"{L(w, 'review')}/plan-r<n>.md (prompts.md \"Critic\")")
+
+
+def smoke_check(d, sid):
+    """5.3: the stage's P0 test cases (`stage: Sn`, priority P0, ready) have passed in a collected QA run (the stage smoke)."""
+    if tiered(d) or d.get("rules", 1) < 3:
+        return []
+    q, why = qa_design(d)
+    if not q:
+        return [why]
+    sm = (qa_status(q).get("stages") or {}).get(sid) or {}
+    if not sm.get("p0"):
+        return [f"no ready P0 test case with `stage: {sid}` in .qa/{q}/testcases.yml: the stage smoke has nothing to run"]
+    miss = [t for t in sm["p0"] if t not in sm.get("pass", [])]
+    if miss:
+        return [f"stage smoke: P0 test case(s) of {sid} not passing in the latest collected run: {', '.join(miss[:8])} "
+                f"(qa.py select {q} --stage {sid}, qa.py start, run, qa.py collect)"]
+    return []
+
+
+def plan_check_needed(w, d):
+    """Solo runs wave-critic only when the plan has a reason for it; returns that reason, or None."""
+    owners = {o for st in d["stages"].values() for o in st.get("owners", {})}
+    files = [f for st in d["stages"].values() for names in st.get("owners", {}).values() for f in names]
+    plan = read(P(w, "plan")) if P(w, "plan").is_file() else ""
+    plan = re.sub(r"<!--.*?-->", "", plan, flags=re.S)
+    contracts = "\n".join(m.group(1) for m in re.finditer(r"^## Contracts[^\n]*\n(.*?)(?=^## |\Z)", plan, re.M | re.S))
+    if d.get("destructive"):
+        return "destructive"
+    if len(owners) > 1:
+        return f"{len(owners)} owners"
+    mig = next((f for f in files if re.search(r"migrat|schema|\.sql$", f, re.I)), None)
+    if mig:
+        return f"data model change: {mig}"
+    if re.search(r"^\s*(?:[-*|]|\d+\.)\s*\S", contracts, re.M) and not re.search(r"^\s*[-*]?\s*none\b", contracts.strip(), re.I):
+        return "shared contracts in the plan"
+    return None
 
 
 def build_id(w, d):
@@ -986,7 +1043,8 @@ def qa_slugs(slug):
         if slug in regs:
             check((q / "testcases.yml").is_file(), f"QA {q.name} has runs registered for this wave but no testcases.yml: restore it")
             out.append(q.name)
-        elif (q / "testcases.yml").is_file() and slug in read(q / "testcases.yml") and slug in qa_status(q.name).get("linked_waves", [slug]):
+        elif (q / "testcases.yml").is_file() and slug in read(q / "testcases.yml") \
+                and slug in qa_status(q.name).get("linked_waves", []):  # the wave: field as qa.py parses it (YAML or JSON)
             out.append(q.name)
     return out
 
@@ -1087,13 +1145,42 @@ def next_actions(w, d):
         except (ValueError, OSError) as e:
             result.append(dict(stage=sid, action="blocked", reason=str(e)))
     return result or [
-        dict(action="converge-and-close", full_qa=d["tier"] == "L" or d["release"])
+        dict(action="converge-and-close", full_qa=not tiered(d) or d["tier"] == "L" or d["release"])
     ]
+
+
+def qa_design(d):
+    """The linked QA whose test cases are designed and reviewed (5.3: before the first `wave start`), else a reason."""
+    try:
+        qs = qa_slugs(d["slug"])
+    except ValueError as e:
+        return None, str(e)
+    if not qs:
+        return None, (f"no test cases: qa.py init {d['slug']} --wave {d['slug']}, then design (test-designer), "
+                      "qa.py lint and an independent test-reviewer (acceptance-testing T0–T2)")
+    why = []
+    for q in qs:
+        try:
+            g = qa_status(q).get("design") or {}
+        except ValueError as e:
+            why.append(str(e)[:120]); continue
+        if g.get("ready_cases") and not g.get("lint_errors") and g.get("reviewed"):
+            return q, None
+        why.append(f"{q}: {g.get('ready_cases', 0)} ready case(s), lint errors {g.get('lint_errors', '?')}, "
+                   f"review {'APPROVE' if g.get('reviewed') else 'missing (reviews/review-r<n>.md with Verdict: APPROVE)'}")
+    return None, "test cases not ready: " + "; ".join(why)
+
+
+def qa_phase(d):
+    if tiered(d):
+        return "–"
+    q, why = qa_design(d)
+    return f"✓ {q}" if q else "✗"
 
 
 def summary(w, d):
     lines = [
-        f"{d['mode']} · {d['slug']} · "
+        f"{d.get('mode') or 'Feature wave'} · {d['slug']} · "
         + (f"closed · {uat_state(d, w)} · build {d.get('build_id', '')[:12]}" if d.get("closed") else "open")
     ]
     lines.append("Review: " + ("autonomous" if auto(d) else "manual"))
@@ -1240,7 +1327,7 @@ def parser():
         dest="solo",
         nargs="+",
         metavar="FILE",
-        help="Standard, one lead-owned stage without UI or samples",
+        help="fast lane: registers S1 with the lead as owner (no UI, samples or unknowns); wave start S1 after test design",
     )
     p.add_argument(
         "--manual", action="store_true", help="require actual user acceptance per stage"
@@ -1367,16 +1454,14 @@ def initialize(w, a):
     run(sys.executable, "-I", BRIEF, "lint", task, "--final")
     text = read(task)
     m = re.search(
-        r"^Route:\s*feature-wave\s*·\s*Tier:\s*([SML])\s*·\s*Destructive:\s*(yes|no)",
+        r"^Route:\s*feature-wave\s*·\s*(?:Tier:\s*[SML]\s*·\s*)?Destructive:\s*(yes|no)",
         text,
         re.M,
     )
-    check(m, "Only feature-wave briefs enter the ledger. Quick uses direct.")
-    tier, destructive = m.groups()
-    check(destructive == "no" or tier == "L", "Escalate destructive work to Full")
+    check(m, "Only feature-wave briefs enter the ledger. The direct route runs without a wave.")
+    destructive = m.group(1)  # an old brief's Tier is read and ignored: 5.3 has no tiers
     # Enterprise: the plan check reviews the registered stage plan, so it comes after init; start refuses without it.
-    # The fast lane starts its stage at init, so it needs the plan check first.
-    gates = (spec_guard(w) or gate_check(w)) if a.solo or (w / "GATES.md").is_file() and re.search(
+    gates = (spec_guard(w) or gate_check(w)) if (w / "GATES.md").is_file() and re.search(
         r"^\|\s*(?:Plan check|Gate 3)[^|]*\|\s*approved", read(w / "GATES.md"), re.M) else None
     if a.solo:
         check(
@@ -1384,9 +1469,8 @@ def initialize(w, a):
             "Estimate exceeds budget, narrow scope before solo initialization",
         )
         check(
-            tier == "S"
-            and not re.search(r"^(?:UI|Sample gate):\s*yes", text, re.M | re.I),
-            "Solo requires Standard without UI or samples",
+            not re.search(r"^(?:UI|Sample gate):\s*yes", text, re.M | re.I),
+            "The fast lane is for one lead-owned stage without UI or samples",
         )
         for n in a.solo:
             check(not path(n).is_dir(), "Use concrete files")
@@ -1408,13 +1492,13 @@ def initialize(w, a):
         )
     print(run(bash(), (HERE / "wave-init.sh").as_posix(), a.slug, ROOT.as_posix()).strip())  # Git Bash eats backslashes
     run(sys.executable, "-I", BRIEF, "seed", task)
-    mode = POL["modes"][tier]["name"]
     p = w / "STATUS.md"
     save(
         p,
         re.sub(
-            r"^Tier S/M/L .*$",
-            f"Tier {tier} — {mode} per task.md · destructive: {destructive}",
+            r"^Route: feature-wave — fast lane: yes/no .*$",
+            f"Route: feature-wave — fast lane: {'yes' if a.solo else 'no'} · destructive: {destructive} "
+            "· plan check, researchers and reviews run on their own conditions (SKILL.md \"Routes\")",
             read(p),
             flags=re.M,
         ),
@@ -1430,8 +1514,8 @@ def initialize(w, a):
         ),
         retries={},
         blocked={},
-        mode=mode,
-        tier=tier,
+        mode="Fast lane" if a.solo else "Feature wave",
+        fast=bool(a.solo),
         task=digest(task),
         destructive=destructive == "yes",
         sample=bool(re.search("^Sample gate: *yes", text, re.M | re.I)),
@@ -1716,7 +1800,7 @@ def report(w, d):
 
 def rebrief(w, d, a):
     """A requirement repair during the build: task.md was compiled again after a new approval (a new Gate 2 record,
-    or the user's words). Same route, tier and risk; criteria may change. Stages whose criteria changed are reopened."""
+    or the user's words). Same route and risk; criteria may change. Stages whose criteria changed are reopened."""
     task = P(w, "task")
     check(digest(task) != d["task"], "task.md has not changed: nothing to rebrief")
     check(a.reason.strip(), "Say what changed and why")
@@ -1725,9 +1809,9 @@ def rebrief(w, d, a):
     status = re.search(r"^STATUS:.*$", text, re.M).group(0)
     check(status != d.get("status"), "task.md changed but its STATUS is the old approval: record the new approval "
                                      "(solo: a new G-2 line in decisions.md; enterprise: the PO; without Phase A: the user's words)")
-    m = re.search(r"^Route:\s*feature-wave\s*·\s*Tier:\s*([SML])\s*·\s*Destructive:\s*(yes|no)", text, re.M)
-    check(m and m.group(1) == d["tier"] and (m.group(2) == "yes") == d["destructive"],
-          "Tier or Destructive changed: that is a new wave, not a repair (close or stop this one, brief the new scope)")
+    m = re.search(r"^Route:\s*feature-wave\s*·\s*(?:Tier:\s*([SML])\s*·\s*)?Destructive:\s*(yes|no)", text, re.M)
+    check(m and (m.group(2) == "yes") == d["destructive"] and (not tiered(d) or m.group(1) in (None, d["tier"])),
+          "Route or Destructive changed: that is a new wave, not a repair (close or stop this one, brief the new scope)")
     front = bool(re.search(r"^\s*front:\s*yes", text, re.M | re.I))
     concept = re.search(r"^Concept:\s*(.+?)\s*·", text, re.M)
     check(front == d.get("front", front) and bool(concept) == front
@@ -1786,9 +1870,7 @@ def operate(w, a):
                 pilot=False,
                 owners={"lead": a.solo},
             )
-            validate(d)
-            ready(w, d, "S1")
-            d["running"].append("S1")
+            validate(d)  # registered, not started: the test cases are designed first (wave start S1)
         persist(w, d, c)
         budget(d)
         return
@@ -2053,8 +2135,7 @@ def operate(w, a):
             return
         if v2(d):
             spec_guard(w, d)  # enterprise: also after start and on the --fast lane
-        # also covers the S fast lane, whose stage starts at init before the spec is written
-        probs = spec_check(w, d, [sid]) + build_check(w, d, sid, sig)
+        probs = spec_check(w, d, [sid]) + build_check(w, d, sid, sig) + smoke_check(d, sid)
         check(sig == a.snapshot, "Build or dataset changed. Re-run affected checks.")
         if v2(d):
             for flag, f in (("--audit", a.audit), ("--ci", a.ci), ("--p0", a.p0)):
@@ -2064,7 +2145,7 @@ def operate(w, a):
                 if re.findall(r"^#+ Verdict:[ \t]*(\w+)", text(f), re.M)[-1:] != ["PASS"]:
                     probs.append(f"{f.relative_to(w).as_posix()} audits this build and does not say PASS")
             for name in uncited(sorted(set(stage_audits(w, sid)) | {f for f in audit_files(w) if snaps(f)})):
-                probs.append(f"W/audit/…/{name} needs exactly one `Snapshot: <sig>` line; a report not tied to a build goes under {L(w, 'scratch')}/")
+                probs.append(f"{L(w, 'audit')}/…/{name} needs exactly one `Snapshot: <sig>` line; a report not tied to a build goes under {L(w, 'scratch')}/")
             failed, logged = unrepaired(w, d, sid, sig)
             if failed > logged:
                 probs.append(f"{failed} review or audit round(s) of {sid} on earlier builds did not pass, but {logged} repair(s) are logged: "
@@ -2114,10 +2195,10 @@ def operate(w, a):
         own = {path(f, w) for f in (a.ci, a.audit, a.p0)}
         reviews = [r for r in review_names(w, sid, sig) if path(r, w) not in own] if v2(d) else []
         files = [a.ci, a.audit, a.p0] + [
-            f"compare/{sid}/{key}.png" for key in st["screens"]
+            f"{L(w, 'compare')[2:]}/{sid}/{key}.png" for key in st["screens"]
         ] + reviews
         for key in st["screens"]:
-            png = path(f"compare/{sid}/{key}.png", w)
+            png = path(f"{L(w, 'compare')[2:]}/{sid}/{key}.png", w)
             with png.open("rb") as f:
                 check(f.read(8) == b"\x89PNG\r\n\x1a\n", f"Invalid sheet: {key}")
         check(
@@ -2220,7 +2301,7 @@ def operate(w, a):
     elif c == "released":
         check(
             d.get("closed") and d.get("qa") and not d.get("released"),
-            "Need closed release candidate with full QA",
+            "Need closed release candidate with final QA",
         )
         check(
             d.get("build_id") == build_id(w, d)
@@ -2291,8 +2372,9 @@ def operate(w, a):
             check(not left, scope_problem(d, left) or "")
             d["scope_check"] = "unavailable" if left is None else "clean"
             d["explained"] = {f: file_hash(f) for f in sorted((changed or set()) - declared(d))}
-        full = d["tier"] == "L" or d["release"] or a.release
-        check(a.qa or not full, "Need acceptance report for Full or release")
+        full = not tiered(d) or d["tier"] == "L" or d["release"] or a.release
+        check(a.qa or not full or (not tiered(d) and qa_slugs(d["slug"])),
+              "Need a passing acceptance-testing report for this build: every wave runs its test cases (Final QA)")
         given = None
         if a.qa and not v2(d):  # 5.1 ledger: the 5.1 rule, unchanged
             check(re.findall(r'<p class="verdict (\w+)">', read(path(a.qa))) == ["ok"], "Expected passing acceptance-testing report.html")
@@ -2304,6 +2386,7 @@ def operate(w, a):
             rp = path(a.qa)
             check(rp.name == "report.html" and rp.parent.parent.name == ".qa", "Give --qa .qa/<slug>/report.html")
             given = rp.parent.name
+        passed = []
         for q in sorted((set(qa_slugs(d["slug"])) if v2(d) else set()) | ({given} if given else set())):
             st_ = qa_status(q)  # recomputed from results, not read from the HTML
             here = st_["last_build"] == d["build_id"]
@@ -2327,6 +2410,7 @@ def operate(w, a):
                                     and f'<meta name="wave-build" content="{d["build_id"]}">' in read(rp)),
                       f"QA {q}: report.html was not generated by qa.py report for this QA and this build: run qa.py report again")
                 d["qa"] = dict(path=a.qa, sha256=digest(rp), slug=q, run=st_["last_run"])
+                passed.append(q)
             elif linked:  # a run for no or another build, or one never collected, must not hide a failure on this one
                 # the verdict as of this build's own run: a later smoke for no build can break it, never complete it
                 at = qa_status(q, info[mine[-1]]["run"]) if settled else st_
@@ -2335,6 +2419,9 @@ def operate(w, a):
                 check(at["ready"] and settled,
                       f"QA {q} is linked to this wave: its latest run must be registered for this build (qa.py start --build-id), "
                       f"collected and passing. Latest run {st_['last_run']} (build {str(st_['last_build'])[:12]}): {failed or 'passing'}")
+                passed.append(q)
+        check(tiered(d) or not v2(d) or passed,
+              "Final QA: no linked test run for this build. Register it (qa.py start --build-id), run all ready cases, collect, report")
         if v2(d):
             tried = " ".join(r["failure"] for rs in (*d.get("retries", {}).values(), *d.get("env_retries", {}).values()) for r in rs)
             tried += " " + " ".join(r["failure"] for r in d.get("past_retries", []))

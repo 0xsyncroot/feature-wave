@@ -4,6 +4,10 @@ surfaces:
   web:   {base_url: "http://localhost:3000", health: "/", start: "<command>"}
   # api:   {base_url: "http://localhost:3001", health: "/health", start: "<command>"}
   # admin: {base_url: "http://localhost:3002", health: "/", start: "<command>"}
+  # job:   {trigger: "<command that runs the job once>", logs: "<log file or command>", health: "<ready check>"}
+  # cli:   {command: "<the CLI under test>"}
+  # api, job and cli cases run in the Playwright runner too: `request` for HTTP, child_process for a job or CLI;
+  # they assert with net:, db:, exit:, stdout:, log: and run once (project "api"), not once per viewport.
 browser: {headless: true, locale: "vi-VN", timezone: "Asia/Ho_Chi_Minh"}
 viewports:
   mobile:  {width: 390, height: 844, isMobile: true, dpr: 3}

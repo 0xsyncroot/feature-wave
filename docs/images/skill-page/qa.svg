@@ -23,7 +23,7 @@
 <text x="860" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Recompute</text>
 <text x="860" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">qa.py status --json</text>
 <text x="28" y="259" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">OBSERVED IN CHROMIUM</text>
-<text x="971" y="259" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#595851">Tier M  /  Both editions  /  Local test page</text>
+<text x="971" y="259" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#595851">Feature wave  /  Both editions  /  Local test page</text>
 <text x="42" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">REGISTRATION</text>
 <text x="237" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">DESKTOP</text>
 <text x="383" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">MOBILE</text>

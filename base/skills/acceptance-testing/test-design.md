@@ -1,6 +1,6 @@
 # Test analysis & design (T1) — for test-designer
 
-ISTQB: *analysis* decides **what** to test (test basis → basis items), *design* decides **how** (test cases). Output: `.qa/<slug>/test-basis.md` (human notes + impact evidence) and `.qa/<slug>/testcases.yml` (source of truth, schema in `templates/testcases.yml`). Run `qa.py lint <slug>` after every edit batch.
+ISTQB: *analysis* decides **what** to test (test basis → basis items), *design* decides **how** (test cases). Output: `.qa/<slug>/test-basis.md` (human notes + impact evidence) and `.qa/<slug>/testcases.yml` (source of truth, schema in `templates/testcases.yml`). `qa.py` writes `.qa/<slug>/testcases.md` from it, the map people read; never edit that file. Run `qa.py lint <slug>` after every edit batch.
 
 ## Contents
 - 1 Test basis by mode
@@ -17,7 +17,7 @@ ISTQB: *analysis* decides **what** to test (test basis → basis items), *design
 
 | Mode | Read | Do not read |
 |---|---|---|
-| wave | `.wave/<slug>/spec.md` (Problem, Contracts, Stage plan, ACs, Decisions, Out of scope), `ASKS.md`, STATUS keep-working list, project CLAUDE.md | builders' handoffs, research files (opinions of the build, not the requirement) |
+| wave | `task.md` (asks, K-n, NG-n), `plan/plan.md` (Problem, Contracts, Stage plan, ACs, Risks, Project rules, Out of scope), `spec/spec.md` (each `### R-n` with its scenarios, data, messages, permissions), `ASKS.md`, project CLAUDE.md; before 5.3 the plan is `spec.md` and there is no behaviour spec (`wave paths <slug>`) | builders' handoffs, research files (opinions of the build, not the requirement) |
 | standalone | the user's description / ticket, `git diff <BASE>..HEAD --stat` then the changed files, project CLAUDE.md, existing docs for the feature | — |
 
 The requirement is the oracle. If the code does something the requirement does not say, that is a question for the lead (`inbox/lead.md` or STATUS Open questions), not a new expected result.
@@ -28,11 +28,13 @@ Every item gets one row in `basis:` with `id`, `kind`, `text` (verbatim where th
 
 | kind | ID | From |
 |---|---|---|
-| `ac` | `AC-n` (same number as the spec) | spec acceptance criteria; standalone: write EARS-style criteria from the ask and mark `source: DERIVED` |
+| `ac` | `AC-n` (same number as the plan) | the plan's acceptance criteria; standalone: write EARS-style criteria from the ask and mark `source: DERIVED` |
 | `ask` | `A-n` | ASKS.md items / the user's own scenarios, verbatim |
 | `keep` | `K-n` | keep-working list: existing behaviour that must not break |
 | `impact` | `IMP-n` | impact analysis (§3), with `changed:` paths and `reaches:` entry points |
-| `rule` | `R-n` | project rules that apply to this feature (CLAUDE.md: audit-log row per self-mutation, owner-only gates, identity from session, never-fabricate, UI style guide…) |
+| `spec` | `R-n` (same number as spec/spec.md) | each rule of the behaviour spec; at least one case per `- Kịch bản:` line of its section (the limit, just past it, the messages and permissions it names); `qa.py lint` counts them |
+| `rule` | `PR-n` | project rules that apply to this feature (CLAUDE.md: audit-log row per self-mutation, owner-only gates, identity from session, never-fabricate, UI style guide…). `R-n` before 5.3: it now names the spec's rules |
+| `quality` | `Q-n` | the brief's quality bar, as the measurable check it names |
 | `risk` | `RISK-n` | product risks you found (likelihood × impact high) that no AC states: concurrency, double submit, data migration of old rows, timezone, offline |
 
 User scenarios beat invented ones: every `ask` with a scenario gets a TC that replays it word for word.
@@ -105,11 +107,11 @@ Record the technique in each TC (`technique:`); the reviewer checks the choice.
 
 ## 8 Designing in parallel with the build (wave mode)
 
-- Start right after the spec is ratified; you need no running app. Everything except locators can be written now.
+- Start right after the plan check, before the first `wave start` (it refuses until the cases are ready and reviewed); you need no running app. Everything except locators can be written now.
 - Order your work by stage: S1's cases first, so they are `ready` when S1's gate turns `TREE CLEAN`.
 - Regression TCs for existing screens (IMP/K) can be handed to the executor early: they can be automated and run **before** the stage touching them lands — that run is the baseline for later comparison.
-- A testability gap (control with no accessible name, no way to seed a state) → `inbox/lead.md`; never ask builders directly and never design around it silently.
-- After each spec change: `qa.py lint <slug> --spec .wave/<slug>/spec.md` lists ACs added/removed/reworded; update basis + cases, add a `changes:` line to each touched TC.
+- A testability gap (control with no accessible name, no way to seed a state) → `build/inbox/lead.md` (`inbox/lead.md` before 5.3); never ask builders directly and never design around it silently.
+- After each plan or spec change: `qa.py lint <slug>` (it reads the linked wave's plan and spec/spec.md) lists ACs added/removed/reworded and rules short of cases; update basis + cases, add a `changes:` line to each touched TC.
 
 ## 9 Changing cases after review
 

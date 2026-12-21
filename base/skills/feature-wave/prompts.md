@@ -17,7 +17,7 @@ Use exact types from roles.json and job titles in descriptions. W is the absolut
 - `performance-engineer` — "Performance Engineer · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements and writes `W/evidence/checks/perf-<stage>.md` (`W/evidence/`) with `Budget:`, `Measured:`, `Result: PASS` and `Snapshot: <sig>` of the measured build.
 - `wave-design-reviewer` — "UX Reviewer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at `W/evidence/review/design.md` (`W/review/`).
 
-## Research (step 1, M/L) — all in ONE message, unnamed
+## Research (when the plan has UNKNOWN rows) — all in ONE message, unnamed
 
 ```
 Agent({ subagent_type: "wave-researcher", run_in_background: true,
@@ -30,7 +30,7 @@ Already known (do not re-derive): <facts the lead verified>.
 Write <W>/plan/research/<key>.md.` })   (<W>/research/ before 5.3)
 ```
 
-## Critic (step 1, per risk table) — one, unnamed
+## Critic (the plan check, when its condition holds: SKILL.md "Routes") — one, unnamed
 
 ```
 Agent({ subagent_type: "wave-critic", run_in_background: true,
@@ -57,7 +57,7 @@ Code map: <path:lines and planned edit per file>
 Tasks: copy your tasks from <W>/plan/tasks.md, same IDs and text, into <W>/build/tasks/<Sn>-<owner>.md first; never split, merge or reword them. (Before 5.3: write <W>/tasks/<Sn>-<owner>.md, one line per edit from the code map: `- [ ] T<n> [AC-x] <path> — <edit>`.) Tick each when done, `skipped: <reason>` otherwise.
 After each task: tick it, append one line under it (files · check · result) and rewrite your handoff with STATUS: IN PROGRESS, done, next, files and evidence so far. You stop at 200 turns; work not in these files is lost.
 Resumed: continue from your handoff and the first unticked task.
-Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records one line per P0 AC, `RED: AC-<n> <cmd> → exit <n>` (or `RED: AC-<n> n/a: <reason>`), before the passing run. `wave verify` reads these lines.
+Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records one line per P0 AC, `RED: AC-<n> <cmd> → exit <n>` (or `RED: AC-<n> n/a: <reason>`), before the passing run. `wave verify` reads these lines for P0 ACs; the auditor checks the bug-fix ones.
 Read <W>/BRIEF.md and the technical spec's Contracts + your stage (<W>/plan/plan.md; <W>/spec.md before 5.3). Current assignment and shared constraints: <...>.
 Deliver: <one verifiable outcome> · ACs: <ids, observable results and checks>.
 UI if applicable: <approved refs, states, viewport and comparison instructions>.
@@ -76,7 +76,8 @@ Agent({ subagent_type: "wave-auditor", run_in_background: true,
   description: "Verify stage <Sn>",
   prompt: `Verify wave "<slug>" stage <Sn>. TREE CLEAN at <time>.
 Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids> in <W>/plan/plan.md.
-P0 flows to run on real data: <AC-id: flow in one line, data/account to use>.
+P0 flows to run on representative data (nothing mocked): <AC-id: flow in one line, data/account to use>.
+Stage smoke: the stage's P0 test cases in .qa/<qa>/tests (qa.py select <qa> --stage <Sn>; register with qa.py start, run, qa.py collect); `wave verify` refuses the stage until they pass. A throwaway probe only for a P0 flow no case covers.
 UI screens × viewports: <screen>-<w> → ref <W>/build/design/ref/<screen>-<w>.png · url <url> · real-data state in <W>/build/design/screens/<screen>.md.
 Builders' evidence: <W>/build/handoff/<names>.md and task lists <W>/build/tasks/<Sn>-*.md (a P0 AC with an automated verify and no `RED:` line in the handoff is a gap; so is an unticked task without `skipped: <reason>`). Ownership for routing gaps: <W>/BRIEF.md §2.
 Keep working: <K-n rows of the technical spec this stage can affect>; write a row `K-n | MET | evidence` for each.
@@ -88,9 +89,9 @@ Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence f
 
 Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed (see the inbox _archive.md <times>). Re-verify those gaps, re-run every P0 flow of the stage and the compare sheets the fixes touched. Write …-r<n>.md." })`
 
-## Testing (tier L / release) — see the acceptance-testing skill
+## Testing (every wave: designed after the plan check, before `wave start`) — see the acceptance-testing skill
 
-Spawn templates for `test-designer`, `test-reviewer`, `test-executor` live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the technical spec `W/plan/plan.md` (`W/spec.md`; ACs, stage plan), `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
+Spawn templates for `test-designer`, `test-reviewer`, `test-executor` live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the plan `W/plan/plan.md` (`W/spec.md` before 5.3; ACs, stage plan, Risks, Project rules), the behaviour spec `W/spec/spec.md` (each R-n and its scenarios), `W/task.md`, `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
 
 ## Fix or resume
 

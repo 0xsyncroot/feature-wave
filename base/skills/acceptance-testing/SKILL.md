@@ -1,6 +1,6 @@
 ---
 name: acceptance-testing
-description: 'Acceptance and regression testing of a built (or being-built) feature, run by agents in a real browser. Follows the ISTQB test process (analysis → design → implementation → execution → completion) and ISO/IEC/IEEE 29119-3 documents. Derives test cases from the acceptance criteria, user asks and a code-impact analysis (UI, business rules, negative, security, data, regression of affected features) into testcases.yml, gets them independently reviewed, automates them with Playwright, runs them with screenshot/trace evidence, files defect reports to the build team, re-runs confirmation + regression tests after each fix until the exit criteria hold, and writes an HTML test completion report. Test design can run in parallel with the build (ATDD) inside a feature-wave, or standalone after dev finishes. Triggers: "test tính năng", "QA", "kiểm thử", "nghiệm thu", "test case", "testcase", "regression", "bàn giao", "acceptance test", "e2e test trên trình duyệt". Not for unit tests.'
+description: 'Acceptance and regression testing of a built (or being-built) feature, run by agents on the real app (browser, HTTP API, job or CLI). Follows the ISTQB test process (analysis → design → implementation → execution → completion) and ISO/IEC/IEEE 29119-3 documents. Derives test cases from the acceptance criteria, user asks and a code-impact analysis (UI, business rules, negative, security, data, regression of affected features) into testcases.yml (with a generated testcases.md for people), gets them independently reviewed, automates them with Playwright, runs them with screenshot/trace evidence, files defect reports to the build team, re-runs confirmation + regression tests after each fix until the exit criteria hold, and writes an HTML test completion report. Every feature-wave has its test cases, designed after the plan check and before the build (ATDD); standalone after dev finishes. Triggers: "test tính năng", "QA", "kiểm thử", "nghiệm thu", "test case", "testcase", "regression", "bàn giao", "acceptance test", "e2e test trên trình duyệt". Not for unit tests.'
 argument-hint: <feature slug or description> [--wave <slug>] [--brief .wave/<slug>/task.md]
 allowed-tools: Read Glob Grep Edit Write Bash Agent SendMessage ListAgents TaskStop AskUserQuestion Skill
 ---
@@ -29,23 +29,23 @@ Mission templates (≤40 lines, pointers only; `Q` = `.qa/<slug>` absolute):
 
 ```
 Agent({ subagent_type: "test-designer", run_in_background: true, description: "Design tests <slug>",
-  prompt: `Test run <slug> (mode <wave|standalone>). Run dir: <Q>. Test basis: <spec.md ACs + ASKS + keep-working | user ask verbatim + git diff <BASE>..HEAD>.
+  prompt: `Test run <slug> (mode <wave|standalone>). Run dir: <Q>. Test basis: <wave: task.md asks + plan/plan.md ACs + spec/spec.md R-n scenarios + K-n + PR-n + RISK-n | user ask verbatim + git diff <BASE>..HEAD>.
 Surfaces/roles/viewports: <…>. Project rules that matter: <3–5 from CLAUDE.md>. Stage order: <S1, S2…>.
 Write <Q>/test-basis.md + <Q>/testcases.yml; lint to 0 errors. Handoff: <Q>/handoff/td-<slug>.md.` })
 Agent({ subagent_type: "test-reviewer", run_in_background: true, description: "Review tests <slug>",
   prompt: `Review <Q>/testcases.yml round <n> against <test basis paths>. Read <lint and impact evidence> and return the complete Markdown report.` })
 Agent({ subagent_type: "test-executor", run_in_background: true, description: "Run tests <surface>",
   prompt: `Test run <slug>, surface <surface>. TCs: <ids | --grep | "stage Sn P0">. App: <urls/ports, running or start cmd>.
-Run ids from <next id>. Defects → <.wave/<slug>/inbox/<owner>.md | <Q>/defects only>. Handoff: <Q>/handoff/tx-<surface>.md.` })
+Run ids from <next id>. Defects → <W/build/inbox/<owner>.md (W/inbox/ before 5.3) | <Q>/defects only>. Handoff: <Q>/handoff/tx-<surface>.md.` })
 ```
 
 ## Intake
 
-The test basis starts from an approved task brief (`task.md`, task-brief skill): the user's asks verbatim (A-n → basis `ask`), ACs (AC-n → `ac`), quality bar (Q-n → `rule`, text = the measurable check), keep-working (K-n → `keep`), non-goals (out of scope). Wave mode: the wave's `task.md` + spec. Standalone without `--brief` and with a vague request → `Skill({ skill: "task-brief", args: "<request> --to acceptance-testing" })` first. UI work: the wave's `design/design.md` (or the provided design) is test basis too — every screen it names gets `visual:` expectations at the viewports it names.
+The test basis starts from an approved task brief (`task.md`, task-brief skill): the user's asks verbatim (A-n → basis `ask`), ACs (AC-n → `ac`), quality bar (Q-n → `quality`, text = the measurable check), keep-working (K-n → `keep`), non-goals (out of scope). Wave mode: the wave's `task.md`, `plan/plan.md` (ACs, stages, Risks, Project rules → `rule` PR-n) and `spec/spec.md` (each `### R-n` → `spec` R-n, one case per scenario at least). `wave paths <slug>` prints them. Standalone without `--brief` and with a vague request → `Skill({ skill: "task-brief", args: "<request> --to acceptance-testing" })` first. UI work: the wave's design (`build/design/design.md`, `design/` before 5.3, or the provided design) is test basis too — every screen it names gets `visual:` expectations at the viewports it names.
 
 ## Two modes
 
-- **Inside a feature-wave** (`--wave <slug>`, tier L or release only — tier S/M waves are verified per stage by the wave verifier, with user acceptance only in manual/legacy mode): start test design as soon as the spec is ratified, **in parallel with the build** (ATDD), but only when the suite will run in this wave: in past waves 96 designed cases never ran. Before filing a defect, triage the failure: oracle, environment and harness failures go to the test owner or the lead, not to a builder (one wave's 14 QA failures were all of that kind). Test basis = `.wave/<slug>/spec.md` ACs + `ASKS.md` + keep-working list + the stage plan's owned paths. Automation for a stage starts when that stage's gate is `TREE CLEAN`; that stage's P0 TCs are its smoke. Defects go to the owner's `inbox/<owner>.md` (pointer to the BUG file). Run the final suite against the verified integrated build before close. Use the binding procedure below.
+- **Inside a feature-wave** (`--wave <slug>`, every wave — 5.3 has no tiers): design the test cases right after the plan check and before the first `wave start` (`wave start` refuses until a linked QA has ready cases, a clean `qa.py lint --ready` and an independent `reviews/review-r<n>.md` with `Verdict: APPROVE`). Depth follows risk, not size: a one-rule fix may need three cases, a migration many. Before filing a defect, triage the failure: oracle, environment and harness failures go to the test owner or the lead, not to a builder (one wave's 14 QA failures were all of that kind). Test basis = `task.md` + `plan/plan.md` ACs + `spec/spec.md` scenarios + keep-working list + the stage plan's owned paths (`wave paths <slug>`). Each P0 case names its `stage:`. Automation for a stage starts when that stage's gate is `TREE CLEAN`; that stage's P0 cases are its smoke, and `wave verify` refuses the stage until they pass in a collected run. Defects go to the owner's inbox (`build/inbox/<owner>.md`; `inbox/` before 5.3) as a pointer to the BUG file. Run the final suite against the verified integrated build before close: `wave close` requires it for every wave. Use the binding procedure below.
 - **Standalone** (dev finished, no wave): test basis = the user's description/ticket + `git diff <BASE>..HEAD` + impact analysis. Ask the user once (AskUserQuestion) only for what the code cannot answer and that passes the ask test, as decision cards (the ask test in task-brief): BASE commit, which roles/accounts exist, out-of-scope areas. Defects go to `defects/` and the report's "Gửi team thi công" section; the user or dev fixes, then tells you.
 
 ## Automatic handoff to Feature Wave
@@ -53,12 +53,12 @@ The test basis starts from an approved task brief (`task.md`, task-brief skill):
 In an authorized build, send defects directly to the assigned owner via the Lead. Reproduce, fix and retest without a user handoff. Honor the wave retry limit first. Standalone testing never grants product write access. Never waive defects, lower expectations or invent acceptance.
 For new autonomous waves link `qa.py init QA_SLUG --wave WAVE_SLUG`. After all stages verify, capture `bid=$(python3 -I ~/.claude/skills/feature-wave/scripts/wave build-id WAVE_SLUG)`. Register the final run before it executes: `qa.py start QA_SLUG --run RUN_ID --build-id "$bid"`. Run the complete suite with `QA_RUN=RUN_ID`, collect with `qa.py collect QA_SLUG --run RUN_ID`, then `qa.py report QA_SLUG`. `wave close` recomputes the result with `qa.py status --json` and refuses a failing, unregistered or other-build run, or a report older than the run. On drift, reopen/reverify affected work, register a new run and rerun on the new build. Never relabel earlier results. Smoke, standalone and legacy runs may omit `--build-id`, but every run is registered with `qa.py start` first.
 
-## Release-time levers (speed · accuracy · coverage) — mandatory
+## Wave levers (speed · accuracy · coverage) — mandatory
 
 Testing must not add a serial phase after the build. In wave mode the timeline is:
 
 ```
-spec ratified ─┬─ build S1 ──gate──┬─ build S2 ──gate──┬─ … ── step 6 final run ── report
+plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──┬─ … ── step 6 final run ── report
                └─ T1 design + T2 review (parallel)      │                   │
                   regression TCs automated + baseline ──┘ S1 smoke (its P0) └ S2 smoke …
 ```
@@ -75,7 +75,7 @@ spec ratified ─┬─ build S1 ──gate──┬─ build S2 ──gate─�
 
 ```
 - [ ] T0 Init       qa.py init <slug> [--wave <slug>]; profile ok; exit criteria written; BASE recorded
-- [ ] T1 Design     test-designer: test-basis.md + testcases.yml; qa.py lint → 0 errors
+- [ ] T1 Design     test-designer: test-basis.md + testcases.yml (qa.py writes testcases.md); qa.py lint → 0 errors
 - [ ] T2 Review     test-reviewer → APPROVE (≤2 rounds; then the lead rules); cases status=ready
 - [ ] T3 Implement  test-executor: specs tagged @TC-id; dry run on what exists (per stage in wave mode)
 - [ ] T4 Execute    qa.py start → smoke (all P0) → qa.py start → full run → qa.py collect; failures → BUG-n (reproduced twice)
@@ -85,7 +85,7 @@ spec ratified ─┬─ build S1 ──gate──┬─ build S2 ──gate─�
 
 **T0 Init.** `qa.py init <slug>` creates `.qa/<slug>/` (git-excluded) and, once per repo, `.qa/profile.yml` + `.qa/playwright.config.ts`. Fill the profile from the project (CLAUDE.md, Makefile, `.env.example`): base URLs, start commands, health URLs, how to get a logged-in session per role, DB access, test-data prefix, cleanup. Then `bash ${CLAUDE_SKILL_DIR}/scripts/pw-setup.sh` (pinned Playwright into `.qa/node_modules`, never into the workspace or a scratchpad that disappears). Record in STATUS: mode, BASE, surfaces, roles, viewports, exit criteria (defaults below, edit only with reason).
 
-**T1 Design** — see `test-design.md`. Every basis item gets an ID (AC-n, A-n, K-n, IMP-n, R-n). Impact analysis comes from the real code graph (`codegraph explore` callers of changed symbols → routes/screens/APIs), never from guessing. `qa.py lint` must report 0 errors before review.
+**T1 Design** — see `test-design.md`. Every basis item gets an ID (AC-n, A-n, Q-n, K-n, IMP-n, PR-n project rules, RISK-n, R-n rules of spec/spec.md). Impact analysis comes from the real code graph (`codegraph explore` callers of changed symbols → routes/screens/APIs), never from guessing. `qa.py lint` must report 0 errors before review.
 
 **T2 Review** — see `test-review.md`. The reviewer did not write the cases. REVISE findings → designer fixes in place → re-review only the delta. Cap 2 rounds. To let the user look at the plan before execution: `qa.py report <slug> --plan` (optional; the user did not ask to approve each case).
 
@@ -106,7 +106,7 @@ spec ratified ─┬─ build S1 ──gate──┬─ build S2 ──gate─�
 
 ## Hard rules
 
-- Real app, real browser, real data paths. Unit tests are not evidence for a TC. Mocks only for third parties the team does not control (and say so in the TC).
+- Real app on its surface (browser, HTTP, job, CLI), real data paths. Unit tests (they live in the product repo) are not evidence for a TC. Mocks only for third parties the team does not control (and say so in the TC).
 - The oracle must not contain the answer: assert on what the user sees, the DB row the API wrote, the network response — not on the fixture you fed in.
 - Test data carries the profile's prefix and is cleaned up by the run that made it. Never touch real users' rows; never run against production unless the user says so for that run.
 - Identity in tests comes from a real session for that role (profile), never from a body field the product should ignore — that is itself a security TC.

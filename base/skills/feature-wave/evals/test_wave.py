@@ -22,7 +22,7 @@ if not CLI.is_file():
 SLUG = "check-wave"
 BRIEF = """# Task brief
 STATUS: APPROVED (2026-12-01T08:00:00Z, USER: "test fixture approval")
-Route: feature-wave · Tier: S · Destructive: no
+Route: feature-wave · Destructive: no
 UI: no · Design: n/a
 Origin: user · Run: real
 ## Goal
@@ -80,7 +80,107 @@ class Wave(unittest.TestCase):
         (self.w / "raw.md").write_text("Preserve item order")
         (self.root / "items.py").write_text("items=[2,1]")
 
+    final_qa = True  # the harness registers a passing final run before close
+    auto_qa = True  # 5.3 fixture: designed + reviewed test cases before start, a stage smoke before verify, a final run before close
+
+    def _ledger(self):
+        try:
+            return json.loads((self.w / "wave.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def _qa_sh(self, cmd, *args):
+        return subprocess.run([sys.executable, "-I", SKILL.parent / "acceptance-testing/scripts/qa.py", cmd, *args],
+                              cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=60)
+
+    def _qa_fixture(self):
+        """Test cases for every AC of the plan, each P0 and tied to the stage that owns the AC, reviewed by a fixture reviewer."""
+        d = self._ledger()
+        if not self.auto_qa or not d or d.get("tier") or d.get("rules", 1) < 3:
+            return None
+        q = self.root / ".qa" / SLUG
+        if (q / "testcases.yml").is_file() and json.loads((q / "testcases.yml").read_text(encoding="utf-8")).get("feature") != "fixture":
+            return None  # a test that wrote its own cases
+        if not (q / "testcases.yml").is_file():
+            self._qa_sh("init", SLUG, "--wave", SLUG)
+        plan = next((x for x in (self.w / "plan/plan.md", self.w / "spec.md") if x.is_file()), None)
+        acs = {}
+        for line in (plan.read_text(encoding="utf-8").splitlines() if plan else []):
+            m = re.match(r"^\s*\|?\s*(AC-\d+)(?:\s*(?:←|<-)[^|\n]*)?\s*\|\s*([^|]+?)\s*\|", line)
+            if m:
+                acs[m.group(1)] = m.group(2)
+        acs = acs or {"AC-1": "The items shall preserve order"}
+        owner = {ac: sid for sid, st in d.get("stages", {}).items() for ac in st.get("ac", [])}
+        spec = self.w / "spec/spec.md"
+        rules = {}
+        if spec.is_file():
+            cur = None
+            for line in spec.read_text(encoding="utf-8").splitlines():
+                m = re.match(r"^#{2,4}\s*\**(R-\d+[a-z]?)\b", line)
+                if m:
+                    cur = m.group(1); rules[cur] = 0
+                elif cur and re.match(r"^\s*[-*]\s*\**(?:Kịch bản|Scenario)\b[^:]*:", line, re.I):
+                    rules[cur] += 1
+        basis = [dict(id=ac, kind="ac", text=t, priority="P0", negative="n/a: fixture") for ac, t in acs.items()]
+        basis += [dict(id=r, kind="spec", text=f"rule {r}", priority="P1") for r in rules]
+        cases = []
+        for i, ac in enumerate(acs, 1):
+            cases.append(dict(id=f"TC-W-{i:03d}", title=f"{ac} holds", covers=[ac] + [r for r in rules if i == 1],
+                              type="functional", priority="P0", surface="web", steps=["Open the order"],
+                              expected=[f"ui: order 2,1 for {ac}"], automation="manual: fixture", status="ready",
+                              viewports=["desktop"], stage=owner.get(ac, "S1")))
+        n = len(cases)
+        for r, k in rules.items():
+            for j in range(max(k, 1) - 1):
+                n += 1
+                cases.append(dict(id=f"TC-W-{n:03d}", title=f"{r} scenario {j + 2}", covers=[r], type="business-rule",
+                                  priority="P1", surface="web", steps=[f"Try scenario {j + 2}"], expected=[f"ui: scenario {j + 2} of {r}"],
+                                  automation="manual: fixture", status="ready", viewports=["desktop"]))
+        doc = dict(slug=SLUG, wave=SLUG, feature="fixture", basis=basis, cases=cases, surfaces=["web"], viewports=["desktop"])
+        (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
+        (q / "reviews").mkdir(parents=True, exist_ok=True)
+        (q / "reviews/review-r1.md").write_text("Fixture review of the cases.\n## Verdict: APPROVE\n", encoding="utf-8")
+        (q / "shot.png").write_bytes(png())
+        return q, cases
+
+    def _qa_pass(self, rid, cases, build=None):
+        q = self.root / ".qa" / SLUG
+        r = self._qa_sh("start", SLUG, "--run", rid, *(["--build-id", build] if build else []))
+        if r.returncode:
+            return
+        rd = q / "runs" / rid
+        rd.mkdir(parents=True, exist_ok=True)
+        (rd / "manual.yml").write_text(json.dumps([dict(tc=c["id"], viewport="desktop", status="pass", evidence=["shot.png"]) for c in cases]))
+        self._qa_sh("collect", SLUG, "--run", rid)
+
+    def _qa_before(self, cmd, args, plan=True):
+        if cmd not in ("start", "verify", "close") or not self.auto_qa:
+            return
+        d = self._ledger()
+        if plan and cmd == "start" and d and not d.get("tier") and d.get("rules", 1) >= 3:
+            reviews = self.w / ("evidence/review" if (self.w / "LAYOUT").is_file() and (self.w / "LAYOUT").read_text().strip() == "2" else "review")
+            if not list(reviews.glob("plan-r*.md")) and not list(reviews.glob("critic-*-r*.md")):
+                reviews.mkdir(parents=True, exist_ok=True)  # fixture plan check (solo: needed for >1 owner, destructive, data model, contracts)
+                (reviews / "plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n", encoding="utf-8")
+        got = self._qa_fixture()
+        if not got:
+            return
+        q, cases = got
+        runs = sorted(x.name for x in (q / "runs").glob("*")) if (q / "runs").is_dir() else []
+        if cmd == "verify" and args:
+            stage = [c for c in cases if c.get("stage") == args[0]]
+            if stage:
+                self._qa_pass(f"smoke-{len(runs) + 1:03d}", stage)
+        if cmd == "close" and self.final_qa:
+            b = subprocess.run([sys.executable, "-I", CLI, "build-id", SLUG], cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=10)
+            bid = b.stdout.strip()
+            if not b.returncode and re.fullmatch(r"[0-9a-f]{64}", bid):
+                st = json.loads(self._qa_sh("status", SLUG, "--json").stdout or "{}")
+                if st.get("last_build") != bid or st.get("pending"):
+                    self._qa_pass(f"final-{len(runs) + 1:03d}", cases, build=bid)
+
     def cli(self, cmd, *args, ok=True, cwd=None, env=None):
+        self._qa_before(cmd, args)
         r = subprocess.run(
             [sys.executable, "-I", CLI, cmd, SLUG, *args],
             cwd=cwd or self.root,
@@ -118,12 +218,17 @@ class Wave(unittest.TestCase):
         (self.w / "review" / f"code-{sid}.md").write_text("No defects found.\nVerdict: PASS\n", encoding="utf-8")
 
     def stamp(self, sig, sid="S1"):
-        """Reviewers cite the build they reviewed (`Snapshot:`); rounds already stamped keep their build."""
+        """Reviewers cite the build they reviewed (`Snapshot:`); rounds already stamped keep their build.
+        5.3: every stage has a code review, so a rebuilt stage gets a new passing round on the new build."""
         for f in [*(self.w / "review").glob(f"code-{sid}*.md"), *(self.w / "review").glob(f"security-{sid}*.md"),
                   *(self.w / "evidence").glob(f"perf-{sid}*")]:
             text = f.read_text(encoding="utf-8")
             if "Snapshot:" not in text:
                 f.write_text(f"Snapshot: {sig}\n" + text, encoding="utf-8")
+        codes = sorted((self.w / "review").glob(f"code-{sid}*.md"))
+        if self.auto_qa and not any(f"Snapshot: {sig}" in f.read_text(encoding="utf-8") for f in codes):
+            (self.w / "review").mkdir(exist_ok=True)
+            (self.w / "review" / f"code-{sid}-r{len(codes) + 1}.md").write_text(f"Snapshot: {sig}\nNo defects found.\nVerdict: PASS\n", encoding="utf-8")
 
     def proof(self, ok=True):
         if not any((self.w / "tasks").glob("*.md")):
@@ -321,9 +426,9 @@ class Wave(unittest.TestCase):
         self.cli("init", "--solo", "items.py", ok=False)
         p.write_text(BRIEF)
         self.cli("init", "--solo", "items.py")
-        self.assertIn("running", self.cli("status"))
-        self.proof(ok=False)  # the S fast lane starts at init; verify checks the spec written since
+        self.assertEqual(self.state()["running"], [])  # 5.3: the fast lane registers S1; it starts after the test cases
         self.spec_ac()
+        self.cli("start", "S1")
         self.proof()
         self.accept()
         self.cli("close")
@@ -331,14 +436,14 @@ class Wave(unittest.TestCase):
     def test_builders_follow_the_plan(self):
         """5.3: the skill sets no builder count; a stage takes as many owners as its plan has independent groups."""
         self.init()
-        for i in range(2, 10):  # tier S, nine builders: the plan decides, Claude Code's own limits apply
+        for i in range(2, 10):  # nine builders: the plan decides, Claude Code's own limits apply
             self.cli("assign", "S1", f"b-{i}", f"part{i}.py")
 
     def test_team_and_budget(self):
         p = self.w / "task.md"
-        p.write_text(BRIEF.replace("Tier: S", "Tier: M").replace("USER:", "LEAD:"))
+        p.write_text(BRIEF.replace("USER:", "LEAD:"))
         self.cli("init", ok=False)
-        p.write_text(BRIEF.replace("Tier: S", "Tier: M"))
+        p.write_text(BRIEF)
         self.init()
         self.cli("assign", "S1", "b-ui", "client.py")
         self.cli("start", "S1")
@@ -346,7 +451,7 @@ class Wave(unittest.TestCase):
 
     def test_full(self):
         (self.w / "task.md").write_text(
-            BRIEF.replace("Tier: S · Destructive: no", "Tier: L · Destructive: yes")
+            BRIEF.replace("Destructive: no", "Destructive: yes")
         )
         self.init()
         self.cli("start", "S1", ok=False)
@@ -354,7 +459,8 @@ class Wave(unittest.TestCase):
         self.cli("start", "S1")
         self.proof()
         self.accept()
-        self.assertIn("Need acceptance report", self.cli("close", ok=False))
+        self.final_qa = False  # 5.3: every wave closes on a passing test run of this build
+        self.assertIn("is linked to this wave: its latest run must be registered for this build", self.cli("close", ok=False))
         qa = self.root / "report.html"
         qa.write_text(f'<meta name="wave-build" content="{self.cli("build-id")}"><p class="verdict ok">✓</p>')
         self.assertIn(".qa/<slug>/report.html", self.cli("close", "--qa", "report.html", ok=False))  # never read from a loose HTML
@@ -380,7 +486,7 @@ class Wave(unittest.TestCase):
         self.assertIn("Legacy", self.cli("resume"))
         self.cli("init", ok=False)
         (self.w / "task.md").write_text(
-            BRIEF.replace("feature-wave · Tier: S", "direct · Tier: direct")
+            BRIEF.replace("Route: feature-wave", "Route: direct")
         )
         self.cli("init", ok=False)
         self.assertFalse((self.w / "wave.json").exists())
@@ -395,9 +501,7 @@ class Wave(unittest.TestCase):
         )
 
     def auto_brief(self, tier="M", design=None):
-        text = BRIEF.replace("Tier: S", "Tier: " + tier).replace(
-            'USER: "test fixture approval"', "LEAD auto: " + tier
-        )
+        text = BRIEF.replace('USER: "test fixture approval"', "LEAD auto: feature-wave")  # 5.3: no tiers; `tier` kept for old call sites
         if design:
             text = text.replace("UI: no · Design: n/a", "UI: yes · Design: " + design)
         (self.w / "task.md").write_text(text)
@@ -528,6 +632,7 @@ class Wave(unittest.TestCase):
         if not any((self.w / "tasks").glob("*.md")):
             self.build_notes()
         sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        self.stamp(sig)
         (self.w / "evidence/p0").write_text(f"Snapshot: {sig}\n" + text)
         (self.w / "evidence/ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
         self.stamp(sig)
@@ -612,11 +717,11 @@ class Wave(unittest.TestCase):
         cli.write_text(cli.read_text().replace('EDITION = "solo"', 'EDITION = "enterprise"', 1))
 
         def run(*args, ok=True):
+            self._qa_before(args[0], args[2:], plan=False)
             r = subprocess.run([sys.executable, "-I", cli, *args], cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=10)
             self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
             return r.stdout + r.stderr
 
-        self.assertIn("plan check", run("init", SLUG, "--fast", "items.py", ok=False))  # the fast lane starts its stage at init
         (self.w / "spec.md").write_text("# Spec\n## Change log — time · change · why\n", encoding="utf-8")
         self.spec_ac()
         run("init", SLUG)  # the plan check comes after init: it reviews the registered stage plan
@@ -719,9 +824,9 @@ class Wave(unittest.TestCase):
         (self.w / "handoff/b-api.md").write_text("RED: AC-1 n/a: the check needs the real list, see p0\n", encoding="utf-8")
         self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
 
-    def test_code_review_for_m(self):
-        """Tier M/L: wave verify needs the code-reviewer's PASS, written by the agent team, not the author."""
-        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M"))
+    def test_code_review_every_stage(self):
+        """Every stage: wave verify needs the code-reviewer's PASS, written by the agent team, not the author."""
+        (self.w / "task.md").write_text(BRIEF)
         self.init()
         self.cli("start", "S1")
         self.build_notes()
@@ -739,7 +844,7 @@ class Wave(unittest.TestCase):
 
     def test_risk_gates(self):
         """Security-sensitive or heavy files need a ## Risks line; a named risk needs its own evidence at verify."""
-        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M"))
+        (self.w / "task.md").write_text(BRIEF)
         self.cli("init")
         self.spec_ac()
         self.cli("plan", "S1", "--ac", "AC-1")
@@ -758,7 +863,7 @@ class Wave(unittest.TestCase):
         self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
 
     def test_every_perf_round_on_the_build_must_pass(self):
-        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M"))
+        (self.w / "task.md").write_text(BRIEF)
         self.cli("init")
         self.spec_ac()
         with (self.w / "spec.md").open("a", encoding="utf-8") as f:
@@ -896,7 +1001,7 @@ class Wave(unittest.TestCase):
         q = self.root / ".qa" / slug
         case = dict(id="TC-W-001", title="Order", covers=["AC-1"], type="functional", priority="P0", surface="web",
                     steps=["Open the order"], expected=["ui: order 2,1"], automation="manual: fixture", status="ready",
-                    viewports=list(viewports))
+                    viewports=list(viewports), stage="S1")
         doc = dict(slug=slug, wave=wave, basis=[dict(id="AC-1", kind="ac", text="Order", priority="P0", negative="n/a: fixture")],
                    cases=[case], **extra)
         (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
@@ -983,7 +1088,7 @@ class Wave(unittest.TestCase):
         (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
         self.assertIn("ready negative", self.qa("lint", "orders", "--ready", ok=False))
 
-    def test_close_recomputes_qa_for_any_tier(self):
+    def test_close_recomputes_qa_for_every_wave(self):
         self.auto_brief("M")
         self.init()
         self.cli("start", "S1")
@@ -1050,7 +1155,7 @@ class Wave(unittest.TestCase):
     def test_evidence_lines_rows_and_late_rounds(self):
         """Codex round 2: Snapshot never spans lines; extra audits need one Snapshot; empty K evidence; failed perf/audit
         rounds need wave retry; a negated mock phrase is real data; a changed explained file makes UAT stale."""
-        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M").replace("## Keep working\nnone",
+        (self.w / "task.md").write_text(BRIEF.replace("## Keep working\nnone",
                                         "## Keep working\nK-1 | Old orders keep their order | verify: old.py"))
         self.cli("init")
         self.spec_ac()
@@ -1354,9 +1459,10 @@ class Wave(unittest.TestCase):
         cli = skills / "feature-wave/scripts/wave"
         for f in (cli, skills / "task-brief/scripts/brief.py"):
             f.write_text(f.read_text(encoding="utf-8").replace('EDITION = "solo"', 'EDITION = "enterprise"', 1), encoding="utf-8")
-        self.front("no", "LEAD auto: S")
+        self.front("no", "LEAD auto: feature-wave")
 
         def run(*args, ok=True):
+            self._qa_before(args[0], args[1:], plan=False)
             r = subprocess.run([sys.executable, "-I", cli, args[0], SLUG, *args[1:]], cwd=self.root, capture_output=True,
                                text=True, encoding="utf-8", timeout=20)
             self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr + repr(args))
@@ -1426,11 +1532,11 @@ class Wave(unittest.TestCase):
                         .replace('USER: "test fixture approval"', 'USER: "chỉ cần có là được"'), encoding="utf-8")
         self.cli("rebrief", "--reason", "weaker")  # the user's words are in STATUS
         task.write_text(task.read_text(encoding="utf-8").replace("The items shall exist", "The items shall be listed")
-                        .replace('USER: "chỉ cần có là được"', "LEAD auto: S"), encoding="utf-8")
+                        .replace('USER: "chỉ cần có là được"', "LEAD auto: feature-wave"), encoding="utf-8")
         self.assertIn("--quote", self.cli("rebrief", "--reason", "lead alone", ok=False))
 
     def test_solo_destructive_phase_a_needs_the_users_words(self):
-        self.front("yes", "LEAD self-check: decisions.md G-2", BRIEF.replace("Tier: S · Destructive: no", "Tier: L · Destructive: yes"))
+        self.front("yes", "LEAD self-check: decisions.md G-2", BRIEF.replace("Destructive: no", "Destructive: yes"))
         r = subprocess.run([sys.executable, "-I", SKILL.parent / "task-brief/scripts/brief.py", "lint", self.w / "task.md", "--final"],
                            cwd=self.root, capture_output=True, text=True, encoding="utf-8")
         self.assertIn("destructive work needs the user's own words", r.stdout)
@@ -1438,6 +1544,7 @@ class Wave(unittest.TestCase):
     def test_enterprise_spec_drift_after_start_and_fast(self):
         run = self.enterprise()
         run("init", "--fast", "items.py")
+        run("start", "S1")  # 5.3: the fast lane registers S1; the lead starts it after the test cases
         self.cli = lambda cmd, *a, ok=True, **k: run(cmd, *a, ok=ok)
         with (self.w / "spec.md").open("a", encoding="utf-8") as f:
             f.write("AC-1 note: changed after the plan review\n")
@@ -1452,7 +1559,7 @@ class Wave(unittest.TestCase):
 
     def test_enterprise_po_in_session_without_intents_repo(self):
         run = self.enterprise()
-        self.front("yes", "LEAD auto: S")
+        self.front("yes", "LEAD auto: feature-wave")
         self.assertIn("PO <name> in session", run("init", "--manual", ok=False))  # the agent never approves Phase A itself
         self.front("yes", 'PO Hiep in session: "duyệt, làm tiếp"')
         run("init", "--manual")  # no intents repo: the PO's own reply in the session, recorded verbatim, is accepted
@@ -1466,11 +1573,94 @@ class Wave(unittest.TestCase):
         self.w.mkdir(parents=True)
         (self.w / "raw.md").write_text("Preserve item order")
         run = self.enterprise()
-        self.front("no", "LEAD auto: L", BRIEF.replace("Tier: S · Destructive: no", "Tier: L · Destructive: yes"))
+        self.front("no", "LEAD auto: feature-wave", BRIEF.replace("Destructive: no", "Destructive: yes"))
         run("init")  # destructive steps are authorized per step (wave consent), not by a verbatim brief quote
         run("plan", "S1", "--ac", "AC-1")
         run("assign", "S1", "b-api", "items.py")
         self.assertIn("destructive consent", run("start", "S1", ok=False))
+
+
+    # ---- 5.3: two routes, no tiers; test cases in every wave
+
+    def test_legacy_tier_keeps_old_rules(self):
+        """A ledger started before 5.3 records its tier and keeps that tier's rules: S needs no test cases, code review or final run."""
+        self.auto_qa = False
+        self.init()
+        data = json.loads((self.w / "wave.json").read_text(encoding="utf-8"))
+        data["tier"], data["rules"] = "S", 2
+        (self.w / "wave.json").write_text(json.dumps(data), encoding="utf-8")
+        self.cli("start", "S1")  # no test cases, no plan check
+        self.build_notes()
+        (self.w / "review/code-S1.md").unlink()  # tier S: no code review
+        self.proof()
+        self.accept()
+        self.cli("close")  # no linked test run
+
+    def test_new_wave_needs_cases_review_and_smoke(self):
+        """Without the harness: start refuses until test cases exist, lint clean and reviewed; verify refuses until the stage smoke passes."""
+        self.auto_qa = False
+        self.init()
+        self.assertIn("Design the test cases before the build: no test cases", self.cli("start", "S1", ok=False))
+        self.auto_qa = True
+        self.cli("start", "S1")  # the harness designs and reviews the fixture cases
+        q = self.root / ".qa" / SLUG
+        (q / "reviews/review-r1.md").write_text("## Verdict: REVISE\n", encoding="utf-8")
+        self.cli("reopen", "S1", "--reason", "review sent the cases back")
+        self.auto_qa = False
+        self.assertIn("review missing", self.cli("start", "S1", ok=False))
+        self.auto_qa = True
+
+    def test_brief_routes(self):
+        """task-brief 5.3: `Route: … · Destructive: …`; an old `Tier:` field is still read; `LEAD auto: <route>`."""
+        def lint(text):
+            (self.w / "task.md").write_text(text, encoding="utf-8")
+            r = subprocess.run([sys.executable, "-I", SKILL.parent / "task-brief/scripts/brief.py", "lint", self.w / "task.md", "--final"],
+                               cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=20)
+            return r.returncode, r.stdout + r.stderr
+        auto = BRIEF.replace('USER: "test fixture approval"', "LEAD auto: feature-wave")
+        self.assertEqual(lint(BRIEF)[0], 0, lint(BRIEF)[1])
+        self.assertEqual(lint(auto)[0], 0, lint(auto)[1])
+        old = BRIEF.replace("feature-wave · Destructive", "feature-wave · Tier: M · Destructive").replace('USER: "test fixture approval"', "LEAD auto: M")
+        self.assertEqual(lint(old)[0], 0, lint(old)[1])  # a brief written before 5.3
+        code, out = lint(BRIEF.replace("feature-wave · Destructive", "feature-wave · Tier: XL · Destructive"))
+        self.assertNotEqual(code, 0); self.assertIn("drop the Tier field", out)
+        code, out = lint(BRIEF.replace('USER: "test fixture approval"', "LEAD auto: M"))
+        self.assertNotEqual(code, 0); self.assertIn("LEAD auto: feature-wave", out)
+        code, out = lint(BRIEF.replace("Route: feature-wave · Destructive: no", "Route: feature-wave"))
+        self.assertNotEqual(code, 0); self.assertIn("missing 'Route: … · Destructive: …' line", out)
+
+    def test_testcases_from_spec_scenarios_and_map(self):
+        """qa.py lint: every `### R-n` of spec/spec.md is a basis item (kind spec) with a case per scenario; testcases.md is generated."""
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML is not installed for this Python")
+        (self.w / "LAYOUT").write_text("2\n")
+        (self.w / "plan").mkdir(); (self.w / "spec").mkdir()
+        (self.w / "plan/plan.md").write_text("# Plan\nAC-1 | The items shall preserve order | verify: python3 -I t.py | S1 | P0\n", encoding="utf-8")
+        (self.w / "spec/spec.md").write_text("# Spec\n## Quy tắc\n\n### R-1 · Saving keeps the order. · nguồn: req.md:4\n"
+                                            "- Kịch bản: Cho 2,1, khi lưu, thì thấy 2,1\n- Kịch bản: Cho danh sách rỗng, khi lưu, thì thấy rỗng\n"
+                                            "- Kiểm: AC-1 · e2e\n", encoding="utf-8")
+        self.qa("init", SLUG, "--wave", SLUG)
+        q = self.root / ".qa" / SLUG
+        case = lambda i, covers: dict(id=f"TC-W-00{i}", title=f"case {i}", covers=covers, type="functional", priority="P0",
+                                      surface="web", steps=["Save"], expected=[f"ui: result {i}"], automation="manual: fixture",
+                                      status="ready", viewports=["desktop"], stage="S1")
+        basis = [dict(id="AC-1", kind="ac", text="The items shall preserve order", priority="P0", negative="n/a: fixture"),
+                 dict(id="R-1", kind="spec", text="Saving keeps the order", priority="P1")]
+        write = lambda cases, b=basis: (q / "testcases.yml").write_text(json.dumps(
+            dict(slug=SLUG, wave=SLUG, feature="order", basis=b, cases=cases, surfaces=["web"], viewports=["desktop"])), encoding="utf-8")
+        write([case(1, ["AC-1", "R-1"])])
+        self.assertIn("R-1: 2 scenario(s)", self.qa("lint", SLUG, ok=False))
+        write([case(1, ["AC-1", "R-1"])], basis[:1])
+        self.assertIn("R-1 (", self.qa("lint", SLUG, ok=False))  # a rule of the behaviour spec must be a basis item
+        write([case(1, ["AC-1", "R-1"]), case(2, ["R-1"])])
+        self.qa("lint", SLUG)
+        m = (q / "testcases.md").read_text(encoding="utf-8")
+        self.assertIn("TỰ SINH", m); self.assertIn("R-1", m); self.assertIn("TC-W-002", m)
+        (q / "testcases.md").write_text(m + "\nghi tay\n", encoding="utf-8")
+        self.assertIn("edited by hand", self.qa("lint", SLUG))
+        self.assertNotIn("ghi tay", (q / "testcases.md").read_text(encoding="utf-8"))
 
 
 NODE = __import__("shutil").which("node")
@@ -2123,7 +2313,13 @@ class Layout(unittest.TestCase):
         self.assertIn("W/spec.md", out)
 
     def test_end_to_end_both_layouts(self):
-        """A wave runs from brief to close in both layouts, with a code review on the build (5.3 audit: verify and close broke in layout 2)."""
+        """One wave through every step, in both layouts (5.3 audit: verify and close broke in layout 2):
+        brief → init → plan → tasks → behaviour spec → check-spec → plan check (when needed) → test cases designed,
+        linted and reviewed → start → build → code review → stage smoke → verify → final test run → close."""
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML is not installed for this Python")
         for lay in ("1", "2"):
             with self.subTest(layout=lay):
                 root = self.root / f"e2e{lay}"
@@ -2138,7 +2334,16 @@ class Layout(unittest.TestCase):
                     self.assertEqual(r.returncode == 0, ok, f"{cmd[2:4]}: " + r.stdout + r.stderr)
                     return r.stdout.strip() if ok else (r.stdout + r.stderr).strip()
                 wave = lambda *a, ok=True: sh(sys.executable, "-I", CLI, a[0], "demo", *a[1:], ok=ok)
+                qa = lambda *a, ok=True: sh(sys.executable, "-I", SKILL.parent / "acceptance-testing/scripts/qa.py", a[0], "demo", *a[1:], ok=ok)
                 W = root / ".wave" / "demo"
+                Q = root / ".qa" / "demo"
+
+                def qa_pass(rid, *build):
+                    qa("start", "--run", rid, *build)
+                    (Q / "runs" / rid).mkdir(parents=True, exist_ok=True)
+                    (Q / "runs" / rid / "manual.yml").write_text(json.dumps(
+                        [dict(tc=c["id"], viewport="desktop", status="pass", evidence=["shot.png"]) for c in cases]))
+                    qa("collect", "--run", rid)
                 if lay == "2":
                     sh(sys.executable, "-I", SKILL.parent / "task-brief/scripts/brief.py", "init", "demo", "--root", root)
                 else:
@@ -2171,7 +2376,32 @@ class Layout(unittest.TestCase):
                                          "- Kịch bản: Cho danh sách 2,1, khi lưu, thì vẫn thấy 2,1\n- Kiểm: AC-1 · unit\n")
                     (p("checklists")).mkdir(parents=True, exist_ok=True)
                     (p("checklists") / "requirements.md").write_text("- [x] CHK-1 · Is the saved order stated? [Clarity] [spec.md:8] → yes\n")
-                wave("check-spec"); wave("start", "S1"); wave("mission", "S1", "b-api")
+                if lay == "2":  # a shared contract in the plan: solo needs the plan check before the build
+                    with p("plan").open("a") as f:
+                        f.write("\n## Contracts\n- items.py `items` keeps the saved order (read by the report)\n")
+                wave("check-spec")
+                self.assertIn("Design the test cases before the build", wave("start", "S1", ok=False))
+                # test cases: from task.md, the plan's ACs and (layout 2) every scenario of spec/spec.md
+                qa("init", "--wave", "demo")
+                basis = [dict(id="AC-1", kind="ac", text="The items shall preserve order", priority="P0", negative="n/a: fixture")]
+                cases = [dict(id="TC-W-001", title="Saved order is kept", covers=["AC-1"], type="functional", priority="P0",
+                              surface="web", steps=["Save the list 2,1"], expected=["ui: the list shows 2,1"],
+                              automation="manual: fixture", status="ready", viewports=["desktop"], stage="S1")]
+                if lay == "2":
+                    basis.append(dict(id="R-1", kind="spec", text="When the list is saved, the system shall keep the order", priority="P1"))
+                    cases[0]["covers"].append("R-1")
+                doc = dict(slug="demo", wave="demo", feature="order", basis=basis, cases=cases, surfaces=["web"], viewports=["desktop"])
+                (Q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
+                (Q / "shot.png").write_bytes(png())
+                qa("lint")
+                self.assertIn("TỰ SINH", (Q / "testcases.md").read_text(encoding="utf-8"))  # the map a person reads
+                self.assertIn("review missing", wave("start", "S1", ok=False))
+                (Q / "reviews").mkdir(exist_ok=True)
+                (Q / "reviews/review-r1.md").write_text("Cases cover AC-1 and every scenario.\n## Verdict: APPROVE\n")
+                if lay == "2":
+                    self.assertIn("Plan check needed (shared contracts in the plan)", wave("start", "S1", ok=False))
+                    (p("review") / "plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
+                wave("start", "S1"); wave("mission", "S1", "b-api")
                 (root / "items.py").write_text("items=[2,1]  # kept\n")
                 for k in ("progress", "handoff", "review", "checks", "audit"):
                     p(k).mkdir(parents=True, exist_ok=True)
@@ -2182,10 +2412,16 @@ class Layout(unittest.TestCase):
                 (p("checks") / "ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
                 (p("checks") / "p0").write_text(f"Snapshot: {sig}\nLevel: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
                 (p("audit") / "one").write_text(f"Snapshot: {sig}\nAC-1 | MET | fixture\n## Verdict: PASS\n")
-                wave("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", f"{lay_['checks']}/ci",
-                     "--p0", f"{lay_['checks']}/p0", "--audit", f"{lay_['audit']}/one")
+                verify = ("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", f"{lay_['checks']}/ci",
+                          "--p0", f"{lay_['checks']}/p0", "--audit", f"{lay_['audit']}/one")
+                self.assertIn("stage smoke", wave(*verify, ok=False))
+                qa_pass("smoke-S1")  # the stage's P0 cases, run by the auditor
+                wave(*verify)
                 wave("accept", "S1", "--quote", "fixture accepted")
                 a = W / "ASKS.md"; a.write_text(a.read_text().replace("· open · brief: AC-1", f"· done · {lay_['audit']}/one"))
+                self.assertIn("registered for this build", wave("close", ok=False))  # the stage smoke is not the final run
+                qa_pass("final", "--build-id", wave("build-id"))  # every ready case on the delivered build
+                qa("report")
                 if lay == "2":
                     (p("scratch") / "notes.md").write_text("x")
                     (W / "diag.mjs").write_text("x")

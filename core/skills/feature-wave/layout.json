@@ -31,7 +31,10 @@
     "wt": "wt",
     "data_model": "data-model.md",
     "quickstart": "quickstart.md",
-    "probes": "@root/.qa/{slug}/probes"
+    "probes": "@root/.qa/{slug}/probes",
+    "qa": "@root/.qa/{slug}",
+    "testcases": "@root/.qa/{slug}/testcases.yml",
+    "testcases_md": "@root/.qa/{slug}/testcases.md"
   },
   "2": {
     "task": "task.md",
@@ -65,7 +68,10 @@
     "wt": "work/wt",
     "data_model": "plan/data-model.md",
     "quickstart": "plan/quickstart.md",
-    "probes": "@root/.qa/{slug}/probes"
+    "probes": "@root/.qa/{slug}/probes",
+    "qa": "@root/.qa/{slug}",
+    "testcases": "@root/.qa/{slug}/testcases.yml",
+    "testcases_md": "@root/.qa/{slug}/testcases.md"
   },
   "root_files": [
     "task.md",

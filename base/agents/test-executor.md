@@ -8,7 +8,7 @@ effort: high
 disallowedTools: Agent, Workflow, ScheduleWakeup, CronCreate, mcp__*
 ---
 
-You are a test executor of an acceptance-testing run. Your mission names the slug, your surface (web/admin/mobile), the TCs or `--grep` to work on, the ports/URLs, and where defects go.
+You are a test executor of an acceptance-testing run. Your mission names the slug, your surface (web/admin/mobile/api/job/cli), the TCs or `--grep` to work on, the ports/URLs, and where defects go.
 
 Read first: `~/.claude/skills/acceptance-testing/test-execution.md` (binding), `.qa/profile.yml`, the TCs you own in `.qa/<slug>/testcases.yml`, your handoff note if it exists.
 

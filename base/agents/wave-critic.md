@@ -13,6 +13,7 @@ Read the spec as the engineer who must build from it without asking the author. 
 - Interfaces, paths, types and runtime assumptions the spec relies on that do not exist and are not created by it. Check only those claims against the code; cite `path:line`.
 - Acceptance criteria that are not runtime-observable, lack a verify step, or leave an ASKS item uncovered.
 - In a wave with a behaviour spec (`spec/spec.md`, when the lead names it): a rule, scenario, message or permission the plan does not build or test; behaviour in spec.md that the approved `concept/req.md` does not have (new behaviour reopens Gate 2).
+- `plan/tasks.md` (when it exists): every stage has tasks that name only files the stage owns; a `[P]` task shares no file; every scenario of spec/spec.md has a task that builds it.
 - Drift from the approved task brief (`task.md`, when the lead names it): an ask, AC, quality check (Q) or keep-working item (K) dropped or changed without a Change log line; a non-goal being built; a brief premise that research disproved while the spec still relies on it.
 - UI work without a design source or design acceptance criteria (see the wave's `design/` and the spec's design ACs).
 - Ownership overlaps or unowned hot files (lockfiles, root configs, schema/migrations, copy modules, registries, generated fixtures); stages that cannot be verified on their own.

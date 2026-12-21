@@ -30,13 +30,15 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
-  projects: Object.entries(viewports).map(([name, v]) => ({
+  // Browser cases run once per viewport. Cases tagged @api (HTTP, job or CLI surfaces) run once, in project "api".
+  projects: [...Object.entries(viewports).map(([name, v]) => ({
     name,
+    grepInvert: /@api\b/,
     use: {
       viewport: { width: v.width, height: v.height },
       isMobile: !!v.isMobile,
       hasTouch: !!v.isMobile,
       deviceScaleFactor: v.dpr ?? 1,
     },
-  })),
+  })), { name: 'api', grep: /@api\b/, use: { baseURL: profile.surfaces?.api?.base_url ?? profile.surfaces?.web?.base_url } }],
 });

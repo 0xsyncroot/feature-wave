@@ -19,7 +19,7 @@ Rules:
 - The requirement is the oracle. Never copy the current implementation's output into an `expected` line. Unclear requirement → append the question to the wave's lead inbox, `.wave/<slug>/build/inbox/lead.md` (`inbox/lead.md` before 5.3) or STATUS "Open questions" (standalone) and continue with other items.
 - Impact analysis from the real code: `codegraph explore` callers (or grep imports when there is no .codegraph/) up to routes/screens/APIs; every IMP item has `changed:` paths and `evidence:`.
 - The user's own scenarios are replayed word for word as TCs.
-- Run `python3 -I ~/.claude/skills/acceptance-testing/scripts/qa.py lint <slug>` after every edit batch; finish with 0 errors. In wave mode add `--spec .wave/<slug>/plan/plan.md` (`spec.md` before 5.3; `wave paths <slug>` prints it).
+- Run `python3 -I ~/.claude/skills/acceptance-testing/scripts/qa.py lint <slug>` after every edit batch; finish with 0 errors. In wave mode it reads the linked wave's plan ACs and `spec/spec.md` scenarios by itself, and writes `testcases.md` for people. Every spec R-n is a `spec` basis item with at least one case per scenario; project rules are PR-n.
 - Work stage by stage (S1 first) so early stages are ready to automate when their gate turns green.
 - After review: fix findings in place, append a `changes:` line to each touched TC, set reviewed TCs to `status: ready` only when the lead says the review is APPROVE.
 

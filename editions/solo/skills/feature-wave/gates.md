@@ -34,12 +34,12 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 ## After Gate 2
 
-- Autonomous build. No plan gate: an independent `wave-critic` reviews spec and plan where the SKILL.md tier table calls for one.
+- Autonomous build. No plan gate: an independent `wave-critic` reviews the plan when it has a shared contract, a data model or migration, a destructive step or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed and reviewed before the build, in every wave.
 - Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, a scope change, or a blocker after the repair budget.
 - No commit, push, publish or deploy unless the user asked.
 
 ## Hand-off
 
-Demo on the real program, checks actually run, evidence paths, residual risks, lessons drawn by the retro (ledger.md "Retro").
+Demo on the real program, checks actually run, the test report (`.qa/<slug>/report.html`) and its map `testcases.md`, evidence paths, residual risks, lessons drawn by the retro (ledger.md "Retro").
 - UAT invitation in the chat, after `wave close`, at most 15 lines (ledger.md "UAT after close"): build ID, how to open it, where the account is (never a secret), 3–5 scenarios in plain words, limits, how to answer ("Đạt" / "Chưa đạt: …" / "Không thử được: …"). Nobody waits for it.
 - Record only the user's own reply, verbatim: `wave accept SLUG all --quote` or `wave return SLUG Sn --quote` (reopens the same wave). Silence is not acceptance.

@@ -67,5 +67,10 @@
     "claude_code_checked": "2.1.353",
     "checked_on": "2026-12-19",
     "recheck_after_releases": 25
-  }
+  },
+  "plan": {
+    "spec_lines": 150,
+    "researchers_max": 4
+  },
+  "legacy_modes_note": "modes: read only for waves started before 5.3 (wave.json has a tier)"
 }

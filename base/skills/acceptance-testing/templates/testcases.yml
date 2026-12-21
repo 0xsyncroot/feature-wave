@@ -1,26 +1,27 @@
 # testcases.yml — source of truth for one test run (schema 1). Edited by test-designer only.
-# Lint: python3 -I <skill>/scripts/qa.py lint <slug> [--spec .wave/<slug>/spec.md] [--impl]
+# Lint: python3 -I <skill>/scripts/qa.py lint <slug> [--impl]   (a linked wave's plan ACs and spec.md scenarios are read automatically)
+# testcases.md next to this file is generated from it by qa.py (init, lint, collect, report): read that one, never edit it.
 schema: 1
 feature: "<feature title>"
 slug: <slug>
 mode: wave            # wave | standalone
 base: <BASE sha>
-surfaces: [web]       # web | admin | mobile | api
+surfaces: [web]       # web | admin | mobile | api | job | cli
 roles: [guest, user, owner]
 viewports: [mobile, desktop]   # names from .qa/profile.yml viewports
 
 basis:                # what is tested — every item must be covered by >=1 case
   - id: AC-1
-    kind: ac          # ac | ask | keep | impact | rule | risk
+    kind: ac          # ac | ask | keep | impact | rule (PR-n) | risk | spec (R-n of spec/spec.md) | quality (Q-n)
     text: "When an owner opens a review, the page shall show its evidence photos (max 3)"
     priority: P0
     stage: S1
-    source: ".wave/<slug>/spec.md:42"
+    source: ".wave/<slug>/plan/plan.md:42"
   - id: K-1
     kind: keep
     text: "Reporting a listing without photos still works"
     priority: P0
-    source: ".wave/<slug>/STATUS.md keep-working"
+    source: ".wave/<slug>/task.md K-1"
   - id: IMP-1
     kind: impact
     text: "ReportDialog is also used by the chat-report flow"
@@ -29,7 +30,12 @@ basis:                # what is tested — every item must be covered by >=1 cas
     evidence: "codegraph: ReportDialog ← ChatHeader (apps/web/components/chat/ChatHeader.tsx:88)"
     priority: P1
   - id: R-1
-    kind: rule
+    kind: spec        # a rule of the behaviour spec: at least one case per `- Kịch bản:` line of its section
+    text: "Free shipping from 500,000 in items for new orders"
+    priority: P0
+    source: ".wave/<slug>/spec/spec.md:12"
+  - id: PR-1
+    kind: rule        # a project rule (CLAUDE.md, pack); PR-n, never R-n (R-n are the spec's rules)
     text: "Every self-mutation writes an audit_log row (CLAUDE.md checklist)"
     priority: P1
     source: "CLAUDE.md"

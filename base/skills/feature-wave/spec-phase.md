@@ -16,7 +16,7 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 
 ## Research
 
-- Map first yourself (1–2 `codegraph explore` calls or a grep) so researchers only get real unknowns. Use policy.json modes.researchers as the ceiling. Skip resolved questions.
+- Map first yourself (1–2 `codegraph explore` calls or a grep) so researchers only get real unknowns. One researcher per open UNKNOWN row, at most policy.json `plan.researchers_max`. Skip resolved questions; no UNKNOWN row, no researcher.
 - Slices do not overlap: architecture & data flow · data model & migration risk · API/contract surface & callers · deps & integrations · edge cases & failure modes · tests & CI · conventions/prior art · runtime/ops. Pick only the ones with open questions.
 - Each brief has four parts: **objective questions** (2–4, about how the code is, not what to build — a researcher who knows the target design returns opinions), boundaries (paths, read-only, ~25 tool calls), the 3–5 project rules that matter (researchers run without CLAUDE.md), output path.
 - Output: `research/<key>.md` ≤120 lines — facts with `file:line`, constraints, risks, unknowns, 5–10 key files. No recommendations. Message to the lead ≤300 words.
@@ -50,7 +50,7 @@ concept/req.md stays as Gate 2 approved it: it says what the product does at the
 
 The technical spec: `plan/plan.md` in waves with layout 2 (the behaviour spec above is its input), `spec.md` in older waves.
 
-Budget: use policy.json modes.spec_lines. Include interfaces and schemas only. Leave routine implementation choices to the owner.
+Budget: policy.json `plan.spec_lines` (over it, split the wave or cut repetition). Include interfaces and schemas only. Leave routine implementation choices to the owner.
 
 Sections (template created by `wave-init.sh`):
 - **Problem** — ASKS IDs covered, the why, current state with `file:line`. Start from `task.md`: its AC-n, Q-n, K-n and NG-n keep their IDs here; refine wording, add ACs, but drop or change an AC or Q only with a Change log line saying why. A K-n is never dropped in the spec: dropping one changes the brief. Each keep-working item is a row `K-1 | <behaviour that must keep working> | verify: <check>` under `## Keep working`; `wave check-spec` refuses a missing one, and close needs an audit row `K-1 | MET | evidence`.
@@ -73,13 +73,13 @@ Sections (template created by `wave-init.sh`):
   ```
   EARS patterns: Ubiquitous "The <system> shall …" · "While <state>, …" · "When <trigger>, …" · "Where <feature>, …" · "If <condition>, then …". Keep-working items from preflight become ACs too.
 - **Decisions** — `D-n | decision | source: USER (time, verbatim) / LEAD / CRITIC r<n>`.
-- **Project rules applied** (M/L when the project has a CLAUDE.md or a pack): `rule | source file:line | how the spec honors it` (or `n/a: <reason>`). The critic blocks on a cited rule the spec breaks.
+- **Project rules applied** (whenever the project has a CLAUDE.md or a pack): `rule | source file:line | how the spec honors it` (or `n/a: <reason>`). The critic blocks on a cited rule the spec breaks.
 - **Risks & rollback** · **Out of scope** · **Left to the builder** · **Assumptions** · **Change log**.
-- Under **Risks**, name the risky stages on their own lines: `security: S1 — <why>`, `performance: S2 — <budget, e.g. p95 < 300 ms on 10k rows>`, or `security: none — <reason>`. `wave check-spec` refuses a stage whose files look security-sensitive (auth, session, token, permission, payment, upload, migration, `.sql`, `.env`) or, for M/L, heavy (queries, repositories, jobs, imports, reports, or a criterion with a time or volume limit) when no such line covers it. A named risk is then required at `wave verify`: `security-engineer` writes `W/review/security-<stage>.md` ending `Verdict: PASS`; a performance stage needs `W/evidence/perf-<stage>.md` with `Budget:`, `Measured:` and `Result: PASS`. The file patterns only decide *where* a person-free review is forced; the review itself is still judgment.
+- Under **Risks**, name the risky stages on their own lines: `security: S1 — <why>`, `performance: S2 — <budget, e.g. p95 < 300 ms on 10k rows>`, or `security: none — <reason>`. `wave check-spec` refuses a stage whose files look security-sensitive (auth, session, token, permission, payment, upload, migration, `.sql`, `.env`) or heavy (queries, repositories, jobs, imports, reports, or a criterion with a time or volume limit) when no such line covers it. A named risk is then required at `wave verify`: `security-engineer` writes `W/review/security-<stage>.md` ending `Verdict: PASS`; a performance stage needs `W/evidence/perf-<stage>.md` with `Budget:`, `Measured:` and `Result: PASS`. The file patterns only decide *where* a person-free review is forced; the review itself is still judgment.
 
 ## Self-check (lead, before any critic)
 
-Run `wave check-spec SLUG` first: it checks by script what can be checked (task.md ACs present in spec.md, every AC has `verify:` and a priority, planned ACs exist in the spec, each stage has an automated check, no TBD/???/[NEEDS CLARIFICATION], line budget, project rules section) and writes `W/review/analyze.md`. It prints `Spec: <sha256>` for the version it checked{{enterprise: (the plan review cites it)}}. `wave start` and `wave verify` refuse a stage while it fails. The list below covers the rest.
+Run `wave check-spec SLUG` first: it checks by script what can be checked (task.md ACs present in spec.md, every AC has `verify:` and a priority, planned ACs exist in the spec, each stage has an automated check, no TBD/???/[NEEDS CLARIFICATION], plan length, project rules section) and writes `W/review/analyze.md`. It prints `Spec: <sha256>` for the version it checked{{enterprise: (the plan review cites it)}}. `wave start` and `wave verify` refuse a stage while it fails. The list below covers the rest.
 
 ```
 [ ] Every ASKS item maps to an AC or an explicit out-of-scope line
@@ -89,7 +89,7 @@ Run `wave check-spec SLUG` first: it checks by script what can be checked (task.
 [ ] Reuse table filled: nothing marked CREATE that the code already has; every UNKNOWN is a research question
 [ ] Every stage has ≥1 automated AC; every slice passes the size test (policy.json slice limits, size written on its line)
 [ ] A stage blocked by contracts waits only for the contracts, not for the whole earlier stage
-[ ] Tier matches the change: a tweak on a running product is tier S (fast lane), with no POC, critic or separate test design
+[ ] Route and conditions match the change: the fast lane only when its conditions hold; the plan check when its condition holds; test cases always (designed next, before `wave start`)
 [ ] Every owned path has exactly one owner; hot shared files named and owned
 [ ] Names and signatures identical across contracts, stage plan and ACs
 [ ] No placeholders: TBD, "handle edge cases", "appropriate validation", ???, adjectives without numbers
@@ -100,7 +100,7 @@ Run `wave check-spec SLUG` first: it checks by script what can be checked (task.
 
 ## Tasks (waves with layout 2)
 
-Spec Kit's `tasks` step, done by the lead after the plan is checked and before the first `wave start`. Builders never invent their own task split; they tick tasks and keep their progress in `build/tasks/<Sn>-<owner>.md`.
+Spec Kit's `tasks` step, done by the lead after the plan and before the plan check (`wave check-spec` refuses a plan without it). Builders never invent their own task split; they tick tasks and keep their progress in `build/tasks/<Sn>-<owner>.md`.
 
 - Read `plan/plan.md` (stages, contracts, data model, owners), `spec/spec.md` (rules, scenarios and checks) and `plan/contracts/` if present.
 - One line per task: `- [ ] T001 [P] [S1] <verb> <what> in \`path\`` — every task names the files it edits in backticks and the stage it belongs to.
@@ -111,13 +111,17 @@ Spec Kit's `tasks` step, done by the lead after the plan is checked and before t
 
 `wave check-spec` refuses: no tasks.md, a stage without tasks, a task without a registered `[Sn]` or a file path, a file no owner of that stage owns, and a `[P]` task that shares a file with another task of its stage.
 
-## Critic loop (only where required by risk in SKILL.md)
+## Critic loop (the plan check: {{enterprise:every wave}}{{solo:when the plan has a shared contract, a data model or migration, a destructive step or more than one owner}})
 
 - One `wave-critic`, spawned unnamed. Choose the lens from the biggest risk: correctness & contracts (default) · runtime/ops & failure modes · safety & product rules · simplicity & scope. A second critic with a different lens only for destructive, migration or safety-critical work.
 - The lead supplies relevant CodeGraph excerpts for indexed repositories and saves the read-only response unchanged at W/review/critic-<lens>-r<n>.md. The critic answers as the engineer who must build from this spec without asking the author: ≤5 blockers, each with evidence (`spec line` / `file:line`) and what a wrong guess would change in the build. Non-blocking points go under Notes and do not block. "Nothing important left" → APPROVE.
 - Revise **in place**. Before editing, copy `spec.md` → `spec.r<n>.md` (layout 2: `plan/plan.md` → `plan/history/plan.r<n>.md`). After editing, `diff -u spec.r<n>.md spec.md > review/spec-delta-r<n+1>.diff` (layout 2: into `evidence/review/`) and send the same critic (by agent ID) the diff path. Appending fixes at the end of the spec confused critics in past runs (they re-read the old section and flagged it unchanged).
 - Round 2 only when a round-1 blocker touched contracts, data model or a destructive step, and it reviews only the delta diff. Never a round 3: at the cap (policy.json critic_rounds) the lead rules on each open blocker and records it as `LEAD` in Decisions{{enterprise: (in the plan check an open blocker stops the wave instead, gates.md)}}. Evidence from 70 past waves: round 2 only confirmed fixes in about half the waves, its real blockers came from the round-1 fix text, and rounds 3+ (21 of 54 waves) found leftovers, while the auditor caught what critics missed. Do not waive unresolved blockers. Escalate only material exceptions.
 - Stop the critic once the spec is ratified.
+
+## Then the test cases, before the build
+
+Every wave: `qa.py init <slug> --wave <slug>`, then acceptance-testing T1–T2 (test-design.md): the cases come from task.md (asks, K-n), the plan's ACs, Risks and Project rules (PR-n), and every `### R-n` of spec/spec.md with at least one case per scenario. `qa.py lint` checks the count; an independent `test-reviewer` approves. `wave start` refuses until the cases are ready and reviewed. qa.py writes `.qa/<slug>/testcases.md`, the map a person reads.
 
 ## Changing the spec during the build
 
