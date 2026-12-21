@@ -181,7 +181,7 @@ def lint(path, final=False):
     # Origin / Need / Run: a lead-proposed task must cite evidence that the work is wanted; demos run throwaway.
     lead_notes = raw[len(raw_user):]
     proposed = bool(re.search(r"lead proposal:\s*yes|\bproposal\b|đề xuất của lead", lead_notes, re.I))
-    trial = bool(re.search(r"\b(demo|trial)\b|chạy thử|thử nghiệm", raw, re.I))
+    trial = bool(re.search(r"\b(demo|trial)\b|chạy thử|thử nghiệm", raw_user, re.I))  # the user's words only
     org = re.search(r"^Origin:\s*(.+)$", text, re.M)
     if not org:
         if proposed:

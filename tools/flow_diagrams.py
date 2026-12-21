@@ -122,7 +122,8 @@ def overview(ed):
           "Swimlane. Columns: the agent doing the work, script checks, independent AI reviewers"
           + (", the product owner. " if ent else ". ")
           + "Each stage hands its file to the checks; a failure goes back to the agent; when all pass the next stage starts."
-          + (" The product owner merges a PR after stage 2 and after stage 3." if ent else " No person approves anything."))
+          + (" The product owner merges a PR after stage 2 and after stage 3." if ent else " No person approves anything.")
+          + " The result is ready for a person to try (UAT).")
     if ent:
         lanes = [(44, 234, "Agent does the work"), (242, 382, "Script checks"), (390, 530, "AI reviewer"), (538, 660, "Product owner")]
     else:
@@ -181,7 +182,7 @@ def overview(ed):
     stage("5. Build", "writes code and tests")
     stage("6. Verify", "runs the real app", ("Tests, evidence", "wave verify"), ("Code, audit", "reviewers"))
     d.line(acx, prev_bottom, acx, y - 2)
-    d.node(ax, y, aw, "Draft PR per repo" if ent else "Demo and evidence", "never merges" if ent else "no commit unless asked", "doc")
+    d.node(ax, y, aw, "Ready for UAT", "draft PR, never merges" if ent else "demo, no commit unless asked", "doc")
     y += 70
     bracket(a2, y - 14, "Automatic")
     H = y - 20
@@ -190,6 +191,8 @@ def overview(ed):
     d.note(20, y, "Phase A runs only when users will see a change. A fix or refactor goes from intake straight to stage 4.")
     y += 20
     d.note(20, y, "Each loop has a round limit. If a check still fails, the work stops and reports what is open.")
+    y += 20
+    d.note(20, y, "After delivery a person tries the build. Only their reply is recorded as acceptance; nobody waits for it.")
     y += 30
     d.legend(y, ("step", "script", "agent", "gate-pr") if ent else ("step", "script", "agent", "doc"))
     return d.save(f"0-{ed}.svg", y + 36)
@@ -315,24 +318,27 @@ def build(ed):
 
 def verify(ed):
     ent = ed == "enterprise"
-    d = D(f"Stage 6: verify and hand-off ({ed})", "Code review, security or speed when required, the auditor, wave verify; gaps go back to the builder; acceptance tests; "
-          + ("a draft PR per repo." if ent else "a demo and the evidence."))
+    d = D(f"Stage 6: verify and hand-off ({ed})", "Code review, security or speed when required, the auditor, wave verify on this build; gaps go back to the builder; "
+          + "acceptance tests; wave close rechecks tests and changed files; "
+          + ("a draft PR, ready for UAT." if ent else "a demo, ready for UAT."))
     d.node(40, 40, 180, "code-reviewer", "the diff", "agent")
     d.node(250, 40, 180, "If required", "security, speed", "agent")
     d.node(460, 40, 180, "wave-auditor", "every criterion", "agent")
     d.path([(130, 96), (130, 124), (550, 124)], head=False); d.path([(550, 96), (550, 124)], head=False)
     d.line(340, 96, 340, 158)
-    d.node(215, 160, 250, "wave verify", "every PASS, real-app evidence", "script")
+    d.node(215, 160, 250, "wave verify", "every PASS on this build", "script")
     d.path([(280, 216), (280, 244), (180, 244), (180, 268)]); d.note(190, 256, "all pass")
     d.path([(400, 216), (400, 244), (500, 244), (500, 268)]); d.note(510, 256, "a gap")
     d.node(40, 270, 280, "acceptance-testing", "browser tests, report")
     d.node(360, 270, 280, "Builder fixes it", "limited rounds, then stops")
     d.path([(640, 298), (660, 298), (660, 188), (467, 188)], dash=True); d.note(652, 244, "again", "end")
     d.line(180, 326, 180, 368)
+    d.node(40, 370, 280, "wave close", "tests, changed files", "script")
+    d.line(320, 398, 358, 398)
     if ent:
-        d.node(40, 370, 280, "Draft PR per repo", "the agent never merges", "doc")
+        d.node(360, 370, 280, "Ready for UAT", "draft PR, a person tries it", "doc")
     else:
-        d.node(40, 370, 280, "Demo and evidence", "no commit unless asked", "doc")
+        d.node(360, 370, 280, "Ready for UAT", "demo, you try it", "doc")
     d.legend(456, ("step", "doc", "script", "agent"))
     return d.save(f"6-verify{suffix(ed)}.svg", 496)
 

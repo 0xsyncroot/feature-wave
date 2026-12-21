@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 721" width="1000" height="721">
+<title id="title">Which specialists take part?</title>
+<desc id="description">The lead selects from 22 available roles for research, engineering, independent review and verification. The selected team depends on the scope.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="721" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 17</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">ORCHESTRATION  /  ROLE DIRECTORY</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Which specialists take part?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">These are the 22 available roles across the two source directories. A single wave uses only the roles it needs.</text>
+<rect x="238" y="139" width="524" height="69" rx="6" fill="#1c1b18"/>
+<text x="500" y="166.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="512">Lead   /   Scope, delegate and record decisions</text>
+<text x="500" y="189.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="512">The lead stays in the main session and owns the ledger.</text>
+<path d="M141 260V241Q141 230 152 230H848Q859 230 859 241V260" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 209L500 230" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M141 241L141 260" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="29" y="262" width="224" height="328" rx="8" fill="#eeece4"/>
+<text x="141" y="290" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">5   ADVISE</text>
+<text x="141" y="330" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Codebase analyst</text>
+<path d="M50 346L232 346" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="141" y="369" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Business analyst</text>
+<path d="M50 385L232 385" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="141" y="408" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Solution architect</text>
+<path d="M50 424L232 424" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="141" y="447" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">UI/UX designer</text>
+<path d="M50 463L232 463" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="141" y="486" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Performance engineer</text>
+<path d="M380 230L380 260" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="268" y="262" width="224" height="328" rx="8" fill="#eeece4"/>
+<text x="380" y="290" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">7   IMPLEMENT</text>
+<text x="380" y="330" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Software engineer</text>
+<path d="M289 346L471 346" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380" y="369" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Frontend engineer</text>
+<path d="M289 385L471 385" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380" y="408" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Backend engineer</text>
+<path d="M289 424L471 424" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380" y="447" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Mobile engineer</text>
+<path d="M289 463L471 463" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380" y="486" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Game developer</text>
+<path d="M289 502L471 502" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380" y="525" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Database engineer</text>
+<path d="M289 541L471 541" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380" y="564" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">DevOps engineer</text>
+<path d="M620 230L620 260" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="508" y="262" width="224" height="328" rx="8" fill="#e1ebe3"/>
+<text x="620" y="290" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#28584a" letter-spacing="1.45">7   REVIEW</text>
+<text x="620" y="330" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Brief judge</text>
+<path d="M529 346L711 346" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="620" y="369" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Intent reviewer</text>
+<path d="M529 385L711 385" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="620" y="408" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Architecture reviewer</text>
+<path d="M529 424L711 424" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="620" y="447" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">UX reviewer</text>
+<path d="M529 463L711 463" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="620" y="486" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Code reviewer</text>
+<path d="M529 502L711 502" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="620" y="525" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Security engineer</text>
+<path d="M529 541L711 541" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="620" y="564" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Test reviewer</text>
+<path d="M859 241L859 260" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="747" y="262" width="224" height="328" rx="8" fill="#e1ebe3"/>
+<text x="859" y="290" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#28584a" letter-spacing="1.45">3   VERIFY AND TEST</text>
+<text x="859" y="330" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Wave auditor</text>
+<path d="M768 346L950 346" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="859" y="369" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Test designer</text>
+<path d="M768 385L950 385" fill="none" stroke="#bad0bf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="859" y="408" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.4" font-weight="500" fill="#1c1b18" data-width="211">Test executor</text>
+<text x="28" y="631" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18">A different agent reviews the work. The auditor checks the result against the criteria and the original request.</text>
+<path d="M28 666L972 666" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="696" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">SOURCE</text>
+<text x="970" y="696" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">core/agents contains the intent reviewer. The other 21 role definitions live in base/agents.</text>
+</svg>

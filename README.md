@@ -6,8 +6,114 @@
 
 > Unofficial community project. Not affiliated with or endorsed by Anthropic.
 
-| **Enterprise** (this page) | [Solo](https://github.com/0xsyncroot/feature-wave/blob/main/SOLO.md) |
-|---|---|
+| **Enterprise** (this page) | [Solo](https://github.com/0xsyncroot/feature-wave/blob/main/SOLO.md) | [Workflow reference](https://github.com/0xsyncroot/feature-wave/blob/main/REFERENCE.md) |
+|---|---|---|
+
+**Change an existing product and check what must keep working.** Feature Wave is a set of three Claude Code skills. A *wave* is one scoped change, with a brief, a plan, checks on the working build and a record of the result.
+
+> Give new orders free shipping from ₫500,000 in items. Keep the original fee on every finalized invoice.
+
+That request creates two checks. A new cart at the threshold must qualify. An invoice issued yesterday must still show the fee the customer paid.
+
+![A new rule requires two product owner merges. A scoped non-UI fix skips both. The automated loop plans, builds, checks, repairs and closes the work. A person can then accept or return a build.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/0-enterprise.svg)
+
+## When does the product owner step in?
+
+For a new business rule, the product owner merges two pull requests. The first settles the goal. The second settles the rule and the clickable prototype. The team delivers a draft pull request for each affected repository.
+
+A documented fix can skip both decisions if it restores existing behavior and has no UI change. In Enterprise, a build brief marked `UI: yes` requires the product review path. The lead checks the actual merge on the Git server.
+
+<details>
+<summary><strong>Where AUTO starts and stops</strong></summary>
+
+![Enterprise requires two product decisions for changed behavior. An eligible non-UI fix skips them. Solo has independent checks throughout. The human trial comes after technical close in all three routes.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/auto-boundary.svg)
+
+</details>
+
+## What happens automatically?
+
+The lead records what has to change and what must stay the same. Agents split the work into stages, assign one writer per file and run the checks. A separate auditor tests the result. A failed check goes back to the responsible owner. Repeated failures, missing authority or a spent budget can stop work.
+
+| Work | What starts it | What you can inspect |
+| --- | --- | --- |
+| `task-brief` | Your request, examples and constraints | The original asks, scope and the checks for existing behavior |
+| `feature-wave` | A change needing a plan or a product decision | Intent and prototype when needed, the spec, code changes, reviews and stage audits |
+| `acceptance-testing` | A test-only request or an acceptance suite | Test cases, viewports, defects, evidence and a report for the tested build |
+
+A small, reversible local edit can go directly to a focused check. A test-only request produces findings without changing the product. Tier L requires a full suite. For a handover, the lead must flag the wave for full QA. On smaller waves, a linked suite that has run can still block close.
+
+<details>
+<summary><strong>Inside AUTO</strong></summary>
+
+![After a scoped brief the lead plans the change, assigns separate owners, builds it, checks the exact revision and closes only when evidence holds. A failed check returns to its owner.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/auto.svg)
+
+</details>
+
+## What would you test?
+
+| Try this on the delivered build | Expected result |
+| --- | --- |
+| Add ₫499,000 of items to a new cart | The example store charges ₫15,000 for shipping. |
+| Bring the subtotal to exactly ₫500,000 | The shipping fee drops to zero. |
+| Reopen yesterday’s invoice for ₫500,000 of items plus delivery | The stored ₫15,000 fee remains. The total stays ₫515,000. |
+
+These amounts illustrate a store policy. Use your own data and examples when you run the skill.
+
+<details>
+<summary><strong>Follow one rule from request to evidence</strong></summary>
+
+![A new spending threshold and an existing invoice rule are tracked separately from the brief through the plan, tests, independent audit and trial.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/trace.svg)
+
+</details>
+
+## How do you know a check ran?
+
+**Inspect the evidence for the build you received.** Each code review and audit references a stage snapshot. The final QA run is registered against the build before execution. The close command recalculates linked results. A passing desktop test cannot fill in a missing mobile result when both were required.
+
+<details>
+<summary><strong>Desktop passed. Can the wave close?</strong></summary>
+
+![A controlled Chromium test passes desktop but fails on mobile in run 002. Run 001 is collected late and does not hide the failure. A new complete run passes both sizes.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/qa.svg)
+
+</details>
+
+**Inspect what was on screen.** In a controlled Chromium test, the prototype checker caught a blank mobile page. When the page displayed only its shared header, the check passed even though the invoice total was still missing. A reviewer needs to check the expected value itself.
+
+<details>
+<summary><strong>A visible header can hide a missing result</strong></summary>
+
+![In a local Chromium example, the invoice body is hidden on mobile. The default text check flags a blank page but allows the same missing result if a shared header remains visible.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/prototype-proof.svg)
+
+</details>
+
+## What do you receive?
+
+For a build ready to try, look in the draft pull request for the build ID, opening instructions, the test role, three to five scenarios and any limits. Try the working application, including one old-data scenario.
+
+- **It works.** Confirm the build you tried. The lead records your reply for that delivery.
+- **It still fails.** Describe what you did, what you expected and what happened. The lead reopens the same wave, preserves the earlier delivery and invites you to retry the affected scenarios.
+- **I cannot try it.** Say what access or data is missing. Acceptance stays open.
+
+Technical close can happen before you reply. Human acceptance is recorded separately. The CLI stores a quote and trusts the lead to verify its author and the build. This workflow ends at the human trial.
+
+<details>
+<summary><strong>Technical close and human acceptance</strong></summary>
+
+![Technical close can leave limitations, exempt an internal change or make a build ready to try. A genuine user response records acceptance. A rejection returns the wave for repair and retest.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/uat.svg)
+
+</details>
+
+## Try a request
+
+```text
+/task-brief Change the free-shipping threshold for new orders to ₫500,000.
+Use the item subtotal. Keep finalized invoices unchanged.
+Show me the boundary tests and one original invoice on the build I can try.
+```
+
+[Explore all six stages, evidence and exceptions](https://github.com/0xsyncroot/feature-wave/blob/main/REFERENCE.md) · [View the other edition](https://github.com/0xsyncroot/feature-wave/blob/main/SOLO.md)
+
+Feature Wave is an independent community project. The diagrams use the stage and dependency conventions in [Anthropic’s AI-native SDLC playbook](https://assets.claude.com/5f640b0ae71b855ddd9989d43952da707f62866f.pdf#page=9). The workflow, approval rules and check results are specific to Feature Wave 5.2.
 
 ## Why
 
@@ -20,132 +126,7 @@ Everything after that runs autonomously: plan, build, verify, repair and hand-of
 
 **One rule holds every stage together: each stage writes a file, and the next stage starts only after a gate on that file.** Where a script can decide, the gate is a script and it blocks. Where only judgment can decide, the gate is an independent reviewer in a fresh context, given the script output so it does not re-check it. The agent that wrote a file never grades it.
 
-## Enterprise: two PO gates, then automatic
-
-Teams with a product owner and a Git server. A person approves exactly two things, the ones an agent cannot judge, and both are PR merges in the intents repo. Everything after Gate 2 is automatic and checked by the agent team.
-
-![Enterprise swimlane. Columns: the agent doing the work, script checks, AI reviewer, product owner. Each stage hands its file to a script check and an AI reviewer; a failure goes back to the agent. After stage 2 and stage 3 the product owner merges a PR (Gate 1, Gate 2). Stages 4 to 6 are automatic. The result is a draft PR per repo](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/0-enterprise.svg)
-
-- **Gate 1 · PO.** The agent opens a PR in the intents repo with a 5-line summary of the problem and each open question with its options as checkboxes. The PO ticks options and either asks for changes (the agent revises the same PR) or merges. The requester may answer the questions in the session first; those answers stay proposals until the PO merges.
-- **Gate 2 · PO.** The concept PR holds the rules (`req.md`) and the clickable prototype with screenshots. The PO clicks through it, asks for changes or merges. Policy owners close their concerns on the same PR.
-- **After Gate 2, no person is in the loop.** Agents check the plan, each destructive step and the code. A destructive step that your standing authorization does not cover is skipped and reported, not run. The flow stops only for a blocker left after the repair budget.
-- **Delivery:** a draft PR per repo. Your branch protection decides what merges. The agent never merges or deploys.
-
-How to read the picture: a right arrow hands the stage's file to the checks; a dashed arrow back means a check failed (or the PO asked for changes) and the agent fixes it; the down arrow means everything passed and the next stage starts. Each loop has a round limit; past it, the work stops and reports what is open.
-
-## How it works
-
-Each stage below has one picture and two lines. The mechanics are folded under **Details**. In the pictures, grey is an agent step, dashed is a file, green is a script check, purple is an independent AI review and amber is the product owner.
-
-| Stage | Question it answers | Output file | Script gate (blocks) | Independent judgment |
-|---|---|---|---|---|
-| 1. Intake | What exactly was asked? | `task.md` | `brief.py lint` | `brief-judge` |
-| 2. Intent | Did we understand the problem, for whom and when? | `discovery.md`, `intent.md` | `phase-a.py lint discovery`, `lint intent` | `intent-reviewer` then Gate 1 (PO) |
-| 3. Concept and prototype | Is the proposal right, real and in the product's UX? | `req.md`, `storyboard.json` → `prototype.html` | `proto-gen`, `proto-check --req --ux`, `phase-a.py lint concept` | concept and UX reviewers then Gate 2 (PO) |
-| 4. Spec and plan | How will it be built, in which stages? | `spec.md` | `wave check-spec` (on `wave start`) | `wave-critic` |
-| 5. Build | Is each stage built by one owner per file, test first? | code, `W/tasks/<stage>-<owner>.md` | `wave start`, owner and file locks | — |
-| 6. Verify and hand-off | Does every criterion pass on the real app? | audit, evidence, report | `wave verify` (tasks, `RED:` lines, code review, evidence level) | `code-reviewer`, `wave-auditor`, `acceptance-testing` |
-
-The product pack has its own gate: `phase-a.py lint pack --verify` fails on any fact without a primary source and on any «quote» that its source does not contain.
-
-Stages 2 and 3 (Phase A) run only when a change alters what users see or do. A fix or refactor goes from intake straight to stage 4; test-only work goes to `acceptance-testing`.
-
-### 1. Intake
-
-![Stage 1: request, split asks, measure; brief.py lint (script), brief-judge (agent), route to a direct fix, feature-wave or acceptance-testing](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/1-intake.svg)
-
-Every ask becomes a criterion or a non-goal. A script and an independent judge check the brief, then it is routed by risk.
-
-<details><summary>Details</summary>
-
-- Every ask in the request becomes an acceptance criterion or an explicit non-goal. Vague words ("clean", "fast", "nice") get a measurable bar.
-- A deterministic lint and an independent judge with fresh context check the brief before anything is built.
-- The route follows risk: a direct fix, `feature-wave` at tier S, M or L, or `acceptance-testing` for test-only work.
-
-</details>
-
-### 2. Intent
-
-![Stage 2: research in order from the product pack, discovery.md, frame, open questions to the requester; intent.md, phase-a lint (script), intent-reviewer (agent), Gate 1: the PO merges the PR](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/2-intent.svg)
-
-The agent researches before it asks, in a fixed order, and writes who has the problem, when, and where the change belongs. A script and `intent-reviewer` check it; then the PO merges the intent PR (Gate 1).
-
-<details><summary>Details</summary>
-
-- **Research ladder.** The product pack is read first: its lessons and capabilities, whole. Then facts come from the request, the code, docs and the web (every product name, every help site the pack lists), the running app, and earlier decisions.
-- **Person and moment, then the attach point.** `discovery.md` names who the request is for and at what moment, then lists the attach candidates: C-1 is where that person is at that moment, then one row per system with its owner. The entry point is chosen among them; the nearest feature in the repo you run in is not evidence.
-- **Script gate.** `phase-a.py lint discovery` and `lint intent` run before every reviewer round. They fail on a missing person or moment, missing candidates, a pack lesson that shares terms with the request but is not addressed, an unknown without its five rungs, a question without options, or an entry point that is not C-1 without a reason. `phase-a.py card` builds the gate card a person reads, without internal IDs.
-- **Unknown log.** A gap may become a question only after all five rungs are recorded for it. This stops "forced" questions whose answer is already in the repo or the help center.
-- **Sort unknowns.** Researchable means back to the ladder. A reversible design choice is decided by the lead. A business question goes to the requester as a card, and the PO decides at Gate 1 (solo takes the recommended option as a `LEAD assumption`). An item owned by someone else becomes a concern with an owner.
-- **Review.** `intent-reviewer` gets the lint output and judges only what a script cannot: whether facts are true and complete. It tries to answer each open question itself in round 1, and tries to find a place the candidate list missed. Later rounds see only the diff, so reviews converge.
-
-</details>
-
-### 3. Concept and prototype
-
-![Stage 3: intent, discovery and product pack feed req.md, storyboard.json and prototype.html; proto-check (script), two reviewers (agents); lint concept, Gate 2: the PO merges the PR, task.md](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/3-concept.svg)
-
-`req.md` holds the rules. A clickable `prototype.html` is built from them with the product's real controls, never by hand. A script clicks every state; two reviewers judge the concept and the UX; then the PO merges the concept PR (Gate 2).
-
-<details><summary>Details</summary>
-
-- `req.md` is the lightest spec that is enough to design from. It holds the options, a breadboard, EARS rules (`R-n`) with a worked example for each computing rule, and states. Every open question from the intent is answered or carried forward.
-- `prototype.html` is one self-contained file built from the product's real controls and CSS, with mock data taken from the rule examples. Its toolbar switch **Dấu thay đổi** shows or hides the review marks *Mới* (added), *Đã đổi* (changed) and *≈* (no matching control). `?clean=1` shows exactly what users will see.
-- `proto-gen` builds `prototype.html` from `storyboard.json` with the pack's own CSS and markup. The same input gives the same bytes. It fails on a link to an unknown place, an uncovered rule, or an entry that differs from intent.md.
-- `proto-check` clicks every control in every reachable state. With `--req` it fails when any rule is missing from the screens. With `--ux` it runs the product's UX patterns (the pack's `ux.md`) in every state: for example "Cancel comes before OK in a dialog", "a delete opens a confirmation", "no technical error text". A pattern a script cannot decide is listed for the reviewer, and so is a rule no state exercised.
-- The UX patterns themselves are checked: every pattern with a source carries a verbatim «quote», and `phase-a.py lint pack --verify` finds that quote on the cited help page or in the cited lines of code. A pattern taken only from screenshots or a simulation is marked `unverified`; its failures are warnings.
-- `phase-a.py lint concept` closes the stage before Gate 2. It regenerates the prototype and fails on any byte of difference (a hand edit), on a failed or stale `proto-check`, and on a UX pattern the concept review does not answer with `ok`, `n/a: <reason>` or `break: <finding>`.
-
-</details>
-
-### 4. Spec and plan
-
-![Stage 4: task.md, research, decide; spec.md, wave check-spec (script), wave-critic on every plan (agent), wave start (script)](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/4-spec-plan.svg)
-
-`spec.md` turns the criteria into contracts and stages. `wave check-spec` refuses a lost or untestable criterion, and `wave-critic` reviews every plan before any code.
-
-<details><summary>Details</summary>
-
-- Researchers are sent only for real unknowns. Reversible choices are decided by the agent and logged. Only a consequential choice the code cannot answer is asked, at most four questions in one go; everything the approved brief settled is never re-asked.
-- `spec.md` holds the contracts, vertical stages, and EARS acceptance criteria. Each criterion has a verify command, a stage and a priority.
-- `wave check-spec` is the analyze step, as a script: every brief criterion is in the spec or in its change log, every criterion has a verify command and a priority, no stage is manual-only, no `TBD` or `[NEEDS CLARIFICATION]` is left, the spec fits its size limit, and (M/L) the spec lists the project rules it applies. `wave start` refuses to start a stage until it passes. It also runs before the ledger exists, so the spec is checked before the plan check; a spec changed after the plan check without a change-log line is refused.
-- `wave-critic` challenges the spec as the engineer who must build it, for every plan at tier S, M or L: round 2 sees the diff only, and there is never a round 3. Still REVISE after round 2 stops the wave with the open findings.
-- The spec starts with a Reuse table (what exists, what to extend, what to create), and stage 1 probes the riskiest real path end to end.
-
-</details>
-
-### 5. Build
-
-![Stage 5: lock contracts, task lists, a failing test first; frontend, backend and database engineers in parallel; stage done](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/5-build.svg)
-
-Specialist agents build in parallel, one writer per file. A P0 criterion and every bug fix start with a failing test.
-
-<details><summary>Details</summary>
-
-- Shared contracts lock first. Every file has exactly one writer.
-- Specialist agents (frontend, backend, database, mobile, DevOps) work in parallel only when their writes do not overlap.
-- Each builder writes its task list first, `W/tasks/<stage>-<owner>.md`, one line per edit with the criterion it serves. For a P0 criterion with an automated check, and for every bug fix, the first task adds a failing check and the hand-off records it: `RED: AC-n <command> → exit 1`.
-- `wave next` unlocks the stages that depended on a verified one.
-
-</details>
-
-### 6. Verify and hand-off
-
-![Stage 6: code-reviewer, security or speed review if required, wave-auditor (agents); wave verify (script); all pass goes to acceptance-testing and a draft PR per repo; a gap goes back to the builder and is checked again](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/6-verify.svg)
-
-Reviewers and `wave verify` must all pass on the real app. A gap goes back to the builder and is checked again. The result is a draft PR per repo.
-
-<details><summary>Details</summary>
-
-- `wave verify` refuses a stage while a task line is open without `skipped: <reason>`, or a P0 criterion has no `RED:` line.
-- CI runs once per build. A separate `wave-auditor` checks every stage that changes code, against every criterion. P0 paths run on the real app with representative data: `wave verify` rejects P0 evidence below level E3, or E3 evidence that names mock or fixture data.
-- Each gap goes back by failure class (code, test, solution, requirement, environment, evidence) within a fixed repair budget, and the re-audit re-runs every P0 flow. An open blocker is never turned into a PASS.
-- Before close, an outcome check runs the user's goal on real data.
-- `acceptance-testing` designs, reviews and runs browser tests, then writes a report with evidence. The result goes into a draft PR per repo.
-
-</details>
-
-### What is checked, and by whom
+## What is checked, and by whom
 
 Two kinds of checker, on purpose:
 
@@ -164,27 +145,16 @@ What each row means, in plain words:
 | Code quality | Bugs and regressions in the diff | `code-reviewer` reviews each M/L stage; `wave verify` refuses the stage without its PASS |
 | Security | A change to login, tokens, permissions, payments, uploads or migrations that nobody reviewed for security | The script sees those file names and refuses the plan until it names the risk; then `security-engineer` must write a PASS before verify |
 | Performance | A slow query or job that nobody measured | The script sees queries, jobs, imports or a time/volume limit and requires a budget line; verify needs a file with `Budget:`, `Measured:` and `Result: PASS` |
-| Test first | A fix with no proof that the test could fail | Each P0 task records a `RED:` line, the failing check before the fix |
+| Test first | A fix with no proof that the test could fail | Each P0 task records a `RED:` line, the failing check before the fix. The script checks that the line exists; the run itself is in the test transcript the auditor reads |
 | Works on real data | Code that passes tests but not the real flow | `wave verify` needs real-data evidence (E3) and one MET row per criterion; `wave-auditor` checks each one |
+| Review matches the build | A review of old code used for new code, or a later failing round ignored | Each review and audit cites `Snapshot: <sig>` from `wave snapshot`; `wave verify` counts only rounds for the current build, and all must pass |
+| Test result is current | An older passing run collected late over a newer failure; desktop passed but mobile never ran; a test case edited after its run | `qa.py start` fixes run order before the run; a test case passes only when every listed viewport (test point) passed; an edited case makes old results stale; `wave close` recomputes the result for this build |
+| Approved plan is the built plan | A spec changed after the plan review | Enterprise: the plan review cites `Spec: <sha256>`; init, start, verify and close refuse a later spec without a new Change log line |
+| No change outside the plan | A file changed that no stage declared and nobody checked | `wave close` lists every file changed since BASE; each must be declared or explained with `wave scope --reason`, bound to the file's hash |
+| Old behaviour still works | A fix that breaks a flow users already rely on | Each keep-working item (K-n) is a spec row with a check; close needs the auditor to mark it MET |
+| A person tried it | Software that passes every check but is not what was wanted | After close, an invitation to try the build; only a person's verbatim reply is recorded as acceptance, for that build |
 
 For security and performance, the script only decides **when** a review is required, from file names and criteria. Whether the change is safe or fast enough is still decided by the reviewer or by the measurement.
-
-### Automation in detail
-
-<details>
-<summary>Three more views: who does what after the concept, how repairs are routed, how work is split between agents.</summary>
-
-The eye marks show where you can look or step in.
-
-![Build flow: brief, spec, three review tracks, locked plan, builders and test automation, independent QC, outcome check and hand-off](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-build.svg)
-
-![Repair flow: a failed check goes back by class: impl, harness, solution, requirement, infra, evidence; budget and stop](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-repair.svg)
-
-![Orchestration: one work group goes to solo, subagents, Agent Teams or a dynamic workflow; the lead stays the single writer](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-orchestration.svg)
-
-How these loops were tuned, with evidence from 70 real waves: [docs/automation-audit.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/automation-audit.md). How the package is kept current with Claude Code: [MAINTENANCE.md](https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md).
-
-</details>
 
 ## What's inside
 
@@ -210,7 +180,9 @@ Agent sources live in two folders: `core/agents/` holds the Phase A reviewer, `b
   ref/, review/, GATES.md       PR links and merge commits
 .wave/<slug>/                   build ledger, git-excluded
   task.md, wave.json, GATES.md
-  review/plan-r<n>.md           plan check
+  review/plan-r<n>.md           plan check, cites Spec: <sha256>
+  review/code-<stage>.md, audit/  each cites Snapshot: <sig>
+  report.md                     close report with the UAT state
 ```
 
 ## Install
@@ -277,6 +249,9 @@ Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with s
 | Open questions are answered or carried forward | Playbook stage 2 | Section in `req.md`, checked by the concept reviewer |
 | Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req --ux`, `wave check-spec`, `phase-a.py lint` |
 | Fixed budgets, circuit breakers | Shape Up | Review, critic and repair round limits |
+| A result per test case and configuration | Azure Test Plans (test points) | A test case passes only when every listed viewport passed |
+| An approval is void when the approved content changes | GitHub protected branches (dismiss stale reviews) | `Snapshot:` on reviews, `Spec:` on the plan review |
+| A person accepts what they tried | ISTQB user acceptance testing | UAT after close, bound to the build ID; never recorded by an agent |
 
 Full mapping and sources: [docs/playbook-mapping.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/playbook-mapping.md) and [docs/research-enterprise-processes.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/research-enterprise-processes.md) (both in Vietnamese).
 
@@ -294,6 +269,8 @@ Measured on a real customer request (not published) with two independent runs to
 - `proto-check` explores every state. A prototype with many state keys can take about 15 minutes; keep keys small with `data-enter`.
 - The prototype is only as faithful as the product pack. Without real controls and screenshots the agent marks elements as approximations (`≈`).
 - Enterprise approval relies on your Git server's branch protection. The example hooks and managed settings are not enforcement on their own.
+- The CLI cannot tell a person from an agent. UAT acceptance is a recorded verbatim quote, and the rule that only a person's reply is recorded is a rule, not a guarantee.
+- Without git, the changed-file check cannot run. The wave shows it as a limit, not as a pass.
 
 ## Development
 
@@ -306,17 +283,16 @@ python3 tools/lint.py dist/enterprise/.claude enterprise
 node tools/test_prototype_shell.mjs core/skills/feature-wave/templates/prototype-shell.html
 python3 -I base/skills/feature-wave/evals/test_wave.py   # wave CLI, run against the built solo payload
 python3 tools/test_install.py               # installer scenarios: upgrade from 4.x, rollback, restore, CLAUDE.md block
-python3 tools/card_diagrams.py              # regenerates the automation cards docs/images/flow-*.svg from tools/flow_content.py
-python3 tools/flow_diagrams.py              # regenerates the overview and stage diagrams docs/images/[0-6]-*.svg (enterprise, and -solo where they differ)
+node tools/skill_page.cjs                   # regenerates the 20 diagrams in docs/images/skill-page/ (README, SOLO, REFERENCE)
 ```
 
-`README.md` is the enterprise page and `SOLO.md` the solo page. A change to a stage updates both. The editions share all code; only `skills/feature-wave/gates.md` differs, plus `CLAUDE-snippet.md` and `managed-settings.example.json` in the enterprise edition.
+`README.md` is the enterprise page, `SOLO.md` the solo page and `REFERENCE.md` the workflow reference for both. A change to a stage updates all three and the diagrams. The editions share all code. The build sets an edition constant in `brief.py` and `wave` and filters the package; the files that differ are `skills/feature-wave/gates.md`, plus `CLAUDE-snippet.md` and `managed-settings.example.json` in the enterprise edition.
 
 Put private product or project names that must never appear in the shared skill in `tools/private-terms.txt`, one per line. The file is git-ignored; lint fails when any name appears.
 
 `npm pack` runs build, lint and both test suites first (`prepack`).
 
-Rule for changes: a lesson about one product goes into that product's pack. Change the shared skill only when a defect reproduces on two products. When to re-check the package against Claude Code: [MAINTENANCE.md](https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md).
+Rule for changes: a lesson about one product goes into that product's pack. Change the shared skill only when a defect reproduces on two products. How the automation loops were tuned, with evidence from 70 real waves: [docs/automation-audit.md](https://github.com/0xsyncroot/feature-wave/blob/main/docs/automation-audit.md). When to re-check the package against Claude Code: [MAINTENANCE.md](https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md).
 
 ## License
 

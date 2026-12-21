@@ -319,8 +319,8 @@ def lint_pack(P, verify=False, repos=(), offline=False):
 
 def lint_concept(I):
     """The concept gate by script: the prototype is exactly what proto-gen makes from the storyboard, proto-check passed on
-    it (with the pack's UX patterns when the pack has ux.md), and the latest concept review answers every UX pattern
-    a script could not decide or never exercised."""
+    it (with the pack's UX patterns when the pack has ux.md), and the concept reviews answer every UX pattern
+    a script could not decide or never exercised (each pattern's newest answer across rounds counts)."""
     I, probs = Path(I), []
     proto, story = I / "prototype.html", I / "storyboard.json"
     if not story.is_file() or not proto.is_file():
@@ -359,12 +359,15 @@ def lint_concept(I):
         need = {r["id"]: "review" for r in ux.get("review", [])}
         need.update({i: "not exercised" for i in ux.get("notExercised", [])})
         reviews = sorted((I / "review").glob("concept-r*.md"), key=lambda f: int(re.sub(r"\D", "", f.stem) or 0))
-        body = reviews[-1].read_text(encoding="utf-8") if reviews else ""
+        bodies = [f.read_text(encoding="utf-8") for f in reversed(reviews)]  # newest first
         if need and not reviews:
             probs.append(f"no review/concept-r<n>.md answers the {len(need)} UX pattern(s) proto-check left to the reviewer")
+        # Later rounds are diff-based and re-answer only what changed: each pattern's newest answer across rounds counts.
         for i, why in need.items():
-            if reviews and not re.search(rf"^\W*{i}\b.*\b(ok|follows|n/a:\s*\S|break:\s*\S)", body, re.M | re.I):
-                probs.append(f"{reviews[-1].name}: no line `{i} · ok | n/a: <reason> | break: <finding>` ({why} by proto-check)")
+            line = rf"^\W*{i}\b"
+            latest = next((b for b in bodies if re.search(line, b, re.M)), None)
+            if reviews and not (latest and re.search(line + r".*\b(ok|follows|n/a\b[^:\n]{0,40}:\s*\S|break\b[^:\n]{0,40}:\s*\S)", latest, re.M | re.I)):
+                probs.append(f"review/concept-r<n>.md: no line `{i} · ok | n/a: <reason> | break: <finding>` ({why} by proto-check)")
     return probs
 
 

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 735" width="1000" height="735">
+<title id="title">Follow one rule from request to evidence</title>
+<desc id="description">A new spending threshold and an existing invoice rule are tracked separately from the brief through the plan, tests, independent audit and trial.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="735" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 12</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">WORKED EXAMPLE   /   EXISTING PRODUCT</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Follow one rule from request to evidence</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Illustrative change for an existing shop. New orders get free shipping from ₫500,000. Never reprice an old order.</text>
+<rect x="28" y="140" width="944" height="39" rx="6" fill="#28584a"/>
+<text x="44" y="165" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="700" fill="#fffefa" letter-spacing="1.45">TWO CHECKS</text>
+<text x="957" y="165" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#fffefa">Each flows from the brief to the final build</text>
+<rect x="171.5" y="193" width="391" height="50" rx="6" fill="#1c1b18"/>
+<text x="367" y="222.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="379">New behavior   /   AC-1</text>
+<rect x="576.5" y="193" width="391" height="50" rx="6" fill="#1c1b18"/>
+<text x="772" y="222.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="379">Keep working   /   K-1</text>
+<text x="28" y="291" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#595851" data-width="139">01   Request</text>
+<path d="M367 244L367 262" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="171.5" y="264" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="367" y="288.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Offer free shipping on new orders</text>
+<path d="M772 244L772 262" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="576.5" y="264" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="772" y="288.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Keep finalized invoices unchanged</text>
+<text x="28" y="353" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#595851" data-width="139">02–03   Rule</text>
+<path d="M367 306L367 324" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="171.5" y="326" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="367" y="350.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Use the subtotal of a new order</text>
+<path d="M772 306L772 324" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="576.5" y="326" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="772" y="350.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Use the fee stored on the invoice</text>
+<text x="28" y="415" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#595851" data-width="139">04   Plan</text>
+<path d="M367 368L367 386" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="171.5" y="388" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="367" y="412.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">AC-1   Check both sides of the threshold</text>
+<path d="M772 368L772 386" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="576.5" y="388" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="772" y="412.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">K-1   Reopen an invoice created earlier</text>
+<text x="28" y="477" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#595851" data-width="139">05   Build</text>
+<path d="M367 430L367 448" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="171.5" y="450" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="367" y="474.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Apply the threshold at checkout</text>
+<path d="M772 430L772 448" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="576.5" y="450" width="391" height="42" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="772" y="474.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Leave saved order totals untouched</text>
+<text x="28" y="539" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#595851" data-width="139">06   Verify</text>
+<path d="M367 492L367 510" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="171.5" y="512" width="391" height="42" rx="6" fill="#e1ebe3" stroke="#bad0bf" stroke-width="1.35"/>
+<text x="367" y="536.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#28584a" data-width="379">₫499,000 → ₫15,000  /  ₫500,000 → ₫0</text>
+<path d="M772 492L772 510" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<rect x="576.5" y="512" width="391" height="42" rx="6" fill="#e1ebe3" stroke="#bad0bf" stroke-width="1.35"/>
+<text x="772" y="536.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#28584a" data-width="379">Old invoice still includes its ₫15,000 fee</text>
+<text x="28" y="601" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#595851" data-width="139">Human trial</text>
+<path d="M367 554L367 572" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="171.5" y="574" width="391" height="42" rx="6" fill="#da7958"/>
+<text x="367" y="598.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Try both carts on the delivered build</text>
+<path d="M772 554L772 572" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="576.5" y="574" width="391" height="42" rx="6" fill="#da7958"/>
+<text x="772" y="598.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="600" fill="#1c1b18" data-width="379">Compare the old invoice with its original</text>
+<text x="28" y="658" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#1c1b18">The plan check needs a K-1 row with a check. Close needs the audit to record K-1 as MET.</text>
+<path d="M28 682L972 682" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="712" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">COVERAGE LIMIT</text>
+<text x="970" y="712" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">The checks can only trace old behavior that the brief identified in the first place.</text>
+</svg>

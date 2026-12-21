@@ -7,7 +7,8 @@
 // control, so conditional paths are exercised. Fails (exit 1) when: a place listed in req.md is missing, a place
 // is unreachable, a data-go target does not exist, a click does not land on its data-go target, a data-go control
 // is never clickable in any reachable state, a button has no action (no data-go/data-set/data-capture/data-static),
-// horizontal scroll at 390 px, console errors, or (with --req) a rule R-n of req.md that no reachable place cites in its
+// horizontal scroll at 390 px, a place that renders blank at 1440 or 390 px (no text visible below the prototype bar,
+// e.g. a fixed layer with no height covering it), console errors, or (with --req) a rule R-n of req.md that no reachable place cites in its
 // fw-note (traceability rule → place); a rule line containing `no-proto: <reason>` is exempt. Screenshots show each place in the state reached along the
 // main path (--main, the happy path from req.md); without --main, the first (shortest-path) visit. Writes proto-check.json and <place>-1440.png / <place>-390.png.
 // With --ux, every reachable state is also checked against the product's UX patterns: each table row `| UX-n | … | Check | … | Source |`
@@ -221,17 +222,42 @@ function shotCfg(id) {
 }
 for (const id of main) if (!inFile.includes(id)) problems.push(`--main names unknown place ${id}`);
 const shots = [];
-if (!args['no-shots']) {
+// Layout checks run at both widths whether or not screenshots are saved: --no-shots skips only the files.
+{
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     for (const id of inFile) {
       if (!firstVisit[id]) continue;
       await page.evaluate(c => window.__fw.restore(c.place, c.state), shotCfg(id));
-      const p = join(args.out, `${id}-${width}.png`);
-      await page.screenshot({ path: p, fullPage: true });
-      shots.push(p);
+      if (!args['no-shots']) {
+        const p = join(args.out, `${id}-${width}.png`);
+        await page.screenshot({ path: p, fullPage: true });
+        shots.push(p);
+      }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow && width === 390) problems.push(`${id}: horizontal scroll at 390 px`);
+      // Blank render: count text a person can actually see in the first screen below the prototype bar
+      // (non-zero box, inside the viewport, not hidden or transparent, and the topmost element at its centre).
+      const seen = await page.evaluate(() => {
+        const bar = document.querySelector('.fw-bar');
+        const top = bar && !document.body.classList.contains('fw-clean') ? bar.getBoundingClientRect().bottom : 0;
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let chars = 0;
+        for (let n = walker.nextNode(); n && !chars; n = walker.nextNode()) {
+          const t = n.textContent.trim(); const el = n.parentElement;
+          if (!t || !el || el.closest('.fw-bar,.fw-note,script,style')) continue;
+          if (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+          const cs = getComputedStyle(el); if (cs.visibility !== 'visible' || cs.color === cs.backgroundColor) continue;
+          const r = document.createRange(); r.selectNodeContents(n);
+          const b = r.getBoundingClientRect();
+          if (b.width < 1 || b.height < 1 || b.bottom <= top || b.top >= innerHeight || b.right <= 0 || b.left >= innerWidth) continue;
+          const x = Math.min(Math.max(b.left + b.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(b.top + b.height / 2, top + 1), innerHeight - 1);
+          const hit = document.elementFromPoint(x, y);
+          if (hit && (hit === el || el.contains(hit) || hit.contains(el))) chars += t.length;
+        }
+        return chars;
+      });
+      if (!seen) problems.push(`${id}: renders blank at ${width} px (no text visible below the prototype bar; check fixed layers, heights and visibility)`);
     }
   }
 }

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 715" width="1000" height="715">
+<title id="title">What makes a QA run eligible?</title>
+<desc id="description">Three groups of checks cover test definitions, execution and product defects. All groups must pass for the current build. Pending runs, stale reports and missing test points are blockers.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="715" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 16</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">EVIDENCE  /  QA EXIT CRITERIA</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">What makes a QA run eligible?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">A report is a view of the results. At close, the wave asks the QA script to recalculate the verdict for this build.</text>
+<rect x="29" y="145" width="292" height="326" rx="8" fill="#eeece4"/>
+<text x="175" y="173" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">01   COVERAGE</text>
+<rect x="40.5" y="192" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="175" y="223.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">Every requirement</text>
+<text x="175" y="246.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">At least one ready test</text>
+<rect x="40.5" y="283" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="175" y="314.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">Every required viewport</text>
+<text x="175" y="337.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">Last run covers each test point</text>
+<rect x="40.5" y="374" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="175" y="405.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">Current definitions</text>
+<text x="175" y="428.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">Edited cases need a fresh run</text>
+<rect x="354" y="145" width="292" height="326" rx="8" fill="#eeece4"/>
+<text x="500" y="173" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">02   TEST RESULTS</text>
+<rect x="365.5" y="192" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="213.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">P0   ·   Critical</text>
+<text x="500" y="236.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">100% pass, including required</text>
+<text x="500" y="256.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">negative or security coverage</text>
+<rect x="365.5" y="283" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="314.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">P1   ·   High priority</text>
+<text x="500" y="337.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">At least 95% pass</text>
+<rect x="365.5" y="374" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="405.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">Critical browser paths</text>
+<text x="500" y="428.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">No console or HTTP 5xx errors</text>
+<rect x="679" y="145" width="292" height="326" rx="8" fill="#eeece4"/>
+<text x="825" y="173" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">03   DEFECTS AND PROOF</text>
+<rect x="690.5" y="192" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="825" y="223.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">Severity 1 and 2</text>
+<text x="825" y="246.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">No open defects</text>
+<rect x="690.5" y="283" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="825" y="314.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">Severity 3 and 4</text>
+<text x="825" y="337.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">Deferral needs recorded consent</text>
+<rect x="690.5" y="374" width="269" height="77" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="825" y="395.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="257">Pass evidence</text>
+<text x="825" y="418.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">Notes or evidence for each pass.</text>
+<text x="825" y="438.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.8" font-weight="400" fill="#595851" data-width="257">Referenced files must exist.</text>
+<path d="M175 472V488Q175 498 185 498H815Q825 498 825 488V472" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 472L500 522" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="120" y="524" width="760" height="69" rx="6" fill="#28584a"/>
+<text x="500" y="551.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.3" font-weight="600" fill="#fffefa" data-width="748">Only complete records for this build qualify</text>
+<text x="500" y="575" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#eaf4f1" data-width="748">Collect all registered runs or abort with a reason. Regenerate any supplied report for the final run.</text>
+<text x="28" y="632" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18">Tier L and release-flagged work require final QA. Linked runs can block any tier, including S and M.</text>
+<path d="M28 659L972 659" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="689" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">FAILURE</text>
+<text x="970" y="689" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Fix the cause and run the affected scenarios again. A stale HTML report cannot pass.</text>
+</svg>

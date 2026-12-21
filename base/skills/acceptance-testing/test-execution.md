@@ -57,10 +57,11 @@ Allowed without asking: a locator that changed name/role while the user-visible 
 ## 5 Run sequence and speed
 
 ```
+python3 -I <skill>/scripts/qa.py start <slug> --run <run-id> [--build-id "$bid"]   # BEFORE the run
 cd .qa && QA_SLUG=<slug> QA_RUN=<run-id> timeout <budget> npx playwright test <filters>
 python3 -I <skill>/scripts/qa.py collect <slug> --run <run-id>
 ```
-Run ids: `r01-dry`, `r02-smoke`, `r03-full`, `r04-retest-BUG-002`… (sortable, unique).
+Run ids: `r01-dry`, `r02-smoke`, `r03-full`, `r04-retest-BUG-002`… (unique). `qa.py start` registers the run: its order, the build (`--build-id`, wave final run) and the version of each case. Runs are ordered by registration, not by name or collect time. `collect` refuses results produced before registration and a build that changed since. A new execution needs a new run id; `collect` refuses to re-write a run from changed result files. A registered run keeps QA not ready until it is collected. A run that produced no result files at all (setup broke) is closed with `qa.py abort <slug> --run <id> --reason "<why>"`; a run with results is collected, failures included. The one exception: raw results of a run whose wave build has since changed (the CLI checks it) may be aborted instead of collected. In a wave-linked QA every run is registered; `collect` refuses an unregistered one. The wave closes on the verdict as of the build's own last run (`qa.py status --json --upto <run>`): a later smoke for no build may fail it, never complete it.
 File filters are regexes over the whole path: `npx playwright test report` also matches `.qa/<slug>/…` if the slug contains "report". Filter with `report.spec` or `--grep`.
 
 **Parallel executors on one DB:** give each its own data scope (e.g. `QA_SCOPE=web` / `QA_SCOPE=adm`, prefix `e2e-qa-<scope>-`) and make the project teardown clean only that scope — otherwise one executor's teardown deletes the other's data mid-run. Manual cleanup without tests: `QA_SCOPE=<s> QA_SLUG=<slug> QA_RUN=cleanup npx playwright test --grep @__none__ --pass-with-no-tests` (global teardown still runs).
@@ -81,8 +82,9 @@ Speed levers (use them; record which in STATUS):
 
 ## 6 Collect results; manual and mobile lane
 
-- `qa.py collect` reads `runs/<id>/pw.json` (+ `manual.yml`), maps tests to TC ids by tag, and writes `runs/<id>/results.json` (status per TC per viewport, error excerpt, evidence paths). The report reads only `results.json`.
-- `manual.yml` (TCs marked `manual:` and the mobile lane):
+- `qa.py collect` reads `runs/<id>/pw.json` (+ `manual.yml`), maps tests to TC ids by tag, and writes `runs/<id>/results.json` (status per TC per viewport, error excerpt, evidence paths). The report reads only `results.json`. `qa.py status --json` prints the verdict for scripts (`wave close`).
+- A TC that lists `viewports` passes only when each listed viewport passed in the latest run that covered it. A manual row must then name one of them as `viewport:`; `collect` refuses a row without one. A failure the latest run saw on any other viewport still counts. Editing a case's steps, expected results, viewports, data, role, surface, `covers`, `type` or `priority` makes its earlier results stale: run it again.
+- `manual.yml` (TCs marked `manual:`, the mobile lane, and API-only waves: a script that calls the real endpoints writes one row per TC with its request/response log as evidence; omit viewports):
   ```yaml
   - tc: TC-M-004
     status: pass        # pass | fail | blocked | skipped
@@ -102,7 +104,7 @@ Template `templates/defect.md` → `.qa/<slug>/defects/BUG-<nnn>.md`. Fields fol
 - Priority (fix order): P0 now · P1 this round · P2 may defer (user OK).
 - Reproduce twice before filing. One defect per file. Neutral wording, facts only; a root-cause hint (`file:line`) is welcome, a fix is not.
 - Owner: wave mode → the owner of the path from BRIEF §2; append to `.wave/<slug>/inbox/<owner>.md`: `## <ISO> FROM tx-<surface> — BUG-nnn <title>` + the BUG path + the exact re-run command (from `qa.py select <slug> --bug BUG-nnn`). Standalone → `owner: dev`, listed in the report's hand-off section.
-- Lifecycle: `new → open → fixed → retest → closed` · `retest → reopened → fixed…` · `deferred` (user OK, verbatim) · `rejected` (works as specified — lead decision with reason). Append a `history:` line on every change.
+- Lifecycle: `new → open → fixed → retest → closed` · `retest → reopened → fixed…` · `deferred` (S3/S4 only, with the user's verbatim OK as a quoted string in `user_ok:`; without it the defect counts as open). A defect file whose front matter has no valid `severity` (S1–S4) and `status` stops `qa.py status` · `rejected` (works as specified — lead decision with reason). Append a `history:` line on every change.
 
 ## 8 Fix loop: confirmation + regression
 
@@ -111,7 +113,7 @@ Template `templates/defect.md` → `.qa/<slug>/defects/BUG-<nnn>.md`. Fields fol
    - **confirmation**: TCs of every `fixed`/`reopened` BUG;
    - **regression**: TCs covering IMP items whose `changed:` match files changed since the given revision, TCs sharing a basis item with the confirmation TCs, and all P0;
    - **warning**: changed files no IMP covers → the designer adds IMP items before the run.
-3. Run, collect, set each BUG `closed` (pass, evidence) or `reopened` (fail, new evidence, `reopen_count+1`). `reopen_count` 3 → escalate to the lead/user.
+3. Register a new run (`qa.py start`), run, collect, set each BUG `closed` (pass, evidence) or `reopened` (fail, new evidence, `reopen_count+1`). `reopen_count` 3 → escalate to the lead/user.
 4. Batch: one retest run per fix batch, not per bug, unless a P0 blocks everything.
 5. Final: when no S1/S2 is open → one full run of all ready TCs on the hand-over build → `qa.py report`.
 

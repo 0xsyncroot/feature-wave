@@ -5,7 +5,7 @@ Run from the repo root, or from the parent folder of a wave that spans several r
 ## Review policy and runtime
 
 New ledgers default to auto. Pass `wave init SLUG --manual` with a user-approved brief for stage-by-stage review. Existing ledgers without review_mode remain manual. `wave status` shows the effective policy. `wave next SLUG` emits actions as JSON. Follow [autonomous.md](autonomous.md) for routing and repair. Record the actual user reply only for a user decision.
-Auto verification releases its files and unlocks dependents immediately. Manual mode requires `wave accept SLUG S1 --quote "$reply"` after verification. Auto mode can record actual acceptance later, including after close. No acceptance is inferred from a successful test.
+Auto verification releases its files and unlocks dependents immediately. Manual mode requires `wave accept SLUG S1 --quote "$reply"` after verification. In auto mode a person's acceptance comes after close, as UAT (below). No acceptance is inferred from a successful test.
 
 ## Plan and assign
 
@@ -23,7 +23,7 @@ wave assign inbox-ui S2 lead src/detail.tsx
 
 - Init runs final brief lint, wave-init and seed. Add --release at init for release or hand-over. Quick runs outside the ledger. For pre-upgrade waves without wave.json use legacy STATUS, ASKS and handoffs through close. Never initialize over an existing active wave.
 - Plan stages in dependency order. Use concrete repo-relative files, including new and deleted paths. Each assign replaces that owner's list. Include dependency, contract, test, lock, config and dataset inputs. Never assume a partial fingerprint covers all of CI. Check for unlisted changed files and update the plan. Replanning an unstarted stage resets its owners. Use `wave reopen inbox-ui S1 --reason '...'` before changing active or accepted scope. It invalidates dependent stages too. Reconcile active agents first. Keep approved task.md immutable. Rebrief changed scope.
-- For a standard non-UI change omit --screens and --pilot. For a sensitive destructive action use `wave consent SLUG --quote '...'` only after authorization of this exact spec. For a sample gate use `wave approve SLUG S1 --sample evidence/sample.md --quote '...'`. All evidence paths except final QA are relative to W. For an explicit user decision only, record the original quote once per covered stage. For auto UI with provided/system sources, record `wave design-check SLUG S1 --review review/design-S1.md` instead. Use --design-review at plan time for significant single-screen UI changes. Such stages and pilots require --review review/design.md at approval. Recheck refs after edits. For non-UI work without a sample, skip both commands.
+- For a standard non-UI change omit --screens and --pilot. For a sensitive destructive action use `wave consent SLUG --quote '...'` only after authorization of this exact spec (the consent is bound to the spec hash).{{enterprise: The brief needs no approval for it; each step is authorized after the plan check, quoting the standing authorization line (gates.md).}} For a sample gate use `wave approve SLUG S1 --sample evidence/sample.md --quote '...'`. All evidence paths except final QA are relative to W. For an explicit user decision only, record the original quote once per covered stage. For auto UI with provided/system sources, record `wave design-check SLUG S1 --review review/design-S1.md` instead. Use --design-review at plan time for significant single-screen UI changes. Such stages and pilots require --review review/design.md at approval. Recheck refs after edits. For non-UI work without a sample, skip both commands.
 - Call `wave start SLUG S1` before building. For a blocker inspect `wave status SLUG`, resolve its cause and retry. For recovery use `wave resume SLUG` and recovery.md. Only remove a stale empty .wave-lock directory after confirming no writer exists. Reconcile wave.json with the STATUS block after interruption.
 
 ## Assigning engineers
@@ -38,13 +38,14 @@ wave design-check inbox-ui S1 --review review/design-S1.md
 wave start inbox-ui S1
 env_id='node22-linux/chromium-1248/seed-v7'
 before=$(wave snapshot inbox-ui S1 --env "$env_id")
-# Run actual merged CI and independent audit now. Stop on errors.
+# Run actual merged CI, reviews and independent audit now; each review and the audit cite `Snapshot: $before`. Stop on errors.
 wave verify inbox-ui S1 --snapshot "$before" --env "$env_id" --ci evidence/ci-S1.md --p0 evidence/p0-S1.md --audit audit/S1-r1.md
 wave next inbox-ui
 ```
 
-- Before snapshot ensure the environment key names runtime, flags, browser, CI command revision and dataset revision. Compare with the actual environment again before verify and accept. On drift, restart from snapshot. Preserve CI command, exit and log pointers with a standalone `Result: PASS` only after observed success. For auto waves include exactly one standalone `Result: PASS` in the separate P0 file after a passing run. P0 evidence names each flow, real data state, observed result and trace or log, plus one `Level: E<n>` line and one `Data:` line (data and environment used). `wave verify` requires the stage minimum and rejects mock, synthetic or fixture data at E3 or above. Include any justified n/a. Independent audit needs one line `AC-1 | MET | evidence` per criterion and `## Verdict: PASS`. Final sheets live at W/compare/S1/<screen>-<width>.png. Preserve metrics alongside. Keep builder sheets under W/scratch/<builder>/.
-- Record a rejection with `wave return SLUG S1 --quote '...'`, address feedback, start again and reverify. A new approval is needed only for changed design or sample scope. Reconcile any later edits to accepted paths, including shared inputs, before closing. Review raw evidence even on a green ledger.
+- Before snapshot ensure the environment key names runtime, flags, browser, CI command revision and dataset revision. Compare with the actual environment again before verify and accept. On drift, restart from snapshot. Preserve CI command, exit and log pointers with a standalone `Result: PASS` only after observed success. For auto waves include exactly one standalone `Result: PASS` in the separate P0 file after a passing run. P0 evidence names each flow, real data state, observed result and trace or log, plus one `Level: E<n>` line and one `Data:` line (data and environment used). `wave verify` requires the stage minimum. At E3 or above it rejects a `Data:` line naming mock, stub, fake, fixture or dummy data (also "giả lập", "dữ liệu giả"); representative synthetic data through the real app is fine. Include any justified n/a. Independent audit needs one line `AC-1 | MET | evidence` per criterion, one `K-n | MET | evidence` row per keep-working item, a line `Snapshot: <sig>` and `## Verdict: PASS`. The CI and P0 evidence files also carry `Snapshot: <sig>`. Final sheets live at W/compare/S1/<screen>-<width>.png. Preserve metrics alongside. Keep builder sheets under W/scratch/<builder>/.
+- Reviews are bound to the build they checked. `sig` is the output of `wave snapshot SLUG Sn --env <env>`; the lead gives it in each mission. The code review, the security review, the performance evidence (`W/evidence/perf-Sn.md`) and the audit each carry the line `Snapshot: <sig>` on its own (no bullet, no backticks). `wave verify` counts only rounds that cite the current sig, and every such round must say PASS: code, security and perf rounds whatever the tier or `## Risks`, and every audit file under W/audit that cites the sig. A round needs exactly one `Snapshot:` line with the full sig; none, an empty one or two different ones are refused. Changing a stage's AC rows in spec.md after verify makes it stale. A new review or audit file after verify (a new round) makes the stage stale: verify again. Audit files named for the stage (`W/audit/S1-r2.md`, `W/audit/S1/…`) count as rounds too and need the line. A failed round on an earlier build is a repair round: log it with `wave retry` (autonomous.md) before the next `wave snapshot`, or snapshot and verify refuse. `wave report` shows `UAT OPEN · not closed` until close. `wave diff SLUG` prints the product diff since BASE for reviewers.
+- Record a rejection with `wave return SLUG S1 --quote '...'`, address feedback, start again and reverify. After close, `return` reopens the same wave (UAT below). A new approval is needed only for changed design or sample scope. Reconcile any later edits to accepted paths, including shared inputs, before closing. Review raw evidence even on a green ledger.
 
 ## Evidence levels
 
@@ -53,10 +54,10 @@ wave next inbox-ui
 | E0 | Claim only: an agent says it works |
 | E1 | Static: read, typecheck, lint, unit test with mocks or fixtures |
 | E2 | Integration: the real handler or service runs on test data; external systems may be doubles |
-| E3 | Real app: the running app end to end (browser, API, job) on representative data in a safe environment |
+| E3 | Real app: the running app end to end (browser, API, job) on representative data in a safe environment. Synthetic data is fine when representative; no mocked or faked part |
 | E4 | Target: observed in the target environment (production-like staging, or after an authorized release) |
 
-P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only when the real path cannot run, and say why: `wave plan SLUG S1 --ac AC-1 --p0-level 2 --limit 'vendor sandbox unavailable'`. The close report lists each stage's level and limit as residual risk. A level is a claim about the run, so the auditor checks it against the trace.
+P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only when you tried the real path and it cannot run (a disposable local database or service counts as real), and say why: `wave plan SLUG S1 --ac AC-1 --p0-level 2 --limit 'vendor sandbox unavailable'`. The close report lists each stage's level and limit as residual risk. A limit no longer counts once the stage is verified at E3 or above. A level is a claim about the run, so the auditor checks it against the trace.
 
 ## Repair classes
 
@@ -64,15 +65,50 @@ P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only wh
 
 ## Multi-repo waves
 
-When the wave root is a plain folder that holds several git repos (for example `api/`, `web/`, `ai/`), init records each child repo's HEAD and dirty count. `wave status` prints one `git -C <repo> diff <BASE>` per repo; the auditor diffs each one and checks untracked files with `git -C <repo> status --porcelain`. Assign files with their repo prefix (`api/src/x.ts`). Commands run from a child repo find the parent wave.
+When the wave root is a plain folder that holds several git repos (for example `api/`, `web/`, `ai/`), init records each child repo's HEAD and dirty count. `wave status` prints one `git -C <repo> diff <BASE>` per repo; the auditor diffs each one and checks untracked files with `git -C <repo> status --porcelain`. Assign files with their repo prefix (`api/src/x.ts`). Commands run from a child repo find the parent wave. The close check lists changed files per repo against that repo's BASE.
 
 ## Cost and quality
 
 - `wave cost SLUG SESSION_ID ... --remaining 4` takes the complete session set and an optional new estimate for unfinished work in USD. Only use a relevant transcript, deduplicate sessions, disclose mixed-session estimates. API rates in policy.json are local estimates, not billing. Flag budgets at the policy warning fraction. If the user set a hard limit pause before exceeding it. At the limit the CLI blocks starts and dispatch. In-flight spend requires separate runner controls. Without transcript access report cost unavailable.
-- `wave miss SLUG layout --quote "$complaint" --test 'tests/long-copy.spec.ts'`. For each complaint reproduce, add a project regression or a precise manual check and rerun. Append a privacy-safe case to evals/quality-misses.md and brief issues to task-brief/evals/retro.md. For recurring issues compare against prior cases and test the proposed rule against both positive and negative examples. Do not silently rewrite shared skills.
-- ASKS rows end in `· done · evidence-path` for each original ask. Additional out-of-scope items may use `· parked · reason` with explicit deferral. `wave report SLUG` previews the report. `wave close SLUG` writes W/report.md. Include `--release --qa .qa/SLUG/report.html` for hand-over and release, or `--qa` for Full. Use the actual passing HTML generated by qa.py report. Confirm the run belongs to this build independently. Review recorded approval and return events (not every chat message), elapsed time, estimated cost per accepted ask, verified stages, actual first-pass accepts, user returns and misses across comparable scopes. Use wave policy to inspect ceilings and local rates.
+- `wave miss SLUG layout --quote "$complaint" --test 'tests/long-copy.spec.ts'` works before and after close. For each complaint reproduce, add a project regression or a precise manual check and rerun. Append a privacy-safe case to evals/quality-misses.md and brief issues to task-brief/evals/retro.md. For recurring issues compare against prior cases and test the proposed rule against both positive and negative examples. Do not silently rewrite shared skills.
+- ASKS rows end in `· done · evidence-path` for each original ask. Additional out-of-scope items may use `· parked · reason` with explicit deferral. `wave report SLUG` previews the report. `wave close SLUG` writes W/report.md (Close checks below). Review recorded approval and return events (not every chat message), elapsed time, estimated cost per accepted ask, verified stages, actual first-pass accepts, user returns and misses across comparable scopes. Use wave policy to inspect ceilings and local rates.
 
 ## Full QA and observed releases
 
-For autonomous Full, release or hand-over, initialize the QA run with `qa.py init QA_SLUG --wave SLUG`. Capture `bid=$(wave build-id SLUG)` after every stage verifies and before the final suite. Pass `--build-id "$bid"` to `qa.py collect QA_SLUG --run RUN_ID` for that new run. Generate `qa.py report QA_SLUG`. Close with `wave close SLUG --qa .qa/QA_SLUG/report.html` (add `--release` for release or hand-over). Missing or mismatched build IDs fail closed. Re-run after drift. QA IDs bind declared inputs, not arbitrary files. Keep declared inputs complete.
-The release flag requires QA only. After a separately authorized and observed successful deployment, save a single `Target: TARGET` line, revision, build ID, observed checks and a single `Result: PASS` line in W/evidence/deploy.md. Record with `wave released SLUG --target TARGET --evidence evidence/deploy.md --quote "$actual_authorization"`. This records evidence only and never deploys.
+QA is bound to the build by registration. For autonomous Full, release or hand-over:
+
+```sh
+qa.py init QA_SLUG --wave SLUG                       # links the QA dir to the wave
+bid=$(wave build-id SLUG)                            # after every stage verifies
+qa.py start QA_SLUG --run r05-final --build-id "$bid"  # register BEFORE running: order, build, case versions
+# run Playwright with QA_RUN=r05-final and/or write runs/r05-final/manual.yml
+qa.py collect QA_SLUG --run r05-final                # refuses results produced before registration
+qa.py report QA_SLUG
+wave close SLUG --qa .qa/QA_SLUG/report.html --demo "<how a person opens this build; no secrets>"
+```
+
+- Run order is registration order, so a late collect of an older run cannot hide a newer failure. A new execution needs a new run ID. A changed build needs a new run.
+- `--qa` is recomputed with `qa.py status --json` at any tier, never read from the HTML. It must pass, its latest run must be registered and for this build (manual mode too), and report.html must be regenerated after that run (`<meta name="qa-run">`). Every QA dir linked to the wave (`qa.py init --wave`, or a registered run that names it) that has any run must have its last run for this build registered, collected and passing, with nothing pending, even without `--qa`. Later runs may only be passing runs for no build (a smoke); the verdict is taken as of the build's own run, so a smoke never fills a test point the build run missed. report.html must come from `qa.py report` of that QA dir and build (`qa-slug`, `wave-build` meta).
+- The release flag requires QA only. After a separately authorized and observed successful deployment, save a single `Target: TARGET` line, revision, build ID, observed checks and a single `Result: PASS` line in W/evidence/deploy.md. Record with `wave released SLUG --target TARGET --evidence evidence/deploy.md --quote "$actual_authorization"`. This records evidence only and never deploys.
+
+## Close checks
+
+- Keep working: each `K-n` of task.md is a row `K-n | behaviour | verify: …` in spec.md, and a stage audit has a row `K-n | MET | evidence`.
+- Changed files: every file changed since BASE in each repo (diff and untracked) must be declared by a stage. If the wave depends on it, `wave reopen`, add it with `wave plan --inputs`, and verify again. If it is unrelated: `wave scope SLUG FILE… --reason "<why unrelated>"`. The reason is bound to the file's hash; if the file changes again, explain it again. Files dirty before init are ignored while unchanged. A file owned by another wave is named, not exempted. Without git the check is unavailable: a limit, not a block.
+{{enterprise:- Approved spec: init, start, verify and close refuse a spec.md that differs from the version the plan review cites (`Spec: <sha256>` from `wave check-spec`), unless new dated Change log lines were added.}}
+- `--demo "<how to open it>"` or `--uat-none "<why nothing to try>"`, not both.
+
+## UAT after close
+
+Nobody waits for it. After close `wave status` shows one state:
+- `READY_FOR_UAT`: every stage at E3 or above, no limit, changed-file check clean, `--demo` given.
+- `VERIFIED · limits: …`: what keeps it from READY_FOR_UAT.
+- `STALE`: the delivered build changed after close, or a linked QA run after the delivered one failed (accept refuses too). Return, verify and close again; `wave list --awaiting-uat` leaves it out.
+- `CLOSED · UAT n/a`: closed with `--uat-none`.
+
+The lead sends one invitation of at most 15 lines (gates.md says where): build ID (12 chars), how to open it, where the role or account is (never a secret), 3–5 plain-language scenarios (one per ask, plus one keep-working flow on old data), limits, and how to answer: "Đạt" / "Chưa đạt: did what, expected what, saw what" / "Không thử được: missing what".
+
+Only a person's reply is recorded, verbatim. No agent records acceptance itself. The CLI cannot tell who typed a quote: like every human decision in the ledger, this is a trust limit the lead keeps.
+- "Đạt": `wave accept SLUG all --quote "<verbatim>" [--build <12 chars>]`. A reply about another build is kept as history, not ACCEPTED. It refuses when the files changed after close: verify and close again, then invite again.
+- "Chưa đạt": `wave return SLUG Sn --quote "<verbatim>"` reopens the same wave and keeps the delivered round as history. Broken old behaviour also gets `wave miss`. Fix, verify, close, then invite a retest of the affected scenarios only (`qa.py select`).
+- `wave list --awaiting-uat` prints the waves waiting for a person. The report shows `UAT <state> · UAT rounds · human acceptances · accepted on the first round`.

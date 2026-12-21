@@ -30,7 +30,7 @@ FLOWS = [
             [dict(title="Independent QC · wave-auditor", role="Every stage that changes code; a re-audit re-runs every P0 flow",
                   hl="P0 needs E3: the running app on representative data", eye="Audit report · evidence level", icon=None, tone="amber")],
             [dict(title="Outcome check, then hand-off", role="The user's goal on real data · demo · retro report",
-                  hl="Solo: demo and evidence. Enterprise: draft PR", eye="Release needs its own permission", icon=None, tone="done")],
+                  hl="Ready for UAT: solo demo, enterprise draft PR", eye="You try the build; only your reply counts", icon=None, tone="done")],
         ],
         note="A gap goes back to its owner by failure class; see the repair flow.",
     ),

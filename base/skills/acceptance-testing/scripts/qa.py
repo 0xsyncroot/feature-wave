@@ -4,8 +4,10 @@
   qa.py init    <slug> [--wave SLUG] [--base REV]    create .qa/<slug>/ (+ .qa/profile.yml, config, lib once per repo)
   qa.py lint    <slug> [--spec PATH] [--impl] [--ready]  validate testcases.yml + coverage gate (exit 1 on errors)
   qa.py select  <slug> [--since REV] [--bug BUG-n] [--stage Sn]  TCs to re-run (confirmation + regression) + --grep
-  qa.py collect <slug> --run RUN-ID [--build-id SHA256]                  pw.json (+ manual.yml) -> runs/<id>/results.json
-  qa.py status  <slug>                               cases, latest results, open defects
+  qa.py start   <slug> --run RUN-ID [--build-id SHA256]  register a run BEFORE executing it (order, build, case versions)
+  qa.py abort   <slug> --run RUN-ID --reason TEXT    a registered run that produced no results
+  qa.py collect <slug> --run RUN-ID                  pw.json (+ manual.yml) -> runs/<id>/results.json
+  qa.py status  <slug> [--json]                      cases, latest results per test point, open defects
   qa.py report  <slug> [--plan] [--embed] [--out F]  self-contained HTML test completion report
 
 Options common to all: --root <repo root> (default: git toplevel, else cwd).
@@ -15,6 +17,7 @@ import argparse
 import base64
 import datetime as dt
 import fnmatch
+import hashlib
 import html
 import json
 import os
@@ -83,10 +86,42 @@ def now():
     return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+def stamp():
+    return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+
+
+def parse_time(s):
+    try:
+        return dt.datetime.fromisoformat(str(s).replace('Z', '+00:00')).timestamp()
+    except ValueError:
+        return None
+
+
+def sha256_file(path):
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def case_sig(c):  # steps, oracle, scope and what it claims to cover
+    """The version of a test case a result was produced for. Changing steps, expected results, viewports, data,
+    role or surface makes earlier results stale (no healing of expected results after the run)."""
+    keys = ('steps', 'expected', 'viewports', 'data', 'role', 'surface', 'covers', 'type', 'priority')
+    raw = json.dumps({k: c.get(k) for k in keys}, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest()[:16]
+
+
+def load_json(path):
+    try:
+        with open(path, encoding='utf-8-sig') as f:
+            return json.load(f) or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def load_yaml(path, default=None):
     if not os.path.isfile(path):
         return default
-    with open(path, encoding='utf-8') as f:
+    with open(path, encoding='utf-8-sig') as f:
         return yaml.safe_load(f) or default
 
 
@@ -100,6 +135,7 @@ class Run:
         self.qa = os.path.join(root, '.qa')
         self.dir = os.path.join(self.qa, slug)
         self.cases_path = os.path.join(self.dir, 'testcases.yml')
+        self.upto = None  # status --upto RUN: the verdict as of that run (later runs ignored)
 
     def need(self):
         if not os.path.isfile(self.cases_path):
@@ -120,8 +156,31 @@ class Run:
         if not os.path.isdir(rd):
             return []
         runs = [r for r in os.listdir(rd) if os.path.isfile(os.path.join(rd, r, 'results.json'))]
-        # Collection order, not name order: 'r04-w044' must not count as later than 'r04-final'.
-        return sorted(runs, key=lambda r: (os.path.getmtime(os.path.join(rd, r, 'results.json')), r))
+
+        # Registration order (qa.py start, before the run executes), not collection order: collecting an
+        # older run late must not hide a newer failure. Unregistered (pre-5.2) runs come first, by collection time.
+        def key(r):
+            seq = self.meta(r).get('seq', load_json(os.path.join(rd, r, 'results.json')).get('seq'))
+            if isinstance(seq, int):
+                return (1, seq, r)
+            return (0, os.path.getmtime(os.path.join(rd, r, 'results.json')), r)
+        runs = sorted(runs, key=key)
+        if self.upto:
+            if self.upto not in runs:
+                sys.exit(f'--upto {self.upto}: no collected run with that id')
+            runs = runs[:runs.index(self.upto) + 1]
+        return runs
+
+    def pending(self):
+        """Registered runs never collected (and not aborted): a failing run cannot be dropped by not collecting it."""
+        rd = os.path.join(self.dir, 'runs')
+        if not os.path.isdir(rd):
+            return []
+        return sorted(r for r in os.listdir(rd) if os.path.isfile(os.path.join(rd, r, 'run.json'))
+                      and not os.path.isfile(os.path.join(rd, r, 'results.json')) and not self.meta(r).get('aborted'))
+
+    def meta(self, run_id):
+        return load_json(os.path.join(self.dir, 'runs', run_id, 'run.json'))
 
     def results(self, run_id):
         with open(os.path.join(self.dir, 'runs', run_id, 'results.json'), encoding='utf-8') as f:
@@ -136,9 +195,11 @@ class Run:
             if not re.match(r'^BUG-\d+\.md$', name):
                 continue
             path = os.path.join(dd, name)
-            text = open(path, encoding='utf-8').read()
+            text = open(path, encoding='utf-8-sig').read().replace('\r\n', '\n')
             m = re.match(r'^---\n(.*?)\n---\n?(.*)$', text, re.S)
             meta = (yaml.safe_load(m.group(1)) if m else {}) or {}
+            if meta.get('severity') not in ('S1', 'S2', 'S3', 'S4') or not meta.get('status'):
+                sys.exit(f'{name}: front matter needs severity S1-S4 and a status (templates/defect.md)')
             meta.setdefault('id', name[:-3])
             meta['_body'] = m.group(2) if m else text
             meta['_path'] = _rel(path, self.dir)
@@ -150,16 +211,69 @@ def live_cases(doc):
     return [c for c in doc['cases'] if c.get('status') != 'obsolete']
 
 
-def effective(run, _doc=None):
-    """Latest observed result per TC across runs: {tc: {status, run, rows}}."""
-    eff = {}
+def points(run, doc):
+    """Latest rows per test point (TC × viewport) across runs in registration order. A row produced for an
+    older version of the case (case_sig) is marked stale."""
+    cur = {c.get('id'): case_sig(c) for c in doc['cases']}
+    pts = {}
     for rid in run.run_ids():
-        rows = run.results(rid).get('results', [])
-        by = {}
-        for r in rows:
-            by.setdefault(r['tc'], []).append(r)
-        for tc, rs in by.items():
-            eff[tc] = {'status': combine([r['status'] for r in rs]), 'run': rid, 'rows': rs}
+        res = run.results(rid)
+        sigs = res.get('cases') or {}
+        seen = set()
+        for r in res.get('results', []):
+            r = dict(r, run=rid)
+            if sigs and sigs.get(r['tc']) != cur.get(r['tc']):
+                r['stale'] = True
+            key = (r['tc'], r.get('viewport') or 'default')
+            if key not in seen:
+                pts[key] = []
+                seen.add(key)
+            pts[key].append(r)
+    return pts
+
+
+def combine_points(sts):
+    s = set(sts)
+    for k in ('fail', 'flaky', 'blocked', 'stale', 'none', 'skipped'):
+        if k in s:
+            return k
+    return 'pass' if s else 'none'
+
+
+def effective(run, doc=None):
+    """Result per TC from its test points: {tc: {status, run, rows, missing}}. A TC that lists viewports passes
+    only when every listed viewport passed in the latest run that covered it (Azure Test Plans: test points)."""
+    doc = doc or run.doc()
+    want = {c.get('id'): list(c.get('viewports') or []) for c in doc['cases']}
+    by = {}
+    for (tc, vp), rs in points(run, doc).items():
+        by.setdefault(tc, {})[vp] = rs
+    order = {r: i for i, r in enumerate(run.run_ids())}
+    eff = {}
+    for tc, vps in by.items():
+        need = want.get(tc)
+        if not need:  # no listed viewports: the points of the latest run that covered this TC (5.1 rule)
+            latest = max((r['run'] for rs in vps.values() for r in rs), key=order.get)
+            need = [vp for vp, rs in vps.items() if any(r['run'] == latest for r in rs)]
+        sts, rows, missing = [], [], []
+        for vp in need:
+            rs = vps.get(vp)
+            if not rs:
+                sts.append('none')
+                missing.append(vp)
+                continue
+            rows += rs
+            st = combine([r['status'] for r in rs])
+            sts.append('stale' if any(r.get('stale') for r in rs) and st == 'pass' else st)
+        if not want.get(tc) and len(sts) > 1 and 'pass' in sts:
+            sts = [x for x in sts if x != 'skipped']  # undeclared viewports: a project that skipped the TC is not a result
+        latest = max((r['run'] for rs in vps.values() for r in rs), key=order.get)
+        for vp, rs in vps.items():  # a failure seen in the latest run is a failure, listed viewport or not
+            if vp not in need and any(r['run'] == latest and r['status'] in ('fail', 'flaky') for r in rs):
+                sts.append('fail')
+                rows += rs
+        eff[tc] = {'status': combine_points(sts), 'run': max((r['run'] for r in rows), key=order.get, default=None),
+                   'rows': rows, 'missing': missing}
     return eff
 
 
@@ -197,7 +311,7 @@ Surfaces: · Roles: · Viewports: · Profile: .qa/profile.yml
 
 ## Exit criteria (defaults from the skill; edit only with a reason)
 1. Every basis item covered by >=1 ready TC (qa.py lint coverage 100%)
-2. 100% of P0 TCs PASS in the latest run of the final build; >=95% of P1 PASS
+2. 100% of P0 TCs PASS on every listed viewport (test point) in the latest registered run of the final build; >=95% of P1 PASS
 3. 0 open S1/S2 defects; S3/S4 open only as deferred with the user's verbatim OK
 4. No unexplained console errors / HTTP 5xx in P0 flows
 5. Every PASS has evidence from the reported run
@@ -379,8 +493,8 @@ def lint(run, spec=None, impl=False, ready=False):
         elif ready and not rcov:
             errors.append(f'{bid}: no ready case covers it')
         if b.get('kind') in ('ac', 'ask') and b.get('priority') == 'P0' and not str(b.get('negative', '')).startswith('n/a'):
-            if not any(c.get('type') in ('negative', 'security') for c in cov):
-                errors.append(f'{bid}: P0 {b["kind"]} has no negative/security case (or set negative: "n/a: <why>")')
+            if not any(c.get('type') in ('negative', 'security') for c in (rcov if ready else cov)):
+                errors.append(f'{bid}: P0 {b["kind"]} has no {"ready " if ready else ""}negative/security case (or set negative: "n/a: <why>")')
         if b.get('kind') in ('impact', 'keep') and not any(c.get('type') == 'regression' for c in cov):
             errors.append(f'{bid}: {b["kind"]} item needs a regression case')
     for key, field in (('surfaces', 'surface'), ('roles', 'role')):
@@ -521,15 +635,108 @@ def walk_specs(suite, out):
         walk_specs(child, out)
 
 
+def wave_build(run, bid):
+    """The linked wave's current build ID must equal bid (the build the run is for)."""
+    wave = run.doc().get('wave')
+    if not wave or wave == 'null' or not re.fullmatch(r'[a-f0-9]{64}', bid or ''):
+        sys.exit('--build-id requires a linked wave (qa.py init --wave) and a SHA-256 build ID')
+    cli = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'feature-wave', 'scripts', 'wave')
+    res = subprocess.run([sys.executable, '-I', cli, 'build-id', str(wave)], cwd=run.root,
+                         capture_output=True, text=True, timeout=90)
+    if res.returncode or res.stdout.strip() != bid:
+        sys.exit('Wave build changed or unverified. Recheck the build, then register a new run (qa.py start).')
+
+
+def build_moved(run, meta):
+    """True only when the wave the run was registered for now has a different, valid build ID."""
+    wave, bid = meta.get('wave') or run.doc().get('wave'), meta.get('wave_build')
+    if not wave or wave == 'null' or not bid:
+        return False
+    cli = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'feature-wave', 'scripts', 'wave')
+    res = subprocess.run([sys.executable, '-I', cli, 'build-id', str(wave)], cwd=run.root, capture_output=True, text=True, timeout=90)
+    cur = res.stdout.strip()
+    return res.returncode == 0 and bool(re.fullmatch(r'[a-f0-9]{64}', cur)) and cur != bid
+
+
+def cmd_start(a):
+    """Register a run before it executes: its order, the build it tests and the case versions it runs."""
+    run = Run(repo_root(a.root), a.slug).need()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,40}', a.run):
+        sys.exit('run id: letters, digits, . _ - (max 41 chars)')
+    rdir = os.path.join(run.dir, 'runs', a.run)
+    if os.path.exists(os.path.join(rdir, 'run.json')):
+        sys.exit(f'{a.run} is already registered: a new execution needs a new run id')
+    if os.path.isdir(rdir) and {'pw.json', 'manual.yml', 'results.json'} & set(os.listdir(rdir)):
+        sys.exit(f'{rdir} already holds results from before registration: use a new run id')
+    if a.build_id:
+        wave_build(run, a.build_id)
+    seqs = [run.meta(r).get('seq') for r in (os.listdir(os.path.join(run.dir, 'runs')) if os.path.isdir(os.path.join(run.dir, 'runs')) else [])]
+    seq = max([x for x in seqs if isinstance(x, int)], default=0) + 1
+    os.makedirs(rdir, exist_ok=True)
+    doc = run.doc()
+    meta = {'run': a.run, 'seq': seq, 'started': stamp(), 'wave': doc.get('wave') if doc.get('wave') != 'null' else None,
+            'cases': {c['id']: case_sig(c) for c in live_cases(doc) if c.get('id')}}
+    if a.build_id:
+        meta['wave_build'] = a.build_id
+    with open(os.path.join(rdir, 'run.json'), 'w', encoding='utf-8') as f:
+        json.dump(meta, f, indent=1)
+    print(f'{a.run}: registered as run #{seq}' + (f' for build {a.build_id[:12]}' if a.build_id else ''))
+    print(f'next: run the tests with QA_RUN={a.run} (manual results in runs/{a.run}/manual.yml), then qa.py collect {a.slug} --run {a.run}')
+
+
+def cmd_abort(a):
+    """A registered run that never produced results (setup broke, run cancelled): say why instead of leaving it."""
+    run = Run(repo_root(a.root), a.slug).need()
+    meta = run.meta(a.run)
+    if not meta:
+        sys.exit(f'{a.run} is not registered')
+    files = {'results.json', 'pw.json', 'manual.yml'} & set(os.listdir(os.path.join(run.dir, 'runs', a.run)))
+    if 'results.json' in files or (files and not build_moved(run, meta)):
+        sys.exit(f'{a.run} produced results: collect it (a failing run stays in the history); run again under a new id. '
+                 'Only a run of a build that is no longer current, or one with no result files, can be aborted')
+    if not a.reason.strip():
+        sys.exit('--reason: why the run produced no results')
+    meta['aborted'] = {'time': stamp(), 'reason': a.reason.strip()}
+    with open(os.path.join(run.dir, 'runs', a.run, 'run.json'), 'w', encoding='utf-8') as f:
+        json.dump(meta, f, indent=1)
+    print(f'{a.run}: aborted ({a.reason.strip()})')
+
+
 def cmd_collect(a):
     run = Run(repo_root(a.root), a.slug).need()
     rdir = os.path.join(run.dir, 'runs', a.run)
     if not os.path.isdir(rdir):
-        sys.exit(f'{rdir} missing — run playwright with QA_RUN={a.run} first')
+        sys.exit(f'{rdir} missing — qa.py start {a.slug} --run {a.run}, then run playwright with QA_RUN={a.run}')
+    meta = run.meta(a.run)
+    began = parse_time(meta.get('started')) if meta else None
+    if meta.get('aborted'):
+        sys.exit(f'{a.run} was aborted ({meta["aborted"]["reason"]}): results go to a new run')
+    wave = run.doc().get('wave')
+    if not meta and wave and wave != 'null':
+        sys.exit(f'{a.slug} is linked to wave {wave}: register the run before executing it (qa.py start {a.slug} --run <new id>)')
+    if a.build_id and not meta:
+        sys.exit(f'Register the run before executing it: qa.py start {a.slug} --run <new id> --build-id {a.build_id[:12]}…')
+    if a.build_id and meta.get('wave_build') != a.build_id:
+        sys.exit('--build-id differs from the build this run was registered for')
+    sources = {n: sha256_file(os.path.join(rdir, n)) for n in ('pw.json', 'manual.yml') if os.path.isfile(os.path.join(rdir, n))}
+    before = load_json(os.path.join(rdir, 'results.json')).get('sources')
+    if before is not None and before != sources:
+        sys.exit(f'run {a.run} was already collected from other result files: a run is not re-written. '
+                 f'Register a new run (qa.py start {a.slug} --run <new id>) and run it again')
+    for name in ('pw.json', 'manual.yml'):
+        f = os.path.join(rdir, name)
+        if began and os.path.isfile(f):
+            t = parse_time((load_json(f).get('stats') or {}).get('startTime')) if name == 'pw.json' else None
+            t = t if t is not None else os.path.getmtime(f)
+            if t < began - 2:
+                sys.exit(f'{name} was produced before run {a.run} was registered: results belong to the run that produced them')
     rows, unknown = [], []
     pw = os.path.join(rdir, 'pw.json')
     if os.path.isfile(pw):
-        data = json.load(open(pw, encoding='utf-8'))
+        try:
+            data = json.load(open(pw, encoding='utf-8-sig'))
+        except ValueError as e:
+            sys.exit(f'{pw}: not valid JSON ({e})')
         specs = []
         for s in data.get('suites') or []:
             walk_specs(s, specs)
@@ -579,6 +786,8 @@ def cmd_collect(a):
     for m in man:
         if m.get('status') not in ('pass', 'fail', 'blocked', 'skipped'):
             sys.exit(f'manual.yml: {m.get("tc")} status must be pass|fail|blocked|skipped')
+        if vps.get(m.get('tc')) and m.get('viewport') not in vps[m['tc']]:
+            sys.exit(f'manual.yml: {m.get("tc")} lists viewports {sorted(vps[m["tc"]])}: give each row one of them as viewport:')
         rows.append({'tc': m['tc'], 'title': m.get('title', ''), 'viewport': m.get('viewport', 'manual'),
                      'status': m['status'], 'duration_ms': 0, 'error': m.get('error', ''), 'actual': m.get('actual', ''),
                      'evidence': [e if not os.path.isabs(e) else _rel(e, run.dir) for e in m.get('evidence') or []],
@@ -587,17 +796,13 @@ def cmd_collect(a):
         sys.exit(f'no results in {rdir} (pw.json / manual.yml)')
     ready = {c['id'] for c in run.doc()['cases'] if c.get('status') == 'ready'}
     out = {'run': a.run, 'collected': now(), 'build': git(run.root, 'rev-parse', '--short', 'HEAD'),
-           'dirty_files': len(git(run.root, 'status', '--porcelain').splitlines()), 'results': rows}
-    if a.build_id:
-        wave = run.doc().get('wave')
-        if not wave or not re.fullmatch(r'[a-f0-9]{64}', a.build_id):
-            sys.exit('--build-id requires a linked wave and a SHA-256 build ID')
-        cli = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', 'feature-wave', 'scripts', 'wave')
-        res = subprocess.run([sys.executable, '-I', cli, 'build-id', str(wave)], cwd=run.root,
-                             capture_output=True, text=True, timeout=90)
-        if res.returncode or res.stdout.strip() != a.build_id:
-            sys.exit('Wave build changed or unverified. Recheck the build and run final QA again.')
-        out['wave_build'] = a.build_id
+           'dirty_files': len(git(run.root, 'status', '--porcelain').splitlines()), 'results': rows,
+           'registered': bool(meta), 'seq': meta.get('seq'), 'started': meta.get('started'),
+           'cases': meta.get('cases') or {c['id']: case_sig(c) for c in live_cases(run.doc()) if c.get('id')}}
+    if meta.get('wave_build'):
+        wave_build(run, meta['wave_build'])  # the build must still be the one the run was registered for
+        out['wave_build'] = meta['wave_build']
+    out['sources'] = sources
     json.dump(out, open(os.path.join(rdir, 'results.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     counts = {}
     for r in rows:
@@ -614,6 +819,9 @@ def cmd_collect(a):
         print('  WARN results for TCs not ready in testcases.yml: ' + ' '.join(stray))
     for t in unknown:
         print(f'  WARN test without a TC id tag: {t}')
+    if not meta:
+        print(f'  WARN unregistered run: ordered by collection time. Register runs with qa.py start before executing them;'
+              ' wave close accepts only a registered final run.')
 
 
 # ---------------------------------------------------------------- status / exit criteria
@@ -634,14 +842,27 @@ def evaluate(run, doc):
     p1, p1n = rate('P1')
     covered = sum(1 for r in rows if r[3] > 0)
     blocking = [b for b in bugs if b.get('severity') in ('S1', 'S2') and b.get('status') not in ('closed', 'rejected')]
-    loose = [b for b in bugs if b.get('severity') in ('S3', 'S4') and b.get('status') in BUG_OPEN]
+    loose = [b for b in bugs if b.get('severity') in ('S3', 'S4') and (b.get('status') in BUG_OPEN or (
+        b.get('status') == 'deferred' and not (isinstance(b.get('user_ok'), str) and b['user_ok'].strip())))]  # deferral needs the user's verbatim OK
     console = [c['id'] for c in live if c.get('priority') == 'P0' and any(
         'console errors / 5xx' in (r.get('error') or '') for r in eff.get(c['id'], {}).get('rows', []))]
     passes = [(c['id'], r) for c in live for r in eff.get(c['id'], {}).get('rows', []) if r['status'] == 'pass']
     no_ev = sorted({cid for cid, r in passes if not r.get('evidence') and not r.get('notes')})
+    gone = sorted({f'{cid}:{e}' for cid, r in passes for e in r.get('evidence') or []
+                   if not os.path.isfile(e if os.path.isabs(e) else os.path.join(run.dir, e))})
+    stale = sorted(c['id'] for c in live if eff.get(c['id'], {}).get('status') == 'stale')
+    neg_open = []  # the negative/security case a P0 criterion requires must pass, whatever its own priority
+    for b in doc.get('basis', []):
+        if b.get('kind') in ('ac', 'ask') and b.get('priority') == 'P0' and not str(b.get('negative', '')).startswith('n/a'):
+            negs = [c['id'] for c in live if b.get('id') in (c.get('covers') or []) and c.get('type') in ('negative', 'security')]
+            if negs and not any(eff.get(n, {}).get('status') == 'pass' for n in negs):
+                neg_open.append(f'{b["id"]}: {", ".join(negs)}')
     last = runs[-1] if runs else None
-    last_tcs = {r['tc'] for r in run.results(last)['results']} if last else set()
-    missing_last = sorted({c['id'] for c in live} - last_tcs)
+    pending = run.pending()
+    last_rows = run.results(last)['results'] if last else []
+    have, have_tc = {(r['tc'], r.get('viewport')) for r in last_rows}, {r['tc'] for r in last_rows}
+    missing_last = sorted(f'{c["id"]}[{vp}]' if vp else c['id'] for c in live for vp in (c.get('viewports') or [None])
+                          if ((c['id'], vp) not in have if vp else c['id'] not in have_tc))
     crit = [
         ('Bao phủ test basis (mọi mục có TC ready)', covered == len(rows) and not errors, f'{covered}/{len(rows)} mục; lint lỗi {len(errors)}'),
         ('P0 PASS 100%', p0n > 0 and p0 == p0n, f'{p0}/{p0n}'),
@@ -649,22 +870,44 @@ def evaluate(run, doc):
         ('0 lỗi S1/S2 còn mở; S3/S4 mở phải được hoãn có đồng ý', not blocking and not loose,
          f'S1/S2 mở {len(blocking)} · S3/S4 chưa xử lý {len(loose)}'),
         ('Không lỗi console / 5xx trong luồng P0', not console, ', '.join(console) or '0'),
-        ('Mọi PASS có bằng chứng', not no_ev, ', '.join(no_ev) or 'đủ'),
-        ('Lần chạy cuối chứa toàn bộ TC ready', bool(last) and not missing_last,
-         f'{last or "chưa chạy"}' + (f' thiếu {len(missing_last)}' if missing_last else '')),
+        ('Mọi PASS có bằng chứng', not no_ev and not gone,
+         ', '.join(no_ev + [f'không thấy tệp {x}' for x in gone[:5]]) or 'đủ'),
+        ('Kết quả khớp phiên bản test case hiện tại', not stale, ', '.join(stale) or 'khớp'),
+        ('Ca âm/bảo mật bắt buộc của AC P0 đạt', not neg_open, '; '.join(neg_open) or 'đạt'),
+        ('Mọi run đã đăng ký đều đã collect (hoặc abort có lý do)', not pending, ', '.join(pending) or 'đủ'),
+        ('Lần chạy cuối chứa toàn bộ test point ready (TC × viewport)', bool(last) and not missing_last,
+         f'{last or "chưa chạy"}' + (f' thiếu {len(missing_last)}: ' + ', '.join(missing_last[:6]) if missing_last else '')),
     ]
     return crit, eff, bugs, runs
 
 
 def cmd_status(a):
     run = Run(repo_root(a.root), a.slug).need()
+    run.upto = getattr(a, 'upto', None)
     doc = run.doc()
     cs = doc['cases']
     by = {}
     for c in cs:
         by[c.get('status')] = by.get(c.get('status'), 0) + 1
-    print(f'cases: {len(cs)} · ' + ' · '.join(f'{k} {v}' for k, v in by.items()))
     crit, eff, bugs, runs = evaluate(run, doc)
+    if not a.json:
+        print(f'cases: {len(cs)} · ' + ' · '.join(f'{k} {v}' for k, v in by.items()))
+    if a.json:
+        last = run.results(runs[-1]) if runs else {}
+        print(json.dumps({'ready': all(c[1] for c in crit), 'wave': doc.get('wave'), 'runs': runs,
+                          'last_run': runs[-1] if runs else None, 'last_build': last.get('wave_build'),
+                          'last_registered': bool(last.get('registered')),
+                          'builds': sorted({b for b in (run.results(r).get('wave_build') for r in runs) if b}),
+                          'pending': run.pending(),
+                          'linked_waves': sorted({w for w in [doc.get('wave')] + [run.meta(r).get('wave') for r in
+                                                  (os.listdir(os.path.join(run.dir, 'runs')) if os.path.isdir(os.path.join(run.dir, 'runs')) else [])]
+                                                  if w and w != 'null'}),
+                          'run_info': [{'run': r, 'build': run.results(r).get('wave_build'), 'registered': bool(run.results(r).get('registered')),
+                                        'fail': sum(1 for x in run.results(r)['results'] if x['status'] in ('fail', 'flaky', 'blocked'))} for r in runs],
+                          'registered_builds': sorted({m.get('wave_build') for m in (run.meta(r) for r in os.listdir(os.path.join(run.dir, 'runs')))
+                                                       if m.get('wave_build')} if os.path.isdir(os.path.join(run.dir, 'runs')) else []),
+                          'criteria': [{'name': n, 'ok': ok, 'value': v} for n, ok, v in crit]}, ensure_ascii=False))
+        return
     print(f'runs: {", ".join(runs) or "none"}')
     st = {}
     for e in eff.values():
@@ -691,7 +934,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0}
 h3{font-size:15px;margin:0 0 6px}.mute{color:var(--mute)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
 .verdict{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;border:2px solid}.ok{color:var(--pass);border-color:var(--pass)}.bad{color:var(--fail);border-color:var(--fail)}
 .b{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
-.pass{color:var(--pass)}.fail,.flaky{color:var(--fail)}.blocked,.skipped,.none{color:var(--warn)}.chip{background:var(--chip);border-radius:6px;padding:0 6px;font-size:12px;margin-right:4px;display:inline-block}
+.pass{color:var(--pass)}.fail,.flaky{color:var(--fail)}.blocked,.skipped,.none,.stale{color:var(--warn)}.chip{background:var(--chip);border-radius:6px;padding:0 6px;font-size:12px;margin-right:4px;display:inline-block}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
 .scroll{overflow-x:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.stat{font-size:22px;font-weight:700}
 .shots{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.shots a{display:block;width:180px}.shots img{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
@@ -703,7 +946,8 @@ details>summary{cursor:pointer}svg text{fill:var(--ink);font-size:12px}svg .box{
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (max-width:640px){.pair{grid-template-columns:1fr}.shots a{width:46%}}
 """
 
-SYM = {'pass': '✓ PASS', 'fail': '✗ FAIL', 'flaky': '≈ FLAKY', 'blocked': '⦸ BLOCKED', 'skipped': '– SKIPPED', 'none': '· CHƯA CHẠY'}
+SYM = {'pass': '✓ PASS', 'fail': '✗ FAIL', 'flaky': '≈ FLAKY', 'blocked': '⦸ BLOCKED', 'skipped': '– SKIPPED',
+       'stale': '↻ TEST CASE ĐÃ ĐỔI', 'none': '· CHƯA CHẠY'}
 
 JS = """
 const q=s=>document.querySelector(s);function f(){const st=q('#fs').value,pr=q('#fp').value,ty=q('#ft').value,su=q('#fu').value,tx=q('#fx').value.toLowerCase();let n=0;
@@ -791,6 +1035,8 @@ def cmd_report(a):
         bound = run.results(runs[-1]).get('wave_build', '')
         if re.fullmatch(r'[a-f0-9]{64}', bound):
             o.insert(1, f'<meta name="wave-build" content="{bound}">')
+        o.insert(1, f'<meta name="qa-run" content="{esc(runs[-1])}">')
+        o.insert(1, f'<meta name="qa-slug" content="{esc(run.slug)}">')
     p0 = next(c for c in crit if c[0].startswith('P0'))[2]
     o.append(f'<p class="verdict {"ok" if verdict_ok else "bad"}">{"✓" if verdict_ok else "✗"} {verdict}</p>')
     summary = (f'{len(ready)} test case ready / {len(rows)} mục test basis. ' +
@@ -808,7 +1054,7 @@ def cmd_report(a):
         st = eff.get(c['id'], {}).get('status', 'none')
         cnt[st] = cnt.get(st, 0) + 1
     o.append('<h2>Số liệu</h2><div class="grid">')
-    for st in ('pass', 'fail', 'flaky', 'blocked', 'skipped', 'none'):
+    for st in ('pass', 'fail', 'flaky', 'blocked', 'stale', 'skipped', 'none'):
         if cnt.get(st) or st in ('pass', 'fail'):
             o.append(f'<div class="card"><div class="stat {st}">{cnt.get(st, 0)}</div>{SYM[st]}</div>')
     o.append('</div>')
@@ -952,11 +1198,17 @@ def main():
     s.add_argument('slug'); s.add_argument('--since', help='git rev; files changed since it drive impact regression')
     s.add_argument('--bug', help='only this defect: confirmation + same-basis regression (builder self-check)')
     s.add_argument('--stage', help='P0 TCs of this stage (per-stage smoke)')
+    s = sub.add_parser('start', help='register a run before executing it')
+    s.add_argument('slug'); s.add_argument('--run', required=True)
+    s.add_argument('--build-id', help='wave build-id of the build this run tests (wave-linked final QA)')
+    s = sub.add_parser('abort', help='close a registered run that produced no results, with the reason')
+    s.add_argument('slug'); s.add_argument('--run', required=True); s.add_argument('--reason', required=True)
     s = sub.add_parser('collect', help='normalize a run into results.json')
     s.add_argument('slug'); s.add_argument('--run', required=True)
-    s.add_argument('--build-id', help='wave build-id captured before the final run')
+    s.add_argument('--build-id', help='optional: must equal the build the run was registered for')
     s = sub.add_parser('status', help='summary + exit criteria')
-    s.add_argument('slug')
+    s.add_argument('slug'); s.add_argument('--json', action='store_true', help='machine-readable verdict (wave close)')
+    s.add_argument('--upto', help='verdict as of this collected run (wave close: the build\'s own run)')
     s = sub.add_parser('report', help='HTML test completion report')
     s.add_argument('slug'); s.add_argument('--plan', action='store_true', help='design only, before execution')
     s.add_argument('--embed', action='store_true', help='inline PNG evidence (bigger file, shareable alone)')
@@ -965,7 +1217,7 @@ def main():
         sp.add_argument('--root', default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     a = p.parse_args()
     a.root = getattr(a, 'root', None)
-    {'init': cmd_init, 'lint': cmd_lint, 'select': cmd_select, 'collect': cmd_collect,
+    {'init': cmd_init, 'lint': cmd_lint, 'select': cmd_select, 'start': cmd_start, 'abort': cmd_abort, 'collect': cmd_collect,
      'status': cmd_status, 'report': cmd_report}[a.cmd](a)
 
 

@@ -4,6 +4,7 @@ title: "<what is wrong, where — one line>"
 severity: S2          # S1 blocker | S2 major | S3 minor | S4 trivial
 priority: P1          # P0 now | P1 this round | P2 may defer (user OK)
 status: new           # new | open | fixed | retest | closed | reopened | deferred | rejected
+user_ok: ""           # deferred S3/S4 only: the user's verbatim OK, quoted (qa.py counts a deferral without it as open)
 owner: <builder name | dev>
 tcs: [TC-W-001]
 covers: [AC-1]

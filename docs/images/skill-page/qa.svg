@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 716" width="1000" height="716">
+<title id="title">Desktop passed. Can the wave close?</title>
+<desc id="description">A controlled Chromium test passes desktop but fails on mobile in run 002. Run 001 is collected late and does not hide the failure. A new complete run passes both sizes.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="716" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 09</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">EVIDENCE  /  ACCEPTANCE TESTING</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Desktop passed. Can the wave close?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">One critical test requires both viewports. Here the mobile list is deliberately shown in the wrong order.</text>
+<rect x="28" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
+<text x="139" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Design cases</text>
+<text x="139" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">testcases.yml</text>
+<path d="M251 183L265 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="267" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
+<text x="378" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Register run</text>
+<text x="378" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">qa.py start + build ID</text>
+<path d="M490 183L507 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="509" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
+<text x="620" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Run and collect</text>
+<text x="620" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">Browser or manual</text>
+<path d="M732 183L747 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="749" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
+<text x="860" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Recompute</text>
+<text x="860" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">qa.py status --json</text>
+<text x="28" y="259" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">OBSERVED IN CHROMIUM</text>
+<text x="971" y="259" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#595851">Tier M  /  Both editions  /  Local test page</text>
+<text x="42" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">REGISTRATION</text>
+<text x="237" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">DESKTOP</text>
+<text x="383" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">MOBILE</text>
+<text x="526" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">COLLECTION ORDER</text>
+<text x="771" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">CAN CLOSE?</text>
+<rect x="28" y="321" width="944" height="52" rx="5" fill="#eeece4"/>
+<text x="42" y="354" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#1c1b18" data-width="177">001</text>
+<text x="237" y="354" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18" data-width="128">Pass</text>
+<text x="383" y="354" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#1c1b18" data-width="125">Pass</text>
+<text x="526" y="354" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18" data-width="227">Second · older run</text>
+<text x="771" y="354" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#1c1b18" data-width="197">No · 002 still fails</text>
+<rect x="28" y="378" width="944" height="52" rx="5" fill="#f6e3d9"/>
+<text x="42" y="411" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#1c1b18" data-width="177">002</text>
+<text x="237" y="411" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18" data-width="128">Pass</text>
+<text x="383" y="411" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#a83e20" data-width="125">Fail</text>
+<text x="526" y="411" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18" data-width="227">First · latest run</text>
+<text x="771" y="411" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#a83e20" data-width="197">No · blocked</text>
+<rect x="28" y="435" width="944" height="52" rx="5" fill="#e1ebe3"/>
+<text x="42" y="468" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#1c1b18" data-width="177">003</text>
+<text x="237" y="468" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18" data-width="128">Pass</text>
+<text x="383" y="468" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#1c1b18" data-width="125">Pass</text>
+<text x="526" y="468" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" fill="#1c1b18" data-width="227">Third · new run</text>
+<text x="771" y="468" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#28584a" data-width="197">Yes · QA passes</text>
+<rect x="28.5" y="553" width="423" height="79" rx="6" fill="#f6e3d9"/>
+<text x="240" y="585.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#a83e20" data-width="411">Run 002 still counts</text>
+<text x="240" y="609" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#1c1b18" data-width="411">Collecting 001 late cannot erase a failure.</text>
+<path d="M454 593L543 593" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="547.5" y="553" width="423" height="79" rx="6" fill="#28584a"/>
+<text x="759" y="585.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="411">Run 003 passes both viewports</text>
+<text x="759" y="609" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#eaf4f1" data-width="411">The wave can advance to a human trial.</text>
+<text x="28" y="522" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.7" font-weight="400" fill="#1c1b18">Runs are ordered by registration. A changed case requires a new run, even if its old screenshot still exists.</text>
+<path d="M28 662L972 662" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="692" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">SCOPE</text>
+<text x="970" y="692" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Real Chromium and CLI. The test page, review decisions and replies were simulated.</text>
+</svg>

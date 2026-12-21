@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 727" width="1000" height="727">
+<title id="title">What did the prototype actually prove?</title>
+<desc id="description">Generate a clickable prototype, explore reachable controls and capture each place at 1440 and 390. Reviewers decide usability and remaining UX questions. Resolve findings before the product decision.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="727" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 05</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">STAGE 03  /  CONCEPT AND PROTOTYPE</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">What did the prototype actually prove?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">The prototype uses the product’s controls and example data. The working build is tested separately.</text>
+<rect x="30.5" y="147" width="289" height="68" rx="6" fill="#1c1b18"/>
+<text x="175" y="173.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#fffefa" data-width="277">Rules and examples</text>
+<text x="175" y="197.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#dad8ce" data-width="277">req.md · R-1, R-2…</text>
+<rect x="355.5" y="147" width="289" height="68" rx="6" fill="#1c1b18"/>
+<text x="500" y="173.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#fffefa" data-width="277">Screens and paths</text>
+<text x="500" y="197.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#dad8ce" data-width="277">storyboard.json</text>
+<path d="M321 181L354 181" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="680.5" y="147" width="289" height="68" rx="6" fill="#1c1b18"/>
+<text x="825" y="173.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#fffefa" data-width="277">Generated prototype</text>
+<text x="825" y="197.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#dad8ce" data-width="277">prototype.html</text>
+<path d="M646 181L679 181" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M825 216V229Q825 242 812 242H188Q175 242 175 255V273" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M500 242L500 273" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M814 242H815Q825 242 825 252V273" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="30.5" y="275" width="289" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="175" y="300.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="277">Interaction checks</text>
+<text x="175" y="324.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="277">Explore reachable controls,</text>
+<text x="175" y="345.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="277">screen targets and rule IDs.</text>
+<rect x="355.5" y="275" width="289" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="300.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="277">Layout checks</text>
+<text x="500" y="324.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="277">Blank screens and side scroll</text>
+<text x="500" y="345.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="277">at 1440 and 390 px.</text>
+<rect x="680.5" y="275" width="289" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="825" y="300.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="277">Product UX rules</text>
+<text x="825" y="324.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="277">Test patterns when present.</text>
+<text x="825" y="345.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="277">Flag checks needing judgment.</text>
+<path d="M175 363V376Q175 386 185 386H815Q825 386 825 376V363" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 363L500 405" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="176.5" y="407" width="647" height="73" rx="6" fill="#1c1b18"/>
+<text x="500" y="436.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#fffefa" data-width="635">Independent reviewers inspect the concept and UX</text>
+<text x="500" y="460.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#dad8ce" data-width="635">Does the right content appear? Resolve each issue the automation left open.</text>
+<path d="M500 481L500 505" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="176.5" y="507" width="647" height="52" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="537.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="600" fill="#1c1b18" data-width="635">Rebuild, compare files and check the latest answer per UX rule</text>
+<path d="M500 560V565Q500 577 488 577H263Q251 577 251 589V597" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M500 563V565Q500 577 512 577H737Q749 577 749 589V597" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28.5" y="599" width="445" height="63" rx="6" fill="#da7958"/>
+<text x="251" y="623.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="433">Enterprise   /   Gate 2</text>
+<text x="251" y="646.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="433">The product owner tries the flow and merges the PR.</text>
+<rect x="526.5" y="599" width="445" height="63" rx="6" fill="#28584a"/>
+<text x="749" y="623.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="433">Solo   /   Review passes</text>
+<text x="749" y="646.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#eaf4f1" data-width="433">The lead logs the decision and states assumptions.</text>
+<path d="M28 676L972 676" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="706" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">LIMIT</text>
+<text x="970" y="706" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Visible text can be just a header. Check the actual screen content before approval.</text>
+</svg>

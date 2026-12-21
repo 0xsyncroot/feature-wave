@@ -26,6 +26,6 @@ Return this review:
 ## Notes (non-blocking, ≤10 lines)
 ## Verdict: APPROVE | REVISE
 ```
-Any blocker means REVISE.
+Any blocker means REVISE. When the lead gives a line `Spec: <sha256>` (the spec version under review), copy it unchanged under the title, on its own line with no bullet or backticks.
 
 On a re-review the lead sends a diff of the spec. Check only that each earlier blocker is resolved and that the diff adds no new blocker. Do not reopen settled points.

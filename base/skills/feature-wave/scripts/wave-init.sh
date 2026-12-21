@@ -10,7 +10,7 @@ root="${2:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 W="$root/.wave/$slug"
 now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-mkdir -p "$W"/{research,review,audit,handoff,inbox,wt,scratch,compare,evidence}
+mkdir -p "$W"/{research,review,audit,handoff,inbox,wt,scratch,compare,evidence,tasks}
 # Engines/tools that scan the project tree must skip wave state (Godot honours .gdignore).
 [[ -e "$root/.wave/.gdignore" ]] || : > "$root/.wave/.gdignore"
 
@@ -140,8 +140,9 @@ put "$W/spec.md" <<'EOF'
 ## Reuse — capability | REUSE/EXTEND/CREATE/UNKNOWN | source file:line · tests: existing → extend → new on the real handler
 ## Before → after (refactors: simpler)
 ## Contracts — interfaces / signatures / API shapes / data model & migrations (expand → contract)
-## Stage plan — per stage: "## Sn: <behaviour>" · Blocked by · Owns: paths → builder · ACs · fits one fresh context
+## Stage plan — per stage: "## Sn: <behaviour>" · Blocked by · Owns: paths → builder (with the docs that describe a changed contract) · ACs · fits one fresh context
 ## Acceptance criteria — AC-n | EARS sentence | verify: command / manual steps | stage | P0/P1
+## Keep working — K-n | behaviour (task.md) | verify: command / manual steps | stage
 ## Decisions — D-n | decision | source: USER (time, verbatim) / LEAD / CRITIC r<n>
 ## Risks & rollback — `security: S1 — why` · `performance: S2 — budget (p95 < 300 ms on 10k rows)` · or `security: none — reason`
 ## Out of scope

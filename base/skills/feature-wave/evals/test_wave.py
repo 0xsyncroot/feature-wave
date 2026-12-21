@@ -115,13 +115,22 @@ class Wave(unittest.TestCase):
         (self.w / "review").mkdir(exist_ok=True)
         (self.w / "review" / f"code-{sid}.md").write_text("No defects found.\nVerdict: PASS\n", encoding="utf-8")
 
+    def stamp(self, sig, sid="S1"):
+        """Reviewers cite the build they reviewed (`Snapshot:`); rounds already stamped keep their build."""
+        for f in [*(self.w / "review").glob(f"code-{sid}*.md"), *(self.w / "review").glob(f"security-{sid}*.md"),
+                  *(self.w / "evidence").glob(f"perf-{sid}*")]:
+            text = f.read_text(encoding="utf-8")
+            if "Snapshot:" not in text:
+                f.write_text(f"Snapshot: {sig}\n" + text, encoding="utf-8")
+
     def proof(self, ok=True):
-        if not (self.w / "tasks").is_dir():
+        if not any((self.w / "tasks").glob("*.md")):
             self.build_notes()
         sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
-        (self.w / "evidence/ci").write_text("Result: PASS\n")
-        (self.w / "evidence/p0").write_text("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
-        (self.w / "audit/one").write_text("AC-1 | MET | fixture\n## Verdict: PASS\n")
+        self.stamp(sig)
+        (self.w / "evidence/ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
+        (self.w / "evidence/p0").write_text(f"Snapshot: {sig}\nLevel: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
+        (self.w / "audit/one").write_text(f"Snapshot: {sig}\nAC-1 | MET | fixture\n## Verdict: PASS\n")
         self.cli(
             "verify",
             "S1",
@@ -339,17 +348,10 @@ class Wave(unittest.TestCase):
         self.cli("start", "S1")
         self.proof()
         self.accept()
-        self.cli("close", ok=False)
+        self.assertIn("Need acceptance report", self.cli("close", ok=False))
         qa = self.root / "report.html"
-        qa.write_text('<p class="verdict bad">✗</p>')
-        self.cli("close", "--qa", "report.html", ok=False)
-        qa.write_text('<p class="verdict ok">✓</p>')
-        self.cli("close", "--qa", "report.html", ok=False)
-        bid = self.cli("build-id")
-        qa.write_text(
-            f'<meta name="wave-build" content="{bid}"><p class="verdict ok">✓</p>'
-        )
-        self.cli("close", "--qa", "report.html")
+        qa.write_text(f'<meta name="wave-build" content="{self.cli("build-id")}"><p class="verdict ok">✓</p>')
+        self.assertIn(".qa/<slug>/report.html", self.cli("close", "--qa", "report.html", ok=False))  # never read from a loose HTML
 
     def test_cost(self):
         self.init("--budget", "1")
@@ -414,27 +416,18 @@ class Wave(unittest.TestCase):
         self.cli("start", "S2")
         self.build_notes("S2", ("AC-2",))
         sig = self.cli("snapshot", "S2", "--env", "v2")
-        (self.w / "audit/two").write_text("AC-2 | MET | fixture\n## Verdict: PASS\n")
-        self.cli(
-            "verify",
-            "S2",
-            "--env",
-            "v2",
-            "--snapshot",
-            sig,
-            "--ci",
-            "evidence/ci",
-            "--audit",
-            "audit/two",
-            "--p0",
-            "evidence/p0",
-        )
+        self.stamp(sig, "S2")
+        (self.w / "audit/two").write_text(f"Snapshot: {sig}\nAC-2 | MET | fixture\n## Verdict: PASS\n")
+        for f in ("ci", "p0"):  # S2's CI and P0 evidence name S2's build
+            (self.w / f"evidence/{f}-S2").write_text(f"Snapshot: {sig}\n" + (self.w / f"evidence/{f}").read_text().split("\n", 1)[1])
+        self.cli("verify", "S2", "--env", "v2", "--snapshot", sig, "--ci", "evidence/ci-S2", "--audit", "audit/two",
+                 "--p0", "evidence/p0-S2")
         self.cli("close", ok=False)
         self.done()
         self.cli("close")
         self.assertEqual(self.state()["accepted"], {})
         self.assertFalse(self.state().get("released"))
-        self.assertIn("user accepted 0", self.cli("report"))
+        self.assertIn("human acceptances 0", self.cli("report"))
         self.cli("accept", "S1", "--quote", "actual feedback")
         self.assertEqual(list(self.state()["accepted"]), ["S1"])
 
@@ -512,6 +505,7 @@ class Wave(unittest.TestCase):
         self.cli("plan", "S1", "--ac", "AC-1", "--p0-level", "2", "--limit", "vendor sandbox is down")
         self.cli("assign", "S1", "b-api", "items.py")
         self.cli("start", "S1")
+        (self.w / "review/code-S1-r2.md").write_text("Re-reviewed after the re-plan.\nVerdict: PASS\n", encoding="utf-8")
         self.p0_ok("Level: E2\nData: recorded vendor replies\nOrder kept\nResult: PASS\n")
         self.assertEqual(self.state()["verified"]["S1"]["level"], 2)
         report = self.cli("report")
@@ -525,12 +519,13 @@ class Wave(unittest.TestCase):
         return self.p0_try(text, True)
 
     def p0_try(self, text, ok):
-        if not (self.w / "tasks").is_dir():
+        if not any((self.w / "tasks").glob("*.md")):
             self.build_notes()
-        (self.w / "evidence/p0").write_text(text)
-        (self.w / "evidence/ci").write_text("Result: PASS\n")
-        (self.w / "audit/one").write_text("AC-1 | MET | run\n## Verdict: PASS\n")
         sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        (self.w / "evidence/p0").write_text(f"Snapshot: {sig}\n" + text)
+        (self.w / "evidence/ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
+        self.stamp(sig)
+        (self.w / "audit/one").write_text(f"Snapshot: {sig}\nAC-1 | MET | run\n## Verdict: PASS\n")
         return self.cli(
             "verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci",
             "--p0", "evidence/p0", "--audit", "audit/one", ok=ok,
@@ -621,7 +616,16 @@ class Wave(unittest.TestCase):
         (self.w / "GATES.md").write_text("| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n")
         (self.w / "spec.md").write_text("# Spec\n## Change log — time · change · why\n", encoding="utf-8")
         self.spec_ac()
-        self.assertIn("Spec check: PASS", run("check-spec", SLUG))  # before init: the spec is checked before the plan check
+        out = run("check-spec", SLUG)  # before init: the spec is checked before the plan check
+        self.assertIn("Spec check: PASS", out)
+        self.assertIn("Spec: <sha256>", run("init", SLUG, ok=False))  # the plan review must name the spec it approved
+        sha = out.split("Spec: ")[1].split()[0]
+        (self.w / "review/plan-r1.md").write_text(f"# Plan review\nSpec: {sha}\n## Verdict: APPROVE\n")
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("AC-1 note: edited after the plan review, before init\n")
+        self.assertIn("changed after the plan check", run("init", SLUG, ok=False))
+        (self.w / "spec.md").write_text((self.w / "spec.md").read_text(encoding="utf-8").replace("AC-1 note: edited after the plan review, before init\n", ""), encoding="utf-8")
+        run("check-spec", SLUG)  # rewrites analyze.md; the approval anchor stays in the plan review
         run("init", SLUG)
         run("plan", SLUG, "S1", "--ac", "AC-1")
         run("assign", SLUG, "S1", "b-api", "items.py")
@@ -702,7 +706,7 @@ class Wave(unittest.TestCase):
         """Tasks and test-first are read from files at verify, not left to prompt text."""
         self.init()
         self.cli("start", "S1")
-        (self.w / "tasks").mkdir()
+        (self.w / "tasks").mkdir(exist_ok=True)
         (self.w / "tasks/S1-b-api.md").write_text("- [ ] T1 [AC-1] items.py — keep order\n", encoding="utf-8")
         out = self.p0_fail("Level: E3\nData: order list\nResult: PASS\n")
         self.assertIn("not done and not `skipped", out)
@@ -719,8 +723,15 @@ class Wave(unittest.TestCase):
         self.cli("start", "S1")
         self.build_notes()
         (self.w / "review/code-S1.md").write_text("Off-by-one in items.py:3\nVerdict: REVISE\n", encoding="utf-8")
-        self.assertIn("no code review with `Verdict: PASS`", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
+        self.assertIn("code-S1.md cites this build and says REVISE", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
         (self.w / "review/code-S1-r2.md").write_text("Fixed.\nVerdict: PASS\n", encoding="utf-8")
+        # a REVISE round on this build still blocks: the fix is a new build, reviewed again
+        self.assertIn("says REVISE", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
+        (self.w / "review/code-S1-r2.md").write_text("Fixed.\nVerdict: PASS\n", encoding="utf-8")
+        (self.root / "items.py").write_text("items=[2,1]  # fixed")
+        # the REVISE round on the old build is a repair round: it must be logged, or a relabelled build hides it
+        self.assertIn("Log the repair first", self.cli("snapshot", "S1", "--env", "runtime-v1", ok=False))
+        self.cli("retry", "S1", "--failure", "REV-1")
         self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
 
     def test_risk_gates(self):
@@ -742,6 +753,23 @@ class Wave(unittest.TestCase):
         self.assertIn("security-engineer `Verdict: PASS`", out)
         (self.w / "review/security-S1.md").write_text("Tokens rotate on login.\nVerdict: PASS\n", encoding="utf-8")
         self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
+
+    def test_every_perf_round_on_the_build_must_pass(self):
+        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M"))
+        self.cli("init")
+        self.spec_ac()
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("## Risks & rollback\n- security: none — no auth\n- performance: S1 — list of 10k items under 200 ms\n")
+        self.cli("plan", "S1", "--ac", "AC-1")
+        self.cli("assign", "S1", "b-api", "items.py")
+        self.cli("check-spec")
+        self.cli("start", "S1")
+        self.build_notes()
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        (self.w / "evidence").mkdir(exist_ok=True)
+        (self.w / "evidence/perf-S1.md").write_text(f"Snapshot: {sig}\nBudget: 200 ms\nMeasured: 120 ms\nResult: PASS\n")
+        (self.w / "evidence/perf-S1-r2.md").write_text(f"Snapshot: {sig}\nBudget: 200 ms\nMeasured: 340 ms\nResult: FAIL\n")
+        self.assertIn("performance risk", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
 
     def test_mismatch_and_convergence(self):
         self.init()
@@ -811,7 +839,10 @@ class Wave(unittest.TestCase):
         )
         (q / "testcases.yml").write_text(json.dumps(doc))
         rd = q / "runs/001"
-        rd.mkdir()
+        self.assertIn("register the run", run("collect", "--run", "001", "--build-id", bid, ok=False) if rd.mkdir() is None else "")
+        self.assertIn("changed", run("start", "--run", "001", "--build-id", "0" * 64, ok=False))
+        run("start", "--run", "001", "--build-id", bid)
+        self.assertIn("already registered", run("start", "--run", "001", ok=False))
         (rd / "manual.yml").write_text(
             json.dumps(
                 [
@@ -825,10 +856,7 @@ class Wave(unittest.TestCase):
             )
         )
         (q / "audit.log").write_text("fixture order 2,1")
-        self.assertIn(
-            "changed", run("collect", "--run", "001", "--build-id", "0" * 64, ok=False)
-        )
-        run("collect", "--run", "001", "--build-id", bid)
+        run("collect", "--run", "001")
         run("report")
         self.assertIn(bid, (q / "report.html").read_text())
         self.cli("close", "--qa", f".qa/{SLUG}/report.html")
@@ -847,6 +875,457 @@ class Wave(unittest.TestCase):
         dep.write_text(f"Result: PASS\nTarget: mock\n{bid}")
         self.cli("released", *args)
         self.assertIn("RELEASED", self.cli("report"))
+
+    # ---- 5.2: evidence bound to the run, the build and the reviewed code (Codex review cases, both editions' logic)
+
+    def qa(self, cmd, *args, ok=True):
+        r = subprocess.run([sys.executable, "-I", SKILL.parent / "acceptance-testing/scripts/qa.py", cmd, *args],
+                           cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def qa_case(self, slug, wave=None, viewports=("desktop", "mobile"), **extra):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML is not installed for this Python")
+        self.qa("init", slug, *(["--wave", wave] if wave else []))
+        q = self.root / ".qa" / slug
+        case = dict(id="TC-W-001", title="Order", covers=["AC-1"], type="functional", priority="P0", surface="web",
+                    steps=["Open the order"], expected=["ui: order 2,1"], automation="manual: fixture", status="ready",
+                    viewports=list(viewports))
+        doc = dict(slug=slug, wave=wave, basis=[dict(id="AC-1", kind="ac", text="Order", priority="P0", negative="n/a: fixture")],
+                   cases=[case], **extra)
+        (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
+        (q / "shot.png").write_bytes(png())
+        return q
+
+    def qa_run(self, slug, rid, rows, start=True, build=None):
+        if start:
+            self.qa("start", slug, "--run", rid, *(["--build-id", build] if build else []))
+        rd = self.root / ".qa" / slug / "runs" / rid
+        rd.mkdir(parents=True, exist_ok=True)
+        (rd / "manual.yml").write_text(json.dumps([dict(tc="TC-W-001", viewport=vp, status=st, evidence=["shot.png"]) for vp, st in rows]))
+
+    def qa_ready(self, slug):
+        return json.loads(self.qa("status", slug, "--json"))
+
+    def test_qa_run_order_and_test_points(self):
+        q = self.qa_case("orders")
+        self.qa_run("orders", "001", [("desktop", "pass"), ("mobile", "pass")])
+        self.qa_run("orders", "002", [("desktop", "pass"), ("mobile", "fail")])
+        self.qa("collect", "orders", "--run", "002")  # collected first …
+        self.qa("collect", "orders", "--run", "001")  # … the older run collected late must not hide the newer failure
+        st = self.qa_ready("orders")
+        self.assertFalse(st["ready"])
+        self.assertEqual(st["last_run"], "002")
+        self.qa_run("orders", "003", [("desktop", "pass")])  # desktop only: the mobile test point did not run
+        self.qa("collect", "orders", "--run", "003")
+        bad = {c["name"]: c["value"] for c in self.qa_ready("orders")["criteria"] if not c["ok"]}
+        self.assertTrue(any("TC-W-001[mobile]" in v for v in bad.values()), bad)
+        self.qa_run("orders", "004", [("desktop", "pass"), ("mobile", "pass")])
+        self.qa("collect", "orders", "--run", "004")
+        self.assertTrue(self.qa_ready("orders")["ready"])
+        # results produced before the run was registered belong to another run
+        self.qa("start", "orders", "--run", "005")
+        rd = self.root / ".qa/orders/runs/005"
+        (rd / "pw.json").write_text(json.dumps({"stats": {"startTime": "2020-01-01T00:00:00.000Z"}, "suites": []}))
+        self.assertIn("before run 005 was registered", self.qa("collect", "orders", "--run", "005", ok=False))
+        (rd / "pw.json").unlink()
+        (rd / "manual.yml").write_text(json.dumps([dict(tc="TC-W-001", status="pass", evidence=["shot.png"])]))
+        self.assertIn("give each row one of them", self.qa("collect", "orders", "--run", "005", ok=False))
+        self.assertIn("produced results", self.qa("abort", "orders", "--run", "005", "--reason", "bad rows", ok=False))
+        (rd / "manual.yml").write_text(json.dumps([dict(tc="TC-W-001", viewport=vp, status="pass", evidence=["shot.png"])
+                                                   for vp in ("desktop", "mobile")]))
+        self.qa("collect", "orders", "--run", "005")
+        (rd / "manual.yml").write_text(json.dumps([dict(tc="TC-W-001", viewport="desktop", status="fail")]))
+        self.assertIn("not re-written", self.qa("collect", "orders", "--run", "005", ok=False))
+        self.qa("start", "orders", "--run", "006")  # registered, never collected: cannot be dropped silently
+        st = self.qa_ready("orders")
+        self.assertEqual((st["ready"], st["pending"]), (False, ["006"]))
+        self.qa("abort", "orders", "--run", "006", "--reason", "browser setup failed")
+        self.assertTrue(self.qa_ready("orders")["ready"])
+        (q / "shot.png").unlink()  # evidence that no longer exists
+        self.assertFalse(self.qa_ready("orders")["ready"])
+
+    def test_qa_undeclared_viewports_follow_latest_run(self):
+        self.qa_case("orders", viewports=())
+        self.qa_run("orders", "001", [("mobile", "fail"), ("desktop", "pass")])
+        self.qa("collect", "orders", "--run", "001")
+        self.assertFalse(self.qa_ready("orders")["ready"])
+        self.qa_run("orders", "002", [("chromium", "pass")])  # the mobile project was removed
+        self.qa("collect", "orders", "--run", "002")
+        self.assertTrue(self.qa_ready("orders")["ready"])
+
+    def test_qa_case_version_negative_and_deferral(self):
+        q = self.qa_case("orders", viewports=("desktop",))
+        self.qa_run("orders", "001", [("desktop", "pass")])
+        self.qa("collect", "orders", "--run", "001")
+        self.assertTrue(self.qa_ready("orders")["ready"])
+        doc = json.loads((q / "testcases.yml").read_text(encoding="utf-8"))
+        doc["cases"][0]["expected"] = ["ui: order 1,2"]  # expected result changed after the run
+        (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
+        self.assertIn("TC-W-001", next(c["value"] for c in self.qa_ready("orders")["criteria"] if "phiên bản" in c["name"]))
+        self.qa_run("orders", "002", [("desktop", "pass")])
+        self.qa("collect", "orders", "--run", "002")
+        self.assertTrue(self.qa_ready("orders")["ready"])
+        (q / "defects").mkdir(exist_ok=True)
+        bug = q / "defects/BUG-001.md"
+        bug.write_text("---\nid: BUG-001\nseverity: S3\nstatus: deferred\n---\nminor\n", encoding="utf-8")
+        self.assertFalse(self.qa_ready("orders")["ready"])  # deferred without the user's OK counts as open
+        bug.write_text('---\nid: BUG-001\nseverity: S3\nstatus: deferred\nuser_ok: "để sau cũng được"\n---\nminor\n', encoding="utf-8")
+        self.assertTrue(self.qa_ready("orders")["ready"])
+        doc["basis"][0].pop("negative")
+        doc["cases"].append(dict(doc["cases"][0], id="TC-W-002", type="negative", status="draft"))
+        (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
+        self.assertIn("ready negative", self.qa("lint", "orders", "--ready", ok=False))
+
+    def test_close_recomputes_qa_for_any_tier(self):
+        self.auto_brief("M")
+        self.init()
+        self.cli("start", "S1")
+        self.proof()
+        self.done()
+        bid = self.cli("build-id")
+        self.qa_case(SLUG, wave=SLUG, viewports=("desktop",))
+        self.qa_run(SLUG, "001", [("desktop", "fail")], build=bid)
+        self.qa("collect", SLUG, "--run", "001")
+        self.qa("report", SLUG)
+        self.assertIn("not passing", self.cli("close", "--qa", f".qa/{SLUG}/report.html", ok=False))
+        self.assertIn("is linked to this wave", self.cli("close", ok=False))  # linked QA for this build fails: no quiet close
+        self.qa_run(SLUG, "002", [("desktop", "pass")])  # passing run registered for no build
+        self.qa("collect", SLUG, "--run", "002")
+        self.assertIn("is linked to this wave", self.cli("close", ok=False))
+        self.qa_run(SLUG, "003", [("desktop", "pass")], build=bid)
+        self.qa("collect", SLUG, "--run", "003")
+        self.assertIn("older than run 003", self.cli("close", "--qa", f".qa/{SLUG}/report.html", ok=False))
+        self.qa("report", SLUG)
+        self.cli("close", "--qa", f".qa/{SLUG}/report.html", "--demo", "python3 items.py")
+        self.assertEqual(self.state()["qa"]["run"], "003")
+
+    def test_smoke_cannot_fill_the_build_run(self):
+        """Codex round 2 (N7, N10, N3): the build's own run decides; a later smoke can break it, never complete it."""
+        self.auto_brief("M")
+        self.init()
+        self.cli("start", "S1")
+        self.proof()
+        self.done()
+        bid = self.cli("build-id")
+        self.qa_case(SLUG, wave=SLUG)
+        self.qa_run(SLUG, "001", [("desktop", "pass")], build=bid)  # mobile never ran on the build
+        self.qa("collect", SLUG, "--run", "001")
+        self.qa_run(SLUG, "002", [("desktop", "pass"), ("mobile", "pass")])  # smoke for no build
+        self.qa("collect", SLUG, "--run", "002")
+        self.assertIn("is linked to this wave", self.cli("close", "--demo", "python3 items.py", ok=False))
+        self.qa_run(SLUG, "003", [("desktop", "pass"), ("mobile", "pass")], build=bid)
+        self.qa("collect", SLUG, "--run", "003")
+        self.qa_run(SLUG, "004", [("desktop", "pass")])  # a partial smoke after a full build run is fine
+        self.qa("collect", SLUG, "--run", "004")
+        self.assertIn("004", self.qa("status", SLUG, "--json", "--upto", "004"))
+        self.cli("close", "--demo", "python3 items.py")
+        self.qa("abort", SLUG, "--run", "004", "--reason", "x", ok=False)  # collected runs are never aborted
+        self.qa_run(SLUG, "005", [("desktop", "fail")])  # a smoke after close finds a failure
+        self.qa("collect", SLUG, "--run", "005")
+        self.assertIn("QA failed after close", self.cli("status"))
+        bid = self.state()["build_id"]
+        self.assertIn("QA failed after close", self.cli("accept", "all", "--build", bid[:12], "--quote", "ok", ok=False))
+
+    def test_evidence_lines_rows_and_late_rounds(self):
+        """Codex round 2: Snapshot never spans lines; extra audits need one Snapshot; empty K evidence; failed perf/audit
+        rounds need wave retry; a negated mock phrase is real data; a changed explained file makes UAT stale."""
+        (self.w / "task.md").write_text(BRIEF.replace("Tier: S", "Tier: M").replace("## Keep working\nnone",
+                                        "## Keep working\nK-1 | Old orders keep their order | verify: old.py"))
+        self.cli("init")
+        self.spec_ac()
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("K-1 |\n")
+        self.cli("plan", "S1", "--ac", "AC-1")
+        self.cli("assign", "S1", "b-api", "items.py")
+        self.assertIn("K-1 row in spec.md needs a behaviour and a check", self.cli("check-spec", ok=False))
+        spec = (self.w / "spec.md").read_text(encoding="utf-8")
+        (self.w / "spec.md").write_text(spec.replace("K-1 |\n", "K-1 | Old orders keep their order | verify: old.py | P0\n"), encoding="utf-8")
+        self.cli("check-spec")
+        self.cli("start", "S1")
+        self.build_notes()
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        (self.w / "audit/S1-r1.md").write_text(f"Snapshot: {sig}\nAC-1 | PARTIAL | flips\n## Verdict: GAPS\n")
+        (self.root / "items.py").write_text("items=[2,1]  # kept, round 2")
+        self.assertIn("Log the repair first", self.cli("snapshot", "S1", "--env", "runtime-v1", ok=False))
+        self.cli("retry", "S1", "--failure", "GAP-1", "--class", "impl")
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        self.stamp(sig)
+        (self.w / "evidence/ci").write_text(f"Snapshot:\n{sig}\nResult: PASS\n")
+        (self.w / "evidence/p0").write_text(f"Snapshot: {sig}\nLevel: E3\nData: order list 2,1 from the dev database, no mocks or stubs\nResult: PASS\n")
+        (self.w / "audit/S1-r2.md").write_text(f"Snapshot: {sig}\nAC-1 | MET | run\n| K-1 | MET | |\n## Verdict: PASS\n")
+        (self.w / "audit/other.md").write_text(f"Snapshot: {sig}\nSnapshot: {'0' * 64}\n## Verdict: PASS\n")
+        args = ("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci", "--p0", "evidence/p0", "--audit", "audit/S1-r2.md")
+        out = self.cli(*args, ok=False)
+        self.assertIn("--ci evidence/ci must cite the build", out)
+        self.assertIn("other.md needs exactly one `Snapshot: <sig>` line", out)
+        self.assertNotIn("names mock", out)
+        (self.w / "evidence/ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
+        (self.w / "audit/other.md").unlink()
+        self.cli(*args)
+        self.done()
+        self.assertIn("K-1 | MET | evidence` rows only", self.cli("close", "--demo", "python3 items.py", ok=False))
+
+    def test_rules1_ledger_keeps_51_close(self):
+        self.auto_brief("M")
+        self.init()
+        self.cli("start", "S1")
+        self.proof()
+        self.done()
+        st = json.loads((self.w / "wave.json").read_text())
+        st.pop("rules")
+        (self.w / "wave.json").write_text(json.dumps(st))
+        self.qa_case(SLUG, wave=SLUG, viewports=("desktop",))
+        self.qa_run(SLUG, "001", [("desktop", "fail")], build=self.cli("build-id"))
+        self.qa("collect", SLUG, "--run", "001")
+        self.cli("close")  # a 5.1 ledger closes as 5.1 did: linked QA was not part of it
+
+    def test_review_bound_to_reviewed_code(self):
+        self.auto_brief("M")
+        self.init()
+        self.cli("start", "S1")
+        self.proof()  # code A reviewed PASS (Snapshot A)
+        self.cli("reopen", "S1", "--reason", "fix")
+        (self.root / "items.py").write_text("items=[2,1]  # code B")
+        self.cli("start", "S1")
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        (self.w / "audit/one").write_text(f"Snapshot: {sig}\nAC-1 | MET | fixture\n## Verdict: PASS\n")
+        (self.w / "review/code-S1-r2.md").write_text("**Verdict:** REVISE\n", encoding="utf-8")  # forgot Snapshot
+        out = self.cli("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci",
+                       "--p0", "evidence/p0", "--audit", "audit/one", ok=False)
+        self.assertIn("citing `Snapshot:", out)  # the PASS of code A does not count for code B
+        self.assertIn("code-S1-r2.md needs exactly one `Snapshot: <sig>` line", out)
+        (self.w / "review/code-S1-r2.md").write_text("Verdict: PASS\n", encoding="utf-8")
+        self.proof()
+        (self.w / "review/code-S1-r3.md").write_text(f"Snapshot: {sig}\nVerdict: REVISE\n", encoding="utf-8")
+        self.assertIn("review or audit files changed", self.cli("build-id", ok=False))  # a new round after verify
+
+    def test_k_items_and_synthetic_data(self):
+        p = self.w / "task.md"
+        p.write_text(BRIEF.replace("## Keep working\nnone", "## Keep working\nK-1 | Old orders keep their order | verify: python3 -I old.py"))
+        self.cli("init")
+        self.spec_ac()
+        self.cli("plan", "S1", "--ac", "AC-1")
+        self.cli("assign", "S1", "b-api", "items.py")
+        self.assertIn("K-1 (keep working)", self.cli("check-spec", ok=False))
+        spec = (self.w / "spec.md").read_text(encoding="utf-8")
+        (self.w / "spec.md").write_text(spec + "\n## Change log\n- 2026-01-01 · dropped K-1 · not needed\n", encoding="utf-8")
+        self.assertIn("K-1 (keep working)", self.cli("check-spec", ok=False))  # a Change log line cannot drop a K-n
+        (self.w / "spec.md").write_text(spec, encoding="utf-8")
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("K-1 | Old orders keep their order | verify: python3 -I old.py | P0\n")
+        self.cli("check-spec")
+        self.cli("start", "S1")
+        self.assertIn("mock", self.p0_fail("Level: E3\nData: dữ liệu giả lập\nResult: PASS\n"))
+        self.p0_ok("Level: E3\nData: synthetic legacy orders through the real API and test DB\nOrder kept\nResult: PASS\n")
+        self.done()
+        self.assertIn("K-1 | MET", self.cli("close", ok=False))
+        a = self.w / "audit/one"
+        a.write_text(a.read_text().replace("AC-1 | MET | run", "AC-1 | MET | run\nK-1 | MET | old orders 2,1"))
+        self.cli("reopen", "S1", "--reason", "audit K-1")
+        self.cli("start", "S1")
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        self.cli("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci", "--p0", "evidence/p0", "--audit", "audit/one")
+        self.cli("close")
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.email=t@t", "-c", "user.name=t", *args], check=True, capture_output=True)
+
+    def test_changed_files_and_uat_lifecycle(self):
+        (self.root / "shared.py").write_text("def order(x): return x")
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base")
+        self.init()
+        self.cli("start", "S1")
+        self.proof()
+        self.done()
+        (self.root / "shared.py").write_text("def order(x): return sorted(x)")  # a dependency nobody declared
+        out = self.cli("close", ok=False)
+        self.assertIn("shared.py", out)
+        self.cli("scope", "shared.py", "--reason", "formatting only, items.py does not import it")
+        self.cli("close", "--demo", "python3 items.py")
+        self.assertIn("READY_FOR_UAT", self.cli("status"))
+        self.assertIn(SLUG, subprocess.run([sys.executable, "-I", CLI, "list", "--awaiting-uat"], cwd=self.root,
+                                           capture_output=True, text=True, encoding="utf-8").stdout)
+        self.cli("accept", "all", "--quote", "đạt", "--build", "0" * 12)  # an older build: history only
+        self.assertIn("READY_FOR_UAT", self.cli("status"))
+        self.cli("accept", "all", "--quote", "đạt", "--build", "a", ok=False)
+        (self.root / "other.py").write_text("x = 1")  # another wave's new file after close: not this delivery
+        (self.root / "shared.py").write_text("def order(x): return x[::-1]")  # the explained file moved
+        self.assertIn("shared.py", self.cli("accept", "all", "--quote", "đạt", ok=False))
+        (self.root / "shared.py").write_text("def order(x): return sorted(x)")
+        self.cli("accept", "all", "--quote", "đạt")
+        self.assertIn("ACCEPTED", self.cli("status"))
+        self.cli("miss", "regression", "--quote", "báo cáo cũ sai thứ tự", "--test", "old.py")
+        self.cli("return", "S1", "--quote", "chưa đạt: đơn cũ đảo thứ tự")
+        st = self.state()
+        self.assertNotIn("closed", st)
+        self.assertEqual(len(st["handoffs"]), 1)
+        self.assertEqual(len(st["acceptances"]), 2)  # history kept
+        self.cli("start", "S1")
+        self.proof()
+        (self.root / "shared.py").write_text("def order(x): return list(x)")  # changed again: the old reason no longer covers it
+        self.assertIn("shared.py", self.cli("close", ok=False))
+        self.cli("scope", "shared.py", "other.py", "--reason", "still unrelated")
+        self.cli("close", "--demo", "python3 items.py")
+        self.assertIn("READY_FOR_UAT", self.cli("status"))  # same build, but the earlier acceptance was returned
+        self.assertIn("UAT rounds 2", self.cli("report"))
+
+    def test_every_round_on_the_build_counts(self):
+        """Trial findings: rounds and audits on the build all count, whatever --audit or ## Risks name."""
+        self.init()
+        self.cli("start", "S1")
+        self.assertIn("Running stages remain: S1", self.cli("close", ok=False))
+        self.build_notes()
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        (self.w / "review/security-S1.md").write_text(f"Snapshot: {sig}\nToken leak in logs\nVerdict: REVISE\n")
+        self.assertIn("security-S1.md cites this build and says REVISE", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
+        (self.w / "review/security-S1.md").unlink()
+        (self.w / "audit/second.md").write_text(f"Snapshot: {sig}\nAC-1 | PARTIAL | order flips\n## Verdict: GAPS\n")
+        self.assertIn("audit/second.md audits this build and does not say PASS", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
+        (self.w / "audit/second.md").unlink()
+        (self.w / "evidence/ci").write_text("Snapshot: " + "0" * 64 + "\nResult: PASS\n")
+        out = self.cli("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci", "--p0", "evidence/p0",
+                       "--audit", "audit/one", ok=False)
+        self.assertIn("--ci evidence/ci must cite the build", out)
+        self.proof()
+        (self.w / "audit/late.md").write_text(f"Snapshot: {sig}\nAC-1 | MISSING | none\n## Verdict: GAPS\n")
+        self.assertIn("review or audit files changed", self.cli("build-id", ok=False))
+
+    def test_stage_audit_files_and_repair_before_snapshot(self):
+        """Trial 2: audit/S1-r1.md is a valid --audit; an audit of the stage with no build is refused; a failed
+        round needs its wave retry before the next snapshot; a blocked stage says so."""
+        self.init()
+        self.cli("start", "S1")
+        self.build_notes()
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        (self.w / "review/code-S1.md").write_text(f"Snapshot: {sig}\nDoc not updated\nVerdict: REVISE\n")
+        (self.root / "items.py").write_text("items=[2,1]  # kept, round 2")
+        out = self.cli("snapshot", "S1", "--env", "runtime-v1", ok=False)
+        self.assertIn("Log the repair first", out)
+        self.cli("retry", "S1", "--failure", "REV-DOC", "--class", "solution")
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        self.stamp(sig)
+        (self.w / "evidence/ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
+        (self.w / "evidence/p0").write_text(f"Snapshot: {sig}\nLevel: E3\nData: order list 2,1 from the dev database\nResult: PASS\n")
+        (self.w / "audit/S1-r2.md").write_text(f"Snapshot: {sig}\nAC-1 | MET | run\n## Verdict: PASS\n")
+        (self.w / "audit/S1-r3.md").write_text("Snapshot: NONE\nAC-1 | PARTIAL | blocked\n## Verdict: GAPS\n")
+        args = ("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci", "--p0", "evidence/p0", "--audit", "audit/S1-r2.md")
+        self.assertIn("S1-r3.md needs exactly one `Snapshot: <sig>` line", self.cli(*args, ok=False))
+        (self.w / "audit/S1-r3.md").unlink()
+        self.cli(*args)
+        (self.w / "audit/S1-r4.md").write_text("Snapshot: NONE\n## Verdict: GAPS\n")
+        self.assertIn("review or audit files changed", self.cli("build-id", ok=False))
+        self.assertIn("OPEN · not closed", self.cli("report"))
+
+    def test_limit_stale_and_diff(self):
+        (self.root / "shared.py").write_text("x = 1")
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base")
+        (self.w / "task.md").write_text(BRIEF.replace("## Keep working\nnone", "## Keep working\nK-1 | Old orders keep their order | verify: old.py"))
+        self.cli("init")
+        self.spec_ac()
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("K-1 | Old orders keep their order | verify: old.py | P0\n")
+        self.cli("plan", "S1", "--ac", "AC-1", "--p0-level", "2", "--limit", "needs the production database")
+        self.cli("assign", "S1", "b-api", "items.py")
+        self.cli("check-spec")
+        self.cli("start", "S1")
+        (self.root / "items.py").write_text("items=[2,1]  # kept")
+        self.assertIn("+items=[2,1]  # kept", self.cli("diff"))
+        self.build_notes()
+        sig = self.cli("snapshot", "S1", "--env", "runtime-v1")
+        self.stamp(sig)
+        (self.w / "evidence/ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
+        (self.w / "evidence/p0").write_text(f"Snapshot: {sig}\nLevel: E3\nData: order list 2,1 from the dev database\nResult: PASS\n")
+        (self.w / "audit/one").write_text(f"Snapshot: {sig}\nAC-1 | MET | run\nK-1 | MET\n## Verdict: PASS\n")
+        self.cli("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci", "--p0", "evidence/p0", "--audit", "audit/one")
+        self.done()
+        self.assertIn("K-1 | MET | evidence` rows only", self.cli("close", ok=False))  # a bare MET is no evidence
+        (self.w / "audit/one").write_text(f"Snapshot: {sig}\nAC-1 | MET | run\nK-1 | MET | old orders 2,1\n## Verdict: PASS\n")
+        self.cli("reopen", "S1", "--reason", "audit rows")
+        self.cli("start", "S1")
+        self.cli("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", "evidence/ci", "--p0", "evidence/p0", "--audit", "audit/one")
+        self.cli("close", "--demo", "python3 items.py")
+        self.assertIn("READY_FOR_UAT", self.cli("status"))  # the planning limit fell away: verified at E3
+        (self.root / "items.py").write_text("items=[1,2]  # changed after close")
+        self.assertIn("STALE", self.cli("status"))
+        out = subprocess.run([sys.executable, "-I", CLI, "list", "--awaiting-uat"], cwd=self.root, capture_output=True,
+                             text=True, encoding="utf-8").stdout
+        self.assertNotIn(SLUG, out)
+
+    def test_no_git_means_limited_not_ready(self):
+        if subprocess.run(["git", "-C", str(self.root), "rev-parse"], capture_output=True).returncode == 0:
+            self.skipTest("the temp folder is inside a git repository")
+        self.init()
+        self.cli("start", "S1")
+        self.proof()
+        self.done()
+        self.cli("close", "--demo", "python3 items.py")
+        self.assertIn("changed-file check unavailable", self.cli("status"))
+
+    def enterprise(self):
+        import shutil
+        skills = self.root.parent / (self.root.name + "-skills")
+        if not skills.exists():
+            shutil.copytree(SKILL.parent, skills)
+            self.addCleanup(shutil.rmtree, skills, True)
+        cli = skills / "feature-wave/scripts/wave"
+        for f in (cli, skills / "task-brief/scripts/brief.py"):
+            f.write_text(f.read_text(encoding="utf-8").replace('EDITION = "solo"', 'EDITION = "enterprise"', 1), encoding="utf-8")
+        self.front("no", "LEAD auto: S")
+
+        def run(*args, ok=True):
+            r = subprocess.run([sys.executable, "-I", cli, args[0], SLUG, *args[1:]], cwd=self.root, capture_output=True,
+                               text=True, encoding="utf-8", timeout=20)
+            self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr + repr(args))
+            return (r.stdout + r.stderr).strip()
+        (self.w / "review").mkdir(exist_ok=True)
+        (self.w / "spec.md").write_text("# Spec\n## Change log — time · change · why\n", encoding="utf-8")
+        self.spec_ac()
+        sha = run("check-spec").split("Spec: ")[1].split()[0]
+        (self.w / "review/plan-r1.md").write_text(f"# Plan review\nSpec: {sha}\n## Verdict: APPROVE\n")
+        (self.w / "GATES.md").write_text("| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n")
+        return run
+
+    def front(self, front, approval, brief=BRIEF):
+        (self.w / "task.md").write_text(brief.replace("UI: no · Design: n/a", f"UI: no · Design: n/a\nFront: {front}")
+                                        .replace('USER: "test fixture approval"', approval))
+
+    def test_enterprise_spec_drift_after_start_and_fast(self):
+        run = self.enterprise()
+        run("init", "--fast", "items.py")
+        self.cli = lambda cmd, *a, ok=True, **k: run(cmd, *a, ok=ok)
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("AC-1 note: changed after the plan review\n")
+        self.build_notes()
+        self.assertIn("changed after the plan check", self.p0_fail("Level: E3\nData: order list\nResult: PASS\n"))
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("2026-12-20 · note on AC-1 · clarified · AC-1\n")
+        self.p0_ok("Level: E3\nData: order list 2,1 from the dev database\nOrder kept\nResult: PASS\n")
+        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
+            f.write("AC-1 second note, no log line\n")
+        self.assertIn("no new Change log line", run("close", ok=False))
+
+    def test_enterprise_po_link_and_destructive(self):
+        run = self.enterprise()
+        self.front("yes", "PO Lan merge https://example.org/acme/app/pull/7")
+        run("init", "--manual")  # a PO merge given as a PR link (gates.md) is accepted
+        import shutil
+        shutil.rmtree(self.w)
+        self.w.mkdir(parents=True)
+        (self.w / "raw.md").write_text("Preserve item order")
+        run = self.enterprise()
+        self.front("no", "LEAD auto: L", BRIEF.replace("Tier: S · Destructive: no", "Tier: L · Destructive: yes"))
+        run("init")  # destructive steps are authorized per step (wave consent), not by a verbatim brief quote
+        run("plan", "S1", "--ac", "AC-1")
+        run("assign", "S1", "b-api", "items.py")
+        self.assertIn("destructive consent", run("start", "S1", ok=False))
 
 
 NODE = __import__("shutil").which("node")
@@ -954,6 +1433,12 @@ class ProtoGen(unittest.TestCase):
         self.assertIn("no line `UX-2", self.concept(ok=False))
         (self.I / "review/concept-r2.md").write_text("UX-1 · ok\nUX-2 · n/a: no dialog in this flow\n", encoding="utf-8")
         self.concept()
+        # A later diff-based round re-answers only what changed: older answers still count, the newest one wins.
+        (self.I / "review/concept-r3.md").write_text("UX-2 · ok\n", encoding="utf-8")
+        self.concept()
+        (self.I / "review/concept-r4.md").write_text("UX-1 · see the diff\n", encoding="utf-8")
+        self.assertIn("no line `UX-1", self.concept(ok=False))
+        (self.I / "review/concept-r4.md").unlink()
         html = (self.I / "prototype.html").read_text(encoding="utf-8")
         (self.I / "prototype.html").write_text(html.replace("Tiếp", "Tiếp tục"), encoding="utf-8")
         os.utime(pc)
@@ -1003,6 +1488,28 @@ class ProtoCheckUX(ProtoGen):
         self.assertEqual(res["notExercised"], ["UX-3"])
         self.assertEqual([x["id"] for x in res["review"]], ["UX-4"])
         self.assertTrue(state["UX-5"])
+
+    def test_blank_render_fails(self):
+        """A place whose content is hidden at 390 px (e.g. a fixed layer with no height) fails; visible places pass."""
+        story = self.story()
+        story["places"][1]["html"] = ('<style>@media (max-width:600px){.hide-sm{visibility:hidden}}</style>'
+                                      '<div class="hide-sm"><p>Kết quả đối chiếu bảng lương của đơn vị</p></div>')
+        self.gen(story)
+        r = subprocess.run([NODE, str(SKILL / "scripts/proto-check.mjs"), "--file", str(self.I / "prototype.html"),
+                            "--out", str(self.I / "review")],
+                           capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PW_PATH": PW})
+        out = r.stdout + r.stderr
+        self.assertEqual(r.returncode, 1, out)
+        first, second = story["places"][0]["id"], story["places"][1]["id"]
+        self.assertIn(f"{second}: renders blank at 390 px", out)
+        self.assertNotIn(f"{second}: renders blank at 1440 px", out)
+        self.assertNotIn(f"{first}: renders blank", out)
+        # --no-shots skips the files, not the layout checks.
+        r = subprocess.run([NODE, str(SKILL / "scripts/proto-check.mjs"), "--file", str(self.I / "prototype.html"),
+                            "--out", str(self.I / "review"), "--no-shots"],
+                           capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PW_PATH": PW})
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn(f"{second}: renders blank at 390 px", r.stdout + r.stderr)
 
 
 PHASE_A = SKILL / "scripts/phase-a.py"

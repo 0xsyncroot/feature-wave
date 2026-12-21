@@ -6,14 +6,15 @@ Use exact types from roles.json and job titles in descriptions. W is the absolut
 
 - `business-analyst` → map ambiguous rules, exceptions and AC deltas from the request. `brief-judge` independently checks intent.
 - `solution-architect` → propose contracts and rollback for cross-system changes. `wave-critic` challenges them separately.
-- `code-reviewer` → send current diff including new files, callers, tests and scope. Ask for reproducible failures and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/code-<stage>.md`.
-- `security-engineer` → send redacted trust boundaries, authorization rules and relevant diffs. Ask for risks, defensive tests and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/security-<stage>.md`.
+- `code-reviewer` → send current diff including new files (`wave diff SLUG > W/review/diff-<stage>-r<n>.patch`), callers, tests, scope and the build's sig (`wave snapshot SLUG Sn --env <env>`). Ask for reproducible failures, a line `Snapshot: <sig>` and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/code-<stage>.md`; a later round gets its own file (`code-<stage>-r2.md`).
+- `security-engineer` → send redacted trust boundaries, authorization rules, relevant diffs and the build's sig. Ask for risks, defensive tests, a line `Snapshot: <sig>` and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/security-<stage>.md`.
+- `wave verify` counts only review rounds whose `Snapshot:` line matches the current build, and each of them must pass. After a code change, take a new snapshot and review again.
 - Return findings to the Lead. No permission, acceptance or deployment authority. Never send credentials.
 
 ## Product and performance advice (only when relevant)
 
 - `ui-ux-designer` — "UI/UX Designer · <flow>". Send the user job, token and component paths, device widths, actual copy extremes, constraints and approved references. Request a state-by-state handoff. The lead builds the design artifact. Require an independent UX Reviewer for automated design checks and significant changes.
-- `performance-engineer` — "Performance Engineer · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements.
+- `performance-engineer` — "Performance Engineer · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements and writes `W/evidence/perf-<stage>.md` with `Budget:`, `Measured:`, `Result: PASS` and `Snapshot: <sig>` of the measured build.
 - `wave-design-reviewer` — "UX Reviewer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at W/review/design.md.
 
 ## Research (step 1, M/L) — all in ONE message, unnamed
@@ -38,6 +39,7 @@ Agent({ subagent_type: "wave-critic", run_in_background: true,
 Approved intent: <W>/task.md (asks verbatim, ACs, keep-working, non-goals) — block on drift from it.
 Research evidence: <W>/research/. Return the review for <W>/review/critic-<lens>-r1.md.` })
 ```
+{{enterprise:Plan check: the review is saved as `<W>/review/plan-r<n>.md`. Add to the prompt the `Spec: <sha256>` line that `wave check-spec` printed, and ask the critic to copy it into the review unchanged; a re-review round cites the new line after `wave check-spec` runs on the edited spec.}} Init, start, verify and close refuse a spec.md changed since that version without a new dated Change log line.
 Re-review (same critic, by agent ID — keeps its context):
 ```
 SendMessage({ to: "<critic agent id>", message: `Round <n>. Diff: <W>/review/spec-delta-r<n>.diff (spec edited in place).
@@ -52,7 +54,7 @@ Run `wave mission SLUG Sn OWNER` after start. Use its subagent_type, description
 Size: areas <n> · files <n> · est. turns <n>
 Code map: <path:lines and planned edit per file>
 Tasks: write <W>/tasks/<Sn>-<owner>.md first, one line per edit from the code map: `- [ ] T<n> [AC-x] <path> — <edit>`; tick each when done, `skipped: <reason>` otherwise.
-Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records `RED: <cmd> → exit <n>` before the passing run.
+Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records one line per P0 AC, `RED: AC-<n> <cmd> → exit <n>` (or `RED: AC-<n> n/a: <reason>`), before the passing run. `wave verify` reads these lines.
 Read <W>/BRIEF.md and spec.md Contracts + your stage. Current assignment and shared constraints: <...>.
 Deliver: <one verifiable outcome> · ACs: <ids, observable results and checks>.
 UI if applicable: <approved refs, states, viewport and comparison instructions>.
@@ -73,6 +75,8 @@ Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: 
 P0 flows to run on real data: <AC-id: flow in one line, data/account to use>.
 UI screens × viewports: <screen>-<w> → ref <repo>/design/ref/<screen>-<w>.png · url <url> · real-data state in design/screens/<screen>.md.
 Builders' evidence: <W>/handoff/<names>.md and task lists <W>/tasks/<Sn>-*.md (a P0 AC with an automated verify and no `RED:` line in the handoff is a gap; so is an unticked task without `skipped: <reason>`). Ownership for routing gaps: <W>/BRIEF.md §2.
+Keep working: <K-n rows of spec.md this stage can affect>; write a row `K-n | MET | evidence` for each.
+Build: Snapshot: <sig from wave snapshot>; copy this line into the audit file.
 Ports: <ports>. Scratch: <W>/scratch/verify-<Sn>/. Compare sheets: <W>/compare/<Sn>/. P0 evidence: <W>/evidence/p0-<Sn>.md, minimum level E<n>. Write <W>/audit/<Sn>-r1.md.` })
 ```
 Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence file only after observing success, with one `Level: E<n>` line and one `Data:` line.

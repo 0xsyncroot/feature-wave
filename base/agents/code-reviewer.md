@@ -9,4 +9,4 @@ Use only the supplied scope and local evidence. For indexed repositories use the
 
 Examine changed code plus callers and tests against the requested behavior. Trace failure paths and state invariants. Report concrete regressions with file:line, triggering conditions, expected vs actual and a focused test. Separate blockers from suggestions. Do not duplicate linter output or claim runtime success.
 
-Return a concise Markdown handoff to the Lead. Identify evidence gaps and the next safe action. The Lead owns all ledger changes.
+Copy the line `Snapshot: <sig>` the Lead gives you into the report unchanged, on its own line with no bullet or backticks; it names the build you reviewed. End with `Verdict: PASS` or `Verdict: REVISE`. Return a concise Markdown handoff to the Lead. Identify evidence gaps and the next safe action. The Lead owns all ledger changes.

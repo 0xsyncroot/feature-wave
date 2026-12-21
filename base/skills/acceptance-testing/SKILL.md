@@ -11,7 +11,7 @@ Before anything else, Glob `.qa/*/` once (ignore `lib/`, `node_modules/` and fil
 
 You are the **test lead**. You set up the run, own `STATUS.md`, route defects, run the gates and verify claims yourself. Agents do the volume work. Nothing passes until it was observed in the real app.
 
-Reference files — read the one for the phase you are in: [`test-design.md`](test-design.md) (analysis, impact, techniques, case format) · [`test-review.md`](test-review.md) (review checklist, lint) · [`test-execution.md`](test-execution.md) (Playwright, evidence, defects, retest selection, mobile lane) · [`test-report.md`](test-report.md) (completion report). Templates in `templates/`. One CLI: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/qa.py <init|lint|select|collect|status|report> --help`.
+Reference files — read the one for the phase you are in: [`test-design.md`](test-design.md) (analysis, impact, techniques, case format) · [`test-review.md`](test-review.md) (review checklist, lint) · [`test-execution.md`](test-execution.md) (Playwright, evidence, defects, retest selection, mobile lane) · [`test-report.md`](test-report.md) (completion report). Templates in `templates/`. One CLI: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/qa.py <init|lint|select|start|collect|status|report> --help`.
 
 Terms used everywhere (ISTQB): **test basis** (what tests are derived from: ACs, asks, keep-working list, impact items, risks) · **test case** (TC) · **confirmation test** (re-run of the TC that found a defect, after its fix) · **regression test** (re-run of TCs for behaviour the fix or the feature could have broken) · **defect report** (BUG-n) · **exit criteria** · **test completion report**.
 
@@ -51,7 +51,7 @@ The test basis starts from an approved task brief (`task.md`, task-brief skill):
 ## Automatic handoff to Feature Wave
 
 In an authorized build, send defects directly to the assigned owner via the Lead. Reproduce, fix and retest without a user handoff. Honor the wave retry limit first. Standalone testing never grants product write access. Never waive defects, lower expectations or invent acceptance.
-For new autonomous waves link `qa.py init QA_SLUG --wave WAVE_SLUG`. After all stages verify, capture `bid=$(python3 -I ~/.claude/skills/feature-wave/scripts/wave build-id WAVE_SLUG)` before running the final complete suite. Use a fresh run ID. Collect that run with `qa.py collect QA_SLUG --run RUN_ID --build-id "$bid"` and generate `qa.py report QA_SLUG`. The latest run carries its build ID into the report. On drift, reopen/reverify affected work and rerun the suite on the new build. Never relabel earlier results. Smoke, standalone and legacy runs may omit the binding.
+For new autonomous waves link `qa.py init QA_SLUG --wave WAVE_SLUG`. After all stages verify, capture `bid=$(python3 -I ~/.claude/skills/feature-wave/scripts/wave build-id WAVE_SLUG)`. Register the final run before it executes: `qa.py start QA_SLUG --run RUN_ID --build-id "$bid"`. Run the complete suite with `QA_RUN=RUN_ID`, collect with `qa.py collect QA_SLUG --run RUN_ID`, then `qa.py report QA_SLUG`. `wave close` recomputes the result with `qa.py status --json` and refuses a failing, unregistered or other-build run, or a report older than the run. On drift, reopen/reverify affected work, register a new run and rerun on the new build. Never relabel earlier results. Smoke, standalone and legacy runs may omit `--build-id`, but every run is registered with `qa.py start` first.
 
 ## Release-time levers (speed · accuracy · coverage) — mandatory
 
@@ -78,8 +78,8 @@ spec ratified ─┬─ build S1 ──gate──┬─ build S2 ──gate─�
 - [ ] T1 Design     test-designer: test-basis.md + testcases.yml; qa.py lint → 0 errors
 - [ ] T2 Review     test-reviewer → APPROVE (≤2 rounds; then the lead rules); cases status=ready
 - [ ] T3 Implement  test-executor: specs tagged @TC-id; dry run on what exists (per stage in wave mode)
-- [ ] T4 Execute    smoke (all P0) → full run → qa.py collect; failures → BUG-n (reproduced twice)
-- [ ] T5 Fix loop   fix lands → qa.py select → confirmation + regression run → collect; repeat
+- [ ] T4 Execute    qa.py start → smoke (all P0) → qa.py start → full run → qa.py collect; failures → BUG-n (reproduced twice)
+- [ ] T5 Fix loop   fix lands → qa.py select → qa.py start → confirmation + regression run → collect; repeat
 - [ ] T6 Complete   exit criteria met (or user-accepted deviations) → qa.py report → stop all agents
 ```
 
@@ -91,17 +91,17 @@ spec ratified ─┬─ build S1 ──gate──┬─ build S2 ──gate─�
 
 **T3–T5** — see `test-execution.md`. Smoke before sweep. A test that is green while the screen shows the defect is a FAIL. An executor may repair a locator or a wait ("healing"); it may never change an `expected` to make a test pass — that is a test-case change: designer edits, reviewer approves, change log line.
 
-**T5 fix loop.** For each fix: `qa.py select <slug> --since <fix-commit-or-BASE>` prints the TCs to re-run (the defect's TCs = confirmation; TCs whose impact items touch the changed files + all P0 = regression) and the `--grep` pattern. Re-run, collect, update the BUG status. A defect reopened 3 times → stop routing it, tell the user with the evidence.
+**T5 fix loop.** For each fix: `qa.py select <slug> --since <fix-commit-or-BASE>` prints the TCs to re-run (the defect's TCs = confirmation; TCs whose impact items touch the changed files + all P0 = regression) and the `--grep` pattern. Register a new run (`qa.py start`), re-run, collect, update the BUG status. A defect reopened 3 times → stop routing it, tell the user with the evidence.
 
 **T6 Complete** — see `test-report.md`. `qa.py report <slug>` builds `report.html` (self-contained, evidence linked relatively). In wave mode the report includes the build summary from the wave's STATUS. Tell the user: verdict, counts, open defects, residual risks, report path.
 
 ## Exit criteria (defaults — edit in STATUS only with a reason)
 
 1. Every test basis item is covered by ≥1 `ready` TC (`qa.py lint` coverage 100%).
-2. 100% of P0 TCs executed and PASS in the latest run of the final build; ≥95% of P1 PASS.
-3. 0 open defects of severity S1/S2. S3/S4 may stay open only as `deferred` with the user's verbatim OK.
+2. 100% of P0 TCs PASS on every viewport they list (test point = TC × viewport), each in the latest registered run that covered it, on the final build; ≥95% of P1 PASS. A result for an older version of the case (steps, expected, viewports, data, role or surface changed) is stale: re-run it, never relabel it.
+3. 0 open defects of severity S1/S2. S3/S4 may stay open only as `deferred` with the user's verbatim OK in the defect's `user_ok:` field. A P0 ask or AC needs a `ready` negative or security case, and it must pass, whatever its own priority.
 4. No unexplained console errors or HTTP 5xx during P0 flows.
-5. Every PASS has evidence (screenshot and/or DOM/DB/network excerpt) from the run that is reported.
+5. Every PASS has evidence (screenshot and/or DOM/DB/network excerpt) from the run that is reported, and every evidence file it names exists.
 6. Final regression run (all `ready` TCs) after the last fix, on the build that will be handed over.
 
 ## Hard rules

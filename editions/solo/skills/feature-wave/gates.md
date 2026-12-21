@@ -39,3 +39,5 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 ## Hand-off
 
 Demo on the real program, checks actually run, evidence paths, residual risks, lessons routed per front.md.
+- UAT invitation in the chat, after `wave close`, at most 15 lines (ledger.md "UAT after close"): build ID, how to open it, where the account is (never a secret), 3–5 scenarios in plain words, limits, how to answer ("Đạt" / "Chưa đạt: …" / "Không thử được: …"). Nobody waits for it.
+- Record only the user's own reply, verbatim: `wave accept SLUG all --quote` or `wave return SLUG Sn --quote` (reopens the same wave). Silence is not acceptance.

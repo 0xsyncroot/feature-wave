@@ -24,6 +24,12 @@ ROLES = json.loads((HERE.parent / "roles.json").read_text(encoding="utf8"))
 BUILDERS = [key for key, value in ROLES.items() if value["kind"] == "builder"]
 ROOT = Path.cwd().resolve()
 BRIEF = HERE.parents[1] / "task-brief/scripts/brief.py"
+QA = HERE.parents[1] / "acceptance-testing/scripts/qa.py"
+RULES = 2  # ledger rules version written at init; older ledgers keep the checks they started with
+
+
+def v2(d):
+    return d.get("rules", 1) >= 2
 
 
 def now():
@@ -45,17 +51,54 @@ def gate_check(w):
     if EDITION != "enterprise":
         return None
     g = w / "GATES.md"
-    row = re.search(r"^\|\s*(?:Plan check|Gate 3)[^|]*\|\s*approved\s*\|([^|\n]*)\|\s*([^|\n]*?)\s*\|", read(g), re.M) if g.is_file() else None  # "Gate 3": waves before 5.1.3
+    rows = list(re.finditer(r"^\|\s*(?:Plan check|Gate 3)[^|]*\|\s*approved\s*\|([^|\n]*)\|\s*([^|\n]*?)\s*\|", read(g), re.M)) if g.is_file() else []
+    row = rows[-1] if rows else None  # a later plan check replaces an earlier one  # "Gate 3": waves before 5.1.3
     hint = ("Enterprise: the automatic plan check is not recorded. Run wave check-spec, then wave-critic on spec + plan, save its report as "
             "W/review/plan-r<n>.md, then record | Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |")
     check(row, hint)
     rep = (w / row.group(2)).resolve()
     check(rep.is_file() and re.search(r"^##\s*Verdict:\s*APPROVE\s*$", read(rep), re.M), hint + f" (report {row.group(2)!r} missing or not APPROVE)")
-    return dict(approver=row.group(1).strip(), evidence=row.group(2), checked=now())
+    spec = re.findall(r"^Spec:\s*([a-f0-9]{64})\s*$", read(rep), re.M)
+    return dict(approver=row.group(1).strip(), evidence=row.group(2), checked=now(), spec=spec[-1] if spec else None)
+
+
+def spec_history(w):
+    p = w / "review" / "spec-history.jsonl"
+    out = []
+    for line in (read(p).splitlines() if p.is_file() else []):
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass
+    return out
+
+
+def spec_guard(w, d=None):
+    """Enterprise: spec.md is the version the plan review approved (its `Spec:` line), or it changed since only
+    with new dated Change log lines. Checked at init, start, verify and close, so --fast is covered too.
+    With the ledger, each change is measured against the last version seen, so one log line covers one change."""
+    if EDITION != "enterprise":
+        return None
+    g = gate_check(w)
+    check(g["spec"], "Enterprise: the plan review report must name the spec it approved: a line `Spec: <sha256>` "
+                     "(wave check-spec prints it)")
+    cur = spec_state(w)
+    seen = [h for h in spec_history(w) if h.get("spec") == g["spec"]]
+    check(seen, "The plan review cites a spec.md version that wave check-spec never passed. Run check-spec, then the plan review")
+    prev = (d or {}).get("spec_seen")
+    if prev and prev.get("approved") != g["spec"]:
+        prev = None  # a new plan review: measure from the version it approved
+    if cur["spec"] != g["spec"]:
+        base = prev or dict(spec=g["spec"], log=seen[-1].get("log", 0))
+        check(cur["spec"] == base["spec"] or cur["log"] > base["log"],
+              "spec.md changed after the plan check with no new Change log line: log the change (spec-phase.md) or record a new plan review")
+    if d is not None:
+        d["spec_seen"] = dict(spec=cur["spec"], log=cur["log"], approved=g["spec"])
+    return g
 
 
 def read(p):
-    return p.read_text(encoding="utf8")
+    return p.read_text(encoding="utf-8-sig")  # a BOM (Windows editors) must not hide a first-line Snapshot:/Spec:
 
 
 def save(p, data):
@@ -125,7 +168,10 @@ def snapshot(stage, env):
 
 
 GIT_SKIP = {"node_modules", "dist", "build", "venv"}
-MOCK_DATA = re.compile(r"\b(?:mock(?:ed|s)?|synthetic|stub(?:bed|s)?|fake|fixtures?|dummy)\b", re.I)
+# E3 = the real path on representative data. Representative synthetic data is fine; a mocked or faked part is not.
+NO_MOCK = re.compile(r"\b(?:no|without|not|không(?:\s+(?:có|dùng))?)\s+(?:[\w-]+\s+){0,2}?(?:mock|stub|fake|fixture|dummy)\w*"
+                     r"(?:\s*(?:,|or|and|nor|hay|hoặc|và)\s*(?:mock|stub|fake|fixture|dummy)\w*)*", re.I)
+MOCK_DATA = re.compile(r"\b(?:mock(?:ed|s)?|stub(?:bed|s)?|fake[ds]?|fixtures?|dummy)\b|giả\s+lập|dữ\s+liệu\s+giả(?!\s*định)", re.I)
 FAILURE_CLASSES = {
     "impl": "Implementation defect: back to the stage owner with the failing check and its output.",
     "harness": "Test or harness defect: fix the test, never weaken the AC or the oracle.",
@@ -200,14 +246,22 @@ def p0_level(p0, st):
     data = re.findall(r"^Data:[ \t]*(\S.*)$", p0, re.M)
     check(len(data) == 1, "P0 evidence needs one 'Data:' line naming the data and environment used")
     check(
-        level < 3 or not MOCK_DATA.search(data[0]),
-        "E3+ needs representative data through the real handler; the Data line names mock, synthetic or fixture data",
+        level < 3 or not MOCK_DATA.search(NO_MOCK.sub(" ", data[0])),
+        "E3+ needs the real path on representative data; the Data line names mock, stub, fake, fixture or dummy data "
+        "(representative synthetic data through the real app is fine)",
     )
     return level
 
 
 def artifacts(w, files):
     return {f: digest(path(f, w)) for f in files}
+
+
+def ac_rows(w, st):
+    """The spec rows of a stage's criteria: changing what an AC means makes its verification stale."""
+    spec = read(w / "spec.md") if (w / "spec.md").is_file() else ""
+    rows = [x.strip() for x in spec.splitlines() if re.match(rf"^\s*(?:[-*|]\s*)?(?:{'|'.join(map(re.escape, st['ac'])) or '$^'})\s*\|", x)]
+    return hashlib.sha256("\n".join(rows).encode()).hexdigest()
 
 
 def refs(st):
@@ -288,8 +342,8 @@ def finished(d):
 def fingerprint(w, d, st, env):
     base = snapshot(st, env)
     if not auto(d):
-        return base
-    return hashlib.sha256((base + digest(w / "spec.md")).encode()).hexdigest()
+        return hashlib.sha256((base + ac_rows(w, st)).encode()).hexdigest() if v2(d) else base
+    return hashlib.sha256((base + digest(w / "spec.md") + ac_rows(w, st)).encode()).hexdigest()
 
 
 def dependencies(d, sid):
@@ -345,6 +399,58 @@ def recommend(a):
     print(json.dumps(dict(strategy=choice, reason=why)))
 
 
+def stage_files(folder, prefix, sid):
+    """W/review/code-S1.md, code-S1-r2.md … but not code-S10.md."""
+    return sorted(f for f in folder.glob(f"{prefix}-{sid}*") if re.fullmatch(rf"{prefix}-{sid}(?:[-_.][^/\\]*)?", f.name))
+
+
+def stage_audits(w, sid):
+    """Audit files named for the stage: W/audit/S1.md, S1-r2.md, S1/notes.md … but not S10."""
+    return [f for f in audit_files(w)
+            if re.search(rf"(?:^|[-_/]){re.escape(sid)}(?:[-_./]|$)", f.relative_to(w / "audit").as_posix())]
+
+
+def audit_files(w):
+    return sorted(f for f in (w / "audit").glob("**/*") if f.is_file())
+
+
+def review_names(w, sid, sig=None):
+    """Review rounds of a stage, its audit files, and every other audit file that cites its build."""
+    audits = sorted(set(stage_audits(w, sid)) | set(bound(audit_files(w), sig) if sig else []))
+    return [f"{f.parent.name}/{f.name}" for f in
+            stage_files(w / "review", "code", sid) + stage_files(w / "review", "security", sid) + stage_files(w / "evidence", "perf", sid)] + \
+        [f.relative_to(w).as_posix() for f in audits]
+
+
+def unrepaired(w, d, sid, sig):
+    """Failed code/security rounds on earlier builds, and the repairs logged with wave retry."""
+    old = lambda f: not bound([f], sig) and not uncited([f])  # a round with no build is refused at verify instead
+    failed = sum(1 for kind in ("code", "security") for f in stage_files(w / "review", kind, sid)
+                 if old(f) and (re.findall(r"^\W*Verdict:\W*(\w+)", text(f), re.M)[-1:] or ["PASS"]) != ["PASS"])
+    failed += sum(1 for f in stage_files(w / "evidence", "perf", sid) if old(f) and re.findall(r"^Result:\s*(\w+)", text(f), re.M)[-1:] != ["PASS"])
+    failed += sum(1 for f in stage_audits(w, sid) if old(f) and re.findall(r"^#+ Verdict:[ \t]*(\w+)", text(f), re.M)[-1:] != ["PASS"])
+    logged = len(d.get("retries", {}).get(sid, [])) + sum(1 for r in d.get("past_retries", []) if r.get("stage") == sid)
+    return failed, logged
+
+
+def bound(files, sig):
+    """Review rounds that cite this build: a line `Snapshot: <sig>` (wave snapshot prints it)."""
+    return [f for f in files if sig and re.search(rf"^[^\w\n]*Snapshot:[^\w\n]*{sig}[^\w\n]*$", text(f), re.M)]
+
+
+def text(f):
+    return f.read_text(encoding="utf-8-sig", errors="replace")
+
+
+def snaps(f):
+    return re.findall(r"^[^\w\n]*Snapshot:[^\w\n]*(.*?)[^\w\n]*$", text(f), re.M)
+
+
+def uncited(files):
+    """Rules 2: a round must name exactly one build (`Snapshot: <64 hex>`); otherwise it can be neither counted nor ignored."""
+    return [f.name for f in files if len(snaps(f)) != 1 or not re.fullmatch(r"[0-9a-f]{64}", snaps(f)[0])]
+
+
 def fresh(w, d, sid):
     st = d["stages"][sid]
     approval = d["approved"].get(sid)
@@ -361,6 +467,11 @@ def fresh(w, d, sid):
         and v["refs"] == refs(st),
         f"{sid}: missing or stale verification",
     )
+    if v.get("acs"):
+        check(v["acs"] == ac_rows(w, st), f"{sid}: its acceptance criteria changed in spec.md after verification: verify again")
+    if v.get("reviews") is not None:
+        check(v["reviews"] == review_names(w, sid, v["snapshot"] if v.get("audits") else None),
+              f"{sid}: review or audit files changed after verification (new round?): verify again")
 
 
 PLACEHOLDER = re.compile(r"\bTBD\b|\?\?\?|\[NEEDS CLARIFICATION\]", re.I)
@@ -415,6 +526,13 @@ def spec_check(w, d, sids=None):
     for ac in d["required"]:
         if ac not in rows and not re.search(rf"\b{ac}\b", log):
             probs.append(f"{ac} of task.md is missing from spec.md and has no Change log line")
+    for k in d.get("keep", []):  # keep-working items carry into the spec (spec-phase.md) and the audit
+        krow = re.findall(rf"^\s*(?:[-*|]\s*)?{k}\s*\|(.*)$", spec, re.M)
+        if krow and not any(re.search(r"[^\s|].*\|.*verify:\s*[^\s|]", x) for x in krow):
+            probs.append(f"{k} row in spec.md needs a behaviour and a check: `{k} | <behaviour> | verify: <check>`")
+        if not krow:  # a Change log line cannot drop it: dropping a keep-working item is a brief change
+            probs.append(f"{k} (keep working) of task.md is missing from spec.md: add a row `{k} | <behaviour> | verify: <check>`"
+                         " (to drop it, change the brief and record the decision)")
     for ac, rest in rows.items():
         if "verify:" not in rest:
             probs.append(f"{ac} has no 'verify:' command or steps")
@@ -446,7 +564,7 @@ def spec_check(w, d, sids=None):
 def spec_state(w):
     """What the plan check approved: the spec digest and how many Change log lines it had."""
     spec = read(w / "spec.md") if (w / "spec.md").is_file() else ""
-    log = spec.split("## Change log", 1)[1].split("\n", 1)[-1] if "## Change log" in spec else ""
+    log = re.split(r"^#{1,6} ", spec.split("## Change log", 1)[1].split("\n", 1)[-1], maxsplit=1, flags=re.M)[0] if "## Change log" in spec else ""
     return dict(spec=digest(w / "spec.md") if spec else None,
                 log=sum(1 for x in log.splitlines() if re.match(r"^\s*(?:[-*|]\s*)?\d{4}-\d{2}-\d{2}", x)))  # dated entries only
 
@@ -456,12 +574,13 @@ def ledgerless(w):
     text = read(w / "task.md")
     m = re.search(r"Tier:\s*([SML])", text)
     check(m, "task.md has no Tier")
-    return dict(required=sorted(set(re.findall(r"^\s*(AC-\d+)\s*\|", text, re.M))), tier=m.group(1),
-                stages={}, running=[], verified={}, accepted={})
+    return dict(required=sorted(set(re.findall(r"^\s*(AC-\d+)\s*\|", text, re.M))), tier=m.group(1), rules=RULES,
+                keep=sorted(set(re.findall(r"^\s*(K-\d+)\s*\|", text, re.M))), stages={}, running=[], verified={}, accepted={})
 
 
-def build_check(w, d, sid):
-    """Tasks and test-first, read from files (prompts.md): what `wave verify` needs besides the spec."""
+def build_check(w, d, sid, sig=None):
+    """Tasks and test-first, read from files (prompts.md): what `wave verify` needs besides the spec.
+    Rules 2: a review counts only for the build it cites (`Snapshot:`), and every round that cites it must pass."""
     probs = []
     tasks = sorted((w / "tasks").glob(f"{sid}-*.md"))
     if not tasks:
@@ -470,23 +589,42 @@ def build_check(w, d, sid):
         for n, line in enumerate(read(t).splitlines(), 1):
             if re.match(r"^\s*- \[ \]", line) and "skipped:" not in line:
                 probs.append(f"{t.name}:{n} is not done and not `skipped: <reason>`")
+    said = lambda f: (re.findall(r"^\W*Verdict:\W*(\w+)", text(f), re.M)[-1:] or ["none"])[0]
+    verdict = lambda f: said(f) == "PASS"
+    cite = f" citing `Snapshot: {sig}` (wave snapshot)" if v2(d) else ""
+    if v2(d):  # a round on this build that did not pass blocks, whatever the tier or the Risks lines say
+        for kind, folder in (("code", "review"), ("security", "review")):
+            for f in bound(stage_files(w / folder, kind, sid), sig):
+                if not verdict(f):
+                    probs.append(f"W/{folder}/{f.name} cites this build and says {said(f)}: fix, then review again on the new build")
+
+    def rounds(files):
+        if v2(d):
+            return bound(files, sig)  # every round on this build must pass
+        return sorted(files, key=lambda f: f.stat().st_mtime)[-1:]  # 5.1: the latest round decides
+    if v2(d):
+        for kind, folder in (("code", "review"), ("security", "review"), ("perf", "evidence")):
+            for name in uncited(stage_files(w / folder, kind, sid)):
+                probs.append(f"W/{folder}/{name} needs exactly one `Snapshot: <sig>` line naming the build it reviewed (wave snapshot)")
     if d.get("tier") in ("M", "L"):  # code review by the agent team (gates.md / SKILL.md), not by the author
-        reviews = sorted((w / "review").glob(f"code-{sid}*.md"), key=lambda f: f.stat().st_mtime)  # the latest round decides
-        verdicts = re.findall(r"^#*\s*Verdict:\s*(\w+)", read(reviews[-1]), re.M) if reviews else []
-        if not reviews or verdicts[-1:] != ["PASS"]:
+        got = rounds(stage_files(w / "review", "code", sid))
+        if not got:
+            probs.append(f"no code review{cite} in W/review/code-{sid}*.md (code-reviewer, tier M/L)")
+        elif not all(map(verdict, got)) and not v2(d):
             probs.append(f"no code review with `Verdict: PASS` in W/review/code-{sid}.md (code-reviewer, tier M/L)")
     spec = read(w / "spec.md")
     r = risks(spec)
     if sid in r["security"]:
-        sec = sorted((w / "review").glob(f"security-{sid}*.md"), key=lambda f: f.stat().st_mtime)
-        if not sec or re.findall(r"^#*\s*Verdict:\s*(\w+)", read(sec[-1]), re.M)[-1:] != ["PASS"]:
-            probs.append(f"{sid} is a security risk in spec.md: need security-engineer `Verdict: PASS` in W/review/security-{sid}.md")
-    if sid in r["performance"]:
-        perf = sorted((w / "evidence").glob(f"perf-{sid}*"), key=lambda f: f.stat().st_mtime)
-        body = read(perf[-1]) if perf else ""
-        if not (re.search(r"^Budget:\s*\S", body, re.M) and re.search(r"^Measured:\s*\S", body, re.M)
-                and re.findall(r"^Result:\s*(\w+)", body, re.M)[-1:] == ["PASS"]):
-            probs.append(f"{sid} is a performance risk in spec.md: need W/evidence/perf-{sid}.md with Budget:, Measured: and Result: PASS")
+        got = rounds(stage_files(w / "review", "security", sid))
+        if not got or (not all(map(verdict, got)) and not v2(d)):
+            probs.append(f"{sid} is a security risk in spec.md: need security-engineer `Verdict: PASS`{cite} in W/review/security-{sid}.md")
+    perf_all = bound(stage_files(w / "evidence", "perf", sid), sig) if v2(d) else []
+    if sid in r["performance"] or perf_all:
+        perf = rounds(stage_files(w / "evidence", "perf", sid))
+        ok = lambda body: (re.search(r"^Budget:\s*\S", body, re.M) and re.search(r"^Measured:\s*\S", body, re.M)
+                           and re.findall(r"^Result:\s*(\w+)", body, re.M)[-1:] == ["PASS"])
+        if not perf or not all(ok(text(f)) for f in perf):
+            probs.append(f"{sid} is a performance risk in spec.md: need W/evidence/perf-{sid}.md with Budget:, Measured: and Result: PASS{cite}")
     notes = "\n".join(read(x) for x in [*tasks, *sorted((w / "handoff").glob("*.md"))])
     for ac in d["stages"][sid]["ac"]:
         row = re.search(rf"^\s*(?:[-*|]\s*)?{ac}\s*\|(.*)$", spec, re.M)
@@ -559,14 +697,164 @@ def ready(w, d, sid):
 
 
 def build_id(w, d):
-    check(
-        d["stages"] and d["stages"].keys() == finished(d).keys(),
-        "Unverified or missing stages",
-    )
+    left = sorted(set(d["stages"]) - set(finished(d)))
+    check(d["stages"] and not left, "Unverified or missing stages" + (
+        f": {', '.join(left)} (running: {', '.join(d['running']) or 'none'}"
+        + (f"; blocked at the fix limit: {', '.join(sorted(d['blocked']))}, needs the user's decision" if d.get("blocked") else "")
+        + "). Verify them (SKILL.md §4), then close" if left else ""))
     for sid in d["stages"]:
         fresh(w, d, sid)
     data = [d["slug"], d["task"], digest(w / "spec.md"), d["verified"]]
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def changed_files(d):
+    """ROOT-relative files changed since BASE in each repo (committed, staged, unstaged, untracked, not ignored).
+    None when the wave recorded no git base (plain folder); a git error with a recorded base is an error, not a pass."""
+    bases = {k: v.get("base") for k, v in d.get("repos", {}).items()}
+    if not bases and d.get("base"):
+        bases = {".": d["base"]}
+    if not bases:
+        return None
+    out = set()
+    for name, base in bases.items():
+        if not re.fullmatch(r"[0-9a-f]{40,64}", base or ""):
+            return None
+        repo = ROOT if name == "." else ROOT / name
+        try:
+            raw = run("git", "-C", str(repo), "diff", "--no-renames", "--name-only", "--relative", "-z", base, "--")
+            raw += run("git", "-C", str(repo), "ls-files", "--others", "--exclude-standard", "-z")
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
+            raise ValueError(f"Changed-file check failed in {name} (git diff {base[:12]}): {getattr(e, 'stderr', '') or e}. "
+                             "Fix git (or the base commit) and run again")
+        for f in raw.split("\0"):
+            if f and not f.startswith((".wave/", ".qa/")) and "node_modules" not in Path(f).parts:
+                out.add(f if name == "." else f"{name}/{f}")
+    return out
+
+
+def file_hash(name):
+    p = ROOT / name
+    return hash_file(p) if p.is_file() else None
+
+
+def declared(d):
+    names = set()
+    for st in d["stages"].values():
+        names.update(st["inputs"])
+        for files in st["owners"].values():
+            names.update(files)
+        for key in st["screens"]:
+            names.update((f"design/ref/{key}.png", f"design/screens/{key.rsplit('-', 1)[0]}.md"))
+    return {Path(n).as_posix() for n in names}
+
+
+def undeclared(d, changed=False):
+    """Changed files the wave neither declares nor explains (`wave scope`). Another wave owning a file is a hint,
+    not an exemption: a shared function it changed can still break this wave. None = cannot check."""
+    changed = changed_files(d) if changed is False else changed
+    if changed is None:
+        return None
+    pre, scope, known = d.get("preexisting", {}), d.get("scope", {}), declared(d)
+    changed = set(changed) | {f for f, h in pre.items() if file_hash(f) != h}  # restored to BASE counts as a change too
+    return sorted(f for f in changed - known
+                  if not (f in pre and pre[f] == file_hash(f)) and not (f in scope and scope[f]["hash"] == file_hash(f)))
+
+
+def other_owners():
+    out = {}
+    for j in sorted((ROOT / ".wave").glob("*/wave.json")):
+        try:
+            o = json.loads(read(j))
+        except (ValueError, OSError):
+            continue
+        if not o.get("closed"):
+            for st in o.get("stages", {}).values():
+                for files in st.get("owners", {}).values():
+                    for f in files:
+                        out.setdefault(Path(f).as_posix(), o.get("slug", j.parent.name))
+    return out
+
+
+def scope_problem(d, left=None):
+    left = undeclared(d) if left is None else left
+    if not left:
+        return None
+    owners = other_owners()
+    names = ", ".join(f + (f" (owned by wave {owners[f]})" if owners.get(f, d["slug"]) != d["slug"] else "") for f in left[:10])
+    return (f"Changed since BASE but not declared by any stage: {names}{' …' if len(left) > 10 else ''}. If this wave depends on "
+            "a file, declare it (reopen, plan --inputs) and verify again; if it is unrelated, record why: "
+            f"wave scope {d['slug']} <file>… --reason '<why unrelated>'")
+
+
+def qa_slugs(slug):
+    """QA dirs linked to the wave: a registered run names it (run.json), or its testcases.yml does (as qa.py parses it)."""
+    out = []
+    for q in sorted(x for x in (ROOT / ".qa").glob("*") if x.is_dir()):
+        regs = []
+        for m in q.glob("runs/*/run.json"):
+            try:
+                regs.append(json.loads(read(m)).get("wave"))
+            except ValueError:
+                regs.append(slug)  # unreadable registration: treat as linked, qa.py status will say what is wrong
+        if slug in regs:
+            check((q / "testcases.yml").is_file(), f"QA {q.name} has runs registered for this wave but no testcases.yml: restore it")
+            out.append(q.name)
+        elif (q / "testcases.yml").is_file() and slug in read(q / "testcases.yml") and slug in qa_status(q.name).get("linked_waves", [slug]):
+            out.append(q.name)
+    return out
+
+
+def qa_status(slug, upto=None):
+    try:
+        return json.loads(run(sys.executable, "-I", QA, "--root", str(ROOT), "status", slug, "--json", *(["--upto", upto] if upto else [])))
+    except (subprocess.CalledProcessError, ValueError) as e:
+        raise ValueError(f"qa.py status {slug} failed: {getattr(e, 'stdout', '') or getattr(e, 'stderr', '') or e}")
+
+
+def qa_failed_since(d):
+    """Linked QA runs after the delivered build's run that failed (a smoke or retest after close found a problem)."""
+    out = []
+    if not (v2(d) and d.get("build_id")):
+        return out
+    for q in qa_slugs(d["slug"]):
+        info = qa_status(q).get("run_info", [])
+        mine = [i for i, r in enumerate(info) if r["build"] == d["build_id"]]
+        out += [f"{q} {r['run']}" for r in info[(mine[-1] + 1 if mine else 0):] if r["fail"] and r["build"] in (None, d["build_id"])]
+    return out
+
+
+def uat_state(d, w=None):
+    """Derived, never stored: OPEN · READY_FOR_UAT · VERIFIED · limits … · ACCEPTED (by a person, on this build)."""
+    if not d.get("closed"):
+        return "OPEN · not closed, nothing to test yet"
+    if w is not None:
+        try:
+            if build_id(w, d) != d.get("build_id") or any(file_hash(f) != h for f, h in d.get("explained", {}).items()):
+                return "STALE · the delivered build changed: return, verify and close again"
+        except ValueError:
+            return "STALE · the delivered build changed: return, verify and close again"
+        try:
+            bad = qa_failed_since(d)
+        except ValueError as e:
+            bad = [str(e)[:80]]
+        if bad:
+            return "STALE · QA failed after close (" + ", ".join(bad[:3]) + "): return the wave, fix, verify and close again"
+    rnd = len(d.get("handoffs", []))
+    if any(x.get("build_id") == d.get("build_id") and not x.get("history") and x.get("round", 0) == rnd
+           for x in d.get("acceptances", [])):
+        return "ACCEPTED"
+    u = d.get("uat") or {}
+    if u.get("none"):
+        return "CLOSED · UAT n/a: " + u["none"]
+    lim = [f"{sid} P0 at E{v['level']}" for sid, v in d["verified"].items() if v.get("level", 3) < 3]
+    lim += [f"{sid}: {st['limit']}" for sid, st in d["stages"].items()
+            if st.get("limit") and d["verified"].get(sid, {}).get("level", 0) < 3]
+    if d.get("scope_check") == "unavailable":
+        lim.append("changed-file check unavailable (no git)")
+    if v2(d) and not u.get("demo"):
+        lim.append("no way to open the build for UAT (close --demo)")
+    return "VERIFIED · limits: " + "; ".join(lim) if lim else "READY_FOR_UAT"
 
 
 def next_actions(w, d):
@@ -599,7 +887,8 @@ def next_actions(w, d):
 
 def summary(w, d):
     lines = [
-        f"{d['mode']} · {d['slug']} · " + ("closed" if d.get("closed") else "open")
+        f"{d['mode']} · {d['slug']} · "
+        + (f"closed · {uat_state(d, w)} · build {d.get('build_id', '')[:12]}" if d.get("closed") else "open")
     ]
     lines.append("Review: " + ("autonomous" if auto(d) else "manual"))
     lines.append(phases(w, d))
@@ -817,6 +1106,7 @@ def parser():
     )
     sub("next", "JSON actions from current evidence")
     sub("build-id", "fingerprint verified build before full QA")
+    sub("diff", "print the product diff since BASE (tracked + untracked, without .wave/.qa) for reviewers")
     p = sub("released", "record an observed authorized release, never deploy")
     for flag in ("quote", "target", "evidence"):
         p.add_argument("--" + flag, required=True)
@@ -831,8 +1121,13 @@ def parser():
     p = sub("verify", "check audit, CI and P0 evidence for this build", True)
     for flag in ("env", "snapshot", "ci", "audit", "p0"):
         p.add_argument("--" + flag, required=True)
-    for cmd in ("accept", "return"):
-        sub(cmd, "record user decision", True).add_argument("--quote", required=True)
+    p = sub("accept", "record a person's acceptance: a stage (manual mode) or `all` (UAT of a closed wave)", True)
+    p.add_argument("--quote", required=True)
+    p.add_argument("--build", help="build ID (or its first 12 chars) the person tested; another build is kept as history only")
+    sub("return", "record a person's rejection; after close it reopens the wave", True).add_argument("--quote", required=True)
+    p = sub("scope", "record why changed files outside the plan are unrelated to this wave")
+    p.add_argument("files", nargs="+")
+    p.add_argument("--reason", required=True)
     sub("reopen", "invalidate stage and dependent evidence", True).add_argument(
         "--reason", required=True
     )
@@ -846,8 +1141,12 @@ def parser():
     p.add_argument("--quote", required=True)
     p.add_argument("--test", required=True)
     p = sub("close", "check handover requirements")
-    p.add_argument("--qa")
+    p.add_argument("--qa", help=".qa/<slug>/report.html: recomputed with qa.py status, must pass for this build")
     p.add_argument("--release", action="store_true")
+    p.add_argument("--demo", help="how a person opens this build for UAT (URL, command, role); no secrets")
+    p.add_argument("--uat-none", dest="uat_none", help="why there is nothing for a person to try (internal change)")
+    p = subs.add_parser("list", help="closed waves and their UAT state (stdout only)")
+    p.add_argument("--awaiting-uat", action="store_true")
     return ap
 
 
@@ -864,7 +1163,7 @@ def initialize(w, a):
     check(m, "Only feature-wave briefs enter the ledger. Quick uses direct.")
     tier, destructive = m.groups()
     check(destructive == "no" or tier == "L", "Escalate destructive work to Full")
-    gates = gate_check(w)
+    gates = spec_guard(w) or gate_check(w)
     if a.solo:
         check(
             a.budget is None or a.estimate is None or a.estimate <= a.budget,
@@ -878,9 +1177,10 @@ def initialize(w, a):
         for n in a.solo:
             check(not path(n).is_dir(), "Use concrete files")
         check(len({path(n) for n in a.solo}) == len(a.solo), "Duplicate solo files")
-    if a.manual or destructive == "yes" or re.search(r"^Review: manual$", text, re.M):
+    # Enterprise destructive steps are authorized per step (wave consent after the plan check), not by the brief.
+    if a.manual or (destructive == "yes" and EDITION != "enterprise") or re.search(r"^Review: manual$", text, re.M):
         check(
-            re.search(r'^STATUS:.*APPROVED.*(?:USER|PO )[^\n]*(?:["“].+["”]|merge [0-9a-f]{7,40})', text, re.M),
+            re.search(r'^STATUS:.*APPROVED.*(?:USER|PO )[^\n]*(?:["“].+["”]|merge (?:https?://\S+|[0-9a-f]{7,40}))', text, re.M),
             "Manual or destructive work needs verbatim user or PO approval",
         )
     check(len(re.findall(r"^UI:", text, re.M)) == 1, "Use a single UI declaration")
@@ -923,6 +1223,8 @@ def initialize(w, a):
         sample=bool(re.search("^Sample gate: *yes", text, re.M | re.I)),
         ui=bool(re.search("^UI: *yes", text, re.M)),
         required=sorted(set(re.findall(r"^\s*(AC-\d+)\s*\|", text, re.M))),
+        keep=sorted(set(re.findall(r"^\s*(K-\d+)\s*\|", text, re.M))),
+        rules=RULES,
         release=a.release,
         estimate=a.estimate,
         budget=a.budget,
@@ -938,6 +1240,13 @@ def initialize(w, a):
     )
     if gates:
         d["gates"] = {**gates, **spec_state(w)}
+        if EDITION == "enterprise":
+            spec_guard(w, d)  # the baseline starts at init, on the --fast lane too
+    if not d["repos"]:
+        st = git_state(ROOT)
+        if re.fullmatch(r"[0-9a-f]{40,64}", str(st.get("base"))):
+            d["base"] = st["base"]
+    d["preexisting"] = {f: file_hash(f) for f in sorted(changed_files(d) or ())}  # dirty before the wave: not its change
     return d
 
 
@@ -968,7 +1277,12 @@ def report(w, d):
     ) - datetime.datetime.fromisoformat(d["started"])
     decisions = [e.split()[0] for _, e in d["events"] if e.split()[0] in ("accept", "return", "approve", "consent", "unblock", "released")]
     content += "\n## Delivery\n"
-    content += f"Verified {len(d['verified'])}/{len(d['stages'])} · user accepted {accepted} · asks done {done}/{total}"
+    rounds = len(d.get("handoffs", [])) + (1 if d.get("closed") else 0)
+    state = uat_state(d, w)
+    human = [x for x in d.get("acceptances", []) if not x.get("history")]
+    content += f"UAT {state} · UAT rounds {rounds} · human acceptances {len(human)} (+{len(d.get('acceptances', [])) - len(human)} on other builds)"
+    content += f" · accepted on the first round {'yes' if state == 'ACCEPTED' and rounds == 1 else 'no'}\n"
+    content += f"Technically verified stages {len(d['verified'])}/{len(d['stages'])} · stages accepted (manual mode) {accepted} · asks done {done}/{total}"
     content += " · " + ("RELEASED" if d.get("released") else "not released") + "\n"
     content += "\n## Quality\n"
     for sid, v in d["verified"].items():
@@ -976,11 +1290,17 @@ def report(w, d):
         limit = f" · limit: {st['limit']}" if st.get("limit") else ""
         level = f"E{v['level']}" if "level" in v else "level not recorded"
         content += f"{sid} {v['env']} · P0 {level}{limit} · " + ", ".join(v["files"]) + "\n"
+    if d.get("scope"):
+        content += "Unrelated changes (wave scope): " + "; ".join(f"{k}: {v['reason']}" for k, v in sorted(d["scope"].items())) + "\n"
+    if d.get("scope_check") == "unavailable":
+        content += "Changed-file check unavailable: no git BASE to compare\n"
+    if d.get("qa"):
+        content += f"QA {d['qa'].get('slug', '')} run {d['qa'].get('run', '')} · {d['qa'].get('path', '')}\n"
     content += f"Misses {len(d['misses'])}\n"
     for item in d["misses"]:
         content += f"Regression [{item['category']}] {item['test']}\n"
     content += "\n## Efficiency\n"
-    content += f"Elapsed {elapsed} · first-pass accepts {first}/{accepted} · returns {sum(d['returns'].values())}\n"
+    content += f"Elapsed {elapsed} · stage first-pass (manual mode) {first}/{accepted} · returns {sum(d['returns'].values())}\n"
     content += f"reported failures {len(retries)}" + "".join(f" · {k} {n}" for k, n in sorted(by_kind.items())) + "\n"
     content += "\n## Cost\n"
     if "usd" in d:
@@ -1025,9 +1345,14 @@ def operate(w, a):
         probs = spec_check(w, d)
         (w / "review").mkdir(exist_ok=True)
         body = "\n".join(f"- {x}" for x in probs) or "- none"
+        cur = spec_state(w)
         (w / "review" / "analyze.md").write_text(
-            f"# Analyze: task.md ↔ spec.md ↔ plan ({now()})\n\nProblems: {len(probs)}\n{body}\n", encoding="utf-8")
+            f"# Analyze: task.md ↔ spec.md ↔ plan ({now()})\n\nSpec: {cur['spec']}\nProblems: {len(probs)}\n{body}\n", encoding="utf-8")
+        if cur["spec"] and not probs:  # append-only: which spec versions passed, with their Change log count
+            with (w / "review" / "spec-history.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(dict(time=now(), **cur)) + "\n")
         print(phases(w, d))
+        print(f"Spec: {cur['spec']}  (the plan review cites this line)")
         check(not probs, "Spec check failed:\n" + body)
         print("Spec check: PASS")
         return
@@ -1041,19 +1366,37 @@ def operate(w, a):
             )
         budget(d)
         return
-    check(not d.get("closed") or c in ("accept", "released", "next"), "Wave closed")
+    check(not d.get("closed") or c in ("accept", "released", "next", "return", "miss"), "Wave closed")
     check(
         digest(w / "task.md") == d["task"],
         "Approved brief changed. Reconcile scope in a new brief.",
     )
     sid = getattr(a, "stage", None)
     st = d["stages"].get(sid)
-    if sid and c != "plan":
+    if sid and c != "plan" and not (c == "accept" and sid == "all"):
         check(st is not None, "Unknown stage")
     if hasattr(a, "quote"):
         check(a.quote.strip(), "User quote required")
     if c == "next":
         print(json.dumps(next_actions(w, d), ensure_ascii=False, indent=2))
+        return
+    if c == "diff":
+        changed = changed_files(d)
+        check(changed is not None, "No git base was recorded at init: give reviewers the changed files by hand")
+        bases = {k: v["base"] for k, v in d.get("repos", {}).items()} or {".": d["base"]}
+        out = []
+        for name, base in bases.items():
+            repo = ROOT if name == "." else ROOT / name
+            if len(bases) > 1:
+                out.append(f"# repo {name}\n")
+            out.append(run("git", "-C", str(repo), "diff", base, "--", ".", ":(exclude).wave", ":(exclude).qa"))
+            for f in run("git", "-C", str(repo), "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
+                if f and not f.startswith((".wave/", ".qa/")):
+                    r = subprocess.run(["git", "-C", str(repo), "diff", "--no-index", "--", os.devnull, f], capture_output=True,
+                                       text=True, encoding="utf-8", errors="replace", timeout=90)
+                    out.append(r.stdout)
+        sys.stdout.write("".join(out))
+        print(f"# wave diff {d['slug']}: {len(changed)} changed file(s) since BASE", file=sys.stderr)
         return
     if c == "build-id":
         print(build_id(w, d))
@@ -1154,7 +1497,9 @@ def operate(w, a):
             files=artifacts(w, files),
         )
     elif c == "start":
-        if EDITION == "enterprise":
+        if EDITION == "enterprise" and v2(d):
+            d["gates"] = {**(d.get("gates") or {}), **spec_guard(w, d)}
+        elif EDITION == "enterprise":
             g, prev, cur = gate_check(w), d.get("gates") or {}, spec_state(w)
             check(
                 not prev.get("spec") or cur["spec"] == prev["spec"] or cur["log"] > prev.get("log", 0)
@@ -1210,9 +1555,11 @@ def operate(w, a):
     elif c == "unblock":
         check(d.get("blocked", {}).pop(sid, None), "No retry blocker")
         d.setdefault("past_retries", []).extend(
-            d.get("retries", {}).pop(sid, []) + d.get("env_retries", {}).pop(sid, [])
+            dict(r, stage=sid) for r in d.get("retries", {}).pop(sid, []) + d.get("env_retries", {}).pop(sid, [])
         )
     elif c in ("snapshot", "verify"):
+        check(sid not in d.get("blocked", {}), f"{sid} is blocked at the fix limit ({d.get('blocked', {}).get(sid)}): "
+              f"it needs the user's decision, then wave unblock {a.slug} {sid} --quote \"<their words>\". Report only until then")
         check(
             sid in d["running"]
             or (auto(d) and sid in d["verified"] and sid not in d["accepted"]),
@@ -1227,14 +1574,32 @@ def operate(w, a):
                 "Reopen with dependents before reverification",
             )
         ready(w, d, sid)
-        if c == "verify":  # also covers the S fast lane, whose stage starts at init before the spec is written
-            probs = spec_check(w, d, [sid]) + build_check(w, d, sid)
-            check(not probs, "Spec check failed (wave check-spec SLUG for the report):\n" + "\n".join(f"- {x}" for x in probs))
         sig = fingerprint(w, d, st, a.env)
         if c == "snapshot":
+            failed, logged = unrepaired(w, d, sid, sig) if v2(d) else (0, 0)
+            check(failed <= logged, f"{failed} review or audit round(s) of {sid} did not pass but {logged} repair(s) are logged. Log the repair first: "
+                  f"wave retry {a.slug} {sid} --failure <id> --class <class> (a fix outside the stage's Owns is the lead's: class solution, reopen, plan, assign)")
             print(sig)
             return
+        if v2(d):
+            spec_guard(w, d)  # enterprise: also after start and on the --fast lane
+        # also covers the S fast lane, whose stage starts at init before the spec is written
+        probs = spec_check(w, d, [sid]) + build_check(w, d, sid, sig)
         check(sig == a.snapshot, "Build or dataset changed. Re-run affected checks.")
+        if v2(d):
+            for flag, f in (("--audit", a.audit), ("--ci", a.ci), ("--p0", a.p0)):
+                if not bound([path(f, w)], sig) or len(snaps(path(f, w))) != 1:
+                    probs.append(f"{flag} {f} must cite the build it checked: a line `Snapshot: {sig}` (wave snapshot)")
+            for f in bound(audit_files(w), sig):
+                if re.findall(r"^#+ Verdict:[ \t]*(\w+)", text(f), re.M)[-1:] != ["PASS"]:
+                    probs.append(f"{f.relative_to(w).as_posix()} audits this build and does not say PASS")
+            for name in uncited(sorted(set(stage_audits(w, sid)) | {f for f in audit_files(w) if snaps(f)})):
+                probs.append(f"W/audit/…/{name} needs exactly one `Snapshot: <sig>` line; a report not tied to a build goes under W/scratch/")
+            failed, logged = unrepaired(w, d, sid, sig)
+            if failed > logged:
+                probs.append(f"{failed} review or audit round(s) of {sid} on earlier builds did not pass, but {logged} repair(s) are logged: "
+                             f"run `wave retry {d['slug']} {sid} --failure <id> --class <class>` for each fix round (autonomous.md)")
+        check(not probs, "Verify check failed (wave check-spec SLUG for the spec part):\n" + "\n".join(f"- {x}" for x in probs))
         audit = read(path(a.audit, w))
         check(
             re.findall(r"^#+ Verdict:[ \t]*(.*)$", audit, re.M) == ["PASS"]
@@ -1276,9 +1641,11 @@ def operate(w, a):
                 re.search(r"^\s*[-*|]?\s*" + ac + r"\b\s*[|·:]\s*MET\b", audit, re.M),
                 f"Missing MET: {ac}",
             )
+        own = {path(f, w) for f in (a.ci, a.audit, a.p0)}
+        reviews = [r for r in review_names(w, sid, sig) if path(r, w) not in own] if v2(d) else []
         files = [a.ci, a.audit, a.p0] + [
             f"compare/{sid}/{key}.png" for key in st["screens"]
-        ]
+        ] + reviews
         for key in st["screens"]:
             png = path(f"compare/{sid}/{key}.png", w)
             with png.open("rb") as f:
@@ -1295,8 +1662,31 @@ def operate(w, a):
             level=level,
             time=now(),
         )
+        if v2(d):
+            d["verified"][sid].update(reviews=review_names(w, sid, sig), audit=a.audit, audits=True, acs=ac_rows(w, st))
         if auto(d) and sid in d["running"]:
             d["running"].remove(sid)
+    elif c == "accept" and sid == "all":
+        check(d.get("closed"), "`accept all` records a person's UAT of a closed wave. Before close, accept stages (manual mode)")
+        cur = d["build_id"]
+        entry = dict(time=now(), quote=a.quote, build_id=cur, round=len(d.get("handoffs", [])))
+        check(not a.build or re.fullmatch(r"[0-9a-f]{12,64}", a.build.strip()), "--build takes the 12+ hex build id from the UAT invitation")
+        if a.build and not cur.startswith(a.build.strip()):
+            entry.update(build_id=a.build.strip(), history=True)
+            print(f"Recorded as history only: the person tested build {a.build.strip()[:12]}, the delivered build is {cur[:12]}")
+        else:
+            check(build_id(w, d) == cur, "The delivered build changed after close: verify and close again, then invite UAT")
+            bad = qa_failed_since(d)
+            check(not bad, "QA failed after close: " + ", ".join(bad[:5]) + ". Return the wave (wave return) instead of accepting")
+            if v2(d):  # other waves may change other files meanwhile; only what this delivery relied on must hold
+                moved = [f for f, h in d.get("explained", {}).items() if file_hash(f) != h]
+                check(not moved, "Files this delivery explained at close changed since: " + ", ".join(moved[:10]) +
+                      ". Return the wave (wave return), verify and close again, then invite UAT")
+                new = [f for f in (undeclared(d) or []) if f not in d.get("explained", {})]
+                if new:
+                    print("Note: changed since close, outside this delivery: " + ", ".join(new[:10]) +
+                          ". If the person's test touched them, return the wave instead of accepting.")
+        d.setdefault("acceptances", []).append(entry)
     elif c == "accept":
         check(
             sid in d["verified"] and sid not in d["accepted"],
@@ -1314,6 +1704,12 @@ def operate(w, a):
     elif c in ("return", "reopen"):
         if c == "return":
             check(sid in d["verified"], "No verified result to return")
+            if d.get("closed"):  # UAT said no: reopen the same wave, keep the delivered round as history
+                if (w / "report.md").is_file():
+                    (w / "report.md").replace(w / f"report-round{len(d.get('handoffs', [])) + 1}.md")
+                d.setdefault("handoffs", []).append(
+                    dict({k: d.pop(k) for k in ("closed", "build_id", "qa", "uat", "scope_check", "explained", "released") if k in d},
+                         returned=now(), quote=a.quote, stage=sid))
             d["returns"][sid] = d["returns"].get(sid, 0) + 1
         affected = {sid}
         for key, s in d["stages"].items():
@@ -1325,6 +1721,12 @@ def operate(w, a):
             if key in d["running"]:
                 d["running"].remove(key)
         print("Reopened", sorted(affected))
+    elif c == "scope":
+        check(a.reason.strip(), "Say why the files are unrelated to this wave")
+        for f in a.files:
+            check(not path(f).is_dir(), f"{f} is a folder: name the changed files")
+            name = Path(f).as_posix()
+            d.setdefault("scope", {})[name] = dict(hash=file_hash(name), reason=a.reason.strip(), time=now())
     elif c == "cost":
         check(
             a.remaining is None or (math.isfinite(a.remaining) and a.remaining >= 0),
@@ -1368,8 +1770,11 @@ def operate(w, a):
             time=now(), quote=a.quote, target=a.target, proof=artifacts(w, [a.evidence])
         )
     elif c == "close":
+        if v2(d):
+            spec_guard(w, d)
+        check(not d["running"], f"Running stages remain: {', '.join(d['running'])}. Verify or stop them before close")
         d["build_id"] = build_id(w, d)
-        check(not d["running"], "Running stages remain")
+        check(not (a.uat_none and a.demo), "Use --demo or --uat-none, not both")
         planned = {ac for s in d["stages"].values() for ac in s["ac"]}
         spec_acs = set(
             re.findall(r"^\s*(?:[-*|]\s*)?(AC-\d+)\s*\|", read(w / "spec.md"), re.M)
@@ -1405,22 +1810,63 @@ def operate(w, a):
             and all(re.search(r"·\s*(done|parked)\s*·\s*\S", x, re.I) for x in asks),
             "Resolve ASKS with evidence or explicit deferral",
         )
-        if d["tier"] == "L" or d["release"] or a.release:
-            check(a.qa, "Need acceptance report for Full or release")
-            check(
-                re.findall(r'<p class="verdict (\w+)">', read(path(a.qa))) == ["ok"],
-                "Expected passing acceptance-testing report.html",
-            )
+        if v2(d):
+            for k in d.get("keep", []):  # every keep-working item was checked on the build by the auditor
+                audits = "\n".join(read(path(v["audit"], w)) for v in d["verified"].values() if v.get("audit"))
+                rows = re.findall(rf"^\s*[-*|]?\s*{k}\s*[|·:]\s*(.*)$", audits, re.M)
+                check(rows and all(re.fullmatch(r"MET\s*[|·:]\s*[^\s|].*", x.strip()) for x in rows),
+                      f"{k} (keep working) needs `{k} | MET | evidence` rows only, in the stage audits")
+            changed = changed_files(d)
+            left = undeclared(d, changed)
+            check(not left, scope_problem(d, left) or "")
+            d["scope_check"] = "unavailable" if left is None else "clean"
+            d["explained"] = {f: file_hash(f) for f in sorted((changed or set()) - declared(d))}
+        full = d["tier"] == "L" or d["release"] or a.release
+        check(a.qa or not full, "Need acceptance report for Full or release")
+        given = None
+        if a.qa and not v2(d):  # 5.1 ledger: the 5.1 rule, unchanged
+            check(re.findall(r'<p class="verdict (\w+)">', read(path(a.qa))) == ["ok"], "Expected passing acceptance-testing report.html")
             if auto(d):
-                check(
-                    re.findall(
-                        r'<meta name="wave-build" content="([a-f0-9]{64})">',
-                        read(path(a.qa)),
-                    )
-                    == [d["build_id"]],
-                    "Wrong or missing QA build ID",
-                )
+                check(re.findall(r'<meta name="wave-build" content="([a-f0-9]{64})">', read(path(a.qa))) == [d["build_id"]],
+                      "Wrong or missing QA build ID")
             d["qa"] = dict(path=a.qa, sha256=digest(path(a.qa)))
+        elif a.qa:
+            rp = path(a.qa)
+            check(rp.name == "report.html" and rp.parent.parent.name == ".qa", "Give --qa .qa/<slug>/report.html")
+            given = rp.parent.name
+        for q in sorted((set(qa_slugs(d["slug"])) if v2(d) else set()) | ({given} if given else set())):
+            st_ = qa_status(q)  # recomputed from results, not read from the HTML
+            here = st_["last_build"] == d["build_id"]
+            linked = v2(d) and (st_["runs"] or st_.get("pending"))  # a QA linked to the wave that has run at all
+            info = st_.get("run_info", [])
+            mine = [i for i, r in enumerate(info) if r["build"] == d["build_id"]]
+            after = info[mine[-1] + 1:] if mine else []
+            # this build's last run, followed only by passing runs for no build (a smoke), with nothing pending
+            settled = bool(mine) and info[mine[-1]]["registered"] and not info[mine[-1]]["fail"] and not st_.get("pending") and all(
+                r["build"] is None and not r["fail"] for r in after)
+            failed = "; ".join(f"{x['name']}: {x['value']}" for x in st_["criteria"] if not x["ok"])
+            if q == given:
+                check(st_["ready"], f"QA {q} is not passing: {failed}")
+                check(here or (not auto(d) and not v2(d)),
+                      f"QA {q}: its latest run is for another build ({str(st_['last_build'])[:12]}) than this one ({d['build_id'][:12]}). "
+                      "Register a new run for this build (qa.py start --build-id), run it, collect, report")
+                check(st_["last_registered"] or not v2(d), f"QA {q}: the latest run was not registered before it ran (qa.py start)")
+                check(not v2(d) or re.search(rf'<meta name="qa-run" content="{re.escape(str(st_["last_run"]))}">', read(rp)),
+                      f"QA {q}: report.html is older than run {st_['last_run']}: run qa.py report again")
+                check(not v2(d) or (f'<meta name="qa-slug" content="{q}">' in read(rp)
+                                    and f'<meta name="wave-build" content="{d["build_id"]}">' in read(rp)),
+                      f"QA {q}: report.html was not generated by qa.py report for this QA and this build: run qa.py report again")
+                d["qa"] = dict(path=a.qa, sha256=digest(rp), slug=q, run=st_["last_run"])
+            elif linked:  # a run for no or another build, or one never collected, must not hide a failure on this one
+                # the verdict as of this build's own run: a later smoke for no build can break it, never complete it
+                at = qa_status(q, info[mine[-1]]["run"]) if settled else st_
+                stray = [r["run"] for r in info if not r["registered"] and r["fail"]]
+                check(not stray, f"QA {q} is linked to this wave and has failing runs that were never registered: {', '.join(stray)}")
+                check(at["ready"] and settled,
+                      f"QA {q} is linked to this wave: its latest run must be registered for this build (qa.py start --build-id), "
+                      f"collected and passing. Latest run {st_['last_run']} (build {str(st_['last_build'])[:12]}): {failed or 'passing'}")
+        if v2(d):
+            d["uat"] = dict(demo=(a.demo or "").strip() or None, none=(a.uat_none or "").strip() or None)
         d["closed"] = now()
     event = " ".join(
         filter(None, [c, sid, getattr(a, "quote", None), getattr(a, "reason", None)])
@@ -1444,8 +1890,21 @@ def main():
     if a.cmd == "policy":
         print(json.dumps(POL, indent=2))
         return
+    if a.cmd == "list":
+        global ROOT
+        ROOT = next((p for p in (ROOT, *ROOT.parents) if (p / ".wave").is_dir()), ROOT)
+        for j in sorted((ROOT / ".wave").glob("*/wave.json")):
+            try:
+                d = json.loads(read(j))
+                state = uat_state(d, j.parent)
+            except (ValueError, OSError, KeyError, TypeError) as e:
+                print(f"{j.parent.name} · unreadable ledger: {e}")
+                continue
+            if a.awaiting_uat and (state.startswith(("OPEN", "ACCEPTED", "STALE")) or (d.get("uat") or {}).get("none")):
+                continue
+            print(f"{d['slug']} · {state}" + (f" · closed {d['closed']} · build {d.get('build_id', '')[:12]}" if d.get("closed") else ""))
+        return
     check(re.fullmatch("[a-z0-9][a-z0-9-]{1,48}", a.slug), "Invalid slug")
-    global ROOT
     ROOT = next((p for p in (ROOT, *ROOT.parents) if (p / ".wave" / a.slug).is_dir()), ROOT)
     if a.cmd in ("init", "resume"):
         maintenance_notice()
@@ -1457,7 +1916,7 @@ def main():
     if a.cmd in ("resume", "status", "report") and not (w / "wave.json").exists():
         print("Legacy wave: use recovery.md and existing STATUS.md.")
         return
-    if a.cmd in ("mission", "next", "build-id", "check-spec"):
+    if a.cmd in ("mission", "next", "build-id", "check-spec", "diff"):
         operate(w, a)
         return
     lock = w / ".wave-lock"

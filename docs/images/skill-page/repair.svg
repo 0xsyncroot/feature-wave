@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 726" width="1000" height="726">
+<title id="title">Where does a failed check go?</title>
+<desc id="description">Each failure has a stable ID and a category. The lead sends the issue to the right owner. Product fixes and missing environment or evidence have separate retry limits.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="726" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 10</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">AUTO   /   REPAIR LOOP</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Where does a failed check go?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Record the failure before the next attempt. Fix the cause, keep the original test expectation and verify again.</text>
+<rect x="28.5" y="146" width="273" height="71" rx="6" fill="#1c1b18"/>
+<text x="165" y="174.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="261">A check fails</text>
+<text x="165" y="197.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="261">CI, review, QA or audit</text>
+<path d="M303 181L360 181" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="362" y="146" width="276" height="71" rx="6" fill="#1c1b18"/>
+<text x="500" y="174.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="264">Log the failure</text>
+<text x="500" y="197.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">wave retry · stable issue ID</text>
+<path d="M640 181L697 181" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="699" y="146" width="272" height="71" rx="6" fill="#1c1b18"/>
+<text x="835" y="174.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="260">Diagnose the cause</text>
+<text x="835" y="197.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="260">Route by failure class</text>
+<path d="M835 218V231Q835 244 822 244H310Q298 244 298 256V269" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M798 244L798 269" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28" y="271" width="543" height="284" rx="8" fill="#eeece4"/>
+<text x="299.5" y="299" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">PRODUCT AND TEST REPAIRS</text>
+<rect x="588" y="271" width="384" height="284" rx="8" fill="#eeece4"/>
+<text x="780" y="299" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">ENVIRONMENT AND EVIDENCE</text>
+<rect x="42" y="323" width="113" height="35" rx="5" fill="#1c1b18"/>
+<text x="98" y="346" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#fffefa">impl</text>
+<text x="169" y="346" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#1c1b18" data-width="391">The owner fixes code and reruns the check.</text>
+<rect x="42" y="367" width="113" height="35" rx="5" fill="#1c1b18"/>
+<text x="98" y="390" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#fffefa">harness</text>
+<text x="169" y="390" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#1c1b18" data-width="391">Fix the test setup. Keep the product rule.</text>
+<rect x="42" y="411" width="113" height="35" rx="5" fill="#1c1b18"/>
+<text x="98" y="434" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#fffefa">solution</text>
+<text x="169" y="434" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#1c1b18" data-width="391">Revise the spec and reopen dependent stages.</text>
+<rect x="42" y="455" width="113" height="35" rx="5" fill="#1c1b18"/>
+<text x="98" y="478" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#fffefa">requirement</text>
+<text x="169" y="478" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#1c1b18" data-width="391">Revisit the brief and any affected approval.</text>
+<text x="299" y="534" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">2 rounds by default, up to 4 with measured progress</text>
+<rect x="604" y="323" width="352" height="75" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="780" y="353.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="340">infra</text>
+<text x="780" y="377" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#595851" data-width="340">Restore access, service or connectivity.</text>
+<rect x="604" y="410" width="352" height="75" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="780" y="440.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="340">evidence</text>
+<text x="780" y="464" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#595851" data-width="340">Rerun missing or stale checks on this build.</text>
+<text x="780" y="534" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Separate budget of 3 retries</text>
+<path d="M300 556V568Q300 578 311 578H770Q780 578 780 568V556" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 578L300 602" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<path d="M780 578L780 602" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="29" y="604" width="542" height="65" rx="6" fill="#28584a"/>
+<text x="300" y="629.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="530">Resolved   →   Verify the affected stages again</text>
+<text x="300" y="653" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#eaf4f1" data-width="530">Rerun critical flows and relevant regressions.</text>
+<rect x="588" y="604" width="384" height="65" rx="6" fill="#f6e3d9"/>
+<text x="780" y="629.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#a83e20" data-width="372">Blocked   →   Report the issue</text>
+<text x="780" y="653" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#1c1b18" data-width="372">Show evidence and the decision needed.</text>
+<path d="M28 683L972 683" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="713" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">EARLY STOP</text>
+<text x="970" y="713" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">The same failure twice without progress can stop work before the ceiling.</text>
+</svg>

@@ -56,9 +56,9 @@ Before committing: replace personal data and secrets in raw.md with placeholders
 
 Not a gate: no person approves it. Applies to every feature-wave route at tier S, M or L, with or without Phase A.
 1. Write the technical spec and stage plan in `W` (SKILL.md §1, spec-phase.md): stages, owners, ACs per stage traced to req.md rules (`AC-n ← R-m`), contracts, rollback, tests, destructive actions by name.
-2. Run the spec-phase self-check, then an independent `wave-critic` on spec and plan (≤2 rounds; round 2 on the diff only, spec-phase.md). Save its report unchanged as `W/review/plan-r<n>.md`.
-3. `wave check-spec` must pass first. On `## Verdict: APPROVE` record in `W/GATES.md`: `| Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |`. `wave start` refuses until that row exists and the report says APPROVE, and refuses a spec changed afterwards without a Change log line. Still REVISE after round 2: stop and report the open findings.
-4. Destructive or irreversible actions on shared data (migrations, deletes, bulk writes) are reviewed by `wave-critic` with the safety lens: exact action, target, backup, dry run, rollback. The action runs only when the standing authorization in the project CLAUDE.md covers that kind of action on that environment; `wave consent SLUG --quote` records that authorization line verbatim. Not covered: skip that action, continue the rest, and report it as a permission exception. This is a safety limit, not a gate.
+2. Run the spec-phase self-check, then an independent `wave-critic` on spec and plan (≤2 rounds; round 2 on the diff only, spec-phase.md). Give it the `Spec: <sha256>` line `wave check-spec` printed; the report quotes it. Save the report unchanged as `W/review/plan-r<n>.md`.
+3. `wave check-spec` must pass first. On `## Verdict: APPROVE` record in `W/GATES.md`: `| Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |`. `wave start` refuses until that row exists and the report says APPROVE with a `Spec:` line. Init, start, verify and close refuse a spec.md that differs from that version unless new dated Change log lines were added. Still REVISE after round 2: stop and report the open findings.
+4. Destructive or irreversible actions on shared data (migrations, deletes, bulk writes) are reviewed by `wave-critic` with the safety lens: exact action, target, backup, dry run, rollback. The action runs only when the standing authorization in the project CLAUDE.md covers that kind of action on that environment. After the plan check, `wave consent SLUG --quote` records that authorization line verbatim for the current spec; the brief itself needs no approval for it. Not covered: skip that action, continue the rest, and report it as a permission exception. This is a safety limit, not a gate.
 5. A plan change that alters a req.md rule or the approved scenario reopens Gate 2; other departures update the spec and plan in the same build PR.
 
 ## Design tooling
@@ -71,6 +71,7 @@ Mostly run from the CLI. The prototype is always `I/prototype.html` (prototype.m
 
 - Standing authorization (snippet) normally allows: create `feature/<slug>` branches in child repos, commit there, push those branches, open draft PRs. Never merge, never push to protected branches, never deploy.
 - Each PR links intent, req, the plan self-check report, AC evidence, acceptance-testing report and screenshots versus the prototype.
+- After `wave close --demo`, the draft PR body carries the UAT invitation (ledger.md "UAT after close"): build ID, how to open it, where the account is (never a secret), 3–5 scenarios, limits, how to answer. Only a person's reply on the PR is recorded: `wave accept SLUG all --quote` or `wave return SLUG Sn --quote`. UAT is not a gate; nobody waits for it.
 - Code review is done by the agent team: `code-reviewer` on the diff of every M/L stage (following the repo's `REVIEW.md` when present; `wave verify` needs its PASS) and `wave-auditor` against every AC; their reports are linked in the PR. The authoring agent never reviews its own code. The organisation's branch protection decides what merges, outside this flow.
 
 ## Records and after release

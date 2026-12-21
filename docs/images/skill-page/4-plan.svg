@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 720" width="1000" height="720">
+<title id="title">How the brief becomes a build plan</title>
+<desc id="description">A request, an observable outcome and an existing obligation feed the spec and plan. The plan and its risks are checked before work begins.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="720" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 06</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">STAGE 04  /  AUTO</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">How the brief becomes a build plan</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Every criterion gets a priority, a way to verify it and a stage. Existing behavior gets its own checks.</text>
+<rect x="30" y="152" width="288" height="73" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="174" y="181.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">A1   Request</text>
+<text x="174" y="204.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#595851" data-width="276">Free shipping on new orders</text>
+<rect x="356" y="152" width="288" height="73" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="181.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">AC-1   Required result</text>
+<text x="500" y="204.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#595851" data-width="276">No fee from ₫500,000 in items</text>
+<rect x="682" y="152" width="288" height="73" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="826" y="181.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">K-1   Keep working</text>
+<text x="826" y="204.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#595851" data-width="276">Old invoices keep the original fee</text>
+<path d="M174 226V244Q174 254 184 254H816Q826 254 826 244V226" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 226L500 280" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="214" y="282" width="572" height="74" rx="6" fill="#1c1b18"/>
+<text x="500" y="311.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="560">spec.md   /   Reuse existing pricing logic</text>
+<text x="500" y="336.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#dad8ce" data-width="560">Define contracts, risks, rollback and the stage plan.</text>
+<path d="M500 357V373Q500 383 490 383H184Q174 383 174 393V410" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M500 380L500 410" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M500 372V373Q500 383 510 383H816Q826 383 826 393V410" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="30" y="412" width="288" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="174" y="437.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">wave check-spec</text>
+<text x="174" y="461.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Missing test or priority?</text>
+<text x="174" y="482.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Stop before building.</text>
+<rect x="356" y="412" width="288" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="437.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">Plan review</text>
+<text x="500" y="461.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Enterprise checks every plan.</text>
+<text x="500" y="482.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Solo uses risk and tier.</text>
+<rect x="682" y="412" width="288" height="87" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="826" y="437.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="276">Risk checks</text>
+<text x="826" y="461.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">Flag sensitive paths and set</text>
+<text x="826" y="482.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="276">performance budgets if needed.</text>
+<path d="M174 500V518Q174 528 184 528H816Q826 528 826 518V500" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 500L500 551" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="221" y="553" width="558" height="68" rx="6" fill="#28584a"/>
+<text x="500" y="579.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="546">wave start   /   Begin the first eligible stage</text>
+<text x="500" y="603.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#eaf4f1" data-width="546">An approved plan still needs owners and valid dependencies.</text>
+<text x="28" y="653" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.7" font-weight="400" fill="#1c1b18">Enterprise ties its review to the spec hash. A changed rule goes back to the product decision.</text>
+<path d="M28 672L972 672" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="702" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">PLAN REVIEW</text>
+<text x="970" y="702" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">After two unsuccessful rounds, stop and report the open issues.</text>
+</svg>

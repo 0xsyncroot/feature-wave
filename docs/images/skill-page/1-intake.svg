@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 730" width="1000" height="730">
+<title id="title">Choose the route before writing code</title>
+<desc id="description">The original request is separated into asks. Visible behavior enters intent and prototype. Routine changes are scoped and linted. Direct fixes and test-only work have separate exits.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="730" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 03</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">STAGE 01  /  TASK-BRIEF</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Choose the route before writing code</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Keep each ask in the requester’s words. Identify what must change, what must still work and what is out of scope.</text>
+<rect x="28" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
+<text x="139" y="175.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="210">Original request</text>
+<text x="139" y="199.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="210">raw.md · A1, A2…</text>
+<path d="M251 183L282 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="283.5" y="148" width="259" height="70" rx="6" fill="#1c1b18"/>
+<text x="413" y="175.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="247">Check the scope</text>
+<text x="413" y="199.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="247">Needs product review?</text>
+<path d="M544 183L636 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<text x="590" y="170" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#28584a">Yes</text>
+<rect x="638.5" y="148" width="331" height="70" rx="6" fill="#28584a"/>
+<text x="804" y="175.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="319">02–03   Intent and prototype</text>
+<text x="804" y="199.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#eaf4f1" data-width="319">Complete task.md after review</text>
+<path d="M413 220L413 272" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<text x="431" y="252" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#595851">No</text>
+<rect x="28" y="274" width="221" height="78" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="138.5" y="295.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="209">Existing behavior</text>
+<text x="138.5" y="319.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="209">Inspect the application</text>
+<text x="138.5" y="339.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="209">and project rules</text>
+<path d="M251 313L280 313" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="282" y="274" width="262" height="78" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="413" y="295.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="250">Write the brief</text>
+<text x="413" y="319.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="250">task.md · ACs, exclusions,</text>
+<text x="413" y="339.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="250">regression checks and risk</text>
+<rect x="643" y="274" width="326" height="78" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="806" y="305.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="314">Validate the brief</text>
+<text x="806" y="329.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="314">brief.py lint + brief-judge where due</text>
+<path d="M545 313L641 313" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M805 220L805 272" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M805 353V372Q805 384 793 384H186Q174 384 174 396V419" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M500 384L500 419" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M805 369V374Q805 384 815 384H816Q826 384 826 394V419" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="30" y="421" width="288" height="72" rx="6" fill="#1c1b18"/>
+<text x="174" y="450.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="276">Quick fix</text>
+<text x="174" y="473.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="276">Small, reversible, local</text>
+<path d="M174 494L174 520" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="30" y="522" width="288" height="71" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="174" y="550.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="600" fill="#1c1b18" data-width="276">Lead fixes and checks</text>
+<text x="174" y="573.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="276">No wave ledger</text>
+<rect x="356" y="421" width="288" height="72" rx="6" fill="#28584a"/>
+<text x="500" y="450.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="276">Feature wave</text>
+<text x="500" y="473.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#eaf4f1" data-width="276">A change that needs stages</text>
+<path d="M500 494L500 520" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="356" y="522" width="288" height="71" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="550.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="600" fill="#1c1b18" data-width="276">Plan → build → verify</text>
+<text x="500" y="573.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="276">Risk selects S, M or L</text>
+<rect x="682" y="421" width="288" height="72" rx="6" fill="#1c1b18"/>
+<text x="826" y="450.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="276">Test only</text>
+<text x="826" y="473.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="276">Existing product under test</text>
+<path d="M826 494L826 520" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="682" y="522" width="288" height="71" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="826" y="550.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="600" fill="#1c1b18" data-width="276">Design → run → report</text>
+<text x="826" y="573.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="276">No product edits</text>
+<text x="28" y="632" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#1c1b18">Enterprise requires 02–03 for UI changes. A non-UI fix restoring an existing rule can skip both.</text>
+<path d="M28 663L972 663" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="693" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">BRIEF REVIEW</text>
+<text x="970" y="693" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Direct and S skip the separate brief judge. New behavior goes to discovery first.</text>
+</svg>

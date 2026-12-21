@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 713" width="1000" height="713">
+<title id="title">What problem are we solving?</title>
+<desc id="description">Research the request against product sources, identify the user and entry point, resolve open questions and review intent independently before the first product decision.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="713" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 04</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">STAGE 02  /  INTENT</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">What problem are we solving?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">The shop wants free shipping on new orders. Does the threshold include shipping or only the items?</text>
+<rect x="28" y="143" width="257" height="388" rx="8" fill="#eeece4"/>
+<text x="156.5" y="171" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">RESEARCH IN ORDER</text>
+<text x="48" y="212" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="15" font-weight="600" fill="#a83e20">00</text>
+<text x="82" y="212" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="500" fill="#1c1b18" data-width="196">Product pack and lessons</text>
+<path d="M47 232L265 232" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="264" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="15" font-weight="600" fill="#a83e20">01</text>
+<text x="82" y="264" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="500" fill="#1c1b18" data-width="196">Original request</text>
+<path d="M47 284L265 284" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="316" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="15" font-weight="600" fill="#a83e20">02</text>
+<text x="82" y="316" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="500" fill="#1c1b18" data-width="196">Code and existing tests</text>
+<path d="M47 336L265 336" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="368" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="15" font-weight="600" fill="#a83e20">03</text>
+<text x="82" y="368" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="500" fill="#1c1b18" data-width="196">Product documentation</text>
+<path d="M47 388L265 388" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="420" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="15" font-weight="600" fill="#a83e20">04</text>
+<text x="82" y="420" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="500" fill="#1c1b18" data-width="196">Running application</text>
+<path d="M47 440L265 440" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="472" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="15" font-weight="600" fill="#a83e20">05</text>
+<text x="82" y="472" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="500" fill="#1c1b18" data-width="196">Previous decisions</text>
+<path d="M286 191L335 191" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="336" y="156" width="260" height="69" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="466" y="183.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="248">Record the facts</text>
+<text x="466" y="206.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="248">discovery.md · sources</text>
+<path d="M466 226L466 293" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="336" y="295" width="260" height="80" rx="6" fill="#1c1b18"/>
+<text x="466" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="248">Locate the problem</text>
+<text x="466" y="341.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="248">Who is affected, when,</text>
+<text x="466" y="361.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="248">and on which screen?</text>
+<path d="M466 376L466 428" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="336" y="430" width="260" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="466" y="450.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="248">Resolve unknowns</text>
+<text x="466" y="474.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="248">Check alternatives and</text>
+<text x="466" y="494.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="248">open business questions</text>
+<path d="M597 468H647Q659 468 659 456V203Q659 191 671 191H713" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="714" y="156" width="256" height="69" rx="6" fill="#1c1b18"/>
+<text x="842" y="183.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="244">Write intent.md</text>
+<text x="842" y="206.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="244">Goal, scope and constraints</text>
+<path d="M842 226L842 293" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="714" y="295" width="256" height="80" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="842" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="244">Run phase-a.py lint</text>
+<text x="842" y="341.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">Check sources, gaps and</text>
+<text x="842" y="361.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">entry points</text>
+<path d="M842 376L842 428" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="714" y="430" width="256" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="842" y="450.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="244">Independent review</text>
+<text x="842" y="474.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">intent-reviewer checks</text>
+<text x="842" y="494.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">the facts and omissions</text>
+<path d="M842 508V539Q842 550 831 550H260Q249 550 249 561V573" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M746 550L746 573" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28" y="575" width="442" height="73" rx="6" fill="#da7958"/>
+<text x="249" y="604.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#1c1b18" data-width="430">Enterprise   /   Gate 1</text>
+<text x="249" y="628.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="430">Product owner merges the intent PR</text>
+<rect x="522" y="575" width="448" height="73" rx="6" fill="#28584a"/>
+<text x="746" y="604.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="436">Solo   /   Independent check</text>
+<text x="746" y="628.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#eaf4f1" data-width="436">Lead records the decision and assumptions</text>
+<path d="M28 665L972 665" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="695" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">ON REJECTION</text>
+<text x="970" y="695" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Revise the intent and review it again before moving to the prototype.</text>
+</svg>

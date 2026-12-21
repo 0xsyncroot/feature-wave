@@ -30,7 +30,7 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 Budget: use policy.json modes.spec_lines. Include interfaces and schemas only. Leave routine implementation choices to the owner.
 
 Sections (template created by `wave-init.sh`):
-- **Problem** — ASKS IDs covered, the why, current state with `file:line`. Start from `task.md`: its AC-n, Q-n, K-n and NG-n keep their IDs here; refine wording, add ACs, but drop or change one only with a Change log line saying why.
+- **Problem** — ASKS IDs covered, the why, current state with `file:line`. Start from `task.md`: its AC-n, Q-n, K-n and NG-n keep their IDs here; refine wording, add ACs, but drop or change an AC or Q only with a Change log line saying why. A K-n is never dropped in the spec: dropping one changes the brief. Each keep-working item is a row `K-1 | <behaviour that must keep working> | verify: <check>` under `## Keep working`; `wave check-spec` refuses a missing one, and close needs an audit row `K-1 | MET | evidence`.
 - **Approach** — chosen + 1–2 rejected alternatives with the reason.
 - **Reuse** — what already exists, before anything new: `capability | REUSE / EXTEND / CREATE / UNKNOWN | source file:line`, and the same for tests (existing tests → extend → new tests on the real handler → mocks only for local logic). Phase A's discovery fills this when it ran; otherwise the lead fills it from CodeGraph or grep. An UNKNOWN is a research question, not a guess.
 - **Before → after** — refactors must get simpler (fewer files/paths/rules).
@@ -39,6 +39,7 @@ Sections (template created by `wave-init.sh`):
   ```
   ## S2: <end-to-end behaviour from the user's view>
   Blocked by: S1 (or none)   Owns: <paths> → <builder>   ACs: AC-3, AC-4   One fresh context: yes
+  (Owns includes the docs that describe a changed contract, e.g. an API doc that lists error cases; grep for them in the code map.)
   ```
   Name hot shared files explicitly (lockfiles, root configs, schema/migrations, i18n/copy modules, generated fixtures, registries) and give each one owner.
 - **Acceptance criteria** — one row each, EARS form, runtime-observable:
@@ -55,11 +56,11 @@ Sections (template created by `wave-init.sh`):
 
 ## Self-check (lead, before any critic)
 
-Run `wave check-spec SLUG` first: it checks by script what can be checked (task.md ACs present in spec.md, every AC has `verify:` and a priority, planned ACs exist in the spec, each stage has an automated check, no TBD/???/[NEEDS CLARIFICATION], line budget, project rules section) and writes `W/review/analyze.md`. `wave start` and `wave verify` refuse a stage while it fails. The list below covers the rest.
+Run `wave check-spec SLUG` first: it checks by script what can be checked (task.md ACs present in spec.md, every AC has `verify:` and a priority, planned ACs exist in the spec, each stage has an automated check, no TBD/???/[NEEDS CLARIFICATION], line budget, project rules section) and writes `W/review/analyze.md`. It prints `Spec: <sha256>` for the version it checked{{enterprise: (the plan review cites it)}}. `wave start` and `wave verify` refuse a stage while it fails. The list below covers the rest.
 
 ```
 [ ] Every ASKS item maps to an AC or an explicit out-of-scope line
-[ ] Every AC/Q/K of task.md is present (same ID) or has a Change log line; no NG item is built
+[ ] Every AC/Q of task.md is present (same ID) or has a Change log line; every K-n is a row with `verify:`; no NG item is built
 [ ] UI work: design source and design ACs present; every UI slice names its screens × viewports, plan the handoff paths for design/ref/<screen>-<w>.png and design/screens/<screen>.md (incl. the real-data state) — design-gate.md §2
 [ ] Every AC is EARS-shaped, runtime-observable, has a verify command or manual steps, a stage and a priority; a P0 that cannot reach E3 names its level and limit
 [ ] Reuse table filled: nothing marked CREATE that the code already has; every UNKNOWN is a research question
@@ -84,4 +85,4 @@ Run `wave check-spec SLUG` first: it checks by script what can be checked (task.
 
 ## Changing the spec during the build
 
-Implementation teaches things. Change the spec openly: edit in place, add a Change log line (time · what · why · ACs and owners affected), notify affected owners through their inbox. Never change contracts silently; a contract change sends the stage back through Foundation.
+Implementation teaches things. Change the spec openly: edit in place, add a Change log line (time · what · why · ACs and owners affected), notify affected owners through their inbox. Never change contracts silently; a contract change sends the stage back through Foundation.{{enterprise: After the plan check, init, start, verify and close refuse a spec.md that differs from the reviewed version (`Spec:` in `review/plan-r<n>.md`) unless new dated Change log lines were added.}} Why a changed file is unrelated to the wave goes in the ledger (`wave scope`), not in the spec.

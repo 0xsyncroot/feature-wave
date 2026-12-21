@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 707" width="1000" height="707">
+<title id="title">Is this the revision that passed review?</title>
+<desc id="description">A plan review points to the specification. Each stage has a snapshot. A build ID combines verified stages with the brief and spec. Git scope is checked separately.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="707" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 15</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">EVIDENCE  /  REVISION HISTORY</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Is this the revision that passed review?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Three identifiers answer different questions. Changing a file may require new evidence before the wave can close.</text>
+<rect x="28.5" y="144" width="269" height="95" rx="6" fill="#1c1b18"/>
+<text x="163" y="185" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="600" fill="#fffefa" data-width="257">Spec hash</text>
+<text x="163" y="208.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="257">01   Enterprise</text>
+<path d="M299 191L353 191" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="355" y="144" width="616" height="95" rx="7" fill="#eeece4"/>
+<text x="374" y="170" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18.2" font-weight="600" fill="#1c1b18">Which plan did the critic read?</text>
+<text x="374" y="198" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">The review cites the hash of spec.md.</text>
+<text x="374" y="220" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">A later edit needs a dated change entry or another review.</text>
+<path d="M163 240L163 271" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28.5" y="273" width="269" height="95" rx="6" fill="#1c1b18"/>
+<text x="163" y="314" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="600" fill="#fffefa" data-width="257">Snapshot</text>
+<text x="163" y="337.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="257">02   Each stage</text>
+<path d="M299 320L353 320" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="355" y="273" width="616" height="95" rx="7" fill="#eeece4"/>
+<text x="374" y="299" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18.2" font-weight="600" fill="#1c1b18">Which code did the reviewers check?</text>
+<text x="374" y="327" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">Stage inputs and the environment identify the review target.</text>
+<text x="374" y="349" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">A changed file or a later round can force verification again.</text>
+<path d="M163 369L163 400" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28.5" y="402" width="269" height="95" rx="6" fill="#1c1b18"/>
+<text x="163" y="443" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="600" fill="#fffefa" data-width="257">Build ID</text>
+<text x="163" y="466.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="257">03   Whole wave</text>
+<path d="M299 449L353 449" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="355" y="402" width="616" height="95" rx="7" fill="#eeece4"/>
+<text x="374" y="428" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18.2" font-weight="600" fill="#1c1b18">Which build did QA and the user try?</text>
+<text x="374" y="456" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">Combine the wave, brief, spec and verified stage records.</text>
+<text x="374" y="478" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">Register QA before execution and identify the build in the invitation.</text>
+<rect x="28" y="550" width="944" height="75" rx="7" fill="#e1ebe3"/>
+<text x="47" y="578" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#28584a">Separate Git scope check</text>
+<text x="47" y="605" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.3" font-weight="400" fill="#1c1b18">Declare changed files or record a content-bound reason for excluding them. Review untracked files too.</text>
+<path d="M28 652L972 652" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="682" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">LIMIT</text>
+<text x="970" y="682" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Build ID alone does not prove every changed file was declared or every test was run.</text>
+</svg>

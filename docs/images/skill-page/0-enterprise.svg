@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 765" width="1000" height="765">
+<title id="title">How Enterprise handles a change</title>
+<desc id="description">A new rule requires two product owner merges. A scoped non-UI fix skips both. The automated loop plans, builds, checks, repairs and closes the work. A person can then accept or return a build.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="765" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 01 E</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">FEATURE WAVE  /  5.2    ·    DEFAULT MODE</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">How Enterprise handles a change</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">The product owner approves the goal and the prototype for a new rule. Agents then plan, build and verify.</text>
+<text x="28" y="152" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">SCOPE AND DESIGN</text>
+<text x="971" y="152" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="16.7" font-weight="400" fill="#595851">For new behavior or UI work</text>
+<rect x="28" y="173" width="258" height="86" rx="6" fill="#1c1b18"/>
+<text x="157" y="198.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="246">01   Scope the request</text>
+<text x="157" y="222.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#dad8ce" data-width="246">Capture each ask and</text>
+<text x="157" y="243.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#dad8ce" data-width="246">what must keep working.</text>
+<rect x="361.5" y="173" width="277" height="86" rx="6" fill="#da7958"/>
+<text x="500" y="198.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#1c1b18" data-width="265">02   Agree on the goal</text>
+<text x="500" y="222.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="265">Gate 1   /   The owner merges</text>
+<text x="500" y="243.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="265">the intent pull request.</text>
+<rect x="713.5" y="173" width="259" height="86" rx="6" fill="#da7958"/>
+<text x="843" y="198.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#1c1b18" data-width="247">03   Try the prototype</text>
+<text x="843" y="222.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="247">Gate 2   /   The owner tests</text>
+<text x="843" y="243.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="247">the flow and merges its PR.</text>
+<path d="M287 216L359 216" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M640 216L711 216" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<text x="323" y="202" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.3" font-weight="600" fill="#595851">New</text>
+<path d="M843 260V280Q843 296 827 296H171Q157 296 157 310V337" fill="none" stroke="#1c1b18" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="355" y="279" width="311" height="34" rx="4" fill="#faf9f5"/>
+<text x="510" y="302" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">Compile the agreed brief · task.md</text>
+<path d="M88 260V336" fill="none" stroke="#595851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-muted)" stroke-dasharray="5 6"/>
+<text x="103" y="278" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.4" font-weight="700" fill="#595851">Known fix, no UI change</text>
+<rect x="26" y="339" width="948" height="230" rx="10" fill="#e1ebe3"/>
+<text x="46" y="370" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#28584a" letter-spacing="1.45">AUTO   /   ENGINEERING</text>
+<text x="950" y="370" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#28584a">Checks can stop work. No routine product approval is needed here.</text>
+<rect x="46" y="392" width="200" height="84" rx="6" fill="#1c1b18"/>
+<text x="146" y="416.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="188">04   Plan</text>
+<text x="146" y="440.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#dad8ce" data-width="188">Define checks, risks</text>
+<text x="146" y="461.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#dad8ce" data-width="188">and file owners.</text>
+<path d="M247 434L280 434" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="282" y="392" width="200" height="84" rx="6" fill="#1c1b18"/>
+<text x="382" y="416.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="188">05   Build</text>
+<text x="382" y="440.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#dad8ce" data-width="188">Write tests and code</text>
+<text x="382" y="461.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#dad8ce" data-width="188">in small stages.</text>
+<path d="M483 434L516 434" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="518" y="392" width="200" height="84" rx="6" fill="#1c1b18"/>
+<text x="618" y="416.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="188">06   Verify</text>
+<text x="618" y="440.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#dad8ce" data-width="188">Run checks and an</text>
+<text x="618" y="461.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#dad8ce" data-width="188">independent audit.</text>
+<path d="M719 434L752 434" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="754" y="392" width="200" height="84" rx="6" fill="#28584a"/>
+<text x="854" y="416.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="188">Close the wave</text>
+<text x="854" y="440.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#eaf4f1" data-width="188">Recheck scope and</text>
+<text x="854" y="461.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#eaf4f1" data-width="188">any required QA.</text>
+<path d="M618 478V497Q618 511 604 511H396Q382 511 382 497V478" fill="none" stroke="#a83e20" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<text x="500" y="540" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#a83e20">Failed check   →   repair the affected work and verify again</text>
+<path d="M854 477V604" fill="none" stroke="#28584a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<text x="28" y="594" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">HUMAN ACCEPTANCE</text>
+<rect x="737.5" y="606" width="233" height="74" rx="6" fill="#28584a"/>
+<text x="854" y="635.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="221">Draft pull request</text>
+<text x="854" y="659.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#eaf4f1" data-width="221">Build ID + test steps</text>
+<path d="M736 643L633 643" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<text x="684" y="629" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.4" font-weight="600" fill="#28584a">Ready</text>
+<rect x="370" y="606" width="260" height="74" rx="6" fill="#da7958"/>
+<text x="500" y="635.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="248">You try the build</text>
+<text x="500" y="659.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.3" font-weight="400" fill="#1c1b18" data-width="248">Confirm or report a problem.</text>
+<path d="M368 643L261 643" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<text x="315" y="629" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.4" font-weight="600" fill="#595851">Confirm</text>
+<rect x="29" y="606" width="230" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="144" y="635.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="218">ACCEPTED</text>
+<text x="144" y="659.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.8" font-weight="400" fill="#595851" data-width="218">Recorded for this build</text>
+<path d="M500 681v16q0 9 9 9H551" fill="none" stroke="#a83e20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<text x="567" y="712" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Problem? Reopen the affected work and retest.</text>
+<text x="28" y="748" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.7" font-weight="400" fill="#595851">This path shows a build ready to try. Limited or internal work is marked separately. No reply means no acceptance.</text>
+</svg>

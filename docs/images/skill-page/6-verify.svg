@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 740" width="1000" height="740">
+<title id="title">Which checks can stop a handoff?</title>
+<desc id="description">CI, review and independent audit use the same snapshot. Verify rejects stale or inadequate evidence. Close rechecks scope and QA, then records the handoff.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="740" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 08</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">STAGE 06  /  AUTO</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Which checks can stop a handoff?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Each code review belongs to one revision. Changed code or a new review round can invalidate earlier results.</text>
+<rect x="237" y="148" width="526" height="66" rx="6" fill="#1c1b18"/>
+<text x="500" y="173.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="514">wave snapshot   /   Identify the work under review</text>
+<text x="500" y="197.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#dad8ce" data-width="514">Declared files, inputs and the execution environment</text>
+<path d="M174 266V248Q174 238 184 238H816Q826 238 826 248V266" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 215L500 265" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M174 250L174 265" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M826 250L826 265" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="29" y="267" width="290" height="89" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="174" y="294" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#1c1b18" data-width="278">CI + critical flows</text>
+<text x="174" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">Run the integrated checks.</text>
+<text x="174" y="338.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">P0 normally needs E3.</text>
+<rect x="355" y="267" width="290" height="89" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="500" y="294" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#1c1b18" data-width="278">Independent review</text>
+<text x="500" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">Review code on M/L. Add</text>
+<text x="500" y="338.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">security or speed checks by risk.</text>
+<rect x="681" y="267" width="290" height="89" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="826" y="294" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#1c1b18" data-width="278">Independent audit</text>
+<text x="826" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">Try each requirement and</text>
+<text x="826" y="338.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">the behaviors marked K-n.</text>
+<path d="M174 357V368Q174 380 186 380H814Q826 380 826 368V357" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 357L500 404" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="322.5" y="406" width="355" height="69" rx="6" fill="#1c1b18"/>
+<text x="500" y="433.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="343">wave verify</text>
+<text x="500" y="456.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="343">Current reviews and evidence pass</text>
+<path d="M321 440L250 440" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="30" y="406" width="218" height="69" rx="6" fill="#f6e3d9"/>
+<text x="139" y="433.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#a83e20" data-width="206">Failed check</text>
+<text x="139" y="456.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#1c1b18" data-width="206">Repair and verify again</text>
+<path d="M678 441H721" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="723" y="406" width="250" height="69" rx="6" fill="#e1ebe3" stroke="#bad0bf" stroke-width="1.35"/>
+<text x="848" y="433.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#28584a" data-width="238">More stages?</text>
+<text x="848" y="456.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#28584a" data-width="238">Unlock eligible work</text>
+<path d="M500 477L500 526" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<text x="517" y="507" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#28584a">All stages verified</text>
+<rect x="322" y="528" width="356" height="74" rx="6" fill="#28584a"/>
+<text x="500" y="557.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#fffefa" data-width="344">wave close</text>
+<text x="500" y="581.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#eaf4f1" data-width="344">Recheck QA, scope, requests and K-n</text>
+<rect x="27.5" y="528" width="245" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="150" y="557.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="233">Build ID + QA</text>
+<text x="150" y="581.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="233">Recompute linked runs</text>
+<path d="M274 565L320 565" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M679 565L725 565" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="727" y="528" width="244" height="74" rx="6" fill="#28584a"/>
+<text x="849" y="557.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="232">Technical handoff</text>
+<text x="849" y="581.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#eaf4f1" data-width="232">Report + build ID</text>
+<text x="27" y="642" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="400" fill="#1c1b18">Git changes need an owner or a reason tied to the file contents. With no Git baseline, report the limitation.</text>
+<path d="M28 676L972 676" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="706" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">PROOF CHECK</text>
+<text x="970" y="706" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Missing K-n audit rows or failing linked QA can stop technical close.</text>
+</svg>

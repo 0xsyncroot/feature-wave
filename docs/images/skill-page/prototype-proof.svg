@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 691" width="1000" height="691">
+<title id="title">A visible header can hide a missing result</title>
+<desc id="description">In a local Chromium example, the invoice body is hidden on mobile. The default text check flags a blank page but allows the same missing result if a shared header remains visible.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="691" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 18</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">BROWSER CHECK   /   BOTH EDITIONS</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">A visible header can hide a missing result</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">We hid the invoice total at 390 px. Only the last variant kept a visible shared header. These are schematic views.</text>
+<text x="178" y="171" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">DESKTOP · 1440 PX</text>
+<rect x="34" y="190" width="288" height="231" rx="9" fill="#eeece4"/>
+<rect x="53.5" y="207" width="249" height="197" rx="7" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3"/>
+<rect x="53.5" y="208" width="249" height="29" rx="6" fill="#1c1b18"/>
+<rect x="63.5" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<rect x="73.5" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<rect x="83.5" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<text x="77" y="275" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851">Invoice total</text>
+<text x="77" y="311" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="27" font-weight="700" fill="#1c1b18">₫215,000</text>
+<path d="M77 339L279 339" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="500" y="171" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">MOBILE · 390 PX</text>
+<rect x="356" y="190" width="288" height="231" rx="9" fill="#eeece4"/>
+<rect x="431" y="207" width="138" height="197" rx="7" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3"/>
+<rect x="431" y="208" width="138" height="29" rx="6" fill="#1c1b18"/>
+<rect x="441" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<rect x="451" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<rect x="461" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<text x="822" y="171" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">MOBILE · 390 PX</text>
+<rect x="678" y="190" width="288" height="231" rx="9" fill="#eeece4"/>
+<rect x="753" y="207" width="138" height="197" rx="7" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3"/>
+<rect x="753" y="208" width="138" height="29" rx="6" fill="#1c1b18"/>
+<rect x="763" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<rect x="773" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<rect x="783" y="220" width="5" height="5" rx="2.5" fill="#fffefa"/>
+<rect x="754" y="238" width="136" height="33" rx="0" fill="#dfddd3"/>
+<text x="822" y="260" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="600" fill="#1c1b18">Order history</text>
+<rect x="34" y="440" width="288" height="63" rx="6" fill="#28584a"/>
+<text x="178" y="464.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="276">Visible total</text>
+<text x="178" y="487.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#eaf4f1" data-width="276">Text check passes</text>
+<rect x="356" y="440" width="288" height="63" rx="6" fill="#f6e3d9"/>
+<text x="500" y="464.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#a83e20" data-width="276">No visible content</text>
+<text x="500" y="487.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#1c1b18" data-width="276">Text check blocks the flow</text>
+<rect x="678" y="440" width="288" height="63" rx="6" fill="#f6e3d9"/>
+<text x="822" y="464.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#a83e20" data-width="276">Header only</text>
+<text x="822" y="487.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#1c1b18" data-width="276">Text check still passes</text>
+<text x="29" y="547" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#1c1b18">The script detects visible text. The reviewer needs to verify that the expected value itself is visible.</text>
+<text x="29" y="582" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.7" font-weight="400" fill="#1c1b18">The blank-screen check runs at both widths, with or without saved screenshots.</text>
+<path d="M28 626L972 626" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="656" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">EVIDENCE</text>
+<text x="970" y="656" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Controlled Chromium run with a sample invoice. No customer data or real approval.</text>
+</svg>
