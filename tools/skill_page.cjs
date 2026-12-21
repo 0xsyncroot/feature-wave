@@ -590,6 +590,18 @@ function fileflows(solo){
 }
 fileflows(false);fileflows(true)
 
+fileflow('files-4-lessons','W4','Lessons: what a wave learns and how the next one uses it','How a wave runs  /  Both editions',
+ 'At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.',
+ 'The pack is the product’s knowledge folder: ~/.claude/packs/<product>/ or the one named in discovery.md.',
+ [['<pack>/lessons.md|intent/raw.md','Find the lessons|that apply','start · phase-a.py lessons','intent/discovery.md  (Pack lessons)','each marked applies or outdated'],
+  ['capabilities.md, ux.md|glossary.md, living spec','Use the product knowledge','research, req.md, reviews','sources cited in|discovery.md, req.md, spec.md','lint: cited lines must exist'],
+  ['the ledger: repairs, returns,|blocks, person’s decisions','List what happened','end · wave retro','retro.md  (events)','close refuses until it is done'],
+  ['retro.md|the evidence files','Draw lessons','significant, valid, applicable','retro.md  (ADD, EDIT, CONFIRM,|OUTDATE, SKILL, NONE)','one line: situation → what to do'],
+  ['retro.md|discovery.md verdicts','Write them to the pack','phase-a.py lessons apply','<pack>/lessons.md|<pack>/lessons-archive.md','no duplicates; stale rows to the archive'],
+  ['spec/spec.md  (approved rules)','Update how the product|behaves','close · living-spec.py merge','specs/<domain>/spec.md','refuses an unknown or stale rule id']],
+ null,
+ ['Skill','A skill defect goes to report.md. The skill changes only when it shows on two products.'])
+
 // How a wave runs, overview: the steps in order, the two gates, and the main file each step leaves.
 function waveOverview(solo){
  const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise'
@@ -601,19 +613,21 @@ function waveOverview(solo){
  const chip=(cx,y,t)=>{rect(cx-W/2,y,W,44,'white',6,'stroke',1.3,true);lines(cx,y+(t.split('|').length===1?27:18),t,13.6,'ink',17,600,'middle','mono',W-10)}
  label(28,152,'Before code','muted')
  const g=solo?'green':'human'
- const top=[['Request','your words','intent/raw.md','ink'],['Intent','research, then ask','intent.md','ink'],['Gate 1',solo?'reviewer passes':'PO merges',null,g],
+ const top=[['Request','your words','intent/raw.md','ink'],['Intent','research, then ask','discovery.md|intent.md','ink'],['Gate 1',solo?'reviewer passes':'PO merges',null,g],
             ['Concept','rules, screens, flow','req.md|prototype.html','ink'],['Gate 2',solo?'reviewers pass':'PO tries and merges',null,g]]
  top.forEach(([t,u,file,tone],i)=>{node(X[i],168,W,62,t,u,tone,18,14.6);if(file)chip(X[i],240,file);if(i<4)arr(X[i]+W/2+2,199,X[i+1]-W/2-3,199)})
  pathline('M890 231V300Q890 312 878 312H122Q110 312 110 324V347','green',1.9,true)
  rect(26,330,948,162,'mint',10)
  label(46,360,'Auto   /   after Gate 2','green')
- const bot=[['Spec','each rule in detail','spec/spec.md'],['Plan','approach, tasks','plan.md|tasks.md'],['Build','one builder per group','product code'],['Verify','review, audit, QA','evidence/'],['Close','retro, living spec','report.md']]
+ const bot=[['Spec','each rule in detail','spec/spec.md'],['Plan','approach, tasks','plan.md|tasks.md'],['Build','one builder per group','product code'],['Verify','review, audit, QA','evidence/'],['Close','retro, living spec','retro.md|report.md']]
  bot.forEach(([t,u,file],i)=>{node(X[i],372,W,58,t,u,i===4?'green':'ink',18,14.6);chip(X[i],436-2,file);if(i<4)arr(X[i]+W/2+2,401,X[i+1]-W/2-3,401,'green')})
  // repair loop Verify -> Build, drawn above the row
  pathline('M695 372V354Q695 346 687 346H513Q505 346 505 354V370','burn',1.6,true,true)
  text(600,339,'failed check → repair',13.5,'burn',600)
  arr(890,479,890,514)
- box(28,516,944,54,'A person tries the build','Only their own words accept or return it.','human',18,15)
+ box(408,516,564,54,'A person tries the build','Only their own words accept or return it.','human',18,15)
+ pathline('M850 479V497Q850 503 844 503H224Q218 503 218 509V514','green',1.6,true,true)
+ box(28,516,360,54,'Product knowledge (pack)','lessons.md, living spec: read by the next wave','mint',17,14)
  foot(598,'Scripts','Playwright and probe scripts stay in .qa/<slug>/probes/, outside the wave folder.')
  close()
 }

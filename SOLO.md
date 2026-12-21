@@ -13,109 +13,13 @@
 
 That request creates two checks. A new cart at the threshold must qualify. An invoice issued yesterday must still show the fee the customer paid.
 
-![The lead routes a request. Agents review new intent and prototypes. A scoped fix can skip those checks. Plan, build and verify run automatically. A demo in chat lets a person accept or return the work.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/0-solo.svg)
+[Evidence, failures and exceptions in depth](https://github.com/0xsyncroot/feature-wave/blob/main/REFERENCE.md) · [View the other edition](https://github.com/0xsyncroot/feature-wave/blob/main/README.md)
 
-## Who checks the design?
-
-Independent agents review the goal and prototype when the change needs them. You can step in at any point. The lead shares the demo and evidence in chat.
-
-The lead records reversible assumptions. If a decision is unsafe to guess, the lead asks or reports a blocker.
-
-<details>
-<summary><strong>Where AUTO starts and stops</strong></summary>
-
-![Enterprise requires two product decisions for changed behavior. An eligible non-UI fix skips them. Solo has independent checks throughout. The human trial comes after technical close in all three routes.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/auto-boundary.svg)
-
-</details>
-
-## What happens automatically?
-
-The lead records what has to change and what must stay the same. Agents split the work into stages, assign one writer per file and run the checks. A separate auditor tests the result. A failed check goes back to the responsible owner. Repeated failures, missing authority or a spent budget can stop work.
-
-| Work | What starts it | What you can inspect |
-| --- | --- | --- |
-| `task-brief` | Your request, examples and constraints | The original asks, scope and the checks for existing behavior |
-| `feature-wave` | A change needing a plan or a product decision | Intent and prototype when needed, the spec, code changes, reviews and stage audits |
-| `acceptance-testing` | A test-only request or an acceptance suite | Test cases, viewports, defects, evidence and a report for the tested build |
-
-A small, reversible local edit can go directly to a focused check. A test-only request produces findings without changing the product. Tier L requires a full suite. For a handover, the lead must flag the wave for full QA. On smaller waves, a linked suite that has run can still block close.
-
-<details>
-<summary><strong>Inside AUTO</strong></summary>
-
-![After a scoped brief the lead plans the change, assigns separate owners, builds it, checks the exact revision and closes only when evidence holds. A failed check returns to its owner.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/auto.svg)
-
-</details>
-
-## What would you test?
-
-| Try this on the delivered build | Expected result |
-| --- | --- |
-| Add ₫499,000 of items to a new cart | The example store charges ₫15,000 for shipping. |
-| Bring the subtotal to exactly ₫500,000 | The shipping fee drops to zero. |
-| Reopen yesterday’s invoice for ₫500,000 of items plus delivery | The stored ₫15,000 fee remains. The total stays ₫515,000. |
-
-These amounts illustrate a store policy. Use your own data and examples when you run the skill.
-
-<details>
-<summary><strong>Follow one rule from request to evidence</strong></summary>
-
-![A new spending threshold and an existing invoice rule are tracked separately from the brief through the plan, tests, independent audit and trial.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/trace.svg)
-
-</details>
-
-## How do you know a check ran?
-
-**Inspect the evidence for the build you received.** Each code review and audit references a stage snapshot. The final QA run is registered against the build before execution. The close command recalculates linked results. A passing desktop test cannot fill in a missing mobile result when both were required.
-
-<details>
-<summary><strong>Desktop passed. Can the wave close?</strong></summary>
-
-![A controlled Chromium test passes desktop but fails on mobile in run 002. Run 001 is collected late and does not hide the failure. A new complete run passes both sizes.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/qa.svg)
-
-</details>
-
-**Inspect what was on screen.** In a controlled Chromium test, the prototype checker caught a blank mobile page. When the page displayed only its shared header, the check passed even though the invoice total was still missing. A reviewer needs to check the expected value itself.
-
-<details>
-<summary><strong>A visible header can hide a missing result</strong></summary>
-
-![In a local Chromium example, the invoice body is hidden on mobile. The default text check flags a blank page but allows the same missing result if a shared header remains visible.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/prototype-proof.svg)
-
-</details>
-
-## What do you receive?
-
-For a build ready to try, look in the conversation for the build ID, opening instructions, the test role, three to five scenarios and any limits. Try the working application, including one old-data scenario.
-
-- **It works.** Confirm the build you tried. The lead records your reply for that delivery.
-- **It still fails.** Describe what you did, what you expected and what happened. The lead reopens the same wave, preserves the earlier delivery and invites you to retry the affected scenarios.
-- **I cannot try it.** Say what access or data is missing. Acceptance stays open.
-
-Technical close can happen before you reply. Human acceptance is recorded separately. The CLI stores a quote and trusts the lead to verify its author and the build. This workflow ends at the human trial.
-
-<details>
-<summary><strong>Technical close and human acceptance</strong></summary>
-
-![Technical close can leave limitations, exempt an internal change or make a build ready to try. A genuine user response records acceptance. A rejection returns the wave for repair and retest.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/uat.svg)
-
-</details>
-
-## Try a request
-
-```text
-/task-brief Change the free-shipping threshold for new orders to ₫500,000.
-Use the item subtotal. Keep finalized invoices unchanged.
-Show me the boundary tests and one original invoice on the build I can try.
-```
-
-[Explore all six stages, evidence and exceptions](https://github.com/0xsyncroot/feature-wave/blob/main/REFERENCE.md) · [View the other edition](https://github.com/0xsyncroot/feature-wave/blob/main/README.md)
-
-Feature Wave is an independent community project. The diagrams use the stage and dependency conventions in [Anthropic’s AI-native SDLC playbook](https://assets.claude.com/5f640b0ae71b855ddd9989d43952da707f62866f.pdf#page=9). The workflow, approval rules and check results are specific to Feature Wave 5.2.
+Feature Wave is an independent community project. The stages follow [Anthropic’s AI-native SDLC playbook](https://assets.claude.com/5f640b0ae71b855ddd9989d43952da707f62866f.pdf#page=9).
 
 ## How a wave runs
 
-A wave goes through three parts. Before any code: settle the problem (intent), then what the product will do (requirement and clickable prototype). After that, the build runs on its own. Each step reads named sources, writes one file and passes a check before the next step starts. The examples use the free-shipping request above.
+A wave goes through four parts. Before any code: settle the problem (intent), then what the product will do (requirement and clickable prototype). After that, the build runs on its own, and the wave ends by writing its lessons back to the product. Each step reads named sources, writes one file and passes a check before the next step starts. The examples use the free-shipping request above.
 
 ![Before code: request, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-0-overview-solo.svg)
 
@@ -158,7 +62,7 @@ The table lists every step with what it reads and writes.
 | Rate ten areas | `discovery.md` | A coverage table: scope, data, flow, non-functional, integrations, edge cases, constraints, terms, completion, placeholders; each clear, partial or missing, with evidence |
 | Settle unknowns | `discovery.md`, the code, the web, the running product | Researchable: back to research. Reversible: the agent decides and gives a reason. Business, only after the search is written down (code searched, web queries and what they found): one question at a time, recommended option first, at most 5. Recorded in `decisions.md` |
 | Write the intent | The template and the files above | `intent.md`, at most 60 lines, every fact with its source |
-| Check, then Gate 1 | `intent.md` and its sources | `review/intent-r<n>.md`, the gate record |
+| Check, then Gate 1 | `intent.md` and its sources | `evidence/review/intent-r<n>.md`, the gate record |
 | Freeze | `intent.md` | Its fingerprint in the `Built from:` line of `req.md` |
 
 Example facts in `discovery.md`:
@@ -181,7 +85,7 @@ The table lists every step with what it reads and writes.
 | Study the screen today | Its code (CodeGraph) or wiki and help pages, screenshots | More facts in `discovery.md` |
 | Write the storyboard | `req.md`, the product's control catalog | `storyboard.json`: one place per screen, real controls, the rules it shows, its source, an optional calculation |
 | Generate the prototype | `storyboard.json` | `prototype.html` (by script, never by hand), a click-through report and screenshots |
-| Review, then Gate 2 | All of the above | `review/design-r<n>.md`, `review/concept-r<n>.md`, the gate record |
+| Review, then Gate 2 | All of the above | `evidence/review/design-r<n>.md`, `evidence/review/concept-r<n>.md`, the gate record |
 
 The intent says what problem; the requirement says what the product will do and how it is used, never how it is built. Rules are one testable sentence each:
 
@@ -219,14 +123,30 @@ The table lists every step with what it reads and writes.
 | Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.py lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
 | Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves): approach, contracts, data model, stages; `plan/research/` | `wave check-spec`: every criterion has a test command and a priority |
 | Tasks | Lead | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish | `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file |
-| Plan check | `wave-critic` | `review/critic-*.md` | tier L, and tier M with data, contract or destructive changes |
+| Plan check | `wave-critic` | `evidence/review/critic-*.md` | tier L, and tier M with data, contract or destructive changes |
 | Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify` |
-| Review and audit | `code-reviewer`, `wave-auditor`, security or performance when the plan names the risk | `review/`, `audit/`, each bound to the build it checked | `wave verify` |
+| Review and audit | `code-reviewer`, `wave-auditor`, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked | `wave verify` |
 | Repair | The owner of the failing part | — | `wave retry`: round limits, then the wave stops |
-| QA | `acceptance-testing` | `.qa/<slug>/` | `qa.py`; required for tier L or a release |
+| QA | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`) | `qa.py`; required for tier L or a release |
 | Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.py lessons apply` |
 | Close | Lead | `report.md`; the approved rules merged into the product's living spec | `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder |
 | Hand-off | A person | Their verbatim reply | `wave accept` or `wave return` |
+
+### 4. Lessons: what a wave learns and how the next one uses it
+
+![At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-4-lessons.svg)
+
+Lessons live with the product, not in the skill: in its pack (`~/.claude/packs/<product>/`, or the pack discovery.md names). They are drawn from what happened in the wave, never written from memory.
+
+| File | Written when | Read when |
+|---|---|---|
+| `<pack>/lessons.md` | Close: `phase-a.py lessons apply` applies the retro rows as small edits (add, sharpen, confirm, mark outdated) | Start: `phase-a.py lessons <pack> --request raw.md` prints the groups and the lessons that share terms with the request; discovery.md marks each `applies` or `outdated` |
+| `<pack>/lessons-archive.md` | Close: outdated lessons, and those unconfirmed for 180 days | Never by a wave; a row comes back with a fresh source |
+| `<pack>/capabilities.md`, `ux.md`, `glossary.md` | By hand or a maintenance wave, each line with its source | Research, req.md, the prototype check (`proto-check --ux`) and the reviews |
+| `specs/<domain>/spec.md` (living spec) | Close: `living-spec.py merge` adds, changes or removes rules from spec.md | Research before code (`living-spec.py show`) |
+| `W/retro.md` | End of the wave: `wave retro` lists the events (repairs, returns, blocks, extra review rounds, a person's decisions); the lead fills cause, evidence and the lesson | Close refuses until it is done |
+
+A lesson passes three tests: its event cost a repair, a block, a return or a correction; its source file shows it; a later wave on this product can act on it. A defect of the skill itself goes to report.md and changes the skill only when it shows on two products.
 
 ## Install
 
