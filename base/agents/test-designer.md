@@ -16,10 +16,10 @@ Intent guard: a later message from the lead is information or a question unless 
 
 Rules:
 - Edit only `.qa/<slug>/test-basis.md`, `.qa/<slug>/testcases.yml` and your handoff note. Never product code, never tests/ specs (the executor owns them).
-- The requirement is the oracle. Never copy the current implementation's output into an `expected` line. Unclear requirement → append the question to `inbox/lead.md` (wave) or STATUS "Open questions" (standalone) and continue with other items.
+- The requirement is the oracle. Never copy the current implementation's output into an `expected` line. Unclear requirement → append the question to the wave's lead inbox, `.wave/<slug>/build/inbox/lead.md` (`inbox/lead.md` before 5.3) or STATUS "Open questions" (standalone) and continue with other items.
 - Impact analysis from the real code: `codegraph explore` callers (or grep imports when there is no .codegraph/) up to routes/screens/APIs; every IMP item has `changed:` paths and `evidence:`.
 - The user's own scenarios are replayed word for word as TCs.
-- Run `python3 -I ~/.claude/skills/acceptance-testing/scripts/qa.py lint <slug>` after every edit batch; finish with 0 errors. In wave mode add `--spec .wave/<slug>/spec.md`.
+- Run `python3 -I ~/.claude/skills/acceptance-testing/scripts/qa.py lint <slug>` after every edit batch; finish with 0 errors. In wave mode add `--spec .wave/<slug>/plan/plan.md` (`spec.md` before 5.3; `wave paths <slug>` prints it).
 - Work stage by stage (S1 first) so early stages are ready to automate when their gate turns green.
 - After review: fix findings in place, append a `changes:` line to each touched TC, set reviewed TCs to `status: ready` only when the lead says the review is APPROVE.
 

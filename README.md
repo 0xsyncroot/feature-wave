@@ -126,6 +126,121 @@ Everything after that runs autonomously: plan, build, verify, repair and hand-of
 
 **One rule holds every stage together: each stage writes a file, and the next stage starts only after a gate on that file.** Where a script can decide, the gate is a script and it blocks. Where only judgment can decide, the gate is an independent reviewer in a fresh context, given the script output so it does not re-check it. The agent that wrote a file never grades it.
 
+## How a wave runs
+
+A wave goes through three parts. Before any code: settle the problem (intent), then what the product will do (requirement and clickable prototype). After that, the build runs on its own. Each step reads named sources, writes one file and passes a check before the next step starts. The examples use the free-shipping request above.
+
+![Before code: request, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-0-overview-enterprise.svg)
+
+The product owner approves Gate 1 and Gate 2. Everything after Gate 2 is automatic.
+
+
+<details>
+<summary><strong>The wave folder (5.3)</strong></summary>
+
+```
+.wave/<slug>/
+  task.md  wave.json  STATUS.md  ASKS.md  BRIEF.md  report.md  LAYOUT
+  intent/     raw.md  discovery.md  decisions.md  intent.md  ref/
+  concept/    req.md  storyboard.json  places/  prototype.html      Phase A, approved at Gate 2
+  spec/       spec.md  checklists/                                  after Gate 2: each rule in build detail
+  plan/       plan.md  tasks.md  research/  contracts/  history/
+  build/      handoff/  inbox/  tasks/  design/ref/  design/screens/
+  evidence/   review/  audit/  compare/  checks/
+  work/       scratch/  wt/        notes and worktrees; scratch is deleted at close
+.qa/<slug>/
+  probes/<owner>/                 Playwright and other one-off scripts; deleted at close
+  tests/                          acceptance tests (acceptance-testing)
+```
+
+The wave folder keeps documents and evidence only. `wave paths <slug>` prints where each file goes and lists stray files; start, verify and close refuse a stray file, and any script or tool output (`.mjs`, `.py`, a Playwright test, `node_modules`, `test-results`) inside the wave. Waves started before 5.3 keep their flat files.
+
+</details>
+
+### 1. Intent: did we understand the problem?
+
+![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
+
+The table lists every step with what it reads and writes.
+
+| Step | Reads | Writes |
+|---|---|---|
+| Read the request | Your words, attachments, earlier messages | `raw.md`: who it is for and at what moment |
+| Research today's product | Matching lessons from earlier waves, the product's capability list, the code (CodeGraph when indexed), help pages, the running screen | `discovery.md` (each fact with its source), `discovery-web.md`, screenshots in `ref/` |
+| Separate the problem from the means | `raw.md`, `discovery.md` | The problem (X) and the means the request names (Y) |
+| Rate ten areas | `discovery.md` | A coverage table: scope, data, flow, non-functional, integrations, edge cases, constraints, terms, completion, placeholders; each clear, partial or missing, with evidence |
+| Settle unknowns | `discovery.md`, the code, the web, the running product | Researchable: back to research. Reversible: the agent decides and gives a reason. Business, only after the search is written down (code searched, web queries and what they found): one question at a time, recommended option first, at most 5. Recorded in `decisions.md` |
+| Write the intent | The template and the files above | `intent.md`, at most 60 lines, every fact with its source |
+| Check, then Gate 1 | `intent.md` and its sources | `review/intent-r<n>.md`, the gate record |
+| Freeze | `intent.md` | Its fingerprint in the `Built from:` line of `req.md` |
+
+Example facts in `discovery.md`:
+
+> The shipping fee is a flat ₫15,000 · `checkout/fees.py:22`
+> An invoice stores the fee at the time it is issued · `billing/invoice.py:48`
+
+A script checks the form of both files: the person and moment, the entry point, the lessons that apply, five research steps per unknown, options for every question. An independent agent checks each fact against its source and tries to answer open questions itself. Answers given before Gate 1 update every file they touch. After Gate 1 the intent does not change; a new goal becomes a new request.
+
+### 2. Requirement and prototype: is this what the product should do?
+
+![Requirement and prototype: req.md, storyboard.json, a generated prototype.html, two independent reviews, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-2-concept-enterprise.svg)
+
+The table lists every step with what it reads and writes.
+
+| Step | Reads | Writes |
+|---|---|---|
+| Write the requirement | `intent.md`, `discovery.md`, the living spec, the code that applies today's rules, help pages, the product's UX patterns and terms, `decisions.md` | `req.md`: options, screens and links, rules, states, affected systems, each with its source |
+| Look up missing facts | Code, help pages, running product | New facts at the end of `discovery.md` |
+| Study the screen today | Its code (CodeGraph) or wiki and help pages, screenshots | More facts in `discovery.md` |
+| Write the storyboard | `req.md`, the product's control catalog | `storyboard.json`: one place per screen, real controls, the rules it shows, its source, an optional calculation |
+| Generate the prototype | `storyboard.json` | `prototype.html` (by script, never by hand), a click-through report and screenshots |
+| Review, then Gate 2 | All of the above | `review/design-r<n>.md`, `review/concept-r<n>.md`, the gate record |
+
+The intent says what problem; the requirement says what the product will do and how it is used, never how it is built. Rules are one testable sentence each:
+
+> R-2 · When the item subtotal reaches ₫500,000, the system shall show a shipping fee of ₫0. · source: intent.md:14
+> R-4 · If an invoice was issued before the change, then the system shall show the fee it stored. · source: discovery.md:9
+
+A rule with a formula gets a small calculation in the storyboard, so the prototype computes from what the reviewer types: three items at ₫150,000 show ₫450,000.
+
+Scripts check that every option, rule and state names a source, and that cited lines of the wave's own files, decisions and UX patterns exist (code paths and URLs are checked by form); that a rule the agent decided alone sets no number; that the storyboard has the requirement's screens, links and rules per screen; that the prototype is exactly the generator's output; and that every rule appears on a reachable screen. Two independent agents review design and content; each review carries fingerprints of `req.md` and `prototype.html`, so a later change needs a new round.
+
+Feedback on the prototype goes down the chain from the highest file it touches: `req.md` first, then the storyboard, then a generated prototype and a new review round. Fixing the prototype alone fails the checks.
+
+<details>
+<summary><strong>The prompts the agent answers (shortened)</strong></summary>
+
+Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
+
+Requirement: "Read the approved intent.md and write the requirement for adding it to the existing product. Ground every part in how the product works today. End every option, rule and state with its source. Describe any concern, especially where policies contradict each other."
+
+Storyboard: "Turn the approved req.md into a storyboard on the product's real controls: one place per breadboard place, the same links and rules, the first place as the screen is today, every state, mock data from each rule's example, and a source for each place."
+
+The full prompts are in `front.md` and `prototype.md` of the skill.
+
+</details>
+
+### 3. Automatic build
+
+![Build: spec.md details every approved rule, then plan.md, tasks.md, the build, review and audit on the real build, retro and close.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-3-build-enterprise.svg)
+
+The table lists every step with what it reads and writes.
+
+| Step | Who | Writes | Checked by |
+|---|---|---|---|
+| Compile the brief | Lead | `task.md`: one acceptance criterion per rule, decisions, non-goals | `brief.py lint` |
+| Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.py lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
+| Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves): approach, contracts, data model, stages; `plan/research/` | `wave check-spec`: every criterion has a test command and a priority |
+| Tasks | Lead | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish | `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file |
+| Plan check | `wave-critic` | `review/plan-r<n>.md` | every tier; recorded in `GATES.md`; a later spec change needs a dated Change log line |
+| Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify` |
+| Review and audit | `code-reviewer`, `wave-auditor`, security or performance when the plan names the risk | `review/`, `audit/`, each bound to the build it checked | `wave verify` |
+| Repair | The owner of the failing part | — | `wave retry`: round limits, then the wave stops |
+| QA | `acceptance-testing` | `.qa/<slug>/` | `qa.py`; required for tier L or a release |
+| Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.py lessons apply` |
+| Close | Lead | `report.md`; the approved rules merged into the product's living spec | `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder |
+| Hand-off | A person | Their verbatim reply | `wave accept` or `wave return` |
+
 ## What is checked, and by whom
 
 Two kinds of checker, on purpose:
@@ -141,6 +256,14 @@ What each row means, in plain words:
 | Plan and architecture | A wrong design, a missing rollback, a risky data change | `wave-critic` reads the plan before any code; destructive steps need target, backup, dry run and rollback |
 | Product UX patterns | A screen that breaks how the product already works | `proto-check --ux` clicks through every state of the prototype and runs each rule from the product's `ux.md`; the reviewer judges the rest |
 | Sources are real | An agent inventing a fact or a quote | `lint pack --verify` opens each cited page or file and looks for the exact quote |
+| Lessons from every wave | Lessons forgotten, or written from memory | `wave retro` lists the wave's events (repairs, returns, complaints, blocks, extra review rounds); close refuses until each has a lesson or a reason for none. `lessons apply` adds them as small edits and refuses duplicates |
+| Lessons stay current | A lesson that no longer holds, or a lessons file too long to read | `lint pack` warns on long or duplicate lessons, missing sources and lessons unconfirmed for 90 days; `lessons apply` confirms the ones a wave used and archives outdated ones |
+| Requirements have sources | A rule, limit or message the agent made up | `lint req`: every option, rule and state of `req.md` names a source; cited lines, decisions and UX patterns must exist (code paths and URLs are matched by form only); a rule the agent decided alone may not set a number. The concept reviewer opens each source |
+| Questions only after research | A question the code, the help pages or the web could answer | `lint discovery`: each unknown lists the code searched and the web queries with what they found; `lint intent`: a question cites its unknown |
+| Build detail for every approved rule | A builder or auditor guessing data, messages or edge cases the prototype did not show | `lint spec` (5.3 waves): `spec/spec.md` has a section per rule of `req.md` with scenarios, a boundary case for a number and a check; no rule `req.md` lacks; a changed `req.md` makes it stale; `spec/checklists/requirements.md` checks the wording |
+| Tasks match the plan | Builders splitting work their own way, or two parallel tasks editing one file | `wave check-spec` (5.3 waves): `plan/tasks.md` covers every stage, names owned files, and no `[P]` task shares a file |
+| Wave folder stays tidy | Probes, Playwright scripts, copies and stray files spread across the wave | `wave start`, `verify` and `close` refuse a file outside the layout and any script or tool output inside the wave; scripts go to `.qa/<slug>/probes/`, deleted at close; close also refuses loose scripts at the `.qa` root |
+| Feedback changes every file | A review comment fixed in the prototype only, so the requirement and the build plan disagree with what was approved | `lint concept`: the storyboard has the requirement's screens, links and rules per screen; the newest reviews carry the fingerprints of the current `req.md` and `prototype.html`; the approved intent has not changed |
 | Prototype not hand-made | A prototype edited by hand to look right | `lint concept` rebuilds it from the storyboard and compares the bytes |
 | Code quality | Bugs and regressions in the diff | `code-reviewer` reviews each M/L stage; `wave verify` refuses the stage without its PASS |
 | Security | A change to login, tokens, permissions, payments, uploads or migrations that nobody reviewed for security | The script sees those file names and refuses the plan until it names the risk; then `security-engineer` must write a PASS before verify |
@@ -173,16 +296,19 @@ Agent sources live in two folders: `core/agents/` holds the Phase A reviewer, `b
 ### Files a wave writes
 
 ```
-<intents repo>/<slug>/          reviewed on PRs
+<intents repo>/<slug>/          reviewed on PRs (flat files)
   raw.md, discovery.md, decisions.md
   intent.md                     Gate 1 PR
   req.md, prototype.html        Gate 2 PR
   ref/, review/, GATES.md       PR links and merge commits
-.wave/<slug>/                   build ledger, git-excluded
+.wave/<slug>/                   build ledger, git-excluded (folders: see "The wave folder")
   task.md, wave.json, GATES.md
-  review/plan-r<n>.md           plan check, cites Spec: <sha256>
-  review/code-<stage>.md, audit/  each cites Snapshot: <sig>
+  spec/spec.md                  each approved rule in build detail (after Gate 2)
+  plan/plan.md, plan/tasks.md   plan and tasks
+  evidence/review/plan-r<n>.md  plan check, cites Spec: <sha256>
+  evidence/review/code-<stage>.md, evidence/audit/  each cites Snapshot: <sig>
   report.md                     close report with the UAT state
+<pack or repo>/specs/<domain>/spec.md   living spec: rules and scenarios of spec/spec.md, merged at close
 ```
 
 ## Install
@@ -195,8 +321,10 @@ npx feature-wave                            # install or upgrade the solo editio
 npx feature-wave --edition enterprise       # enterprise edition
 npx feature-wave check                      # read-only health check
 npx feature-wave restore                    # undo the last install, upgrade or uninstall
-npx feature-wave uninstall                  # remove the skills and the CLAUDE.md block
+npx feature-wave uninstall                  # remove everything it installed: skills, agents, the CLAUDE.md block
 ```
+
+Deleting a skill folder by hand breaks nothing: Feature Wave 5.x registers no hooks, and the installer removes 4.x hooks that point at deleted files. `check` then lists the missing files, and `uninstall` removes the rest and returns your folder to how it was before the install.
 
 On Windows, run the same commands in PowerShell, cmd or Git Bash. `npx feature-wave@latest` always fetches the newest version. Restart Claude Code after installing.
 
@@ -210,7 +338,7 @@ On Windows, run the same commands in PowerShell, cmd or Git Bash. `npx feature-w
 
 Every run saves what it overwrites or removes in `backups/feature-wave-<time>/` with a journal, and rolls back by itself if any step fails. It never touches `packs/`, `.qa/`, `node_modules/` or your other settings. Upgrading keeps the installed edition; switching editions needs `--force`.
 
-The installer puts exactly one edition on a machine; they never mix. Enterprise: also paste `CLAUDE-snippet.md` (printed by the installer) into the project or organisation `CLAUDE.md` and fill in the PO, policy owners, intents repo, the systems you change and which destructive actions the agent may run. Missing configuration stops at `waiting (config)` and prints the exact lines to add.
+The installer puts exactly one edition on a machine; they never mix. Enterprise: also paste `CLAUDE-snippet.md` (printed by the installer) into the project or organisation `CLAUDE.md` and fill in the PO, policy owners, intents repo, the systems you change and which destructive actions the agent may run. Missing configuration never stops a wave. With no PO named, the agent asks who approves. With no intents repo, the product owner approves each gate by a reply in the session, recorded word for word, instead of a pull request merge.
 
 From source:
 
@@ -237,7 +365,7 @@ Or call a skill directly:
 /acceptance-testing <feature> --wave <slug>
 ```
 
-Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with sources) belongs in a per-product **pack**, never in the shared skill. `phase-a.py lint pack` checks that every fact cites a primary source or says `unverified`. See `skills/feature-wave/packs.md`.
+Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with sources) belongs in a per-product **pack**, never in the shared skill. `phase-a.py lint pack` checks that every fact cites a primary source or says `unverified`. Lessons are kept short: one line `situation → what to do` per lesson, a summary per group, at most 40. A wave reads the summaries and only the lessons that share terms with the request. At close, a retro (an after-action review) turns the wave's recorded events into lessons, confirms the ones the wave used and moves outdated ones to an archive file. See `skills/feature-wave/packs.md`.
 
 ## Design choices
 
@@ -245,7 +373,11 @@ Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with s
 |---|---|---|
 | Intent before spec, spec before code | AI-native SDLC playbook, stages 1-2 | `intent.md` → `req.md` + prototype |
 | People approve only what agents cannot judge | Playbook | Gates 1 and 2 only; the plan gate is an agent |
-| Research record before asking | GitHub Spec Kit, AWS AI-DLC | Five-rung unknown log |
+| Research record before asking | GitHub Spec Kit, AWS AI-DLC | Five-rung unknown log; a question needs the code searched and the web queries with what they found |
+| Coverage scan, one question at a time | Spec Kit `clarify` | Ten-area table in `discovery.md`; at most 5 questions, recommended option first |
+| Requirements checklist | Spec Kit `checklist` | `spec/checklists/requirements.md` on the behaviour spec, linted |
+| Tasks derived from the plan, parallel marks | Spec Kit `tasks` | `plan/tasks.md` with `[P]`; one builder per group |
+| Living spec with deltas | OpenSpec | `specs/<domain>/spec.md`; ADDED, MODIFIED, REMOVED merged at close |
 | Open questions are answered or carried forward | Playbook stage 2 | Section in `req.md`, checked by the concept reviewer |
 | Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req --ux`, `wave check-spec`, `phase-a.py lint` |
 | Fixed budgets, circuit breakers | Shape Up | Review, critic and repair round limits |
@@ -257,13 +389,13 @@ Full mapping and sources: [docs/playbook-mapping.md](https://github.com/0xsyncro
 
 Why scripts and not more review, from our own waves: an independent auditor found a real P0/P1 defect in about 50 of 60 audited waves where the author had already marked PASS; checklists written as prose were filled in 0 of 10 sampled waves; and in two runs of the same request the reviewer passed an entry point that the product's help pages contradict. The stage layout follows GitHub Spec Kit; its analyze and checklists are run by the agent itself, so here they became scripts.
 
-Spec Kit names map to Feature Wave like this: specify → `task.md` (Phase A first when behavior changes) · plan → `spec.md` · analyze → `wave check-spec` · tasks → `W/tasks/<stage>-<owner>.md` · implement → builders, failing check first for P0 · verify → `wave verify` with an independent auditor. `wave status` prints the same phases on one line.
+Spec Kit names map to Feature Wave like this: specify and clarify → Phase A: `intent.md`, then `req.md` and the prototype · spec in build detail → `spec/spec.md` · plan → `plan/plan.md` · tasks → `plan/tasks.md` · analyze → `wave check-spec` (four severity levels) · implement → one builder per `[P]` group, failing check first for P0 · verify → `wave verify` with an independent auditor. OpenSpec's living spec → `specs/<domain>/spec.md`, merged at close. `wave status` prints the same phases on one line.
 
 Measured on a real customer request (not published) with two independent runs to Gate 2: rule coverage on the prototype went from 26/33 to 29/29, for about 7% more output tokens.
 
 ## Known limits
 
-- **The scripted gates are not measured yet.** They are covered by unit tests, and one blind replay of a real request chose the right entry point, but that product's pack already held the answer. A replay eval (several requests, several runs, pack without the answer) is the next step. The build-phase gates have not yet run on a real wave.
+- **Measured once, on a small sample.** A blind replay (2026-12-21) ran 3 requests on a synthetic shop app, each with Spec Kit's commands and with Feature Wave 5.2 solo, scored against hidden answers. Research was even (21 vs 20 of 22 existing rules kept). The no-question rule lost: it guessed 4 of 8 owner-only decisions wrong, Spec Kit asked and got 7 of 8. 5.3 asks those decisions. The prototype and independent reviewers were not part of that replay, and the build-phase gates have not yet run on a real wave.
 - Scripts check structure and sources, not truth. A well-formed file can still be wrong; that is what the independent reviewers and the auditor are for.
 
 - `proto-check` explores every state. A prototype with many state keys can take about 15 minutes; keep keys small with `data-enter`.
@@ -283,7 +415,7 @@ python3 tools/lint.py dist/enterprise/.claude enterprise
 node tools/test_prototype_shell.mjs core/skills/feature-wave/templates/prototype-shell.html
 python3 -I base/skills/feature-wave/evals/test_wave.py   # wave CLI, run against the built solo payload
 python3 tools/test_install.py               # installer scenarios: upgrade from 4.x, rollback, restore, CLAUDE.md block
-node tools/skill_page.cjs                   # regenerates the 20 diagrams in docs/images/skill-page/ (README, SOLO, REFERENCE)
+node tools/skill_page.cjs                   # regenerates the 28 diagrams in docs/images/skill-page/ (README, SOLO, REFERENCE)
 ```
 
 `README.md` is the enterprise page, `SOLO.md` the solo page and `REFERENCE.md` the workflow reference for both. A change to a stage updates all three and the diagrams. The editions share all code. The build sets an edition constant in `brief.py` and `wave` and filters the package; the files that differ are `skills/feature-wave/gates.md`, plus `CLAUDE-snippet.md` and `managed-settings.example.json` in the enterprise edition.

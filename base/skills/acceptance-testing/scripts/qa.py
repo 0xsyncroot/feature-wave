@@ -510,7 +510,7 @@ def lint(run, spec=None, impl=False, ready=False):
     if spec:
         spec_acs = {}
         for line in open(spec, encoding='utf-8'):
-            m = re.match(r'^\s*\|?\s*(AC-\d+)\s*\|\s*([^|]+?)\s*\|', line)
+            m = re.match(r'^\s*\|?\s*(AC-\d+)(?:\s*(?:←|<-)[^|\n]*)?\s*\|\s*([^|]+?)\s*\|', line)  # `AC-3 ← R-2 |` traces req.md
             if m:
                 spec_acs[m.group(1)] = m.group(2)
         norm = lambda s: re.sub(r'\W+', ' ', str(s)).strip().lower()

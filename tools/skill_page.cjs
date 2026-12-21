@@ -53,7 +53,7 @@ function band(x,y,w,heading,words,isauto=false){
 function foot(y,tag,desc){rule(28,y,972,y);label(28,y+30,tag,'burn','start',13);text(970,y+30,desc,17,'ink',400,'end','sans',0,766)}
 function over(solo){
  const ed=solo?'Solo':'Enterprise'
- open('0-'+ed.toLowerCase(),solo?'01 S':'01 E',solo?'How Solo handles a change':'How Enterprise handles a change','Feature Wave  /  5.2    ·    Default mode',solo?'The lead routes a request. Agents review new intent and prototypes. A scoped fix can skip those checks. Plan, build and verify run automatically. A demo in chat lets a person accept or return the work.':'A new rule requires two product owner merges. A scoped non-UI fix skips both. The automated loop plans, builds, checks, repairs and closes the work. A person can then accept or return a build.',765,
+ open('0-'+ed.toLowerCase(),solo?'01 S':'01 E',solo?'How Solo handles a change':'How Enterprise handles a change','Feature Wave  /  5.3    ·    Default mode',solo?'The lead routes a request. Agents review new intent and prototypes. A scoped fix can skip those checks. Plan, build and verify run automatically. A demo in chat lets a person accept or return the work.':'A new rule requires two product owner merges. A scoped non-UI fix skips both. The automated loop plans, builds, checks, repairs and closes the work. A person can then accept or return a build.',765,
  solo?'Agents review product decisions and carry out the work. You can intervene at any time.':'The product owner approves the goal and the prototype for a new rule. Agents then plan, build and verify.')
  const top=solo?'AUTO   /   Scope and design':'Scope and design'
  label(28,152,top,solo?'green':'muted')
@@ -73,7 +73,7 @@ function over(solo){
  label(46,370,'AUTO   /   Engineering', 'green')
  text(950,370,'Checks can stop work. No routine product approval is needed here.',16.6,'green',400,'end')
  const xx=[146,382,618,854]
- const data=[['04   Plan','Define checks, risks|and file owners.'],['05   Build','Write tests and code|in small stages.'],['06   Verify','Run checks and an|independent audit.'],['Close the wave','Recheck scope and|any required QA.']]
+ const data=[['04   Plan','Define checks, risks|and file owners.'],['05   Build','Write tests and code|in small stages.'],['06   Verify','Run checks and an|independent audit.'],['Close the wave','Retro, then scope|and required QA.']]
  xx.forEach((c,i)=>{node(c,392,200,84,data[i][0],data[i][1],i===3?'green':'ink',19,16.8);if(i<3)arr(c+101,434,c+134,434,'green')})
  pathline('M618 478V497Q618 511 604 511H396Q382 511 382 497V478','burn',1.9,true)
  text(500,540,'Failed check   →   repair the affected work and verify again',17,'burn',600)
@@ -105,7 +105,7 @@ function autoFig(){
  [['Read the brief','task.md'],['Write the spec','Criteria + contracts'],['Check the plan','check-spec + review'],['Assign stages','Files + dependencies']],
  [['Start a stage','wave start'],['Write the test','Fail first for P0 or fixes'],['Implement changes','Parallel if independent'],['Take a snapshot','Files + environment']],
  [['Run CI and P0','Checks on this revision'],['Review the change','Code + risk reviews'],['Audit independently','Criteria + old behavior'],['Verify the stage','wave verify']],
- [['Identify final build','All stages verified'],['Recompute QA','Full or linked runs'],['Check scope','Git + audit + requests'],['Close the wave','Report + status']]]
+ [['Identify final build','All stages verified'],['Recompute QA','Full or linked runs'],['Check scope','Git + audit + requests'],['Retro + close','Lessons + report']]]
  const ys=[192,277,362,447]
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
   node(xx[i],ys[j],width,62,...cols[i][j],(j===0||j===3)?(j===3&&i===3?'green':'ink'):'paper',17.3,15.7);
@@ -206,14 +206,14 @@ function plan(){
  ;[['A1   Request','Free shipping on new orders'],['AC-1   Required result','No fee from ₫500,000 in items'],['K-1   Keep working','Old invoices keep the original fee']].forEach(([u,v],i)=>node(X[i],152,W,73,u,v,'paper',18,16.4))
  pathline('M174 226V244Q174 254 184 254H816Q826 254 826 244V226','ink')
  arr(500,226,500,280)
- node(500,282,572,74,'spec.md   /   Reuse existing pricing logic','Define contracts, risks, rollback and the stage plan.','ink',19,17)
+ node(500,282,572,74,'plan.md   /   Reuse existing pricing logic','Define contracts, risks, rollback and the stage plan.','ink',19,17)
  pathline('M500 357V373Q500 383 490 383H184Q174 383 174 393V410','ink',1.8,true)
  arr(500,380,500,410)
  pathline('M500 372V373Q500 383 510 383H816Q826 383 826 393V410','ink',1.8,true)
  ;[['wave check-spec','Missing test or priority?','Stop before building.'],['Plan review','Enterprise checks every plan.','Solo uses risk and tier.'],['Risk checks','Flag sensitive paths and set','performance budgets if needed.']].forEach(([t,u,v],i)=>node(X[i],412,W,87,t,u+'|'+v,'paper',18,16.6))
  pathline('M174 500V518Q174 528 184 528H816Q826 528 826 518V500','ink');arr(500,500,500,551);
  node(500,553,558,68,'wave start   /   Begin the first eligible stage','An approved plan still needs owners and valid dependencies.','green',18,16.5)
- text(28,653,'Enterprise ties its review to the spec hash. A changed rule goes back to the product decision.',17.7,'ink',400,'start')
+ text(28,653,'Enterprise ties its review to the plan’s hash. A changed rule goes back to the product decision.',17.7,'ink',400,'start')
  foot(672,'Plan review','After two unsuccessful rounds, stop and report the open issues.')
  close()
 }
@@ -234,7 +234,7 @@ function build(){
  node(500,482,602,76,'Combine the work and capture a snapshot','The same revision and environment go to CI, reviewers and the auditor.','green',18,16.5)
  text(28,601,'Builders record tasks and evidence for the lead. A dependent stage waits until its prerequisite verifies.',17.8,'ink',400,'start')
  text(28,634,'File ownership controls writes. Reviewers report findings back to the lead and the engineer responsible.',17.8,'ink',400,'start')
- foot(665,'5.2 limit','The CLI checks the written RED entry. It cannot prove the test ran before the fix.')
+ foot(665,'Limit','The CLI checks the written RED entry. It cannot prove the test ran before the fix.')
  close()
 }
 build()
@@ -529,5 +529,94 @@ function newproof(){
  close()
 }
 newproof()
+
+// How a wave runs: for each part, the files a step reads (left) and writes (right), and the check on what it writes.
+function fileflow(id,no,title,cat,desc,lead,rows,gate,after){
+ const top=150,pitch=88,rh=74,h=top+rows.length*pitch+(gate?96:0)+86
+ open(id,no,title,cat,desc,h,lead)
+ label(28,140,'Reads','muted');label(330,140,'Step','muted');label(632,140,'Writes  ·  checked by','muted')
+ const mono=s=>/[./<]/.test(s.split(/[ ,]/)[0])
+ rows.forEach(([reads,step,who,writes,chk],i)=>{
+  const y=top+12+i*pitch
+  rect(28,y,270,rh,'fade',6,'stroke',1.1)
+  const rl=reads.split('|'),ry=y+rh/2-(rl.length-1)*11+5
+  rl.forEach((r,k)=>text(42,ry+k*22,r,mono(r)?14:15,'muted',400,'start',mono(r)?'mono':'sans',0,246))
+  arr(300,y+rh/2,326,y+rh/2)
+  box(330,y,270,rh,step,who,'ink',17.2,14.6)
+  arr(602,y+rh/2,628,y+rh/2)
+  rect(632,y,340,rh,'white',6,'stroke',1.3,true)
+  const wl=writes.split('|'),n=wl.length+1,wy=y+rh/2-(n-1)*10.5+5
+  wl.forEach((w,k)=>text(648,wy+k*21,w,mono(w)?14.5:15,'ink',600,'start',mono(w)?'mono':'sans',0,316))
+  text(648,wy+wl.length*21,'✓ '+chk,14.2,'green',600,'start','sans',0,316)
+ })
+ let y=top+rows.length*pitch+12
+ if(gate){box(28,y,944,62,gate[0],gate[1],gate[2],18,15.5);y+=84}
+ foot(y-6,after[0],after[1])
+ close()
+}
+function fileflows(solo){
+ const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise',S=solo?' S':' E'
+ fileflow('files-1-intent-'+ed,'W1'+S,'Intent: which files it reads and writes','How a wave runs  /  '+E,
+  'Record the request, research the product, ask only what research cannot settle, write intent.md and pass Gate 1.',
+  'Folders as in a wave started with 5.3 (wave paths SLUG prints them). Older waves keep flat files.',
+  [['the request, images|earlier messages','Record the request','lead','intent/raw.md','who it is for, at what moment'],
+   ['intent/raw.md|pack, code, help pages, app','Research today’s product','lead, researchers','intent/discovery.md|intent/ref/  (screenshots)','lint discovery: 10 areas, 5 research steps'],
+   ['intent/discovery.md|code and web searches','Ask what research|cannot settle',solo?'you, one question at a time':'the PO, at Gate 1','intent/decisions.md','lint: each question shows the search'],
+   ['raw.md, discovery.md|decisions.md','Write the intent','lead · intent-reviewer checks','intent/intent.md','lint intent + independent review']],
+  solo?['Gate 1   /   independent reviewer passes intent.md','The intent is then frozen: a new goal is a new request.','green']
+      :['Gate 1   /   the product owner merges the intent PR','The intent is then frozen: a new goal is a new request.','human'],
+  ['Next','req.md and the prototype are built from the approved intent.md.'])
+ fileflow('files-2-concept-'+ed,'W2'+S,'Requirement and prototype: what the product will do','How a wave runs  /  '+E,
+  'Write req.md, draw the storyboard on real controls, generate prototype.html, review both and pass Gate 2.',
+  'req.md says what the product does, at the depth a prototype needs. Never how it is built.',
+  [['intent.md, discovery.md|decisions.md, UX patterns','Write the requirement','options, screens, rules, states','concept/req.md','lint req: every rule has a source'],
+   ['concept/req.md|pack controls, screenshots','Draw the storyboard','one place per screen','concept/storyboard.json','same places, links and rules'],
+   ['concept/storyboard.json','Generate the prototype','proto-gen, never by hand','concept/prototype.html','proto-check clicks every state'],
+   ['req.md, prototype.html|discovery.md','Two independent reviews','design · content','evidence/review/*.md','lint concept: reviews match the files']],
+  solo?['Gate 2   /   reviewers pass req.md and the prototype','Feedback changes req.md first, then the storyboard, then a new prototype.','green']
+      :['Gate 2   /   the product owner tries the prototype and merges','Feedback changes req.md first, then the storyboard, then a new prototype.','human'],
+  ['Next','The build starts from the approved req.md and prototype.html.'])
+ fileflow('files-3-build-'+ed,'W3'+S,'Build: from the approved concept to a verified build','How a wave runs  /  '+E,
+  'Detail every approved rule in spec.md, plan, split into tasks, build in parallel groups, verify on the real build, then close.',
+  'Automatic after Gate 2. Scripts stay outside the wave folder, in .qa/<slug>/.',
+  [['req.md, prototype.html|code, living spec','Detail every rule','behaviour spec','spec/spec.md|spec/checklists/requirements.md','lint spec: no rule req.md lacks'],
+   ['spec/spec.md, task.md|plan/research/','Plan the build','approach, contracts, stages','plan/plan.md',solo?'check-spec; wave-critic by risk':'check-spec; wave-critic on every plan'],
+   ['plan/plan.md|spec/spec.md','Split into tasks','[P] = no shared file','plan/tasks.md','check-spec: owned files, no clash'],
+   ['plan/tasks.md, BRIEF.md','Build','one builder per [P] group','product code|build/handoff/, build/tasks/','a failing check first for each P0'],
+   ['spec/spec.md|the running build','Review, audit, verify','reviewer, auditor, Playwright','evidence/review, audit, checks|.qa/<slug>/probes/  (scripts)','wave verify: bound to this build'],
+   ['all of the above','Retro and close','lead','retro.md, report.md|specs/<domain>/spec.md  (living)','wave close: no stray file or script']],
+  ['A person tries the build','Only their own words accept or return it.','human'],
+  ['Limit','Scripts check form and sources. Reviewers and the auditor judge whether the content is right.'])
+}
+fileflows(false);fileflows(true)
+
+// How a wave runs, overview: the steps in order, the two gates, and the main file each step leaves.
+function waveOverview(solo){
+ const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise'
+ open('files-0-overview-'+ed,'W0'+(solo?' S':' E'),'How a wave runs, and the file each step leaves','How a wave runs  /  '+E,
+  'Before code: intent, then requirement and prototype, each passing a gate. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically.',662,
+  solo?'Independent reviewers pass both gates. You answer only business questions research cannot settle.'
+      :'The product owner approves both gates. Everything after Gate 2 is automatic.')
+ const X=[110,305,500,695,890],W=164
+ const chip=(cx,y,t)=>{rect(cx-W/2,y,W,44,'white',6,'stroke',1.3,true);lines(cx,y+(t.split('|').length===1?27:18),t,13.6,'ink',17,600,'middle','mono',W-10)}
+ label(28,152,'Before code','muted')
+ const g=solo?'green':'human'
+ const top=[['Request','your words','intent/raw.md','ink'],['Intent','research, then ask','intent.md','ink'],['Gate 1',solo?'reviewer passes':'PO merges',null,g],
+            ['Concept','rules, screens, flow','req.md|prototype.html','ink'],['Gate 2',solo?'reviewers pass':'PO tries and merges',null,g]]
+ top.forEach(([t,u,file,tone],i)=>{node(X[i],168,W,62,t,u,tone,18,14.6);if(file)chip(X[i],240,file);if(i<4)arr(X[i]+W/2+2,199,X[i+1]-W/2-3,199)})
+ pathline('M890 231V300Q890 312 878 312H122Q110 312 110 324V347','green',1.9,true)
+ rect(26,330,948,162,'mint',10)
+ label(46,360,'Auto   /   after Gate 2','green')
+ const bot=[['Spec','each rule in detail','spec/spec.md'],['Plan','approach, tasks','plan.md|tasks.md'],['Build','one builder per group','product code'],['Verify','review, audit, QA','evidence/'],['Close','retro, living spec','report.md']]
+ bot.forEach(([t,u,file],i)=>{node(X[i],372,W,58,t,u,i===4?'green':'ink',18,14.6);chip(X[i],436-2,file);if(i<4)arr(X[i]+W/2+2,401,X[i+1]-W/2-3,401,'green')})
+ // repair loop Verify -> Build, drawn above the row
+ pathline('M695 372V354Q695 346 687 346H513Q505 346 505 354V370','burn',1.6,true,true)
+ text(600,339,'failed check → repair',13.5,'burn',600)
+ arr(890,479,890,514)
+ box(28,516,944,54,'A person tries the build','Only their own words accept or return it.','human',18,15)
+ foot(598,'Scripts','Playwright and probe scripts stay in .qa/<slug>/probes/, outside the wave folder.')
+ close()
+}
+waveOverview(false);waveOverview(true)
 
 if(process.env.FW_WRITE_INDEX)fs.writeFileSync(path.join(root,'figures.json'),JSON.stringify(figs,null,2))

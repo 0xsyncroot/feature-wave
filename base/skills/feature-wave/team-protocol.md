@@ -15,19 +15,28 @@ Distilled from real team runs (7 projects; 560 subagents across 13 waves, 2026-0
 
 ## Durable state
 
-Everything that must survive compaction, a usage limit or a new session lives in `.wave/<slug>/` (created by `scripts/wave-init.sh`):
+Everything that must survive compaction, a usage limit or a new session lives in `W` = `.wave/<slug>/` (created by `scripts/wave-init.sh`).
+
+**Paths follow `wave paths SLUG`.** A wave started with 5.3 has a `LAYOUT` file holding 2 and uses the folders below. An older wave keeps its flat files: the old path follows in parentheses. This holds for every wave path in this skill's files and in the BRIEF, which wave-init writes with the paths of that wave's layout. Notes, probes and one-off scripts go in `work/scratch/` (`scratch/`); nothing else goes in the wave root. `wave start`, `verify` and `close` refuse stray files.
 
 | File | Owner | Purpose |
 |---|---|---|
 | `STATUS.md` | lead | Ledger: tier, BASE, baseline, commit policy, keep-working list, stage log, roster (name · role · model · owns · state · handoff), AC board, open decisions. **Update after every phase event.** First thing to read on resume. |
 | `ASKS.md` | lead | The user's asks/issues/added tasks verbatim with IDs, status, evidence. The final report follows it. |
-| `spec.md` (+ `spec.r<n>.md`) | lead | Ratified design: stage plan, ACs, decisions with provenance, change log. |
+| `spec/spec.md` (`req.md`) | lead | The requirement: rules and scenarios (Phase A or the brief). |
+| `plan/plan.md` (`spec.md`) + earlier rounds in `plan/history/` | lead | Technical spec: contracts, stage plan, ACs, decisions with provenance, change log. |
+| `plan/tasks.md` (layout 2 only) | lead | The task list (spec-phase.md "Tasks"). Builders take their tasks from it and never re-split them. |
 | `BRIEF.md` | lead | Binding team rules: ownership, private ports/scratch, scoped checks, lead decisions, done definition. |
-| `research/<key>.md` | researcher | Facts with `file:line`. |
-| `review/` | critic | `critic-<lens>-r<n>.md`, `spec-delta-r<n>.diff`. |
-| `audit/` | auditor | `audit-<stage>-r<n>.md`: AC table + routed gaps + verdict. |
-| `inbox/<owner>.md` | everyone appends | Open requests TO that owner. Resolved items move to `inbox/_archive.md` at stage end. |
-| `handoff/<name>.md` | each teammate | ≤60 lines, updated before every run ends: STATUS · done · open · next · files · EVIDENCE. |
+| `plan/research/<key>.md` (`research/`) | researcher | Facts with `file:line`. |
+| `evidence/review/` (`review/`) | critic, reviewers | `critic-<lens>-r<n>.md`, `spec-delta-r<n>.diff`, code, security and design reviews. |
+| `evidence/audit/` (`audit/`) | auditor | `<stage>-r<n>.md`: AC table + routed gaps + verdict. |
+| `evidence/checks/`, `evidence/compare/` (`evidence/`, `compare/`) | lead, auditor | CI and P0 evidence; compare sheets. |
+| `build/inbox/<owner>.md` (`inbox/`) | everyone appends | Open requests TO that owner. Resolved items move to `_archive.md` in the same folder at stage end. |
+| `build/tasks/<Sn>-<owner>.md` (`tasks/`) | each builder | Its tasks with the same IDs, ticked one by one, one line appended per finished task. `wave verify` refuses an unticked task without `skipped: <reason>`. |
+| `build/handoff/<name>.md` (`handoff/`) | each teammate | ≤60 lines, rewritten after each task and before every run ends: STATUS · done · open · next · files · EVIDENCE. |
+| `build/design/ref/`, `build/design/screens/` (repo-root `design/`) | lead | Design refs and screen specs (design-gate.md). |
+| `work/scratch/<name>/`, `work/wt/<name>` (`scratch/`, `wt/`) | each teammate | Private notes, deleted at close; worktrees. |
+| `.qa/<slug>/probes/<name>/` (outside the wave) | each teammate | Probes, Playwright and other one-off scripts; deleted at close. A script inside the wave stops start, verify and close (layout 2). Lasting tests go to `.qa/<slug>/tests/` (acceptance-testing). |
 
 The lead works from these files, not chat memory. Notifications can be summarized away by compaction; the files cannot.
 
@@ -36,14 +45,14 @@ The lead works from these files, not chat memory. Notifications can be summarize
 - **Separate title, owner and runtime.** The type selects expertise. The Owner ID identifies files, handoff, inbox and scratch across runs. Record the actual returned agent ID in the roster. Use title plus area in descriptions and progress. Track ordinary subagents by ID, including on re-review. Never assume the Owner ID can receive messages.
 - **Default to ordinary subagents.** Omit the Agent call's name, even for writers. Launch independent work concurrently. Reuse an active agent by ID if supported, otherwise create a replacement from its handoff. Use the named teammate lifecycle and shared task list below only for explicitly selected Agent Teams. For independent work the lead routes dependencies.
 - **Opt in to Agent Teams** with --team on each participant that must exchange findings directly over time. Agent Teams are experimental: they need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` and an interactive session (never `-p` or the SDK), one team per session, no nested teams. Check both first. Use the assigned Owner as name. For sequential dependencies or noninteractive runs choose ordinary subagents. Reconcile actual mode and permissions. Do not assume teammate support for frontmatter skills, hook settings or turn limits. Pass required reference paths explicitly.
-- **Model:** respect the session model and role frontmatter. Record the observed model when available. Stop unneeded workers after verification. Use policy ceilings for every implementation role.
-- **Worktrees** only when two live slices must mutate the same files, or for a parallel stage run apart from main. Create them under `.wave/<slug>/wt/<name>` (git-excluded, survives reboot), never in `/tmp`; remove each with `git worktree remove` once its branch is merged. Pitfalls: `isolation` on the call turns a named teammate into a plain subagent; a worktree branches from the default branch, so uncommitted foundation work is invisible unless `worktree.baseRef: "head"` or the foundation is committed (needs the commit policy); a worktree is a fresh checkout (re-install deps, copy `.env`); ports, databases and caches are NOT isolated. Pattern that worked: builder in worktree → `patches/<slice>.patch` → lead applies on an integration tree, resolves conflicts, runs the gate.
+- **Model:** respect the session model and role frontmatter. Record the observed model when available. Stop unneeded workers after verification. The number of builders is the number of independent `[P]` groups in the plan; the skill sets no limit.
+- **Worktrees** only when two live slices must mutate the same files, or for a parallel stage run apart from main. Create them under `W/work/wt/<name>` (`W/wt/<name>`; git-excluded, survives reboot), never in `/tmp`; remove each with `git worktree remove` once its branch is merged. Pitfalls: `isolation` on the call turns a named teammate into a plain subagent; a worktree branches from the default branch, so uncommitted foundation work is invisible unless `worktree.baseRef: "head"` or the foundation is committed (needs the commit policy); a worktree is a fresh checkout (re-install deps, copy `.env`); ports, databases and caches are NOT isolated. Pattern that worked: builder in worktree → `patches/<slice>.patch` → lead applies on an integration tree, resolves conflicts, runs the gate.
 
 ## Stage loop
 
 Each stage runs: foundation (if contracts are new or changed) → builders (UI: compare sheets on real data before DONE) → gate (`TREE CLEAN`) → verify (one verifier: diff vs ACs + real-app P0 run + compare sheets) → record VERIFIED and continue automatically (manual/legacy only waits for user acceptance). Split a stage when its slices are independent, so builders run in parallel. The next stage's build may overlap this stage's verify only when their files are disjoint.
 
-Stage close: commit per policy · move resolved inbox items to `_archive.md` · STATUS stage log + AC board · ASKS statuses · save sheets and progress for final handoff without pausing · stop the stage's agents.
+Stage close: commit per policy · move resolved inbox items to the inbox folder's `_archive.md` · STATUS stage log + AC board · ASKS statuses · save sheets and progress for final handoff without pausing · stop the stage's agents.
 
 ## The lead event loop
 
@@ -52,7 +61,7 @@ Teammates finish asynchronously; each completion or idle state arrives as a noti
 On each notification:
 1. **Idle notice without a new result** (40–75% of past traffic) → no reply. If its work is verified and nothing is pending for it, `TaskStop` it now.
 2. **Report** → read its EVIDENCE in the handoff; verify the input fingerprint and evidence, repeat stale, missing, suspect or high-risk checks; then record it in STATUS. A report without EVIDENCE is not done.
-3. **Inbox** → read `inbox/lead.md`: rule, apply lead-only ops, append `RESOLVED by lead: …`. Items between teammates need no relay unless one is WAITING.
+3. **Inbox** → read `build/inbox/lead.md` (`inbox/lead.md`): rule, apply lead-only ops, append `RESOLVED by lead: …`. Items between teammates need no relay unless one is WAITING.
 4. **WAITING ON <x>** → note it; when x lands, `SendMessage` the waiting teammate: "<x> landed at <evidence>; continue from your handoff note." If it has been idle >5 min with a large context, respawn it from its handoff instead (cache expired; waking it rewrites the whole prefix).
 5. **Bottleneck** (several teammates waiting on one owner's file) → transfer or split ownership; record in BRIEF §2.
 6. **Truncated result** → read its handoff/report file, or ask for the rest once.
@@ -70,8 +79,11 @@ Messaging discipline:
 
 ## Coordination files
 
-- **Inbox:** `inbox/<owner>.md`, append-only: `## <ISO-time> FROM <name> — <title>` then problem · evidence (command + output) · exact diff. The owner reads only its own inbox at every milestone and appends `RESOLVED by <name>: …`. Nobody edits another owner's file directly. (A shared requests.md grew to 326KB and every teammate kept re-reading it.)
-- **Handoff:** `handoff/<name>.md`, ≤60 lines, rewritten before every run ends:
+- **Inbox:** `build/inbox/<owner>.md` (`inbox/`), append-only: `## <ISO-time> FROM <name> — <title>` then problem · evidence (command + output) · exact diff. The owner reads only its own inbox at every milestone and appends `RESOLVED by <name>: …`. Nobody edits another owner's file directly. (A shared requests.md grew to 326KB and every teammate kept re-reading it.)
+- **Tasks:** in layout 2 the lead writes `plan/tasks.md` before the first stage; each `[P]` group is one builder. A builder copies its tasks, with the same IDs, into `build/tasks/<Sn>-<owner>.md` and never splits, merges or rewords them. In layout 1 the task lines come from the mission's code map.
+- **After each task**, not only at the end, the builder ticks it in its progress file, appends one line (files · check · result) and rewrites its handoff with `STATUS: IN PROGRESS`, done, next, files and the evidence so far. Builders stop at 200 turns (`maxTurns`) and lost finished work when they wrote the handoff only at the end.
+- **Resume:** a replacement builder reads the handoff and the unticked tasks and continues from the first unticked one. It does not redo ticked tasks; it re-runs their checks only when the files changed since.
+- **Handoff:** `build/handoff/<name>.md` (`handoff/`), ≤60 lines, rewritten after each task and before every run ends:
   ```
   STATUS: DONE | WAITING ON <who/what> | BLOCKED <why> | IN PROGRESS
   Done: …   Open: …   Next: …   Files: …
@@ -84,12 +96,12 @@ Messaging discipline:
 
 ## Shared tree & shared runtime (the #1 failure source)
 
-- Half-finished edits turn everyone's typecheck red. Rule: typecheck-clean after every edit batch; scoped checks only while others edit; big refactors in `<scratch>/<name>/`, landed in one step.
+- Half-finished edits turn everyone's typecheck red. Rule: typecheck-clean after every edit batch; scoped checks only while others edit; big refactors in a worktree `W/work/wt/<name>` (`W/wt/`), landed in one step.
 - Gate scripts are the CI commands (format checks included) and print ≤20 lines; full logs go to a file.
 - The lead declares `TREE CLEAN` (full typecheck + lint + tests on the merged tree) before audit, QA lanes or commits.
 - **Shared outputs are lead-owned:** build output (`dist/`, bundles), seeded data, test databases and caches. Builders build into their scratch dir or worktree and never push commits that are not the wave's. Past collisions: one builder's rebuild replaced another's dist under test; two QA runs shared one Redis.
 - **Lead-only operations:** dependency install / lockfile, migrations & schema applies (with the restart they need; expand → contract), root configs, `CLAUDE.md`, restarting shared services, git commit/stash/reset/checkout/clean/apply. One installer per wave (the foundation).
-- No lead temp files inside typechecked paths — use scratch. No production build into a directory a running dev server uses (`.next`, `dist`).
+- No lead temp files inside typechecked paths — scripts go to `.qa/<slug>/probes/lead/`, notes to scratch. No production build into a directory a running dev server uses (`.next`, `dist`).
 
 ## Ports, processes, waiting
 
@@ -110,8 +122,8 @@ Messaging discipline:
 
 ## Cost levers
 
-- **Context window, not context budget.** Builders, auditors and test agents compact at 300k (`autoCompactWindow` in their definitions), the lead at 400k (settings). Hard caps: builders 200 turns, test executors 250 (`maxTurns`); a capped agent returns partial work, continue it with `<name>-2` from the handoff. History: 960k contexts cost about 2× (2026-12-01); a 200k/250k window then compacted every ~50 turns, 551 times in a week (10 agent-hours, plus re-reading), so the window was raised and slice size is enforced instead (2026-12-08). Keep handoff notes current; stop finished agents.
-- **Right-size:** use policy.json ceilings. Split by user behavior and dependencies. The lead handles small tasks directly.
+- **Context window, not context budget.** Builders, auditors and test agents compact at 300k (`autoCompactWindow` in their definitions), the lead at 400k (settings). Hard caps: builders 200 turns, test executors 250 (`maxTurns`); a capped agent returns partial work, continue it with `<name>-2` from the handoff and the unticked tasks. History: 960k contexts cost about 2× (2026-12-01); a 200k/250k window then compacted every ~50 turns, 551 times in a week (10 agent-hours, plus re-reading), so the window was raised and slice size is enforced instead (2026-12-08). Keep handoff notes current; stop finished agents.
+- **Right-size:** one builder per independent `[P]` group of the plan; the skill sets no other limit. Keep each slice within policy.json `slice`. Split by user behavior and dependencies. The lead handles small tasks directly.
 - **Find code by index, not by reading.** When the repo has `.codegraph/`, agents locate code with `codegraph explore` and read only the line ranges they edit (on 2026-12-02, 70% of builder Bash calls were `sed`/`cat`/`grep`/`ls`). Handoff notes list files with line ranges so a compacted agent does not re-explore.
 - **Short in, short out:** missions ≤40 lines of pointers; returns ≤6 lines; never paste research or spec text into a mission.
 - **Messages:** batch messages to one teammate; resume idle teammates with SendMessage.

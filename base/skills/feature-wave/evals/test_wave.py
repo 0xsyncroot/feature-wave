@@ -3,10 +3,12 @@
 import ast
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
 import tempfile
+import importlib.util
 import unittest
 import zlib
 from pathlib import Path
@@ -238,7 +240,6 @@ class Wave(unittest.TestCase):
         self.init()
         self.cli("init", ok=False)
         self.cli("assign", "S1", "lead", "./items.py", ok=False)
-        self.cli("assign", "S1", "b-other", "x.py", ok=False)
         self.cli("assign", "S1", "lead", "../outside", ok=False)
         self.hook(2)
         self.cli("start", "S1")
@@ -327,6 +328,12 @@ class Wave(unittest.TestCase):
         self.accept()
         self.cli("close")
 
+    def test_builders_follow_the_plan(self):
+        """5.3: the skill sets no builder count; a stage takes as many owners as its plan has independent groups."""
+        self.init()
+        for i in range(2, 10):  # tier S, nine builders: the plan decides, Claude Code's own limits apply
+            self.cli("assign", "S1", f"b-{i}", f"part{i}.py")
+
     def test_team_and_budget(self):
         p = self.w / "task.md"
         p.write_text(BRIEF.replace("Tier: S", "Tier: M").replace("USER:", "LEAD:"))
@@ -334,7 +341,6 @@ class Wave(unittest.TestCase):
         p.write_text(BRIEF.replace("Tier: S", "Tier: M"))
         self.init()
         self.cli("assign", "S1", "b-ui", "client.py")
-        self.cli("assign", "S1", "b-extra", "extra.py", ok=False)
         self.cli("start", "S1")
         self.hook(0, owner="b-ui")
 
@@ -610,25 +616,22 @@ class Wave(unittest.TestCase):
             self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
             return r.stdout + r.stderr
 
-        self.assertIn("plan check", run("init", SLUG, ok=False))
-        (self.w / "review").mkdir()
-        (self.w / "review/plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
-        (self.w / "GATES.md").write_text("| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n")
+        self.assertIn("plan check", run("init", SLUG, "--fast", "items.py", ok=False))  # the fast lane starts its stage at init
         (self.w / "spec.md").write_text("# Spec\n## Change log — time · change · why\n", encoding="utf-8")
         self.spec_ac()
-        out = run("check-spec", SLUG)  # before init: the spec is checked before the plan check
-        self.assertIn("Spec check: PASS", out)
-        self.assertIn("Spec: <sha256>", run("init", SLUG, ok=False))  # the plan review must name the spec it approved
-        sha = out.split("Spec: ")[1].split()[0]
-        (self.w / "review/plan-r1.md").write_text(f"# Plan review\nSpec: {sha}\n## Verdict: APPROVE\n")
-        with (self.w / "spec.md").open("a", encoding="utf-8") as f:
-            f.write("AC-1 note: edited after the plan review, before init\n")
-        self.assertIn("changed after the plan check", run("init", SLUG, ok=False))
-        (self.w / "spec.md").write_text((self.w / "spec.md").read_text(encoding="utf-8").replace("AC-1 note: edited after the plan review, before init\n", ""), encoding="utf-8")
-        run("check-spec", SLUG)  # rewrites analyze.md; the approval anchor stays in the plan review
-        run("init", SLUG)
+        run("init", SLUG)  # the plan check comes after init: it reviews the registered stage plan
+        self.assertIn("no stage plan registered", run("check-spec", SLUG, ok=False))
         run("plan", SLUG, "S1", "--ac", "AC-1")
         run("assign", SLUG, "S1", "b-api", "items.py")
+        self.assertIn("plan check", run("start", SLUG, "S1", ok=False))
+        (self.w / "review").mkdir(exist_ok=True)
+        (self.w / "review/plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
+        (self.w / "GATES.md").write_text("| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n")
+        out = run("check-spec", SLUG)
+        self.assertIn("Spec check: PASS", out)
+        self.assertIn("Spec: <sha256>", run("start", SLUG, "S1", ok=False))  # the plan review must name the spec it approved
+        sha = out.split("Spec: ")[1].split()[0]
+        (self.w / "review/plan-r1.md").write_text(f"# Plan review\nSpec: {sha}\n## Verdict: APPROVE\n")
         with (self.w / "spec.md").open("a", encoding="utf-8") as f:
             f.write("AC-1 note: changed after the plan review\n")
         self.assertIn("changed after the plan check", run("start", SLUG, "S1", ok=False))
@@ -1000,8 +1003,22 @@ class Wave(unittest.TestCase):
         self.qa("collect", SLUG, "--run", "003")
         self.assertIn("older than run 003", self.cli("close", "--qa", f".qa/{SLUG}/report.html", ok=False))
         self.qa("report", SLUG)
+        self.assertIn("QA defects repaired outside the repair limits: check-wave 001",
+                      self.cli("close", "--qa", f".qa/{SLUG}/report.html", "--demo", "python3 items.py", ok=False))
+        self.cli("reopen", "S1", "--reason", "QA run 001 failed")  # the defect goes through the repair limits
+        self.cli("start", "S1")
+        self.cli("retry", "S1", "--failure", f"{SLUG} 001 TC-W-001", "--class", "impl")
+        self.proof()
+        self.done()
+        bid = self.cli("build-id")
+        self.qa_run(SLUG, "004", [("desktop", "pass")], build=bid)
+        self.qa("collect", SLUG, "--run", "004")
+        self.qa("report", SLUG)
+        self.cli("retro")
+        self.assertIn("QA check-wave run 001 failed", (self.w / "retro.md").read_text(encoding="utf-8"))
+        self.fill_retro("| L-1 | T-1, T-2 | NONE | one-off: the test fixture fails on purpose | |")
         self.cli("close", "--qa", f".qa/{SLUG}/report.html", "--demo", "python3 items.py")
-        self.assertEqual(self.state()["qa"]["run"], "003")
+        self.assertEqual(self.state()["qa"]["run"], "004")
 
     def test_smoke_cannot_fill_the_build_run(self):
         """Codex round 2 (N7, N10, N3): the build's own run decides; a later smoke can break it, never complete it."""
@@ -1171,9 +1188,68 @@ class Wave(unittest.TestCase):
         (self.root / "shared.py").write_text("def order(x): return list(x)")  # changed again: the old reason no longer covers it
         self.assertIn("shared.py", self.cli("close", ok=False))
         self.cli("scope", "shared.py", "other.py", "--reason", "still unrelated")
+        self.assertIn("wave retro check-wave", self.cli("close", "--demo", "python3 items.py", ok=False))  # a return and a complaint: retro first
+        self.assertIn("2 event(s)", self.cli("retro"))
+        self.fill_retro("| L-1 | T-1, T-2 | NONE | one-off: the order was reversed by a test fixture | |")
         self.cli("close", "--demo", "python3 items.py")
         self.assertIn("READY_FOR_UAT", self.cli("status"))  # same build, but the earlier acceptance was returned
         self.assertIn("UAT rounds 2", self.cli("report"))
+
+    def fill_retro(self, *lessons, pack=None):
+        r = self.w / "retro.md"
+        doc = r.read_text(encoding="utf-8")
+        doc = re.sub(r"^(\| T-\d+ \| [^|]+)\| *\| *\| *\| *[^|]*\|$",
+                     lambda m: m.group(1) + "| order kept | order reversed | the fixture reversed it | items.py |", doc, flags=re.M)
+        if pack:
+            doc = re.sub(r"^Pack: .*$", f"Pack: {pack}", doc, flags=re.M)
+        r.write_text(doc.rstrip("\n") + "\n" + "\n".join(lessons) + "\n", encoding="utf-8")
+
+    def test_retro_draws_lessons_from_ledger_events(self):
+        """Repairs become events by rule; a lesson must be one line, free of this wave's IDs, sourced and applied to the pack."""
+        self.init()
+        self.cli("start", "S1")
+        self.cli("retry", "S1", "--failure", "code-S1-M1-sort", "--class", "impl")
+        self.cli("retry", "S1", "--failure", "503", "--class", "infra")  # one environment hiccup is not an event
+        (self.w / "review").mkdir(exist_ok=True)
+        (self.w / "review" / "code-S1.md").write_text("M1: sort is not stable\n", encoding="utf-8")
+        self.proof()
+        self.done()
+        out = self.cli("retro")
+        self.assertIn("1 event(s)", out)
+        doc = (self.w / "retro.md").read_text(encoding="utf-8")
+        self.assertIn("| T-1 | repair S1 · impl · code-S1-M1-sort · 1 round(s) | | | | review/code-S1.md |", doc)
+        self.assertNotIn("503", doc)
+        self.fill_retro("| L-1 | T-1 | ADD Sorting | Sort fails S1 | review/code-S1.md |")
+        out = self.cli("retro")
+        for want in ("situation → what to do", "cites IDs of this wave (S1)", "Pack: name the product's knowledge folder", "lessons not applied"):
+            self.assertIn(want, out)
+        pack = self.root / "pack"
+        doc = (self.w / "retro.md").read_text(encoding="utf-8").replace(
+            "| L-1 | T-1 | ADD Sorting | Sort fails S1 | review/code-S1.md |",
+            "| L-1 | T-1 | ADD Sorting | Orders listed by date → use a stable sort, equal dates keep entry order | review/code-S1.md |")
+        (self.w / "retro.md").write_text(re.sub(r"^Pack: .*$", f"Pack: {pack}", doc, flags=re.M), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lessons", "apply", str(self.w)], cwd=self.root,
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("group 'Sorting' is new", r.stdout)  # a new group needs its one-line summary
+        (self.w / "retro.md").write_text((self.w / "retro.md").read_text(encoding="utf-8").replace(
+            "ADD Sorting |", "ADD Sorting: order of lists and reports |"), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lessons", "apply", str(self.w)], cwd=self.root,
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        les = (pack / "lessons.md").read_text(encoding="utf-8")
+        self.assertIn("Summary: order of lists and reports", les)
+        self.assertIn("use a stable sort, equal dates keep entry order", les)
+        self.assertIn("`.wave/check-wave/review/code-S1.md`" if "`" in les else ".wave/check-wave/review/code-S1.md", les)
+        self.assertRegex((self.w / "retro.md").read_text(encoding="utf-8"), r"(?m)^Applied: \d{4}-")
+        self.assertEqual(self.cli("retro").strip().splitlines()[-1], "Retro: done")
+        self.cli("close")
+        self.assertIn("ADD 1", self.cli("report"))
+        # the same lesson again in a later wave is refused as a duplicate: sharpen the existing row instead
+        (self.w / "retro.md").write_text((self.w / "retro.md").read_text(encoding="utf-8").replace(
+            "use a stable sort, equal dates keep entry order", "use a stable sort so equal dates keep their entry order"), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lessons", "apply", str(self.w)], cwd=self.root,
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("use `EDIT lessons.md:", r.stdout)
 
     def test_every_round_on_the_build_counts(self):
         """Trial findings: rounds and audits on the build all count, whatever --audit or ## Risks name."""
@@ -1293,9 +1369,71 @@ class Wave(unittest.TestCase):
         (self.w / "GATES.md").write_text("| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n")
         return run
 
-    def front(self, front, approval, brief=BRIEF):
-        (self.w / "task.md").write_text(brief.replace("UI: no · Design: n/a", f"UI: no · Design: n/a\nFront: {front}")
-                                        .replace('USER: "test fixture approval"', approval))
+    def concept(self, rules=("R-1",), wording="keep the order"):
+        """The req.md and prototype.html approved at Gate 2, and the `Concept:` line task.md carries (phase-a.py stamp)."""
+        (self.w / "req.md").write_text("# Concept & requirement\nStatus: approved\n## Quy tắc (EARS)\n"
+                                       + "".join(f"- {r} · When a list is shown, the system shall {wording}. · nguồn: raw.md:1\n" for r in rules),
+                                       encoding="utf-8")
+        (self.w / "prototype.html").write_text("<!doctype html><p>list</p>", encoding="utf-8")
+        out = subprocess.run([sys.executable, "-I", SKILL / "scripts/phase-a.py", "stamp", self.w], cwd=self.root,
+                             capture_output=True, text=True, encoding="utf-8")
+        return next(l for l in out.stdout.splitlines() if l.startswith("Concept:"))
+
+    def front(self, front, approval, brief=BRIEF, concept=None):
+        text = brief.replace("UI: no · Design: n/a", f"UI: no · Design: n/a\nFront: {front}").replace('USER: "test fixture approval"', approval)
+        if front == "yes":
+            text = text.replace("UI: no · Design: n/a", "UI: no · Design: n/a\n" + (concept or self.concept())).replace("AC-1 |", "AC-1 ← R-1 |")
+        (self.w / "task.md").write_text(text, encoding="utf-8")
+
+    def test_requirement_repair_during_build(self):
+        """A rule found wrong while building: req.md changes through a new Gate 2, task.md is compiled again, then rebrief."""
+        self.front("yes", "LEAD self-check: decisions.md G-2", concept=self.concept(("R-1", "R-2")))
+        self.assertIn("R-2 of req.md has no acceptance criterion", self.cli("init", ok=False))
+        self.front("yes", "LEAD self-check: decisions.md G-2")
+        (self.w / "prototype.html").rename(self.w / "proto.bak")  # skipped prototype: the empty-file fingerprint is no proof
+        self.assertIn("prototype.html not found", self.cli("init", ok=False))
+        (self.w / "proto.bak").rename(self.w / "prototype.html")
+        self.init()
+        self.cli("start", "S1")
+        req = self.w / "req.md"
+        req.write_text(req.read_text(encoding="utf-8").replace("keep the order", "keep the order by date"), encoding="utf-8")
+        self.assertIn("req.md changed after Gate 2", self.cli("start", "S1", ok=False))
+        self.front("yes", "LEAD self-check: decisions.md G-2", concept=self.concept(wording="keep the order by date"))
+        self.assertIn("wave rebrief", self.cli("start", "S1", ok=False))
+        self.assertIn("STATUS is the old approval", self.cli("rebrief", "--reason", "order is by date", ok=False))
+        self.front("yes", "LEAD self-check: decisions.md G-2b", concept=self.concept(wording="keep the order by date"),
+                   brief=BRIEF.replace("The items shall preserve order", "The items shall preserve order by date"))
+        self.assertIn("a new Gate 2 record", self.cli("rebrief", "--reason", "order is by date", ok=False))  # G-2b not in decisions.md
+        (self.w / "decisions.md").write_text("G-2 · t1 · LEAD self-check · r1\nG-2b · t2 · LEAD self-check · order by date\n", encoding="utf-8")
+        good = (self.w / "task.md").read_text(encoding="utf-8")
+        (self.w / "task.md").write_text(good.replace("UI: no · Design: n/a", "UI: yes · Design: provided design/list.png"), encoding="utf-8")
+        self.assertIn("that is a new wave", self.cli("rebrief", "--reason", "order is by date", ok=False))
+        (self.w / "task.md").write_text(good, encoding="utf-8")
+        out = self.cli("rebrief", "--reason", "order is by date")
+        self.assertIn("Criteria changed: AC-1", out)
+        self.assertNotIn("S1", self.state()["running"])
+        self.assertIn("AC-1 changed at the rebrief but its spec.md row did not", self.cli("start", "S1", ok=False))
+        spec = self.w / "spec.md"
+        spec.write_text(spec.read_text(encoding="utf-8").replace("preserve order |", "preserve order by date |"), encoding="utf-8")
+        self.cli("start", "S1")
+        self.assertIn("requirement changed during the build", self.cli("retro") + (self.w / "retro.md").read_text(encoding="utf-8"))
+
+    def test_rebrief_without_phase_a_needs_the_persons_words(self):
+        self.init()
+        self.cli("start", "S1")
+        task = self.w / "task.md"
+        task.write_text(task.read_text(encoding="utf-8").replace("The items shall preserve order", "The items shall exist")
+                        .replace('USER: "test fixture approval"', 'USER: "chỉ cần có là được"'), encoding="utf-8")
+        self.cli("rebrief", "--reason", "weaker")  # the user's words are in STATUS
+        task.write_text(task.read_text(encoding="utf-8").replace("The items shall exist", "The items shall be listed")
+                        .replace('USER: "chỉ cần có là được"', "LEAD auto: S"), encoding="utf-8")
+        self.assertIn("--quote", self.cli("rebrief", "--reason", "lead alone", ok=False))
+
+    def test_solo_destructive_phase_a_needs_the_users_words(self):
+        self.front("yes", "LEAD self-check: decisions.md G-2", BRIEF.replace("Tier: S · Destructive: no", "Tier: L · Destructive: yes"))
+        r = subprocess.run([sys.executable, "-I", SKILL.parent / "task-brief/scripts/brief.py", "lint", self.w / "task.md", "--final"],
+                           cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("destructive work needs the user's own words", r.stdout)
 
     def test_enterprise_spec_drift_after_start_and_fast(self):
         run = self.enterprise()
@@ -1311,6 +1449,13 @@ class Wave(unittest.TestCase):
         with (self.w / "spec.md").open("a", encoding="utf-8") as f:
             f.write("AC-1 second note, no log line\n")
         self.assertIn("no new Change log line", run("close", ok=False))
+
+    def test_enterprise_po_in_session_without_intents_repo(self):
+        run = self.enterprise()
+        self.front("yes", "LEAD auto: S")
+        self.assertIn("PO <name> in session", run("init", "--manual", ok=False))  # the agent never approves Phase A itself
+        self.front("yes", 'PO Hiep in session: "duyệt, làm tiếp"')
+        run("init", "--manual")  # no intents repo: the PO's own reply in the session, recorded verbatim, is accepted
 
     def test_enterprise_po_link_and_destructive(self):
         run = self.enterprise()
@@ -1331,6 +1476,33 @@ class Wave(unittest.TestCase):
 NODE = __import__("shutil").which("node")
 
 
+ENTRY = {"candidate": "C-1", "place": "start"}
+REQ_OK = """# Concept & requirement: x
+Status: draft, from intent v1
+Built from: intent.md {fp}
+
+## Phương án
+| # | Cách làm | Ưu | Nhược | Nguồn |
+|---|---|---|---|---|
+| P1 | Show it on the page | simple | none | discovery.md:2 |
+
+## Breadboard
+| Place | Affordance | Dẫn tới | Rule |
+|---|---|---|---|
+| start · Bắt đầu | Tiếp | done | R-1 |
+| done · Xong | OK | | R-1 |
+
+## Quy tắc (EARS)
+- R-1 · When the user opens the page, the system shall show it. · nguồn: discovery.md:2
+- R-2 · If the server fails, no-proto: server only · nguồn: app/list.py:12
+
+## Trạng thái và ca biên
+| Place | Rỗng | Đang tải | Lỗi | Không có quyền | Nhiều / dài | Nguồn |
+|---|---|---|---|---|---|---|
+| start | empty text | spinner | retry | n/a: one role | scroll | app/list.py:12 |
+"""
+
+
 @unittest.skipUnless(NODE, "node not installed")
 class ProtoGen(unittest.TestCase):
     """proto-gen.mjs: same storyboard -> same bytes; fails early on what it can check without a browser."""
@@ -1346,10 +1518,41 @@ class ProtoGen(unittest.TestCase):
         (ui / "components.md").write_text("# Catalog\n\n### Top bar (`.top`) — template\n```html\n<div class=\"top\">Lương ✓</div>\n```\n", encoding="utf-8")
         self.I = self.root / "I"
         self.I.mkdir()
-        (self.I / "req.md").write_text("- R-1 · When the user opens the page, the system shall show it\n- R-2 · If the server fails, no-proto: server only\n", encoding="utf-8")
+        (self.I / "intent.md").write_text("# Intent: x\nStatus: approved at Gate 1\n\n## Hành trình\n| Bước | Nội dung | Nguồn |\n|---|---|---|\n| Điểm vào | Màn bắt đầu (C-1) | discovery.md |\n", encoding="utf-8")
+        (self.I / "req.md").write_text(REQ_OK.replace("{fp}", self.stamp()[0].split()[-1]), encoding="utf-8")
+        (self.I / "discovery.md").write_text("# Discovery\nThe page lists items today: app/list.py:12\n", encoding="utf-8")
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def stamp(self):
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "stamp", str(self.I)], capture_output=True, text=True, encoding="utf-8")
+        return r.stdout.splitlines()
+
+    def review(self, name, body):
+        (self.I / "review").mkdir(exist_ok=True)
+        (self.I / "review" / name).write_text(body + "\n" + self.stamp()[1] + "\n", encoding="utf-8")
+
+    def lint_req(self, ok=True):
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lint", "req", str(self.I)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout
+
+    def test_lint_req_needs_a_source_for_every_part(self):
+        self.lint_req()
+        req = self.I / "req.md"
+        req.write_text(REQ_OK.replace(" · nguồn: discovery.md:2", "", 1)
+                       .replace("· nguồn: app/list.py:12\n", "· nguồn: app/list.py:12\n- R-3 · While the list is open, the system shall show 50 rows. · LEAD: one page is simpler\n"
+                                "- R-4 · While the list is open, the system shall keep one list. · LEAD: one place is simpler\n")
+                       .replace("| none | discovery.md:2 |", "| none | discovery.md:9 |")
+                       .replace("| app/list.py:12 |", "| |"), encoding="utf-8")
+        out = self.lint_req(ok=False)
+        for want in ("R-1: no source", "R-3: sets a number on `LEAD:` only", "Options P1: discovery.md:9 is not a line with content", "States: start has no source"):
+            self.assertIn(want, out)
+        self.assertNotIn("R-4", out)  # a reversible design choice may rest on the lead's reason
+        req.write_text("Status: approved at Gate 2 (2026-01-02, PO: \"ok\")\n" + req.read_text(encoding="utf-8"), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lint", "concept", str(self.I)], capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("- req.md: R-1: no source", r.stdout)  # a Status line saying approved does not hide errors
 
     def gen(self, story, ok=True):
         (self.I / "storyboard.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
@@ -1362,9 +1565,9 @@ class ProtoGen(unittest.TestCase):
     def story(self, **kw):
         s = {"title": "Thử", "pack": "../pack", "css": ["tokens.css", {"file": "widget.css", "scope": ".w"}],
              "init": "a=1", "frames": {"app": "{{snippet:Top bar}}<main>{{content}}</main>"}, "main": ["start", "done"],
-             "places": [{"id": "start", "title": "Bắt đầu", "rules": ["R-1"], "frame": "app",
+             "places": [{"id": "start", "title": "Bắt đầu", "rules": ["R-1"], "frame": "app", "source": "discovery.md:2",
                          "html": "<button type=\"button\" data-go=\"done\">Tiếp</button>"},
-                        {"id": "done", "title": "Xong", "rules": ["R-1"], "html": "<p>OK</p>"}]}
+                        {"id": "done", "title": "Xong", "rules": ["R-1"], "source": "req.md:14", "html": "<p>OK</p>"}]}
         s.update(kw)
         return s
 
@@ -1381,6 +1584,27 @@ class ProtoGen(unittest.TestCase):
         self.assertIn('<body data-init="a=1">', html)
         self.assertNotIn('data-place="start" data-title="Điểm vào"', html)
         self.assertTrue((self.I / "assets/img/logo.svg").is_file())
+        self.assertNotIn("proto-logic", html)  # no logic: the same bytes as before logic existed
+
+    def test_logic_computes_from_state_only(self):
+        logic = "function fwCompute(s) { s.total = String(Number(s.qty || 0) * 150000); }"
+        st = self.story(logic=logic, init="qty=2")
+        st["places"][1]["html"] = "<p data-bind=\"total\"></p>"
+        self.gen(st)
+        html = (self.I / "prototype.html").read_text(encoding="utf-8")
+        self.assertIn('<script id="proto-logic">\n' + logic, html)
+        self.assertIn("function apply() {\n    fwCompute(state);", html)
+        if NODE:  # run the shell's apply() path: the computed key is drawn by data-bind
+            self.assertIn("300000", subprocess.run([NODE, "-e", "const s={qty:'2'};" + logic + "fwCompute(s);console.log(s.total)"],
+                                                   capture_output=True, text=True).stdout)
+        for bad in ("document.title = 1;", "fetch('/x');", "Math.random();", "new Date(5);", "localStorage.x = 1;",
+                    "setTimeout(f, 1);", "performance.now();", "crypto.getRandomValues(a);", "window['x'] = 1;",
+                    "Function('return 1')();", "s.constructor.constructor('x')();", "s.d = Date();", "open('x');",
+                    "const u = 'http://a'; window.fetch(u);"):
+            out = self.gen(self.story(logic="function fwCompute(s) { " + bad + " }"), ok=False)
+            self.assertIn("is not allowed: logic reads and sets state only", out)
+        self.assertIn("must define function fwCompute", self.gen(self.story(logic="var x = 1;"), ok=False))
+        self.gen(self.story(logic="function fwCompute(s) { /* window, document */ s.location = s.city || ''; s.top = s.top || 1; }"))  # names, not access
 
     def test_rejects_what_it_can_check(self):
         bad = self.story()
@@ -1420,7 +1644,7 @@ class ProtoGen(unittest.TestCase):
     def test_lint_concept(self):
         """Gate 2 by script: generator output only, proto-check passed with UX, every UX pattern left to a person answered."""
         (self.root / "pack/ux.md").write_text("| ID | Pattern | Rule | Check | Source |\n|---|---|---|---|---|\n| UX-1 | a | b | review: x | unverified |\n", encoding="utf-8")
-        self.gen(self.story())
+        self.gen(self.story(entry=ENTRY))
         self.assertIn("proto-check.json missing", self.concept(ok=False))
         (self.I / "review").mkdir()
         pc = self.I / "review/proto-check.json"
@@ -1429,20 +1653,147 @@ class ProtoGen(unittest.TestCase):
         pc.write_text(json.dumps({"pass": True, "problems": [], "ux": {"checked": [], "notExercised": ["UX-2"],
                                                                        "review": [{"id": "UX-1", "name": "a", "what": "x"}]}}), encoding="utf-8")
         self.assertIn("no review/concept-r<n>.md", self.concept(ok=False))
-        (self.I / "review/concept-r1.md").write_text("UX-1 · ok\n", encoding="utf-8")
+        self.review("design-r1.md", "PASS")
+        self.review("concept-r1.md", "UX-1 · ok")
         self.assertIn("no line `UX-2", self.concept(ok=False))
-        (self.I / "review/concept-r2.md").write_text("UX-1 · ok\nUX-2 · n/a: no dialog in this flow\n", encoding="utf-8")
+        self.review("concept-r2.md", "UX-1 · ok\nUX-2 · n/a: no dialog in this flow")
         self.concept()
         # A later diff-based round re-answers only what changed: older answers still count, the newest one wins.
-        (self.I / "review/concept-r3.md").write_text("UX-2 · ok\n", encoding="utf-8")
+        self.review("concept-r3.md", "UX-2 · ok")
         self.concept()
-        (self.I / "review/concept-r4.md").write_text("UX-1 · see the diff\n", encoding="utf-8")
+        self.review("concept-r4.md", "UX-1 · see the diff")
         self.assertIn("no line `UX-1", self.concept(ok=False))
         (self.I / "review/concept-r4.md").unlink()
         html = (self.I / "prototype.html").read_text(encoding="utf-8")
         (self.I / "prototype.html").write_text(html.replace("Tiếp", "Tiếp tục"), encoding="utf-8")
         os.utime(pc)
         self.assertIn("differs from what proto-gen makes", self.concept(ok=False))
+
+    def test_gate2_feedback_changes_the_whole_chain(self):
+        """A change at Gate 2 goes req.md -> storyboard -> prototype -> review; a change made in one file only fails."""
+        self.gen(self.story(entry=ENTRY))
+        (self.I / "review").mkdir()
+        (self.I / "review/proto-check.json").write_text(json.dumps({"pass": True, "problems": []}), encoding="utf-8")
+        self.assertIn("no review/design-r<n>.md", self.concept(ok=False))
+        self.review("design-r1.md", "PASS")
+        self.review("concept-r1.md", "PASS")
+        self.concept()
+        # Feedback: "Xong should lead back to the start". Changed in req.md only:
+        req = self.I / "req.md"
+        req.write_text(req.read_text(encoding="utf-8").replace("| done · Xong | OK | |", "| done · Xong | OK | start |"), encoding="utf-8")
+        out = self.concept(ok=False)
+        self.assertIn("done: the breadboard leads to start, the storyboard has no data-go to it", out)
+        self.assertIn("design-r1.md reviewed another version of req.md", out)
+        # Storyboard and prototype follow, but nobody reviewed the change yet:
+        st = self.story(entry=ENTRY)
+        st["places"][1]["html"] = "<p>OK</p><button type=\"button\" data-go=\"start\">Lại</button>"
+        self.gen(st)
+        os.utime(self.I / "review/proto-check.json")  # proto-check ran again on the new prototype
+        out = self.concept(ok=False)
+        self.assertNotIn("data-go to it", out)
+        self.assertIn("concept-r1.md reviewed another version of prototype.html", out)
+        self.review("design-r2.md", "PASS: done → start")
+        self.review("concept-r2.md", "PASS: done → start")
+        self.concept()
+        # A place only the storyboard has, a rule moved in the storyboard only:
+        st["places"].append({"id": "extra", "title": "Thêm", "rules": ["R-1"], "html": "<p>x</p>"})
+        st["places"][0]["rules"] = []
+        self.gen(st)  # the generator alone cannot see it: every rule is still on some place
+        os.utime(self.I / "review/proto-check.json")
+        out = self.concept(ok=False)
+        self.assertIn("place extra is in the storyboard but not in the req.md breadboard", out)
+        self.assertIn("start: rule R-1 is on this place in the breadboard, not in the storyboard", out)
+        # Every place says where it comes from; the first place cites the screen as it is today.
+        st["places"].pop()
+        st["places"][0]["rules"] = ["R-1"]
+        st["places"][0]["source"] = "req.md:13"
+        st["places"][1].pop("source")
+        self.gen(st)
+        os.utime(self.I / "review/proto-check.json")
+        out = self.concept(ok=False)
+        self.assertIn("start: the first place is the attach point as it is today", out)
+        self.assertIn("done: no `source`", out)
+        st["places"][0]["source"] = "ref/start.png, req.md:13"
+        st["places"][1]["source"] = "req.md:99"
+        self.gen(st)
+        os.utime(self.I / "review/proto-check.json")
+        out = self.concept(ok=False)
+        self.assertIn("start source: ref/start.png does not exist", out)
+        self.assertIn("done source: req.md:99 is not a line with content", out)
+        # The approved intent is frozen; an approval that edits only Status is not a change.
+        intent = self.I / "intent.md"
+        intent.write_text(intent.read_text(encoding="utf-8").replace("Status: approved at Gate 1", "Status: approved at Gate 1 (PO)"), encoding="utf-8")
+        self.assertNotIn("intent.md changed", self.concept(ok=False))
+        intent.write_text(intent.read_text(encoding="utf-8") + "A new goal.\n", encoding="utf-8")
+        self.assertIn("intent.md changed after Gate 1", self.concept(ok=False))
+
+    def test_review_stamp_covers_place_files_and_last_round(self):
+        """A place kept in @places/*.html is covered by the stamp; after the last round a logged fix counts."""
+        (self.I / "places").mkdir()
+        (self.I / "places/done.html").write_text("<p>OK</p>", encoding="utf-8")
+        st = self.story(entry=ENTRY)
+        st["places"][1]["html"] = "@places/done.html"
+        self.gen(st)
+        (self.I / "review").mkdir()
+        (self.I / "review/proto-check.json").write_text(json.dumps({"pass": True, "problems": []}), encoding="utf-8")
+        self.review("design-r1.md", "PASS")
+        self.review("concept-r1.md", "PASS")
+        self.concept()
+        (self.I / "places/done.html").write_text("<p>Xong rồi</p>", encoding="utf-8")  # layout feedback in a place file
+        self.gen(st)
+        os.utime(self.I / "review/proto-check.json")
+        self.assertIn("concept-r1.md reviewed another version of prototype.html", self.concept(ok=False))
+        dec = self.I / "decisions.md"
+        dec.write_text("| D-5 | 2026-12-21 | After last review: wording on done · " + self.stamp()[1].split(":", 1)[1].strip() + " |\n", encoding="utf-8")
+        self.assertIn("reviewed another version", self.concept(ok=False))  # round 1 is not the last round
+        for k in ("design", "concept"):
+            for n in (2, 3):
+                (self.I / f"review/{k}-r{n}.md").write_text("PASS\nReviewed: req.md 000000000000 · prototype.html 000000000000\n", encoding="utf-8")
+        out = self.concept()
+        self.assertIn("changed after the last review round, logged in decisions.md", out)
+
+    def test_old_waves_warn_only_after_gate2(self):
+        """A wave approved at Gate 2 before req.md had `Built from:` gets warnings; a new wave without it fails."""
+        req = self.I / "req.md"
+        req.write_text("\n".join(l for l in req.read_text(encoding="utf-8").splitlines() if not l.startswith("Built from")) + "\n", encoding="utf-8")
+        self.gen(self.story(entry=ENTRY))
+        (self.I / "review").mkdir()
+        (self.I / "review/proto-check.json").write_text(json.dumps({"pass": True, "problems": []}), encoding="utf-8")
+        self.review("design-r1.md", "PASS")
+        self.review("concept-r1.md", "PASS")
+        req.write_text(req.read_text(encoding="utf-8").replace("Status: draft, from intent v1", "Status: draft, not approved yet"), encoding="utf-8")
+        self.assertIn("no `Built from:", self.concept(ok=False))
+        (self.I / "decisions.md").write_text("G-2 · 2026-12-01 · LEAD self-check · review/concept-r1.md PASS\n", encoding="utf-8")
+        self.assertIn("- warning: req.md: Header: no `Built from:", self.concept())
+
+    def test_sources_and_breadboard_edge_cases(self):
+        req = self.I / "req.md"
+        base = req.read_text(encoding="utf-8")
+        req.write_text(base.replace("· nguồn: app/list.py:12", "· nguồn: List.tsx:12")
+                       .replace("| P1 |", "| **P1** |").replace("| none | discovery.md:2 |", "| none | |")
+                       + "- R-3 · While the list is open, the system shall keep it as R-2a and P1 do (vd: 3 rows → 3). · LEAD: simpler\n"
+                       + "- R-4 · When asked, the system shall cite req.md:0. · nguồn: req.md:0\n", encoding="utf-8")
+        out = self.lint_req(ok=False)
+        self.assertNotIn("R-2:", out)  # a file at a repo root is a source
+        self.assertIn("Options: P1 has no source", out)  # **P1** is still an option row
+        self.assertNotIn("R-3", out)  # identifiers and examples are not numbers the rule sets
+        self.assertIn("R-4: req.md:0 is not a line with content", out)
+        req.write_text(base.replace("| done · Xong | OK | | R-1 |", "| done · Xong | OK | done (stays) | R-1 |\n| | Lại | start | |"), encoding="utf-8")
+        st = self.story(entry=ENTRY)
+        st["places"][1]["html"] = "<p>OK</p><button type='button' data-go='start'>Lại</button>"
+        self.gen(st)
+        (self.I / "storyboard.json").write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lint", "concept", str(self.I)], capture_output=True, text=True, encoding="utf-8")
+        self.assertNotIn("leads to", r.stdout)  # continuation row, single quotes, a link to itself
+        (self.I / "review").mkdir(exist_ok=True)
+        (self.I / "review/proto-check.json").write_text("\ufeff" + json.dumps({"pass": True, "problems": []}), encoding="utf-8")
+        (self.I / "storyboard.json").write_text("[]", encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lint", "concept", str(self.I)], capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("an object with `places`", r.stdout, r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        (self.I / "storyboard.json").write_text("\ufeff" + json.dumps(st, ensure_ascii=False), encoding="utf-8")  # a BOM is read, not a crash
+        r = subprocess.run([sys.executable, "-I", str(PHASE_A), "lint", "concept", str(self.I)], capture_output=True, text=True, encoding="utf-8")
+        self.assertNotIn("Traceback", r.stderr)
 
 
 def find_playwright():
@@ -1488,6 +1839,22 @@ class ProtoCheckUX(ProtoGen):
         self.assertEqual(res["notExercised"], ["UX-3"])
         self.assertEqual([x["id"] for x in res["review"]], ["UX-4"])
         self.assertTrue(state["UX-5"])
+
+    def test_logic_runs_in_the_browser(self):
+        """A rule with a formula computes from what the reviewer types; proto-check clicks it without console errors."""
+        story = self.story(logic="function fwCompute(s) { s.total = (Number(s.qty || 0) * 150000).toLocaleString('vi-VN'); }")
+        story["places"][0]["html"] = '<input data-capture="qty" value="1"><button type="button" data-go="done">Tiếp</button>'
+        story["places"][1]["html"] = '<p>Tổng: <b data-bind="total"></b></p>'
+        self.gen(story)
+        js = ("const {chromium}=require(process.env.PW_PATH);(async()=>{const b=await chromium.launch();const p=await b.newPage();"
+              f"await p.goto('file://{(self.I / 'prototype.html').as_posix()}');await p.fill('input','3');await p.click('text=Tiếp');"
+              "console.log(await p.textContent('b[data-bind=total]'));await b.close();})()")
+        r = subprocess.run([NODE, "-e", js], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PW_PATH": PW})
+        self.assertIn("450.000", r.stdout, r.stderr)
+        r = subprocess.run([NODE, str(SKILL / "scripts/proto-check.mjs"), "--file", str(self.I / "prototype.html"),
+                            "--out", str(self.I / "review")],
+                           capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PW_PATH": PW})
+        self.assertNotIn("console", (r.stdout + r.stderr).lower())
 
     def test_blank_render_fails(self):
         """A place whose content is hidden at 390 px (e.g. a fixed layer with no height) fails; visible places pass."""
@@ -1537,7 +1904,7 @@ Pack: {pack} · Help sites searched: help.example
 | lessons.md:3 | applies: start at the checklist |
 
 ## Unknown log
-- U-1 · Which sheets? · 1 request: not said · 2 code: importer.py · 3 web: "import payroll" on help.example · 4 app: n/a: no login · 5 decisions/pack: none → open
+- U-1 · Which sheets? · 1 request: not said · 2 code: importer.py · 3 web: "import payroll" → https://help.example/import · 4 app: n/a: no login · 5 decisions/pack: none → open
 """
 INTENT_OK = """# Intent: Import payroll
 Status: draft v1
@@ -1611,6 +1978,74 @@ class PhaseA(unittest.TestCase):
         (self.pack / "lessons.md").write_text(LESSONS + "| 2026-01-02 | Agent note | `CX:notes.md` |\n", encoding="utf-8")
         self.assertIn("lessons.md:5: no primary source", self.run_("lint", "pack", str(self.pack), ok=False))
 
+    GROUPED = """# Example lessons
+
+## Start
+Summary: where a first-time user begins.
+| Date | Lesson | Source |
+|---|---|---|
+| 2026-06-01 | A first-time user opens the app → start at the welcome checklist, not the payroll screen | `docs/start.md` |
+| 2026-01-01 | Old export path → exports go through the report menu | `docs/gone.md` |
+
+## Reports
+| Date | Lesson | Source |
+|---|---|---|
+| 2026-06-01 | Totals match but lines may not, because one raise and one cut of the same person cancel out in the total, so compare every line too | https://help.example/report |
+| 2026-06-01 | A first-time user opens the app → start at the welcome checklist first | https://help.example/start |
+"""
+
+    def grouped(self):
+        (self.pack / "lessons.md").write_text(self.GROUPED, encoding="utf-8")
+        repo = self.root / "repo"
+        (repo / "docs").mkdir(parents=True)
+        (repo / "docs/start.md").write_text("start\n", encoding="utf-8")
+        return repo
+
+    def test_lessons_lint_keeps_them_short_and_current(self):
+        repo = self.grouped()
+        out = self.run_("lint", "pack", str(self.pack), "--repo", str(repo), "--today", "2026-07-15")  # warnings never fail the lint
+        for want in ("group 'Reports' has no `Summary:`", "lessons.md:13: write it as",
+                     "lessons.md:8: not confirmed for 195 days", "lessons.md:7 and :14 say much the same",
+                     "lessons.md:8: source docs/gone.md is gone", "PASS ("):
+            self.assertIn(want, out)
+        self.assertNotIn("lessons.md:7: not confirmed", out)
+        self.assertNotIn("docs/start.md is gone", out)
+        (self.pack / "lessons.md").write_text(self.GROUPED.replace("so compare every line too", "so compare every line too" + " x" * 40), encoding="utf-8")
+        self.assertRegex(self.run_("lint", "pack", str(self.pack), "--today", "2026-07-15"), r"lessons\.md:13: 2\d\d characters, cap 200")
+
+    def test_lessons_show_reads_summaries_and_matches_only(self):
+        self.grouped()
+        out = self.run_("lessons", str(self.pack), "--request", str(self.I / "raw.md"))
+        self.assertIn("## Start (2) · where a first-time user begins.", out)
+        self.assertNotIn("lessons.md:8 ·", out.split("Lessons sharing")[0])  # a summarised group is not listed row by row
+        self.assertIn("lessons.md:13 · Totals match", out.split("Lessons sharing")[0])  # a group without summary is
+        self.assertIn("- lessons.md:7 · A first-time user opens the app", out.split("Lessons sharing")[1])
+
+    def test_lessons_apply_confirms_and_archives(self):
+        self.grouped()
+        disc = DISCOVERY_OK.format(pack=self.pack).replace(
+            "| lessons.md:3 | applies: start at the checklist |",
+            "| lessons.md:7 | applies: start at the checklist |\n| lessons.md:14 | outdated: the checklist was removed, https://help.example/new |")
+        (self.I / "discovery.md").write_text(disc, encoding="utf-8")
+        out = self.run_("lessons", "apply", str(self.I), "--wave", "w1", "--today", "2026-07-15")
+        for want in ("confirmed: lessons.md:7", "archived: lessons.md:14", "archived: lessons.md:8 (2026-07-15 w1 · not confirmed since 2026-01-01)"):
+            self.assertIn(want, out)
+        les = (self.pack / "lessons.md").read_text(encoding="utf-8")
+        self.assertIn("| Date | Lesson | Confirmed | Source |", les)
+        self.assertIn("| 2026-07-15 w1 | `docs/start.md` |", les)
+        self.assertNotIn("Old export path", les)
+        self.assertNotIn("welcome checklist first", les)
+        arc = (self.pack / "lessons-archive.md").read_text(encoding="utf-8")
+        self.assertIn("Reports · 2026-07-15 w1 · outdated: the checklist was removed, https://help.example/new", arc)
+        # a later lint reads the stamped date: no stale warning for the confirmed lesson
+        self.assertNotIn("not confirmed", self.run_("lint", "pack", str(self.pack), "--today", "2026-08-01"))
+        # discovery refers to the old line numbers now: close refuses instead of stamping the wrong row
+        self.assertIn("not a lesson row now", self.run_("lessons", "apply", str(self.I), "--today", "2026-07-15", ok=False))
+
+    def test_outdated_needs_a_source(self):
+        self.edit("discovery.md", "| lessons.md:3 | applies: start at the checklist |", "| lessons.md:3 | outdated: I think it changed |")
+        self.assertIn("`outdated` without a source", self.run_("lint", "discovery", str(self.I), ok=False))
+
     def test_pack_quotes_are_checked(self):
         """A made-up quote, a quote at the wrong lines and a ux.md row without quote or check all fail."""
         repo = self.root / "repo"
@@ -1639,6 +2074,148 @@ class PhaseA(unittest.TestCase):
         self.assertIn("One common sheet →", out)
         for internal in ("Q-1", "U-1", "C-1"):
             self.assertNotIn(internal, out)
+
+
+class Layout(unittest.TestCase):
+    """5.3: a new wave gets the folder layout (layout.json); a wave started before keeps its flat files."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+
+    def run_(self, *cmd, ok=True):
+        r = subprocess.run([*cmd], cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=20)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def test_new_wave_folders_paths_and_stray_files(self):
+        brief = SKILL.parent / "task-brief" / "scripts" / "brief.py"
+        self.run_(sys.executable, "-I", str(brief), "init", "demo", "--root", str(self.root))
+        w = self.root / ".wave" / "demo"
+        self.assertEqual((w / "LAYOUT").read_text().strip(), "2")
+        self.assertTrue((w / "intent" / "raw.md").is_file())
+        self.run_("bash", str(SKILL / "scripts" / "wave-init.sh"), "demo", str(self.root))
+        for d in ("plan/plan.md", "build/inbox/lead.md", "work/scratch", "evidence/review", "build/design/ref"):
+            self.assertTrue((w / d).exists(), d)
+        self.assertFalse((w / "spec.md").exists())
+        self.assertFalse((self.root / "design").exists())
+        out = self.run_(sys.executable, "-I", str(CLI), "paths", "demo")
+        self.assertIn("W/plan/plan.md", out)
+        self.assertNotIn("stray", out)
+        (w / "diag2.mjs").write_text("x")
+        (w / "evidence" / "notes.txt").write_text("x")
+        out = self.run_(sys.executable, "-I", str(CLI), "paths", "demo")
+        self.assertIn("W/diag2.mjs", out)
+        self.assertIn("W/evidence/notes.txt", out)
+
+    def test_old_wave_keeps_flat_files(self):
+        w = self.root / ".wave" / "old"
+        w.mkdir(parents=True)
+        (w / "task.md").write_text("# Task\n")
+        (w / "raw.md").write_text("x")
+        self.run_("bash", str(SKILL / "scripts" / "wave-init.sh"), "old", str(self.root))
+        self.assertFalse((w / "LAYOUT").exists())
+        self.assertTrue((w / "spec.md").is_file() and (w / "review").is_dir())
+        out = self.run_(sys.executable, "-I", str(CLI), "paths", "old")
+        self.assertIn("Layout 1", out)
+        self.assertIn("W/spec.md", out)
+
+    def test_end_to_end_both_layouts(self):
+        """A wave runs from brief to close in both layouts, with a code review on the build (5.3 audit: verify and close broke in layout 2)."""
+        for lay in ("1", "2"):
+            with self.subTest(layout=lay):
+                root = self.root / f"e2e{lay}"
+                root.mkdir()
+                git = lambda *a: subprocess.run(["git", "-c", "user.email=a@b", "-c", "user.name=t", *a], cwd=root, check=True, capture_output=True)
+                git("init", "-q", ".")
+                (root / "items.py").write_text("items=[2,1]\n")
+                git("add", "-A"); git("commit", "-qm", "init")
+
+                def sh(*cmd, ok=True):
+                    r = subprocess.run([str(c) for c in cmd], cwd=root, capture_output=True, text=True, encoding="utf-8", timeout=60)
+                    self.assertEqual(r.returncode == 0, ok, f"{cmd[2:4]}: " + r.stdout + r.stderr)
+                    return r.stdout.strip() if ok else (r.stdout + r.stderr).strip()
+                wave = lambda *a, ok=True: sh(sys.executable, "-I", CLI, a[0], "demo", *a[1:], ok=ok)
+                W = root / ".wave" / "demo"
+                if lay == "2":
+                    sh(sys.executable, "-I", SKILL.parent / "task-brief/scripts/brief.py", "init", "demo", "--root", root)
+                else:
+                    W.mkdir(parents=True); (W / "task.md").write_text("# placeholder\n"); (W / "raw.md").write_text("x\n")
+                sh("bash", SKILL / "scripts/wave-init.sh", "demo", root)
+                lay_ = json.loads((SKILL / "layout.json").read_text())[lay]
+                p = lambda k: W / lay_[k]
+                (W / "task.md").write_text(BRIEF)
+                p("raw").write_text("Preserve item order\n")
+                with p("plan").open("a") as f:
+                    f.write("\nAC-1 | The items shall preserve order | verify: python3 -I check_order.py | S1 | P0\n")
+                wave("init"); wave("plan", "S1", "--ac", "AC-1"); wave("assign", "S1", "b-api", "items.py")
+                if lay == "2":
+                    self.assertIn("no task list", wave("check-spec", ok=False))
+                    p("tasks").write_text("# Tasks\n- [ ] T001 [S1] Keep the order in `items.py`\n")
+                    # Phase A ran: the approved req.md needs its behaviour spec before the build (spec-phase.md)
+                    p("req").parent.mkdir(parents=True, exist_ok=True)
+                    p("req").write_text("# Concept & requirement: order\n\n## Quy tắc (EARS)\n"
+                                        "- R-1 · When the list is saved, the system shall keep the order. · nguồn: raw.md:1\n")
+                    p("prototype").write_text("<html>order</html>\n")
+                    out = wave("check-spec", ok=False)
+                    self.assertIn("spec.md is missing", out)
+                    pa = importlib.util.spec_from_file_location("pa_e2e", PHASE_A)
+                    m = importlib.util.module_from_spec(pa)
+                    pa.loader.exec_module(m)
+                    p("spec").parent.mkdir(parents=True, exist_ok=True)
+                    p("spec").write_text(f"# Spec: order\nBuilt from: req.md {m.fingerprint(p('req'))} · prototype.html {m.fingerprint(p('prototype'))}\n"
+                                         "Domain: items · base: new\n\n## Quy tắc\n\n"
+                                         "### R-1 · When the list is saved, the system shall keep the order. · nguồn: req.md:4\n"
+                                         "- Kịch bản: Cho danh sách 2,1, khi lưu, thì vẫn thấy 2,1\n- Kiểm: AC-1 · unit\n")
+                    (p("checklists")).mkdir(parents=True, exist_ok=True)
+                    (p("checklists") / "requirements.md").write_text("- [x] CHK-1 · Is the saved order stated? [Clarity] [spec.md:8] → yes\n")
+                wave("check-spec"); wave("start", "S1"); wave("mission", "S1", "b-api")
+                (root / "items.py").write_text("items=[2,1]  # kept\n")
+                for k in ("progress", "handoff", "review", "checks", "audit"):
+                    p(k).mkdir(parents=True, exist_ok=True)
+                (p("progress") / "S1-b-api.md").write_text("- [x] T001 [AC-1] items.py — keep order\n")
+                (p("handoff") / "b-api.md").write_text("RED: AC-1 python3 -I check_order.py → exit 1\n")
+                sig = wave("snapshot", "S1", "--env", "runtime-v1").splitlines()[-1].strip()
+                (p("review") / "code-S1.md").write_text(f"Snapshot: {sig}\nNo defects found.\nVerdict: PASS\n")
+                (p("checks") / "ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
+                (p("checks") / "p0").write_text(f"Snapshot: {sig}\nLevel: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
+                (p("audit") / "one").write_text(f"Snapshot: {sig}\nAC-1 | MET | fixture\n## Verdict: PASS\n")
+                wave("verify", "S1", "--env", "runtime-v1", "--snapshot", sig, "--ci", f"{lay_['checks']}/ci",
+                     "--p0", f"{lay_['checks']}/p0", "--audit", f"{lay_['audit']}/one")
+                wave("accept", "S1", "--quote", "fixture accepted")
+                a = W / "ASKS.md"; a.write_text(a.read_text().replace("· open · brief: AC-1", f"· done · {lay_['audit']}/one"))
+                if lay == "2":
+                    (p("scratch") / "notes.md").write_text("x")
+                    (W / "diag.mjs").write_text("x")
+                    (p("scratch") / "probe.mjs").write_text("x")
+                    (p("audit") / "node_modules").mkdir()
+                    (p("storyboard")).write_text('{"logic": "@logic.js", "places": []}')
+                    (p("storyboard").parent / "logic.js").write_text("function fwCompute(s) {}")
+                    out = wave("close", ok=False)
+                    for bad in ("diag.mjs", "work/scratch/probe.mjs", "evidence/audit/node_modules/"):
+                        self.assertIn(bad, out)
+                    self.assertNotIn("concept/logic.js", out)  # an input of the prototype generator
+                    self.assertIn(".qa/demo/probes/<owner>/", out)
+                    (W / "diag.mjs").unlink(); (p("scratch") / "probe.mjs").unlink(); (p("audit") / "node_modules").rmdir()
+                    probes = root / ".qa" / "demo" / "probes" / "verify-S1"
+                    probes.mkdir(parents=True)
+                    (probes / "check.spec.ts").write_text("x")
+                    (root / ".qa" / "loose.mjs").write_text("x")
+                    self.assertIn("Loose scripts at the .qa root: loose.mjs", wave("close", ok=False))
+                    (root / ".qa" / "loose.mjs").unlink()
+                    (root / ".qa" / "playwright.config.ts").write_text("x")
+                out = wave("close")
+                self.assertEqual(lay == "2", not p("scratch").exists())
+                if lay == "2":
+                    self.assertFalse((root / ".qa" / "demo" / "probes").exists())
+                    self.assertIn("Removed .qa/demo/probes/ (1 throwaway file(s))", out)
+                if lay == "2":  # the approved rule and its scenario joined the living spec
+                    living = (root / "docs/specs/items/spec.md").read_text(encoding="utf-8")
+                    self.assertIn("items-1 · When the list is saved, the system shall keep the order.", living)
+                    self.assertIn("Kịch bản: Cho danh sách 2,1", living)
+                    self.assertNotIn("Kiểm:", living)
 
 
 if __name__ == "__main__":

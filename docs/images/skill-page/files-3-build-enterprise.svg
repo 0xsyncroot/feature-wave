@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 860" width="1000" height="860">
+<title id="title">Build: from the approved concept to a verified build</title>
+<desc id="description">Detail every approved rule in spec.md, plan, split into tasks, build in parallel groups, verify on the real build, then close.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="860" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE W3 E</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">HOW A WAVE RUNS  /  ENTERPRISE</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Build: from the approved concept to a verified build</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Automatic after Gate 2. Scripts stay outside the wave folder, in .qa/&lt;slug&gt;/.</text>
+<text x="28" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
+<text x="330" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP</text>
+<text x="632" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
+<rect x="28" y="162" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="42" y="193" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">req.md, prototype.html</text>
+<text x="42" y="215" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">code, living spec</text>
+<path d="M300 199L326 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="330" y="162" width="270" height="74" rx="6" fill="#1c1b18"/>
+<text x="465" y="192.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Detail every rule</text>
+<text x="465" y="214.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">behaviour spec</text>
+<path d="M602 199L628 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="632" y="162" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="648" y="183" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">spec/spec.md</text>
+<text x="648" y="204" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">spec/checklists/requirements.md</text>
+<text x="648" y="225" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint spec: no rule req.md lacks</text>
+<rect x="28" y="250" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="42" y="281" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">spec/spec.md, task.md</text>
+<text x="42" y="303" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">plan/research/</text>
+<path d="M300 287L326 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="330" y="250" width="270" height="74" rx="6" fill="#1c1b18"/>
+<text x="465" y="280.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Plan the build</text>
+<text x="465" y="302.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">approach, contracts, stages</text>
+<path d="M602 287L628 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="632" y="250" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="648" y="281.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">plan/plan.md</text>
+<text x="648" y="302.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ check-spec; wave-critic on every plan</text>
+<rect x="28" y="338" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="42" y="369" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">plan/plan.md</text>
+<text x="42" y="391" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">spec/spec.md</text>
+<path d="M300 375L326 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="330" y="338" width="270" height="74" rx="6" fill="#1c1b18"/>
+<text x="465" y="368.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Split into tasks</text>
+<text x="465" y="390.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">[P] = no shared file</text>
+<path d="M602 375L628 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="632" y="338" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="648" y="369.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">plan/tasks.md</text>
+<text x="648" y="390.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ check-spec: owned files, no clash</text>
+<rect x="28" y="426" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="42" y="468" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">plan/tasks.md, BRIEF.md</text>
+<path d="M300 463L326 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="330" y="426" width="270" height="74" rx="6" fill="#1c1b18"/>
+<text x="465" y="456.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Build</text>
+<text x="465" y="478.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">one builder per [P] group</text>
+<path d="M602 463L628 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="632" y="426" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="648" y="447" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#1c1b18" data-width="316">product code</text>
+<text x="648" y="468" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">build/handoff/, build/tasks/</text>
+<text x="648" y="489" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ a failing check first for each P0</text>
+<rect x="28" y="514" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="42" y="545" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">spec/spec.md</text>
+<text x="42" y="567" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">the running build</text>
+<path d="M300 551L326 551" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="330" y="514" width="270" height="74" rx="6" fill="#1c1b18"/>
+<text x="465" y="544.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Review, audit, verify</text>
+<text x="465" y="566.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">reviewer, auditor, Playwright</text>
+<path d="M602 551L628 551" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="632" y="514" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="648" y="535" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">evidence/review, audit, checks</text>
+<text x="648" y="556" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">.qa/&lt;slug&gt;/probes/  (scripts)</text>
+<text x="648" y="577" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ wave verify: bound to this build</text>
+<rect x="28" y="602" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="42" y="644" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">all of the above</text>
+<path d="M300 639L326 639" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="330" y="602" width="270" height="74" rx="6" fill="#1c1b18"/>
+<text x="465" y="632.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Retro and close</text>
+<text x="465" y="654.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">lead</text>
+<path d="M602 639L628 639" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="632" y="602" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="648" y="623" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">retro.md, report.md</text>
+<text x="648" y="644" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">specs/&lt;domain&gt;/spec.md  (living)</text>
+<text x="648" y="665" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ wave close: no stray file or script</text>
+<rect x="28" y="690" width="944" height="62" rx="6" fill="#da7958"/>
+<text x="500" y="714.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">A person tries the build</text>
+<text x="500" y="737.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Only their own words accept or return it.</text>
+<path d="M28 768L972 768" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="798" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">LIMIT</text>
+<text x="970" y="798" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Scripts check form and sources. Reviewers and the auditor judge whether the content is right.</text>
+</svg>

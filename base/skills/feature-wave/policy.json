@@ -3,25 +3,21 @@
     "direct": {
       "name": "Quick",
       "researchers": 0,
-      "builders": 0,
       "spec_lines": 0
     },
     "S": {
       "name": "Standard",
       "researchers": 0,
-      "builders": 1,
       "spec_lines": 40
     },
     "M": {
       "name": "Team",
       "researchers": 2,
-      "builders": 2,
       "spec_lines": 80
     },
     "L": {
       "name": "Full",
       "researchers": 4,
-      "builders": 3,
       "spec_lines": 150
     }
   },

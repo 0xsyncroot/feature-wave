@@ -25,6 +25,95 @@ BUILDERS = [key for key, value in ROLES.items() if value["kind"] == "builder"]
 ROOT = Path.cwd().resolve()
 BRIEF = HERE.parents[1] / "task-brief/scripts/brief.py"
 QA = HERE.parents[1] / "acceptance-testing/scripts/qa.py"
+LAYOUT = json.loads((HERE.parent / "layout.json").read_text(encoding="utf-8"))
+
+
+def layout(w):
+    """1: a wave started before 5.3 (flat files); 2: a LAYOUT file holding 2 (intent/ spec/ plan/ build/ evidence/ work/)."""
+    f = Path(w) / "LAYOUT"
+    return "2" if f.is_file() and f.read_text(encoding="utf-8").strip() == "2" else "1"
+
+
+def L(w, key):
+    """The same path as text, for messages: W/<path>."""
+    rel = LAYOUT[layout(w)][key].replace("{slug}", Path(w).name)
+    return rel[len("@root/"):] if rel.startswith("@root/") else "W/" + rel
+
+
+def P(w, key):
+    """The path of a wave file by its role (layout.json), so old and new waves share one code path."""
+    rel = LAYOUT[layout(w)][key].replace("{slug}", Path(w).name)
+    return ROOT / rel[len("@root/"):] if rel.startswith("@root/") else Path(w) / rel
+
+
+def story_refs(w):
+    """Files the storyboard pulls in with `@path` (logic, init, places, frames): inputs of proto-gen, allowed in concept/."""
+    try:
+        story = json.loads(P(w, "storyboard").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    out, todo = set(), [story]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, dict):
+            todo += x.values()
+        elif isinstance(x, list):
+            todo += x
+        elif isinstance(x, str) and x.startswith("@"):
+            out.add(Path(x[1:]).as_posix())
+    return out
+
+
+def scripts_in(w):
+    """Layout 2: scripts and tool output inside the wave (probe.mjs, a Playwright test, node_modules, test-results).
+    The wave keeps documents and evidence; scripts go to .qa/<slug>/probes/ or .qa/<slug>/tests/. Worktrees are code."""
+    if layout(w) != "2":
+        return []
+    w, ext, tools = Path(w), set(LAYOUT["script_ext"]), set(LAYOUT["tool_dirs"])
+    concept, refs, bad = P(w, "storyboard").parent, story_refs(w), []
+    skip = [P(w, "wt")]
+    for p in sorted(w.rglob("*")):
+        if any(p == s_ or s_ in p.parents for s_ in skip) or any(t in p.relative_to(w).parts[:-1] for t in tools):
+            continue
+        rel = p.relative_to(w).as_posix()
+        if p.is_dir() and p.name in tools:
+            bad.append(rel + "/")
+        elif p.is_file() and p.suffix.lower() in ext:
+            if concept in p.parents and p.relative_to(concept).as_posix() in refs:
+                continue
+            bad.append(rel)
+    return bad
+
+
+def stray(w):
+    """Layout 2: what sits in the wave root or a top folder but has no place in layout.json (diag.mjs, *.css, spec.r1.md …),
+    and any script or tool output deeper in the wave."""
+    if layout(w) != "2":
+        return []
+    ok = set(LAYOUT["root_files"]) | set(LAYOUT["folders"])
+    bad = [p.name for p in Path(w).iterdir() if p.name not in ok and not p.name.startswith(".")
+           and not any(re.fullmatch(x, p.name) for x in LAYOUT["root_patterns"])]
+    places = {v.split("/")[0]: set() for v in LAYOUT["2"].values() if "/" in v and not v.startswith("@")}
+    for v in LAYOUT["2"].values():
+        if "/" in v and not v.startswith("@"):
+            places[v.split("/")[0]].add(v.split("/")[1])
+    top_refs = {r.split("/")[0] for r in story_refs(w)}
+    for top, names in places.items():
+        if (Path(w) / top).is_dir():
+            allowed = names | (top_refs if top == P(w, "storyboard").parent.name else set())
+            bad += [f"{top}/{p.name}" for p in (Path(w) / top).iterdir() if p.name not in allowed and not p.name.startswith(".")]
+    return sorted(set(bad) | set(scripts_in(w)))
+
+
+def layout_guard(w):
+    bad = stray(w)
+    check(not bad, "Files outside the wave layout (layout.json): " + ", ".join(bad[:12]) +
+          f". The wave keeps documents and evidence only: move scripts and probes (Playwright included) to {L(w, 'probes')}/<owner>/, "
+          f"acceptance tests to .qa/{Path(w).name}/tests/, notes to {L(w, 'scratch')}/<owner>/, reports to their folder; "
+          "`wave paths SLUG` prints where each file goes")
+
+
+TRACE = r"(?:\s*(?:←|<-)[^|\n]*)?"  # `AC-3 ← R-2 |`: the req.md rule a criterion comes from (front.md, after Gate 2)
 RULES = 2  # ledger rules version written at init; older ledgers keep the checks they started with
 
 
@@ -54,7 +143,7 @@ def gate_check(w):
     rows = list(re.finditer(r"^\|\s*(?:Plan check|Gate 3)[^|]*\|\s*approved\s*\|([^|\n]*)\|\s*([^|\n]*?)\s*\|", read(g), re.M)) if g.is_file() else []
     row = rows[-1] if rows else None  # a later plan check replaces an earlier one  # "Gate 3": waves before 5.1.3
     hint = ("Enterprise: the automatic plan check is not recorded. Run wave check-spec, then wave-critic on spec + plan, save its report as "
-            "W/review/plan-r<n>.md, then record | Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |")
+            f"{L(w, 'review')}/plan-r<n>.md, then record | Plan check | approved | wave-critic | {L(w, 'review')[2:]}/plan-r<n>.md | <time> |")
     check(row, hint)
     rep = (w / row.group(2)).resolve()
     check(rep.is_file() and re.search(r"^##\s*Verdict:\s*APPROVE\s*$", read(rep), re.M), hint + f" (report {row.group(2)!r} missing or not APPROVE)")
@@ -63,7 +152,7 @@ def gate_check(w):
 
 
 def spec_history(w):
-    p = w / "review" / "spec-history.jsonl"
+    p = P(w, "review") / "spec-history.jsonl"
     out = []
     for line in (read(p).splitlines() if p.is_file() else []):
         try:
@@ -95,6 +184,26 @@ def spec_guard(w, d=None):
     if d is not None:
         d["spec_seen"] = dict(spec=cur["spec"], log=cur["log"], approved=g["spec"])
     return g
+
+
+def ac_text(text):
+    """What each criterion of task.md says: a rebrief reopens the stages whose criteria changed."""
+    rows = {}
+    for line in text.splitlines():
+        m = re.match(r"^\s*\|?\s*(AC-\d+)" + TRACE + r"\s*\|", line)
+        if m:
+            rows[m.group(1)] = hashlib.sha256(re.sub(r"\s+", " ", line.strip()).encode()).hexdigest()[:16]
+    return rows
+
+
+def concept_guard(w):
+    """Phase A: req.md and prototype.html are still the versions approved at Gate 2 (task.md `Concept:` line)."""
+    if not re.search(r"^Concept:", read(P(w, "task")), re.M):
+        return  # Front: no, or a brief compiled before the Concept line
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", str(BRIEF), "concept", str(P(w, "task"))], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=90)
+    check(r.returncode == 0, (r.stdout + r.stderr).strip() + f"\nThen wave rebrief {w.name} --reason \"<what changed>\" "
+          "with the new Gate 2 approval in task.md STATUS")
 
 
 def read(p):
@@ -176,7 +285,8 @@ FAILURE_CLASSES = {
     "impl": "Implementation defect: back to the stage owner with the failing check and its output.",
     "harness": "Test or harness defect: fix the test, never weaken the AC or the oracle.",
     "solution": "Approach does not work: change spec.md (Decisions, Change log) before the next attempt; reopen dependents if a contract changes.",
-    "requirement": "Requirement wrong or missing: fix it at the source (req.md/task.md via Phase A review or a user decision), then reopen the stage.",
+    "requirement": "Requirement wrong or missing: fix req.md (front.md \"Feedback at Gate 2\": storyboard, prototype, review, a new Gate 2 "
+                   "approval) or, without Phase A, the user's decision; compile task.md again, then wave rebrief: it reopens the stages whose criteria changed.",
     "infra": "Environment failure (network, quota, port, service down): bounded retry, not a repair. Do not change product code for it.",
     "evidence": "Evidence stale or incomplete: rerun the check on the current build, no code change.",
 }
@@ -257,20 +367,25 @@ def artifacts(w, files):
     return {f: digest(path(f, w)) for f in files}
 
 
-def ac_rows(w, st):
-    """The spec rows of a stage's criteria: changing what an AC means makes its verification stale."""
-    spec = read(w / "spec.md") if (w / "spec.md").is_file() else ""
-    rows = [x.strip() for x in spec.splitlines() if re.match(rf"^\s*(?:[-*|]\s*)?(?:{'|'.join(map(re.escape, st['ac'])) or '$^'})\s*\|", x)]
+def spec_rows(w, acs):
+    spec = read(P(w, "plan")) if (P(w, "plan")).is_file() else ""
+    rows = [x.strip() for x in spec.splitlines() if re.match(rf"^\s*(?:[-*|]\s*)?(?:{'|'.join(map(re.escape, acs)) or '$^'}){TRACE}\s*\|", x)]
     return hashlib.sha256("\n".join(rows).encode()).hexdigest()
 
 
-def refs(st):
+def ac_rows(w, st):
+    """The spec rows of a stage's criteria: changing what an AC means makes its verification stale."""
+    return spec_rows(w, st["ac"])
+
+
+def refs(st, w):
     out = {}
     for key in st["screens"]:
         m = re.fullmatch(r"([a-zA-Z0-9_-]+)-(\d+)", key)
         check(m, f"Screen must be name-width: {key}")
-        for n in (f"design/ref/{key}.png", f"design/screens/{m[1]}.md"):
-            p = path(n)
+        for n in (f"ref/{key}.png", f"screens/{m[1]}.md"):
+            p = P(w, "design") / n
+            n = rel(ROOT, p)
             out[n] = digest(p)
             if n.endswith(".png"):
                 with p.open("rb") as f:
@@ -284,7 +399,6 @@ def refs(st):
 
 
 def validate(d):
-    cap = POL["modes"][d["tier"]]["builders"]
     seen = set()
     for sid, st in d["stages"].items():
         check(re.fullmatch(r"S[1-9]\d*", sid), "Stage id must be S1, S2, ...")
@@ -294,7 +408,6 @@ def validate(d):
             st["ac"] and all(re.fullmatch(r"AC-\d+", x) for x in st["ac"]),
             "List AC ids",
         )
-        check(len(set(st["owners"]) - {"lead"}) <= cap, f"Builder limit is {cap}")
         owned = set()
         for owner, names in st["owners"].items():
             check(
@@ -343,7 +456,7 @@ def fingerprint(w, d, st, env):
     base = snapshot(st, env)
     if not auto(d):
         return hashlib.sha256((base + ac_rows(w, st)).encode()).hexdigest() if v2(d) else base
-    return hashlib.sha256((base + digest(w / "spec.md") + ac_rows(w, st)).encode()).hexdigest()
+    return hashlib.sha256((base + digest(P(w, "plan")) + ac_rows(w, st)).encode()).hexdigest()
 
 
 def dependencies(d, sid):
@@ -407,27 +520,27 @@ def stage_files(folder, prefix, sid):
 def stage_audits(w, sid):
     """Audit files named for the stage: W/audit/S1.md, S1-r2.md, S1/notes.md … but not S10."""
     return [f for f in audit_files(w)
-            if re.search(rf"(?:^|[-_/]){re.escape(sid)}(?:[-_./]|$)", f.relative_to(w / "audit").as_posix())]
+            if re.search(rf"(?:^|[-_/]){re.escape(sid)}(?:[-_./]|$)", f.relative_to(P(w, "audit")).as_posix())]
 
 
 def audit_files(w):
-    return sorted(f for f in (w / "audit").glob("**/*") if f.is_file())
+    return sorted(f for f in P(w, "audit").glob("**/*") if f.is_file())
 
 
 def review_names(w, sid, sig=None):
     """Review rounds of a stage, its audit files, and every other audit file that cites its build."""
     audits = sorted(set(stage_audits(w, sid)) | set(bound(audit_files(w), sig) if sig else []))
-    return [f"{f.parent.name}/{f.name}" for f in
-            stage_files(w / "review", "code", sid) + stage_files(w / "review", "security", sid) + stage_files(w / "evidence", "perf", sid)] + \
+    return [f.relative_to(w).as_posix() for f in
+            stage_files(P(w, "review"), "code", sid) + stage_files(P(w, "review"), "security", sid) + stage_files(P(w, "checks"), "perf", sid)] + \
         [f.relative_to(w).as_posix() for f in audits]
 
 
 def unrepaired(w, d, sid, sig):
     """Failed code/security rounds on earlier builds, and the repairs logged with wave retry."""
     old = lambda f: not bound([f], sig) and not uncited([f])  # a round with no build is refused at verify instead
-    failed = sum(1 for kind in ("code", "security") for f in stage_files(w / "review", kind, sid)
+    failed = sum(1 for kind in ("code", "security") for f in stage_files(P(w, "review"), kind, sid)
                  if old(f) and (re.findall(r"^\W*Verdict:\W*(\w+)", text(f), re.M)[-1:] or ["PASS"]) != ["PASS"])
-    failed += sum(1 for f in stage_files(w / "evidence", "perf", sid) if old(f) and re.findall(r"^Result:\s*(\w+)", text(f), re.M)[-1:] != ["PASS"])
+    failed += sum(1 for f in stage_files(P(w, "checks"), "perf", sid) if old(f) and re.findall(r"^Result:\s*(\w+)", text(f), re.M)[-1:] != ["PASS"])
     failed += sum(1 for f in stage_audits(w, sid) if old(f) and re.findall(r"^#+ Verdict:[ \t]*(\w+)", text(f), re.M)[-1:] != ["PASS"])
     logged = len(d.get("retries", {}).get(sid, [])) + sum(1 for r in d.get("past_retries", []) if r.get("stage") == sid)
     return failed, logged
@@ -464,7 +577,7 @@ def fresh(w, d, sid):
         v
         and v["snapshot"] == fingerprint(w, d, st, v["env"])
         and v["files"] == artifacts(w, v["files"])
-        and v["refs"] == refs(st),
+        and v["refs"] == refs(st, w),
         f"{sid}: missing or stale verification",
     )
     if v.get("acs"):
@@ -512,13 +625,71 @@ def risk_problems(d, sid, spec, rows):
     return probs
 
 
+TASK = re.compile(r"^\s*-\s*\[[ xX]\]\s*(T\d+)\b(.*)$")
+
+
+def tasks_problems(w, d, sids):
+    """Layout 2 (Spec Kit tasks): plan/tasks.md lists `- [ ] T001 [P] [S1] <action> in `path``. Every stage has tasks, every task
+    names files its stage owns, and a [P] task shares no file with another task of its stage, so [P] groups can run at once."""
+    f = P(w, "tasks")
+    if not f.is_file():
+        return [f"no task list {L(w, 'tasks')}: derive it from the plan before the build (spec-phase.md \"Tasks\")"]
+    probs, seen, by_stage = [], set(), {}
+    for n, line in enumerate(read(f).splitlines(), 1):
+        m = TASK.match(line)
+        if not m:
+            continue
+        tid, rest = m.groups()
+        if tid in seen:
+            probs.append(f"tasks.md:{n}: {tid} used twice")
+        seen.add(tid)
+        stage = re.search(r"\[(S\d+)\]", rest)
+        if not stage or stage.group(1) not in d["stages"]:
+            probs.append(f"tasks.md:{n}: {tid} needs the [Sn] of a registered stage")
+            continue
+        files = {os.path.normpath(x).replace(os.sep, "/") for x in re.findall(r"`([^`\s]+)`", rest) if "/" in x or re.search(r"\.\w+$", x)}
+        if not files:
+            probs.append(f"tasks.md:{n}: {tid} names no file path in backticks")
+        by_stage.setdefault(stage.group(1), []).append((tid, "[P]" in rest, files, n))
+    for sid in sids:
+        st = d["stages"][sid]
+        tasks = by_stage.get(sid, [])
+        if not tasks:
+            probs.append(f"{sid} has no task in tasks.md")
+            continue
+        owned = {Path(x).as_posix(): o for o, xs in st["owners"].items() for x in xs}
+        for tid, par, files, n in tasks:
+            for x in sorted(files):
+                if not any(x == k or x.startswith(k.rstrip("/") + "/") for k in owned):
+                    probs.append(f"tasks.md:{n}: {tid} touches {x}, which no owner of {sid} owns (wave plan --owner)")
+            if par:
+                shared = sorted({x for t2, _, f2, _ in tasks if t2 != tid for x in files & f2})
+                if shared:
+                    probs.append(f"tasks.md:{n}: {tid} is [P] but shares {', '.join(shared)} with another {sid} task: drop [P] or split the file")
+    return probs
+
+
+SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+
+
+def severity(msg):
+    """Spec Kit analyze's four levels, for the reader's order only: every problem still blocks the build."""
+    if re.search(r"security:|performance:|security risk|performance risk|missing from|changed at the rebrief|no longer has|does not define|not a rule of the approved req|has no `### |changed after spec\.md", msg):
+        return "CRITICAL"
+    if re.search(r"manual checks|verify|tasks\.md|no task|owns|\[P\]|stage plan", msg):
+        return "HIGH"
+    if re.search(r"budget is|lines; the tier", msg):
+        return "LOW"
+    return "MEDIUM"
+
+
 def spec_check(w, d, sids=None):
     """Pre-build consistency of task.md, spec.md and the registered plan (Spec Kit's analyze, as a script)."""
-    spec = read(w / "spec.md")
+    spec = read(P(w, "plan"))
     lines = spec.splitlines()
     rows = {}
     for line in lines:
-        m = re.match(r"^\s*(?:[-*|]\s*)?(AC-\d+)\s*\|(.*)$", line)
+        m = re.match(r"^\s*(?:[-*|]\s*)?(AC-\d+)" + TRACE + r"\s*\|(.*)$", line)
         if m:
             rows.setdefault(m.group(1), m.group(2))
     log = spec.split("## Change log", 1)[1] if "## Change log" in spec else ""
@@ -538,15 +709,22 @@ def spec_check(w, d, sids=None):
             probs.append(f"{ac} has no 'verify:' command or steps")
         if not re.search(r"\bP[0-2]\b", rest):
             probs.append(f"{ac} has no priority P0/P1/P2")
+    for ac, h in d.get("spec_stale", {}).items():
+        if ac in d["required"] and spec_rows(w, [ac]) == h:
+            probs.append(f"{ac} changed at the rebrief but its spec.md row did not: update it and log the change")
     for sid in sids if sids is not None else list(d["stages"]):
         acs = d["stages"][sid]["ac"]
         for ac in acs:
             if ac not in rows:
                 probs.append(f"{sid} plans {ac}, which spec.md does not define")
+            if d.get("rebriefs") and ac not in d["required"]:
+                probs.append(f"{sid} plans {ac}, which task.md no longer has: drop it from the stage (wave plan)")
         probs += risk_problems(d, sid, spec, rows)
         known = [rows[ac] for ac in acs if ac in rows]
         if known and all(re.search(r"verify:\s*manual", r, re.I) for r in known):
             probs.append(f"{sid} has only manual checks; give at least one AC an automated verify")
+    if layout(w) == "2" and d["stages"]:
+        probs += tasks_problems(w, d, [s_ for s_ in (sids or d["stages"]) if s_ in d["stages"]])
     marks = [str(n) for n, line in enumerate(lines, 1) if PLACEHOLDER.search(line)]
     if marks:
         probs.append("placeholders (TBD, ???, [NEEDS CLARIFICATION]) at spec.md lines " + ", ".join(marks[:8]))
@@ -558,23 +736,30 @@ def spec_check(w, d, sids=None):
         body = part[1].split("\n", 1)[1].split("\n## ", 1)[0] if len(part) == 2 and "\n" in part[1] else ""
         if not re.search(r"^\s*\|?\s*[^|#\s-][^|]*\|", body, re.M):
             probs.append("project CLAUDE.md exists but spec.md has no '## Project rules applied' rows")
+    if layout(w) != "2":
+        return probs
+    probs = [re.sub(r"\bspec\.md\b", "plan/plan.md", x) for x in probs]
+    if P(w, "req").is_file():  # Phase A ran: the behaviour spec details every approved rule (spec-phase.md "Behaviour spec")
+        r = subprocess.run([sys.executable, "-I", str(HERE / "phase-a.py"), "lint", "spec", str(w)],
+                           capture_output=True, text=True, encoding="utf-8")
+        probs += [x[2:] for x in r.stdout.splitlines() if x.startswith("- ") and not x.startswith("- warning:")]
     return probs
 
 
 def spec_state(w):
     """What the plan check approved: the spec digest and how many Change log lines it had."""
-    spec = read(w / "spec.md") if (w / "spec.md").is_file() else ""
+    spec = read(P(w, "plan")) if (P(w, "plan")).is_file() else ""
     log = re.split(r"^#{1,6} ", spec.split("## Change log", 1)[1].split("\n", 1)[-1], maxsplit=1, flags=re.M)[0] if "## Change log" in spec else ""
-    return dict(spec=digest(w / "spec.md") if spec else None,
+    return dict(spec=digest(P(w, "plan")) if spec else None,
                 log=sum(1 for x in log.splitlines() if re.match(r"^\s*(?:[-*|]\s*)?\d{4}-\d{2}-\d{2}", x)))  # dated entries only
 
 
 def ledgerless(w):
     """Enough of a ledger for check-spec before init (enterprise: before the plan check)."""
-    text = read(w / "task.md")
+    text = read(P(w, "task"))
     m = re.search(r"Tier:\s*([SML])", text)
     check(m, "task.md has no Tier")
-    return dict(required=sorted(set(re.findall(r"^\s*(AC-\d+)\s*\|", text, re.M))), tier=m.group(1), rules=RULES,
+    return dict(required=sorted(set(re.findall(r"^\s*(AC-\d+)" + TRACE + r"\s*\|", text, re.M))), tier=m.group(1), rules=RULES,
                 keep=sorted(set(re.findall(r"^\s*(K-\d+)\s*\|", text, re.M))), stages={}, running=[], verified={}, accepted={})
 
 
@@ -582,9 +767,9 @@ def build_check(w, d, sid, sig=None):
     """Tasks and test-first, read from files (prompts.md): what `wave verify` needs besides the spec.
     Rules 2: a review counts only for the build it cites (`Snapshot:`), and every round that cites it must pass."""
     probs = []
-    tasks = sorted((w / "tasks").glob(f"{sid}-*.md"))
+    tasks = sorted(P(w, "progress").glob(f"{sid}-*.md"))
     if not tasks:
-        probs.append(f"no task list W/tasks/{sid}-<owner>.md")
+        probs.append(f"no task list {L(w, 'progress')}/{sid}-<owner>.md")
     for t in tasks:
         for n, line in enumerate(read(t).splitlines(), 1):
             if re.match(r"^\s*- \[ \]", line) and "skipped:" not in line:
@@ -594,38 +779,38 @@ def build_check(w, d, sid, sig=None):
     cite = f" citing `Snapshot: {sig}` (wave snapshot)" if v2(d) else ""
     if v2(d):  # a round on this build that did not pass blocks, whatever the tier or the Risks lines say
         for kind, folder in (("code", "review"), ("security", "review")):
-            for f in bound(stage_files(w / folder, kind, sid), sig):
+            for f in bound(stage_files(P(w, folder), kind, sid), sig):
                 if not verdict(f):
-                    probs.append(f"W/{folder}/{f.name} cites this build and says {said(f)}: fix, then review again on the new build")
+                    probs.append(f"W/{rel(w, f)} cites this build and says {said(f)}: fix, then review again on the new build")
 
     def rounds(files):
         if v2(d):
             return bound(files, sig)  # every round on this build must pass
         return sorted(files, key=lambda f: f.stat().st_mtime)[-1:]  # 5.1: the latest round decides
     if v2(d):
-        for kind, folder in (("code", "review"), ("security", "review"), ("perf", "evidence")):
-            for name in uncited(stage_files(w / folder, kind, sid)):
-                probs.append(f"W/{folder}/{name} needs exactly one `Snapshot: <sig>` line naming the build it reviewed (wave snapshot)")
+        for kind, folder in (("code", "review"), ("security", "review"), ("perf", "checks")):
+            for name in uncited(stage_files(P(w, folder), kind, sid)):
+                probs.append(f"W/{LAYOUT[layout(w)][folder]}/{name} needs exactly one `Snapshot: <sig>` line naming the build it reviewed (wave snapshot)")
     if d.get("tier") in ("M", "L"):  # code review by the agent team (gates.md / SKILL.md), not by the author
-        got = rounds(stage_files(w / "review", "code", sid))
+        got = rounds(stage_files(P(w, "review"), "code", sid))
         if not got:
-            probs.append(f"no code review{cite} in W/review/code-{sid}*.md (code-reviewer, tier M/L)")
+            probs.append(f"no code review{cite} in {L(w, 'review')}/code-{sid}*.md (code-reviewer, tier M/L)")
         elif not all(map(verdict, got)) and not v2(d):
-            probs.append(f"no code review with `Verdict: PASS` in W/review/code-{sid}.md (code-reviewer, tier M/L)")
-    spec = read(w / "spec.md")
+            probs.append(f"no code review with `Verdict: PASS` in {L(w, 'review')}/code-{sid}.md (code-reviewer, tier M/L)")
+    spec = read(P(w, "plan"))
     r = risks(spec)
     if sid in r["security"]:
-        got = rounds(stage_files(w / "review", "security", sid))
+        got = rounds(stage_files(P(w, "review"), "security", sid))
         if not got or (not all(map(verdict, got)) and not v2(d)):
-            probs.append(f"{sid} is a security risk in spec.md: need security-engineer `Verdict: PASS`{cite} in W/review/security-{sid}.md")
-    perf_all = bound(stage_files(w / "evidence", "perf", sid), sig) if v2(d) else []
+            probs.append(f"{sid} is a security risk in spec.md: need security-engineer `Verdict: PASS`{cite} in {L(w, 'review')}/security-{sid}.md")
+    perf_all = bound(stage_files(P(w, "checks"), "perf", sid), sig) if v2(d) else []
     if sid in r["performance"] or perf_all:
-        perf = rounds(stage_files(w / "evidence", "perf", sid))
+        perf = rounds(stage_files(P(w, "checks"), "perf", sid))
         ok = lambda body: (re.search(r"^Budget:\s*\S", body, re.M) and re.search(r"^Measured:\s*\S", body, re.M)
                            and re.findall(r"^Result:\s*(\w+)", body, re.M)[-1:] == ["PASS"])
         if not perf or not all(ok(text(f)) for f in perf):
-            probs.append(f"{sid} is a performance risk in spec.md: need W/evidence/perf-{sid}.md with Budget:, Measured: and Result: PASS{cite}")
-    notes = "\n".join(read(x) for x in [*tasks, *sorted((w / "handoff").glob("*.md"))])
+            probs.append(f"{sid} is a performance risk in spec.md: need {L(w, 'checks')}/perf-{sid}.md with Budget:, Measured: and Result: PASS{cite}")
+    notes = "\n".join(read(x) for x in [*tasks, *sorted(P(w, "handoff").glob("*.md"))])
     for ac in d["stages"][sid]["ac"]:
         row = re.search(rf"^\s*(?:[-*|]\s*)?{ac}\s*\|(.*)$", spec, re.M)
         if row and re.search(r"\bP0\b", row.group(1)) and not re.search(r"verify:\s*manual", row.group(1), re.I):
@@ -643,7 +828,7 @@ def phases(w, d):
     except OSError:
         analyze = "–"
     done = sum(1 for s in stages if s in d["verified"] or s in d["accepted"])
-    return (f"Phases: Spec (task.md) ✓ · Plan (spec.md) {len(stages)} stage(s) · Analyze {analyze} · "
+    return (f"Phases: Spec (task.md) ✓ · Plan ({L(w, 'plan')[2:]}) {len(stages)} stage(s) · Analyze {analyze} · "
             f"Tasks (wave.json missions) · Build {len(d['running'])} running · Verify {done}/{len(stages)}")
 
 
@@ -686,12 +871,12 @@ def ready(w, d, sid):
     if st["screens"] or d["sample"]:
         a = d["approved"].get(sid)
         check(
-            a and a["refs"] == refs(st) and a["files"] == artifacts(w, a["files"]),
+            a and a["refs"] == refs(st, w) and a["files"] == artifacts(w, a["files"]),
             "Need current sample/design approval",
         )
     if d["destructive"]:
         check(
-            d.get("consent") and d["consent"]["spec"] == digest(w / "spec.md"),
+            d.get("consent") and d["consent"]["spec"] == digest(P(w, "plan")),
             "Need explicit destructive consent for current spec",
         )
 
@@ -704,7 +889,7 @@ def build_id(w, d):
         + "). Verify them (SKILL.md §4), then close" if left else ""))
     for sid in d["stages"]:
         fresh(w, d, sid)
-    data = [d["slug"], d["task"], digest(w / "spec.md"), d["verified"]]
+    data = [d["slug"], d["task"], digest(P(w, "plan")), d["verified"]]
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
@@ -745,7 +930,8 @@ def declared(d):
         for files in st["owners"].values():
             names.update(files)
         for key in st["screens"]:
-            names.update((f"design/ref/{key}.png", f"design/screens/{key.rsplit('-', 1)[0]}.md"))
+            if layout(ROOT / ".wave" / d["slug"]) == "1":  # in a 2 wave the design files live in the wave, outside the repo diff
+                names.update((f"design/ref/{key}.png", f"design/screens/{key.rsplit('-', 1)[0]}.md"))
     return {Path(n).as_posix() for n in names}
 
 
@@ -805,11 +991,31 @@ def qa_slugs(slug):
     return out
 
 
+def qa_failures(d):
+    """(qa, run) of failing QA runs registered for a build of this wave: each is a defect the build repaired."""
+    if not v2(d):
+        return []
+    out = []
+    for q in qa_slugs(d["slug"]):
+        try:
+            info = qa_status(q).get("run_info", [])
+        except ValueError:
+            continue
+        out += [(q, r["run"]) for r in info if r.get("fail") and r.get("registered") and r.get("build")]
+    return out
+
+
+QA_CACHE = {}
+
+
 def qa_status(slug, upto=None):
+    if (slug, upto) in QA_CACHE:
+        return QA_CACHE[slug, upto]
     try:
-        return json.loads(run(sys.executable, "-I", QA, "--root", str(ROOT), "status", slug, "--json", *(["--upto", upto] if upto else [])))
+        QA_CACHE[slug, upto] = json.loads(run(sys.executable, "-I", QA, "--root", str(ROOT), "status", slug, "--json", *(["--upto", upto] if upto else [])))
     except (subprocess.CalledProcessError, ValueError) as e:
         raise ValueError(f"qa.py status {slug} failed: {getattr(e, 'stdout', '') or getattr(e, 'stderr', '') or e}")
+    return QA_CACHE[slug, upto]
 
 
 def qa_failed_since(d):
@@ -924,7 +1130,7 @@ def summary(w, d):
             else:
                 roster.append("Tech Lead" if owner == "lead" else owner)
         lines.append(f"{sid} {status} · {', '.join(st['ac'])} · {', '.join(roster)}")
-    for p in sorted((w / "handoff").glob("*.md")):
+    for p in sorted(P(w, "handoff").glob("*.md")):
         m = re.search(r"^STATUS:\s*(WAITING|BLOCKED).*", read(p), re.M)
         if m:
             lines.append(f"{p.stem}: {m[0]}")
@@ -1115,6 +1321,7 @@ def parser():
     )
     sub("start", "check dependencies and open stage", True)
     sub("check-spec", "check task.md, spec.md and the plan agree; write review/analyze.md")
+    sub("paths", "print where each file of this wave goes (layout.json) and any stray file")
     sub("snapshot", "print input fingerprint before CI and audit", True).add_argument(
         "--env", required=True
     )
@@ -1128,6 +1335,9 @@ def parser():
     p = sub("scope", "record why changed files outside the plan are unrelated to this wave")
     p.add_argument("files", nargs="+")
     p.add_argument("--reason", required=True)
+    p = sub("rebrief", "accept a task.md changed by a new approval; reopen the stages whose criteria changed")
+    p.add_argument("--reason", required=True)
+    p.add_argument("--quote", help="the approver's own words, when task.md STATUS does not carry them")
     sub("reopen", "invalidate stage and dependent evidence", True).add_argument(
         "--reason", required=True
     )
@@ -1140,6 +1350,7 @@ def parser():
     p.add_argument("category")
     p.add_argument("--quote", required=True)
     p.add_argument("--test", required=True)
+    sub("retro", "after-action review: list this wave's events in retro.md and check the lessons drawn from them")
     p = sub("close", "check handover requirements")
     p.add_argument("--qa", help=".qa/<slug>/report.html: recomputed with qa.py status, must pass for this build")
     p.add_argument("--release", action="store_true")
@@ -1151,7 +1362,7 @@ def parser():
 
 
 def initialize(w, a):
-    task = w / "task.md"
+    task = P(w, "task")
     check(task.is_file(), "Run task-brief first")
     run(sys.executable, "-I", BRIEF, "lint", task, "--final")
     text = read(task)
@@ -1163,7 +1374,10 @@ def initialize(w, a):
     check(m, "Only feature-wave briefs enter the ledger. Quick uses direct.")
     tier, destructive = m.groups()
     check(destructive == "no" or tier == "L", "Escalate destructive work to Full")
-    gates = spec_guard(w) or gate_check(w)
+    # Enterprise: the plan check reviews the registered stage plan, so it comes after init; start refuses without it.
+    # The fast lane starts its stage at init, so it needs the plan check first.
+    gates = (spec_guard(w) or gate_check(w)) if a.solo or (w / "GATES.md").is_file() and re.search(
+        r"^\|\s*(?:Plan check|Gate 3)[^|]*\|\s*approved", read(w / "GATES.md"), re.M) else None
     if a.solo:
         check(
             a.budget is None or a.estimate is None or a.estimate <= a.budget,
@@ -1222,7 +1436,10 @@ def initialize(w, a):
         destructive=destructive == "yes",
         sample=bool(re.search("^Sample gate: *yes", text, re.M | re.I)),
         ui=bool(re.search("^UI: *yes", text, re.M)),
-        required=sorted(set(re.findall(r"^\s*(AC-\d+)\s*\|", text, re.M))),
+        required=sorted(set(re.findall(r"^\s*(AC-\d+)" + TRACE + r"\s*\|", text, re.M))),
+        status=re.search(r"^STATUS:.*$", text, re.M).group(0),
+        front=bool(re.search(r"^\s*front:\s*yes", text, re.M | re.I)),
+        ac_text=ac_text(text),
         keep=sorted(set(re.findall(r"^\s*(K-\d+)\s*\|", text, re.M))),
         rules=RULES,
         release=a.release,
@@ -1257,6 +1474,182 @@ def budget(d):
     print("API estimate USD", round(est, 3), "budget", d["budget"])
     if d["budget"] and est >= d["budget"] * POL["budget_warning_fraction"]:
         print("WARNING: near or over planned budget, review before next dispatch")
+
+
+
+# Retro at close: an After Action Review over events fixed in advance (as postmortem triggers are), then lessons that
+# pass the lessons-learned test (significant, valid, applicable) applied as small edits (add, edit, confirm, outdate),
+# never a rewrite of the lessons file.
+RETRO_OPS = re.compile(r"^(ADD\s+[^:|]+(?::\s*\S.*)?|EDIT\s+lessons\.md:\d+|CONFIRM\s+lessons\.md:\d+|OUTDATE\s+lessons\.md:\d+|SKILL|NONE)$")
+WAVE_IDS = re.compile(r"\b(?:S\d+|AC-\d+|[TLCDGKQRU]-\d+|BUG-\d+)\b")
+RETRO_HEAD = """# Retro: {slug}
+
+Pack: {pack}
+Applied: not yet
+
+What happened: one row per event below; the events come from the ledger (`wave retro`), not from memory.
+Expected and actual are facts; why names the contributing cause, never a person or agent to blame. Evidence is a file.
+
+| # | Event | Expected | Actual | Why | Evidence |
+|---|---|---|---|---|---|
+{rows}
+Lessons: one row per event or more. A lesson must be significant (it cost a repair, a block, a return or a correction),
+valid (its source file shows it) and applicable (a next wave on this product can act on it). Otherwise NONE with the reason.
+Op: ADD <group>[: <summary for a new group>] · EDIT lessons.md:<n> · CONFIRM lessons.md:<n> · OUTDATE lessons.md:<n> ·
+SKILL (a defect of the skill itself, for the maintainer) · NONE.
+
+| # | From | Op | Lesson (situation → what to do) | Source |
+|---|---|---|---|---|
+"""
+
+
+def text_of(p):
+    return p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+
+
+def intent_dir(w):
+    m = re.search(r"^See:\s*(\S+)/raw\.md", text_of(P(w, "raw")), re.M)
+    return Path(m.group(1)) if m else w
+
+
+def rel(w, p):
+    try:
+        return p.relative_to(w).as_posix()
+    except ValueError:
+        return str(p)
+
+
+def evidence_for(w, sid, failure):
+    """The report a failure ID names (audit-S1S2-r1-… → audit/S1S2-r1.md, code-S3-… → review/code-S3.md), else the newest for the stage."""
+    folders = ["audit", "review"] if failure.startswith("audit") else ["review", "audit"]
+    for folder in folders:
+        named = [f for f in P(w, folder).glob("*.md") if f.stem in failure]
+        if named:
+            return rel(w, max(named, key=lambda f: len(f.stem)))
+    for folder in folders:
+        hits = sorted(P(w, folder).glob(f"*{sid}*.md"), key=lambda f: f.stat().st_mtime, reverse=True)
+        if hits:
+            return rel(w, hits[0])
+    return ""
+
+
+def retro_triggers(w, d):
+    """(event, evidence) pairs where what happened differed from the plan: repairs, returns, complaints, blocks,
+    extra Phase A review rounds and decisions a person made. Infra and evidence retries count only when one repeats."""
+    out, rounds, env = [], {}, {}
+    for sid, rs in d.get("retries", {}).items():
+        for r in rs:
+            rounds[(sid, r.get("kind", "impl"), r["failure"])] = rounds.get((sid, r.get("kind", "impl"), r["failure"]), 0) + 1
+    for r in d.get("past_retries", []):
+        k = (r.get("stage", "?"), r.get("kind", "impl"), r["failure"])
+        rounds[k] = rounds.get(k, 0) + 1
+    for (sid, kind, f), n in rounds.items():
+        out.append((f"repair {sid} · {kind} · {f} · {n} round(s)", evidence_for(w, sid, f)))
+    for sid, rs in d.get("env_retries", {}).items():
+        for r in rs:
+            env[(sid, r["failure"])] = env.get((sid, r["failure"]), 0) + 1
+    out += [(f"environment repeat {sid} · {f} · {n} times", "") for (sid, f), n in env.items() if n >= 2]
+    out += [(f"returned by a person {sid} · {n} time(s)", "") for sid, n in d.get("returns", {}).items() if n]
+    out += [(f"complaint {m['category']} · {m['test']}", "") for m in d.get("misses", [])]
+    out += [(f"blocked {e.split()[1] if len(e.split()) > 1 else ''}".strip(), "") for _, e in d.get("events", []) if e.split()[0] == "blocked"]
+    out += [(f"requirement changed during the build · {r['reason'][:60]}", "task.md") for r in d.get("rebriefs", [])]
+    out += [(f"QA {q} run {r} failed", f".qa/{q}/") for q, r in qa_failures(d)]
+    I = intent_dir(w)
+    for kind in ("intent", "concept"):
+        for f in sorted(P(I, "review").glob(f"{kind}-r*.md")):
+            m = re.search(r"-r(\d+)\.md$", f.name)
+            if m and int(m.group(1)) >= 2:
+                out.append((f"Phase A {kind} review round {m.group(1)}", rel(w, f)))
+    for line in text_of(P(I, "decisions")).splitlines():
+        if re.search(r"\bUSER \(", line):
+            out.append((f"person decided: {re.sub(r'[|`]', ' ', line).strip()[:80]}", rel(w, P(I, "decisions"))))
+    return list(dict.fromkeys(out))
+
+
+def retro_tables(doc):
+    events, lessons = {}, []
+    for line in doc.splitlines():
+        if not line.startswith("|") or re.match(r"^\|[\s|:-]+\|\s*$", line):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if re.fullmatch(r"T-\d+", cells[0]):
+            events[cells[0]] = cells
+        elif re.fullmatch(r"L-\d+", cells[0]):
+            lessons.append(cells)
+    return events, lessons
+
+
+def retro_write(w, d):
+    """Create retro.md, or append the events it does not list yet. Returns the events."""
+    trig = retro_triggers(w, d)
+    p = w / "retro.md"
+    doc = text_of(p)
+    if not doc:
+        pack = re.search(r"^Pack:\s*([^·\n]+)", text_of(intent_dir(w) / "discovery.md"), re.M)
+        rows = "".join(f"| T-{i} | {e} | | | | {ev} |\n" for i, (e, ev) in enumerate(trig, 1))
+        save(p, RETRO_HEAD.format(slug=d["slug"], pack=pack.group(1).strip() if pack else "<knowledge folder of the product, or none>",
+                                  rows=rows or "| T-0 | none: the wave ran as planned | | | | |\n"))
+        return trig
+    events, _ = retro_tables(doc)
+    known = {c[1] for c in events.values()}
+    new = [(e, ev) for e, ev in trig if e not in known]
+    if new:
+        n = max([int(k[2:]) for k in events] or [0])
+        add = "".join(f"| T-{n + i} | {e} | | | | {ev} |\n" for i, (e, ev) in enumerate(new, 1))
+        last = max(i for i, l in enumerate(doc.splitlines()) if re.match(r"^\|\s*T-\d+\s*\|", l)) if events else None
+        lines = doc.splitlines()
+        lines.insert(last + 1, add.rstrip("\n")) if last is not None else lines.append(add.rstrip("\n"))
+        save(p, "\n".join(lines) + "\n")
+    return trig
+
+
+def retro_problems(w, d):
+    """What keeps the retro from being done. No event and no file: nothing to learn by rule."""
+    trig = retro_triggers(w, d)
+    p = w / "retro.md"
+    if not p.is_file():
+        return [f"run `wave retro {d['slug']}` and fill retro.md ({len(trig)} event(s))"] if trig else []
+    doc = text_of(p)
+    events, lessons = retro_tables(doc)
+    probs = []
+    listed = {c[1] for c in events.values()}
+    probs += [f"event not in retro.md: {e} (run `wave retro`)" for e, _ in trig if e not in listed]
+    real = {k: c for k, c in events.items() if k != "T-0"}
+    for k, c in real.items():
+        if len(c) < 6 or any(not x or x.startswith("<") for x in c[2:6]):
+            probs.append(f"{k}: fill expected, actual, why and evidence")
+        elif not any((base / c[5].strip("`").split(":")[0]).exists() for base in (w, intent_dir(w), ROOT)):
+            probs.append(f"{k}: evidence {c[5]} is not a file")
+    covered = {t for l in lessons for t in re.findall(r"T-\d+", l[1] if len(l) > 1 else "")}
+    probs += [f"{k}: no lesson row (a lesson, SKILL or NONE with the reason)" for k in real if k not in covered]
+    product = False
+    for l in lessons:
+        if len(l) < 5:
+            probs.append(f"{l[0]}: needs From, Op, Lesson and Source")
+            continue
+        op, les, src = l[2], l[3], l[4]
+        if not RETRO_OPS.match(op):
+            probs.append(f"{l[0]}: Op `{op}` is not ADD <group>, EDIT/CONFIRM/OUTDATE lessons.md:<n>, SKILL or NONE")
+            continue
+        kind = op.split()[0]
+        if kind == "NONE":
+            if len(les.split()) < 3:
+                probs.append(f"{l[0]}: NONE needs the reason in a few words (one-off, environment, already covered by lessons.md:<n>)")
+            continue
+        if kind in ("ADD", "EDIT", "SKILL"):
+            if len(les) > 200 or not ("→" in les or "->" in les):
+                probs.append(f"{l[0]}: write the lesson as one line `situation → what to do`, at most 200 characters")
+            if kind != "SKILL" and WAVE_IDS.search(les):
+                probs.append(f"{l[0]}: the lesson cites IDs of this wave ({WAVE_IDS.search(les).group(0)}); say it so a later wave can use it")
+        if kind != "SKILL" and not src:
+            probs.append(f"{l[0]}: needs a source file that shows it")
+        product = product or kind in ("ADD", "EDIT", "CONFIRM", "OUTDATE")
+    pack = re.search(r"^Pack:\s*(.+)$", doc, re.M)
+    if product and (not pack or pack.group(1).strip().startswith("<") or pack.group(1).strip().lower() == "none"):
+        probs.append("Pack: name the product's knowledge folder (packs.md), for example ~/.claude/packs/<product>")
+    if product and not re.search(r"^Applied:\s*\d{4}-", doc, re.M):
+        probs.append("lessons not applied: run `phase-a.py lessons apply <wave dir>`")
+    return probs
 
 
 def report(w, d):
@@ -1314,8 +1707,70 @@ def report(w, d):
     content += f"Recorded user decisions {len(decisions)}" + "".join(f" · {k} {decisions.count(k)}" for k in sorted(set(decisions))) + "\n"
     content += f"Blocked events {sum(e.split()[0] == 'blocked' for _, e in d['events'])}\n"
     content += "\n## Lessons\n"
-    content += "Route each lesson: this product (pack or project CLAUDE.md) · the skill (`wave miss`, maintenance) · none\n"
+    _, lessons = retro_tables(text_of(w / "retro.md"))
+    ops = [l[2].split()[0] for l in lessons if len(l) > 2 and l[2]]
+    content += (f"retro.md: {len(lessons)} row(s)" + "".join(f" · {k} {ops.count(k)}" for k in sorted(set(ops))) + "\n") if lessons else "retro.md: no event, nothing to learn by rule\n"
+    content += "".join(f"Skill: {l[3]}\n" for l in lessons if len(l) > 3 and l[2] == "SKILL")
     return content + "\n" + asks
+
+
+def rebrief(w, d, a):
+    """A requirement repair during the build: task.md was compiled again after a new approval (a new Gate 2 record,
+    or the user's words). Same route, tier and risk; criteria may change. Stages whose criteria changed are reopened."""
+    task = P(w, "task")
+    check(digest(task) != d["task"], "task.md has not changed: nothing to rebrief")
+    check(a.reason.strip(), "Say what changed and why")
+    run(sys.executable, "-I", BRIEF, "lint", task, "--final")
+    text = read(task)
+    status = re.search(r"^STATUS:.*$", text, re.M).group(0)
+    check(status != d.get("status"), "task.md changed but its STATUS is the old approval: record the new approval "
+                                     "(solo: a new G-2 line in decisions.md; enterprise: the PO; without Phase A: the user's words)")
+    m = re.search(r"^Route:\s*feature-wave\s*·\s*Tier:\s*([SML])\s*·\s*Destructive:\s*(yes|no)", text, re.M)
+    check(m and m.group(1) == d["tier"] and (m.group(2) == "yes") == d["destructive"],
+          "Tier or Destructive changed: that is a new wave, not a repair (close or stop this one, brief the new scope)")
+    front = bool(re.search(r"^\s*front:\s*yes", text, re.M | re.I))
+    concept = re.search(r"^Concept:\s*(.+?)\s*·", text, re.M)
+    check(front == d.get("front", front) and bool(concept) == front
+          and bool(re.search(r"^UI: *yes", text, re.M)) == d["ui"] and bool(re.search("^Sample gate: *yes", text, re.M | re.I)) == d["sample"],
+          "Front, UI or the sample gate changed, or the Concept line is missing: that is a new wave, not a repair")
+    quote = (getattr(a, "quote", None) or "").strip()
+    if re.search(r"(?:USER|PO [^:\n]*?)(?::| in session:)\s*[\"“].+[\"”]|PO \S.* merge \S+", status):
+        pass  # a person's approval in STATUS, in the form brief.py lint --final checked
+    elif front and EDITION != "enterprise":
+        g = re.search(r"LEAD self-check:.*?\b(G-2[\w.-]*)", status)
+        I = Path(concept.group(1)) if Path(concept.group(1)).is_absolute() else ROOT / concept.group(1)
+        check(g and g.group(1) not in (d.get("status") or "") and re.search(rf"^\W*{re.escape(g.group(1))}\b", text_of(P(I, "decisions")), re.M),
+              "A Phase A repair needs a new Gate 2 record: a new `G-2…` line in decisions.md (front.md \"Feedback at Gate 2\") "
+              "named in STATUS `LEAD self-check: <I>/decisions.md G-2b`")
+    else:
+        check(quote, "Without Phase A a requirement change is the person's decision: give their words with --quote")
+    concept_guard(w)
+    old, new = d.get("ac_text"), ac_text(text)
+    changed = {k for k in set(old or {}) | set(new) if (old or {}).get(k) != new.get(k)} if old is not None else None
+    affected = {sid for sid, st in d["stages"].items() if changed is None or changed.intersection(st["ac"])}
+    while True:
+        more = {k for k, s in d["stages"].items() if affected.intersection(s["after"])} - affected
+        if not more:
+            break
+        affected |= more
+    for key in affected:
+        for field in ("accepted", "verified"):
+            d[field].pop(key, None)
+        if key in d["running"]:
+            d["running"].remove(key)
+    for ac in (changed or set(new)):  # the spec row must follow the changed criterion before its stage starts again
+        d.setdefault("spec_stale", {})[ac] = spec_rows(w, [ac])
+    d.update(task=digest(task), status=status, ac_text=new, front=front,
+             required=sorted(set(re.findall(r"^\s*(AC-\d+)" + TRACE + r"\s*\|", text, re.M))),
+             keep=sorted(set(re.findall(r"^\s*(K-\d+)\s*\|", text, re.M))))
+    d.setdefault("rebriefs", []).append(dict(time=now(), reason=a.reason.strip(), quote=quote or None, changed=sorted(changed or []),
+                                             reopened=sorted(affected)))
+    persist(w, d, f"rebrief {a.reason.strip()}")
+    print(f"Criteria changed: {', '.join(sorted(changed)) if changed is not None else 'unknown (ledger before rebrief)'}")
+    print(f"Reopened: {', '.join(sorted(affected)) or 'none'}. Update the spec rows of the changed criteria (Change log), "
+          "plan new criteria, drop removed ones from their stages.")
+    if d.get("blocked"):
+        print(f"Still blocked at the fix limit: {', '.join(sorted(d['blocked']))} (wave unblock with the user's words)")
 
 
 def operate(w, a):
@@ -1343,21 +1798,30 @@ def operate(w, a):
         d = json.loads(read(w / "wave.json"))
     if c == "check-spec":
         probs = spec_check(w, d)
-        (w / "review").mkdir(exist_ok=True)
-        body = "\n".join(f"- {x}" for x in probs) or "- none"
+        if EDITION == "enterprise" and not d["stages"] and (w / "wave.json").exists():  # before init: the fast lane's one stage
+            probs.append("no stage plan registered: wave plan per stage, so the plan check reviews it")
+        P(w, "review").mkdir(parents=True, exist_ok=True)
+        probs.sort(key=lambda x: SEVERITIES.index(severity(x)))
+        body = "\n".join(f"- {severity(x)} · {x}" for x in probs) or "- none"
         cur = spec_state(w)
-        (w / "review" / "analyze.md").write_text(
+        (P(w, "review") / "analyze.md").write_text(
             f"# Analyze: task.md ↔ spec.md ↔ plan ({now()})\n\nSpec: {cur['spec']}\nProblems: {len(probs)}\n{body}\n", encoding="utf-8")
         if cur["spec"] and not probs:  # append-only: which spec versions passed, with their Change log count
-            with (w / "review" / "spec-history.jsonl").open("a", encoding="utf-8") as f:
+            with (P(w, "review") / "spec-history.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(dict(time=now(), **cur)) + "\n")
         print(phases(w, d))
         print(f"Spec: {cur['spec']}  (the plan review cites this line)")
         check(not probs, "Spec check failed:\n" + body)
         print("Spec check: PASS")
         return
+    if c == "retro":
+        trig = retro_write(w, d)
+        print(f"retro.md: {len(trig)} event(s)")
+        probs = retro_problems(w, d)
+        print("\n".join(f"- {x}" for x in probs) or "Retro: done")
+        return
     if c in ("status", "resume", "report"):
-        if d["task"] != digest(w / "task.md"):
+        if d["task"] != digest(P(w, "task")):
             print("WARNING: task.md changed. Reconcile the approved brief.")
         print(report(w, d) if c == "report" else summary(w, d))
         if c == "resume":
@@ -1367,10 +1831,16 @@ def operate(w, a):
         budget(d)
         return
     check(not d.get("closed") or c in ("accept", "released", "next", "return", "miss"), "Wave closed")
+    if c == "rebrief":
+        rebrief(w, d, a)
+        return
     check(
-        digest(w / "task.md") == d["task"],
-        "Approved brief changed. Reconcile scope in a new brief.",
+        digest(P(w, "task")) == d["task"],
+        "Approved brief changed. A requirement repair: wave rebrief after a new approval; new scope: a new brief.",
     )
+    if c in ("start", "verify", "close"):
+        concept_guard(w)
+        layout_guard(w)
     sid = getattr(a, "stage", None)
     st = d["stages"].get(sid)
     if sid and c != "plan" and not (c == "accept" and sid == "all"):
@@ -1462,7 +1932,7 @@ def operate(w, a):
         check(d["destructive"], "No destructive step declared")
         if EDITION == "enterprise":
             d["gates"] = {**(d.get("gates") or {}), **gate_check(w)}  # the plan check must exist; the quote is the standing authorization line (gates.md, Plan check 4)
-        d["consent"] = dict(spec=digest(w / "spec.md"), quote=a.quote, time=now())
+        d["consent"] = dict(spec=digest(P(w, "plan")), quote=a.quote, time=now())
     elif c in ("approve", "design-check"):
         check(
             sid not in d["running"] and sid not in d["verified"],
@@ -1493,7 +1963,7 @@ def operate(w, a):
             source="review" if independent else "user",
             quote=getattr(a, "quote", None),
             time=now(),
-            refs=refs(st),
+            refs=refs(st, w),
             files=artifacts(w, files),
         )
     elif c == "start":
@@ -1594,7 +2064,7 @@ def operate(w, a):
                 if re.findall(r"^#+ Verdict:[ \t]*(\w+)", text(f), re.M)[-1:] != ["PASS"]:
                     probs.append(f"{f.relative_to(w).as_posix()} audits this build and does not say PASS")
             for name in uncited(sorted(set(stage_audits(w, sid)) | {f for f in audit_files(w) if snaps(f)})):
-                probs.append(f"W/audit/…/{name} needs exactly one `Snapshot: <sig>` line; a report not tied to a build goes under W/scratch/")
+                probs.append(f"W/audit/…/{name} needs exactly one `Snapshot: <sig>` line; a report not tied to a build goes under {L(w, 'scratch')}/")
             failed, logged = unrepaired(w, d, sid, sig)
             if failed > logged:
                 probs.append(f"{failed} review or audit round(s) of {sid} on earlier builds did not pass, but {logged} repair(s) are logged: "
@@ -1658,7 +2128,7 @@ def operate(w, a):
             snapshot=sig,
             env=a.env,
             files=artifacts(w, files),
-            refs=refs(st),
+            refs=refs(st, w),
             level=level,
             time=now(),
         )
@@ -1777,7 +2247,7 @@ def operate(w, a):
         check(not (a.uat_none and a.demo), "Use --demo or --uat-none, not both")
         planned = {ac for s in d["stages"].values() for ac in s["ac"]}
         spec_acs = set(
-            re.findall(r"^\s*(?:[-*|]\s*)?(AC-\d+)\s*\|", read(w / "spec.md"), re.M)
+            re.findall(r"^\s*(?:[-*|]\s*)?(AC-\d+)" + TRACE + r"\s*\|", read(P(w, "plan")), re.M)
         )
         check(spec_acs <= planned or not auto(d), "Uncovered spec ACs")
         check(
@@ -1791,7 +2261,7 @@ def operate(w, a):
         asks = [
             x for x in read(w / "ASKS.md").splitlines() if re.match(r"^- A\d+\s*·", x)
         ]
-        expected = set(re.findall(r"^\s*\|\s*(A\d+)\s*\|", read(w / "task.md"), re.M))
+        expected = set(re.findall(r"^\s*\|\s*(A\d+)\s*\|", read(P(w, "task")), re.M))
         if auto(d):
             check(
                 all(
@@ -1866,7 +2336,31 @@ def operate(w, a):
                       f"QA {q} is linked to this wave: its latest run must be registered for this build (qa.py start --build-id), "
                       f"collected and passing. Latest run {st_['last_run']} (build {str(st_['last_build'])[:12]}): {failed or 'passing'}")
         if v2(d):
+            tried = " ".join(r["failure"] for rs in (*d.get("retries", {}).values(), *d.get("env_retries", {}).values()) for r in rs)
+            tried += " " + " ".join(r["failure"] for r in d.get("past_retries", []))
+            loose = [f"{q} {r}" for q, r in qa_failures(d) if not re.search(rf"(?<!\S){re.escape(q)}\s+{re.escape(r)}(?!\S)", tried)]
+            check(not loose, "QA defects repaired outside the repair limits: " + ", ".join(loose) + ". For each: wave reopen the stage "
+                  "that owns the fix, wave start, wave retry --failure \"<qa> <run> <case>\", fix, verify")
+            retro = retro_problems(w, d)
+            check(not retro, "Retro not done (ledger.md \"Retro\"):\n- " + "\n- ".join(retro))
             d["uat"] = dict(demo=(a.demo or "").strip() or None, none=(a.uat_none or "").strip() or None)
+        if layout(w) == "2":
+            left = [x.name for x in P(w, "wt").iterdir()] if P(w, "wt").is_dir() else []
+            check(not left, f"Worktrees left in {L(w, 'wt')}: {', '.join(left)}. Merge or drop each (git worktree remove), then close")
+            loose = [x.name for x in (ROOT / ".qa").glob("*") if x.is_file() and x.suffix.lower() in set(LAYOUT["script_ext"])
+                     and not x.name.startswith("playwright.config.")]
+            check(not loose, f"Loose scripts at the .qa root: {', '.join(loose[:8])}. Move each to {L(w, 'probes')}/<owner>/ "
+                  "(throwaway) or .qa/lib/ (a shared helper), then close")
+            if re.search(r"^(?:#{2,4}|\s*[-*])\s*\**R-\d+", text_of(P(w, "spec")), re.M):  # Phase A ran: its rules join the living spec
+                r = subprocess.run([sys.executable, "-I", str(HERE / "living-spec.py"), "merge", str(w), "--root", str(ROOT)],
+                                   capture_output=True, text=True, encoding="utf-8")
+                check(r.returncode == 0, "Living spec not merged (packs.md \"Living spec\"): " + (r.stderr or r.stdout).strip())
+                print(r.stdout.strip())
+            shutil.rmtree(P(w, "scratch"), ignore_errors=True)  # notes only; evidence lives in evidence/
+            if P(w, "probes").is_dir():  # throwaway scripts of this wave; acceptance tests stay in .qa/<slug>/tests/
+                n = sum(1 for x in P(w, "probes").rglob("*") if x.is_file())
+                shutil.rmtree(P(w, "probes"), ignore_errors=True)
+                print(f"Removed {L(w, 'probes')}/ ({n} throwaway file(s))")
         d["closed"] = now()
     event = " ".join(
         filter(None, [c, sid, getattr(a, "quote", None), getattr(a, "reason", None)])
@@ -1915,6 +2409,14 @@ def main():
     check(w.is_dir(), "Missing wave directory")
     if a.cmd in ("resume", "status", "report") and not (w / "wave.json").exists():
         print("Legacy wave: use recovery.md and existing STATUS.md.")
+        return
+    if a.cmd == "paths":
+        v = layout(w)
+        print(f"Layout {v}" + (" (before 5.3: flat files)" if v == "1" else ""))
+        for k, rel_ in LAYOUT[v].items():
+            print(f"  {k:<14} {L(w, k)}")
+        for x in stray(w):
+            print(f"  stray          W/{x}")
         return
     if a.cmd in ("mission", "next", "build-id", "check-spec", "diff"):
         operate(w, a)

@@ -1,21 +1,21 @@
 # Spawn & message templates
 
-Use exact types from roles.json and job titles in descriptions. W is the absolute .wave/<slug> path. Omit name except for registered teammates or legacy assignments. Record returned agent IDs in STATUS for follow-up and route ordinary subagent dependencies through the lead. Send only necessary paths and instructions, at most 40 lines. For read-only reviewers and advisors, the lead saves the full returned Markdown unchanged after every round. Provide indexed code maps, actual images, traces or lint outputs when applicable.
+Use exact types from roles.json and job titles in descriptions. W is the absolute .wave/<slug> path. Wave paths follow `wave paths SLUG` (team-protocol.md "Durable state"); below, the layout-2 path comes first and the flat path of a wave before 5.3 follows in parentheses. Omit name except for registered teammates or legacy assignments. Record returned agent IDs in STATUS for follow-up and route ordinary subagent dependencies through the lead. Send only necessary paths and instructions, at most 40 lines. For read-only reviewers and advisors, the lead saves the full returned Markdown unchanged after every round. Provide indexed code maps, actual images, traces or lint outputs when applicable.
 
 ## Optional specialists
 
 - `business-analyst` → map ambiguous rules, exceptions and AC deltas from the request. `brief-judge` independently checks intent.
 - `solution-architect` → propose contracts and rollback for cross-system changes. `wave-critic` challenges them separately.
-- `code-reviewer` → send current diff including new files (`wave diff SLUG > W/review/diff-<stage>-r<n>.patch`), callers, tests, scope and the build's sig (`wave snapshot SLUG Sn --env <env>`). Ask for reproducible failures, a line `Snapshot: <sig>` and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/code-<stage>.md`; a later round gets its own file (`code-<stage>-r2.md`).
-- `security-engineer` → send redacted trust boundaries, authorization rules, relevant diffs and the build's sig. Ask for risks, defensive tests, a line `Snapshot: <sig>` and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/review/security-<stage>.md`.
+- `code-reviewer` → send current diff including new files (`wave diff SLUG > W/evidence/review/diff-<stage>-r<n>.patch`), callers, tests, scope and the build's sig (`wave snapshot SLUG Sn --env <env>`). Ask for reproducible failures, a line `Snapshot: <sig>` and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/evidence/review/code-<stage>.md` (`W/review/`); a later round gets its own file (`code-<stage>-r2.md`).
+- `security-engineer` → send redacted trust boundaries, authorization rules, relevant diffs and the build's sig. Ask for risks, defensive tests, a line `Snapshot: <sig>` and a last line `Verdict: PASS` or `Verdict: REVISE`. Save at `W/evidence/review/security-<stage>.md` (`W/review/`).
 - `wave verify` counts only review rounds whose `Snapshot:` line matches the current build, and each of them must pass. After a code change, take a new snapshot and review again.
 - Return findings to the Lead. No permission, acceptance or deployment authority. Never send credentials.
 
 ## Product and performance advice (only when relevant)
 
 - `ui-ux-designer` — "UI/UX Designer · <flow>". Send the user job, token and component paths, device widths, actual copy extremes, constraints and approved references. Request a state-by-state handoff. The lead builds the design artifact. Require an independent UX Reviewer for automated design checks and significant changes.
-- `performance-engineer` — "Performance Engineer · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements and writes `W/evidence/perf-<stage>.md` with `Budget:`, `Measured:`, `Result: PASS` and `Snapshot: <sig>` of the measured build.
-- `wave-design-reviewer` — "UX Reviewer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at W/review/design.md.
+- `performance-engineer` — "Performance Engineer · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements and writes `W/evidence/checks/perf-<stage>.md` (`W/evidence/`) with `Budget:`, `Measured:`, `Result: PASS` and `Snapshot: <sig>` of the measured build.
+- `wave-design-reviewer` — "UX Reviewer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at `W/evidence/review/design.md` (`W/review/`).
 
 ## Research (step 1, M/L) — all in ONE message, unnamed
 
@@ -27,7 +27,7 @@ Questions: 1) <how does X flow from A to B?> 2) <which files define Y?> 3) <what
 Boundaries: read-only, paths <dirs>, ~25 tool calls. Out of scope: <neighbouring slices>.
 Project rules that matter here (CLAUDE.md is not loaded): <3–5 rules>.
 Already known (do not re-derive): <facts the lead verified>.
-Write <W>/research/<key>.md.` })
+Write <W>/plan/research/<key>.md.` })   (<W>/research/ before 5.3)
 ```
 
 ## Critic (step 1, per risk table) — one, unnamed
@@ -35,15 +35,16 @@ Write <W>/research/<key>.md.` })
 ```
 Agent({ subagent_type: "wave-critic", run_in_background: true,
   description: "Critique spec <lens>",
-  prompt: `Critique <W>/spec.md through the lens: <lens — what to attack>.
-Approved intent: <W>/task.md (asks verbatim, ACs, keep-working, non-goals) — block on drift from it.
-Research evidence: <W>/research/. Return the review for <W>/review/critic-<lens>-r1.md.` })
+  prompt: `Critique <W>/plan/plan.md through the lens: <lens — what to attack>.
+Approved intent: <W>/task.md (asks verbatim, ACs, keep-working, non-goals) and <W>/spec/spec.md when it exists — block on drift from them.
+Research evidence: <W>/plan/research/. Return the review for <W>/evidence/review/critic-<lens>-r1.md.` })
 ```
-{{enterprise:Plan check: the review is saved as `<W>/review/plan-r<n>.md`. Add to the prompt the `Spec: <sha256>` line that `wave check-spec` printed, and ask the critic to copy it into the review unchanged; a re-review round cites the new line after `wave check-spec` runs on the edited spec.}} Init, start, verify and close refuse a spec.md changed since that version without a new dated Change log line.
+Before 5.3: `<W>/spec.md`, `<W>/research/`, `<W>/review/`.
+{{enterprise:Plan check: the review is saved as `<W>/evidence/review/plan-r<n>.md` (`<W>/review/`). Add to the prompt the `Spec: <sha256>` line that `wave check-spec` printed, and ask the critic to copy it into the review unchanged; a re-review round cites the new line after `wave check-spec` runs on the edited spec.}} Start, verify and close (and `init --fast`) refuse a technical spec changed since that version without a new dated Change log line.
 Re-review (same critic, by agent ID — keeps its context):
 ```
-SendMessage({ to: "<critic agent id>", message: `Round <n>. Diff: <W>/review/spec-delta-r<n>.diff (spec edited in place).
-Check only that each earlier blocker is resolved and the diff adds none. Return the review for <W>/review/critic-<lens>-r<n>.md.` })
+SendMessage({ to: "<critic agent id>", message: `Round <n>. Diff: <W>/evidence/review/spec-delta-r<n>.diff (spec edited in place).
+Check only that each earlier blocker is resolved and the diff adds none. Return the review for <W>/evidence/review/critic-<lens>-r<n>.md.` })
 ```
 
 ## Implementation (step 3)
@@ -53,14 +54,17 @@ Run `wave mission SLUG Sn OWNER` after start. Use its subagent_type, description
 ```
 Size: areas <n> · files <n> · est. turns <n>
 Code map: <path:lines and planned edit per file>
-Tasks: write <W>/tasks/<Sn>-<owner>.md first, one line per edit from the code map: `- [ ] T<n> [AC-x] <path> — <edit>`; tick each when done, `skipped: <reason>` otherwise.
+Tasks: copy your tasks from <W>/plan/tasks.md, same IDs and text, into <W>/build/tasks/<Sn>-<owner>.md first; never split, merge or reword them. (Before 5.3: write <W>/tasks/<Sn>-<owner>.md, one line per edit from the code map: `- [ ] T<n> [AC-x] <path> — <edit>`.) Tick each when done, `skipped: <reason>` otherwise.
+After each task: tick it, append one line under it (files · check · result) and rewrite your handoff with STATUS: IN PROGRESS, done, next, files and evidence so far. You stop at 200 turns; work not in these files is lost.
+Resumed: continue from your handoff and the first unticked task.
 Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records one line per P0 AC, `RED: AC-<n> <cmd> → exit <n>` (or `RED: AC-<n> n/a: <reason>`), before the passing run. `wave verify` reads these lines.
-Read <W>/BRIEF.md and spec.md Contracts + your stage. Current assignment and shared constraints: <...>.
+Read <W>/BRIEF.md and the technical spec's Contracts + your stage (<W>/plan/plan.md; <W>/spec.md before 5.3). Current assignment and shared constraints: <...>.
 Deliver: <one verifiable outcome> · ACs: <ids, observable results and checks>.
 UI if applicable: <approved refs, states, viewport and comparison instructions>.
 Scoped tests: <commands>. Dependencies: <what must land before which check>.
-Private ports: <ports>. Scratch: <W>/scratch/<owner>/. Inbox: <W>/inbox/<owner>.md.
-Handoff: <W>/handoff/<owner>.md with status and evidence per AC.
+Private ports: <ports>. Notes: <W>/work/scratch/<owner>/. Scripts and probes: .qa/<slug>/probes/<owner>/, never inside <W>. Inbox: <W>/build/inbox/<owner>.md.
+Handoff: <W>/build/handoff/<owner>.md with status and evidence per AC.
+(Before 5.3: <W>/scratch/, <W>/inbox/, <W>/handoff/. The BRIEF header lists this wave's paths.)
 ```
 
 For foundation work, have the lead or one assigned engineer lock shared contracts and isolate shared entry points before parallel changes. Installs stay with the lead. Send independent calls together. If a pre-upgrade stage lacks wave.json, use its original wave-builder assignment with explicit stage, BRIEF and ownership.
@@ -71,22 +75,23 @@ For foundation work, have the lead or one assigned engineer lock shared contract
 Agent({ subagent_type: "wave-auditor", run_in_background: true,
   description: "Verify stage <Sn>",
   prompt: `Verify wave "<slug>" stage <Sn>. TREE CLEAN at <time>.
-Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids> in <W>/spec.md.
+Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids> in <W>/plan/plan.md.
 P0 flows to run on real data: <AC-id: flow in one line, data/account to use>.
-UI screens × viewports: <screen>-<w> → ref <repo>/design/ref/<screen>-<w>.png · url <url> · real-data state in design/screens/<screen>.md.
-Builders' evidence: <W>/handoff/<names>.md and task lists <W>/tasks/<Sn>-*.md (a P0 AC with an automated verify and no `RED:` line in the handoff is a gap; so is an unticked task without `skipped: <reason>`). Ownership for routing gaps: <W>/BRIEF.md §2.
-Keep working: <K-n rows of spec.md this stage can affect>; write a row `K-n | MET | evidence` for each.
+UI screens × viewports: <screen>-<w> → ref <W>/build/design/ref/<screen>-<w>.png · url <url> · real-data state in <W>/build/design/screens/<screen>.md.
+Builders' evidence: <W>/build/handoff/<names>.md and task lists <W>/build/tasks/<Sn>-*.md (a P0 AC with an automated verify and no `RED:` line in the handoff is a gap; so is an unticked task without `skipped: <reason>`). Ownership for routing gaps: <W>/BRIEF.md §2.
+Keep working: <K-n rows of the technical spec this stage can affect>; write a row `K-n | MET | evidence` for each.
 Build: Snapshot: <sig from wave snapshot>; copy this line into the audit file.
-Ports: <ports>. Scratch: <W>/scratch/verify-<Sn>/. Compare sheets: <W>/compare/<Sn>/. P0 evidence: <W>/evidence/p0-<Sn>.md, minimum level E<n>. Write <W>/audit/<Sn>-r1.md.` })
+Ports: <ports>. Notes: <W>/work/scratch/verify-<Sn>/. Playwright and probe scripts: .qa/<slug>/probes/verify-<Sn>/, never inside <W>. Compare sheets: <W>/evidence/compare/<Sn>/. P0 evidence: <W>/evidence/checks/p0-<Sn>.md, minimum level E<n>. Write <W>/evidence/audit/<Sn>-r1.md.` })
 ```
+Before 5.3 the verifier paths are flat: `<W>/spec.md`, repo-root `design/ref/` and `design/screens/`, `<W>/handoff/`, `<W>/tasks/`, `<W>/scratch/`, `<W>/compare/`, `<W>/evidence/`, `<W>/audit/`.
 Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence file only after observing success, with one `Level: E<n>` line and one `Data:` line.
 
-Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed (see inbox/_archive.md <times>). Re-verify those gaps, re-run every P0 flow of the stage and the compare sheets the fixes touched. Write …-r<n>.md." })`
+Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed (see the inbox _archive.md <times>). Re-verify those gaps, re-run every P0 flow of the stage and the compare sheets the fixes touched. Write …-r<n>.md." })`
 
 ## Testing (tier L / release) — see the acceptance-testing skill
 
-Spawn templates for `test-designer`, `test-reviewer`, `test-executor` live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: `.wave/<slug>/spec.md` (ACs, stage plan), `ASKS.md`, STATUS keep-working list, BRIEF ports, `inbox/<owner>.md` for defects, run dir `.qa/<slug>/`.
+Spawn templates for `test-designer`, `test-reviewer`, `test-executor` live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the technical spec `W/plan/plan.md` (`W/spec.md`; ACs, stage plan), `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
 
 ## Fix or resume
 
-Send the current agent ID (or actual teammate name) the gap IDs, audit path, evidence, ACs and scoped rerun. For a landed dependency, send what changed and the handoff pointer. Preserve the original mission. If the worker stopped, confirm no live copy, get the same mission prefix, append the implementation fields and tell the replacement to reconcile the actual diff and resume from the same handoff. Only named replacements may use -fix or -2 as a name suffix. Keep the original Owner line. Respect policy.json fix_rounds. Record the actual replacement ID in STATUS.
+Send the current agent ID (or actual teammate name) the gap IDs, audit path, evidence, ACs and scoped rerun. For a landed dependency, send what changed and the handoff pointer. Preserve the original mission. If the worker stopped, confirm no live copy, get the same mission prefix, append the implementation fields and tell the replacement to reconcile the actual diff and resume from the same handoff and the unticked tasks in its progress file. Only named replacements may use -fix or -2 as a name suffix. Keep the original Owner line. Respect policy.json fix_rounds. Record the actual replacement ID in STATUS.

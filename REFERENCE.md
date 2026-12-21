@@ -1,4 +1,4 @@
-# Feature Wave 5.2 · Workflow reference
+# Feature Wave 5.3 · Workflow reference
 
 [Enterprise](https://github.com/0xsyncroot/feature-wave/blob/main/README.md) · [Solo](https://github.com/0xsyncroot/feature-wave/blob/main/SOLO.md) · **Workflow reference**
 
@@ -19,7 +19,7 @@ The six numbers describe work inside Feature Wave. An engineering stage inside a
 
 ![A new rule requires two product owner merges. A scoped non-UI fix skips both. The automated loop plans, builds, checks, repairs and closes the work. A person can then accept or return a build.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/0-enterprise.svg)
 
-The requester may answer questions. The product owner decides via two pull request merges for changes that require product review. The plan critic is an independent agent. The engineering loop produces a draft pull request and leaves merging under repository controls.
+The requester may answer questions. The product owner decides via two pull request merges for changes that require product review. Without a configured intents repo, the owner approves by a reply in the session instead, recorded word for word. The plan critic is an independent agent. The engineering loop produces a draft pull request and leaves merging under repository controls.
 
 </details>
 
@@ -216,4 +216,4 @@ Use the report to compare first-round acceptance, returns, missed regressions an
 
 ## Scope and setup
 
-These diagrams cover new 5.2 waves through human testing. The examples do not include deployment. Use the [project installation instructions](https://github.com/0xsyncroot/feature-wave#install) for the published version. To inspect this working version, build the local checkout first and preview the selected edition with the local CLI.
+These diagrams cover new 5.3 waves through human testing. The examples do not include deployment. Use the [project installation instructions](https://github.com/0xsyncroot/feature-wave#install) for the published version. To inspect this working version, build the local checkout first and preview the selected edition with the local CLI.

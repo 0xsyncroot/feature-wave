@@ -19,7 +19,7 @@
 <path d="M174 226V244Q174 254 184 254H816Q826 254 826 244V226" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M500 226L500 280" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="214" y="282" width="572" height="74" rx="6" fill="#1c1b18"/>
-<text x="500" y="311.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="560">spec.md   /   Reuse existing pricing logic</text>
+<text x="500" y="311.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="560">plan.md   /   Reuse existing pricing logic</text>
 <text x="500" y="336.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#dad8ce" data-width="560">Define contracts, risks, rollback and the stage plan.</text>
 <path d="M500 357V373Q500 383 490 383H184Q174 383 174 393V410" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M500 380L500 410" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
@@ -41,7 +41,7 @@
 <rect x="221" y="553" width="558" height="68" rx="6" fill="#28584a"/>
 <text x="500" y="579.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="546">wave start   /   Begin the first eligible stage</text>
 <text x="500" y="603.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#eaf4f1" data-width="546">An approved plan still needs owners and valid dependencies.</text>
-<text x="28" y="653" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.7" font-weight="400" fill="#1c1b18">Enterprise ties its review to the spec hash. A changed rule goes back to the product decision.</text>
+<text x="28" y="653" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.7" font-weight="400" fill="#1c1b18">Enterprise ties its review to the plan’s hash. A changed rule goes back to the product decision.</text>
 <path d="M28 672L972 672" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="28" y="702" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">PLAN REVIEW</text>
 <text x="970" y="702" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">After two unsuccessful rounds, stop and report the open issues.</text>

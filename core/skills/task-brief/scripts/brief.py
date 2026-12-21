@@ -6,7 +6,7 @@
   brief.py seed <slug> [--root DIR]      copy asks -> ASKS.md and keep-working -> STATUS.md of the wave
   brief.py show <slug|path>              5-line summary for the user
 """
-import argparse, datetime, difflib, os, re, subprocess, sys
+import argparse, datetime, difflib, hashlib, os, re, subprocess, sys
 from pathlib import Path
 
 for _s in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252; always emit UTF-8
@@ -17,6 +17,16 @@ EDITION = "solo"  # set to "enterprise" by tools/build.py; never inferred from m
 
 SKILL = Path(__file__).resolve().parent.parent
 TEMPLATE = SKILL / "templates" / "task.md"
+_LAYOUT = SKILL.parent / "feature-wave" / "layout.json"
+LAYOUT = __import__("json").loads(_LAYOUT.read_text(encoding="utf-8")) if _LAYOUT.is_file() else None
+
+
+def P(W, key, new=False):
+    """A wave file by its role (feature-wave layout.json): flat before 5.3, in folders when W/LAYOUT holds 2."""
+    f = Path(W) / "LAYOUT"
+    v = "2" if new or (f.is_file() and f.read_text(encoding="utf-8").strip() == "2") else "1"
+    flat = {"raw": "raw.md", "judge": "judge", "req": "req.md", "prototype": "prototype.html", "task": "task.md"}
+    return Path(W) / (LAYOUT[v][key] if LAYOUT else flat[key])
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}$")
 SECTIONS = ["Goal", "Asks", "Current state", "Acceptance criteria", "Quality bar", "Constraints",
             "Keep working", "Non-goals", "Open decisions", "Assumptions", "Decisions", "Left to the build"]
@@ -90,10 +100,13 @@ def table_rows(lines, prefix):
     return rows
 
 
+TRACE = r"(?:\s*(?:←|<-)[^|\n]*)?"  # `AC-3 ← R-2 |`: the req.md rule an acceptance criterion comes from
+
+
 def id_rows(lines, prefix):
     rows = {}
     for line in lines:
-        m = re.match(r"^\s*(" + prefix + r"-\d+)\s*\|(.*)$", line)
+        m = re.match(r"^\s*(" + prefix + r"-\d+)" + TRACE + r"\s*\|(.*)$", line)
         if m:
             rows[m.group(1)] = [c.strip() for c in m.group(2).split("|")]
     return rows
@@ -111,7 +124,12 @@ def cmd_init(a):
         sys.exit("usage: brief.py init <kebab-slug>")
     root = repo_root(a.root)
     W = root / ".wave" / a.slug
-    (W / "judge").mkdir(parents=True, exist_ok=True)
+    new = not (W / "task.md").exists() and not (W / "raw.md").exists() and LAYOUT is not None  # a new wave gets the 5.3 folders; an old one keeps its files
+    if new and not (W / "LAYOUT").exists():
+        W.mkdir(parents=True, exist_ok=True)
+        (W / "LAYOUT").write_text("2\n", encoding="utf-8")
+    P(W, "judge").mkdir(parents=True, exist_ok=True)
+    P(W, "raw").parent.mkdir(parents=True, exist_ok=True)
     gd = root / ".wave" / ".gdignore"
     if not gd.exists():
         gd.write_text("", encoding="utf-8")
@@ -126,13 +144,46 @@ def cmd_init(a):
                 ex.write_text(cur + ("" if cur.endswith("\n") or not cur else "\n") + "/.wave/\n", encoding="utf-8")
     except Exception as e:
         print(f"warn: git exclude not updated: {e}")
-    raw = W / "raw.md"
+    raw = P(W, "raw")
     if not raw.exists():
         raw.write_text(f"# Raw request ({a.slug}) — verbatim, captured {now()}. Do not paraphrase.\n\n", encoding="utf-8")
     task = W / "task.md"
     if not task.exists():
         task.write_text(TEMPLATE.read_text(encoding="utf-8").replace("<slug>", a.slug).replace("<root>", str(root)), encoding="utf-8")
-    print(f"brief dir: {W}\n  raw.md  (paste the request verbatim)\n  task.md (fill from the template)\n  judge/")
+    print(f"brief dir: {W}\n  {raw.relative_to(W).as_posix()}  (paste the request verbatim)\n  task.md (fill from the template)\n"
+          f"  {P(W, 'judge').relative_to(W).as_posix()}/")
+
+
+def fingerprint(p):
+    """Same as phase-a.py fingerprint: 12 hex of sha256 over the file without its `Status:` lines."""
+    lines = p.read_text(encoding="utf-8-sig").splitlines() if p.is_file() else []
+    body = "\n".join(l for l in lines if not (p.suffix == ".md" and re.match(r"\s*Status\s*:", l)))
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
+
+
+def concept_problems(path, text):
+    """Phase A: task.md names the req.md and prototype.html approved at Gate 2 (the `Concept:` line of
+    `phase-a.py stamp I`), they have not changed since, and every req.md rule is an acceptance criterion or a non-goal."""
+    m = re.search(r"^Concept:\s*(.+?)\s*·\s*(?:req|spec)\.md\s+([0-9a-f]{12})\s*·\s*prototype\.html\s+([0-9a-f]{12})\s*$", text, re.M)
+    if not m:
+        return ["Phase A brief needs the `Concept:` line that `phase-a.py stamp <intent dir>` prints after Gate 2"]
+    root = path.resolve().parents[2] if path.resolve().parent.parent.name == ".wave" else Path.cwd()
+    I = Path(m.group(1)) if Path(m.group(1)).is_absolute() else root / m.group(1)
+    if not P(I, "req").is_file():
+        return [f"Concept: {m.group(1)}/{LAYOUT and P(I, 'req').relative_to(I).as_posix()} not found (the path is relative to the repo root)"]
+    if not P(I, "prototype").is_file():  # the fingerprint of a missing file is the empty hash: never a proof of review
+        return [f"Concept: {m.group(1)}/{P(I, 'prototype').relative_to(I).as_posix()} not found: Gate 2 approves a prototype "
+                "(prototype.md); a wave without one has no Concept line to give"]
+    errs = [f"Concept: {name} changed after Gate 2 approved it. A requirement change goes through front.md \"Feedback at Gate 2\" "
+            f"(req.md, storyboard, prototype, a review round, a new Gate 2 record); then compile task.md again"
+            for name, fp in ((P(I, "req").name, m.group(2)), ("prototype.html", m.group(3))) if fingerprint(P(I, "req" if name != "prototype.html" else "prototype")) != fp]
+    rules = re.findall(r"^\s*[-*]\s*\**(R-\d+[a-z]?)\b", P(I, "req").read_text(encoding="utf-8-sig"), re.M)
+    rows = re.findall(r"^\s*\|?\s*((?:AC|NG)-\d+)" + TRACE + r"\s*\|.*$", text, re.M)
+    lines = [l for l in text.splitlines() if re.match(r"^\s*\|?\s*(?:AC|NG)-\d+\b", l)]
+    cited = {r for l in lines for r in re.findall(r"\bR-\d+[a-z]?\b", l)}
+    errs += [f"{r} of req.md has no acceptance criterion: map it `AC-n ← {r}`, or make it a non-goal with why" for r in rules if r not in cited]
+    errs += [f"task.md cites {r}, which req.md does not have" for r in sorted(cited - set(rules))]
+    return errs if rows else errs + ["no acceptance criteria"]
 
 
 def enterprise_final(path, text, route, front, front_yes, ui_yes, status):
@@ -143,8 +194,10 @@ def enterprise_final(path, text, route, front, front_yes, ui_yes, status):
     if ui_yes and not front_yes and route != "acceptance-testing":
         errs.append("--final (enterprise): UI: yes is user-visible — Front: yes (Phase A, PO gates)")
     if front_yes:
-        if not re.fullmatch(r"APPROVED \([^,\n]+, PO [^:\n\"]+ merge (?:https?://\S+|[0-9a-f]{7,40})\)", status):
-            errs.append("--final (enterprise): Phase A brief needs 'APPROVED (<time>, PO <name> merge <PR link or sha>)' as read on the Gate 2 PR, never LEAD auto")
+        if not (re.fullmatch(r"APPROVED \([^,\n]+, PO [^:\n\"]+ merge (?:https?://\S+|[0-9a-f]{7,40})\)", status)
+                or re.fullmatch(r'APPROVED \([^,\n]+, PO [^:\n"“]+ in session: ["“].+["”]\)', status)):
+            errs.append("--final (enterprise): Phase A brief needs 'APPROVED (<time>, PO <name> merge <PR link or sha>)' as read on the Gate 2 PR,"
+                        " or 'APPROVED (<time>, PO <name> in session: \"<words>\")' with no intents repo; never LEAD auto")
     elif route == "feature-wave" and not re.fullmatch(r"APPROVED \([^,\n]+, LEAD auto: [SML]\)", status):
         errs.append("--final (enterprise): Front: no feature-wave briefs use 'LEAD auto: <tier>'; the plan self-check is recorded in W/GATES.md")
     return errs
@@ -155,7 +208,7 @@ def lint(path, final=False):
     if not path.exists():
         return [f"{path} not found"], []
     text = path.read_text(encoding="utf-8")
-    raw_path = path.parent / "raw.md"
+    raw_path = P(path.parent, "raw")
     raw = raw_path.read_text(encoding="utf-8") if raw_path.exists() else ""
     ptr = re.match(r"\s*See:\s*(\S+)\s*$", raw)
     if ptr:  # one-line pointer to the committed request (enterprise: I/raw.md), never two copies
@@ -355,6 +408,10 @@ def lint(path, final=False):
             errs.append("--final: use a single STATUS and Route")
         elif EDITION == "enterprise":
             errs += enterprise_final(path, text, route, front, front_yes, ui_yes, status)
+        elif front_yes and destructive == "yes":
+            if not re.fullmatch(r'APPROVED \([^,\n]+, USER: ["“].+["”]\)', status):
+                errs.append("--final: destructive work needs the user's own words: 'APPROVED (<time>, USER: \"<reply>\")'; "
+                            "the Phase A self-check does not approve destructive steps")
         elif front_yes:
             if not (re.fullmatch(r'APPROVED \([^,\n]+, USER: ["“].+["”]\)', status)
                     or re.fullmatch(r"APPROVED \([^,\n]+, LEAD self-check: [^\n)]+\)", status)):
@@ -364,6 +421,8 @@ def lint(path, final=False):
                 errs.append("--final: need a real USER quote or matching LEAD auto tier for non-destructive work")
         if open_marks:
             errs.append(f"--final: {open_marks} [NEEDS CLARIFICATION] marker(s) left")
+        if front_yes and route == "feature-wave":
+            errs += [f"--final: {x}" for x in concept_problems(path, text)]
     asks = len(re.findall(r"^\|\s*A\d+\s*\|", text, re.M))
     if asks > 8:
         warns.append(f"{asks} asks in one brief (>8): run the split check — ≥3 deliverables become separate briefs")
@@ -429,11 +488,20 @@ def cmd_seed(a):
             print("STATUS.md keep-working list already filled — not touched")
 
 
+def cmd_concept(a):
+    path = resolve(a.target, a.root)
+    errs = concept_problems(path, path.read_text(encoding="utf-8"))
+    print("\n".join(f"- {x}" for x in errs) or "concept: PASS")
+    sys.exit(1 if errs else 0)
+
+
 def main():
     p = argparse.ArgumentParser(prog="brief.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = p.add_subparsers(dest="cmd", required=True)
     s = sp.add_parser("init"); s.add_argument("slug"); s.add_argument("--root"); s.set_defaults(f=cmd_init)
     s = sp.add_parser("lint"); s.add_argument("target"); s.add_argument("--final", action="store_true"); s.add_argument("--root"); s.set_defaults(f=cmd_lint)
+    s = sp.add_parser("concept", help="the approved req.md and prototype.html are unchanged and every rule is covered")
+    s.add_argument("target"); s.add_argument("--root"); s.set_defaults(f=cmd_concept)
     s = sp.add_parser("seed"); s.add_argument("target"); s.add_argument("--root"); s.set_defaults(f=cmd_seed)
     s = sp.add_parser("show"); s.add_argument("target"); s.add_argument("--root"); s.set_defaults(f=cmd_show)
     a = p.parse_args()

@@ -1,13 +1,17 @@
 # Spec phase — research, clarify, spec, critique
 
+> **Paths.** This file writes wave paths as in waves started before 5.3 (flat: `I/req.md`, `I/review/`), where `spec.md` is the technical spec. In a wave with a `LAYOUT` file holding 2 they map through layout.json; `wave paths SLUG` prints them: raw, discovery, decisions, intent, ref → `intent/`; req.md, storyboard.json, places/, prototype.html → `concept/`; the behaviour spec and its checklist → `spec/spec.md`, `spec/checklists/`; review/ → `evidence/review/`; the technical spec.md → `plan/plan.md`, its revision copies → `plan/history/`. Script messages already print the layout-2 paths.
+
 Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, HumanLayer and Anthropic's harness posts. Past specs ran 9–90KB and every teammate re-read them; critic round 1 returned REVISE almost every time, mostly for mechanical gaps. The rules below keep the spec short and catch those gaps before a critic is paid for.
 
 ## Contents
 - Research — briefs that return facts, not opinions
 - Clarify — ≤4 decision questions
+- Behaviour spec — spec/spec.md: every approved rule in build detail (5.3 waves with Phase A)
 - Spec — budget, sections, EARS acceptance criteria, stage plan
 - Self-check — run before any critic
 - Critic loop — one critic, ≤5 blockers, diff-based re-review
+- Tasks — derive plan/tasks.md before the build
 - Changing the spec during the build
 
 ## Research
@@ -25,7 +29,26 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 - For unresolved consequential exceptions only, ask ≤4 in ONE AskUserQuestion (the tool's limit). Each: the decision as a question, recommended option first with "(Recommended)", one line on why it matters. Never ask what the code or the earlier conversation answers.
 - Record each answer verbatim in the spec's Decisions table as `USER (time): "<words>"`. Choose reversible defaults as LEAD before asking. Only ask the material exceptions in CLAUDE.md. Leave unanswered material decisions and permissions blocked, continue independent work. No open blocker in a stage that starts.
 
+## Behaviour spec (waves with layout 2 and Phase A)
+
+concept/req.md stays as Gate 2 approved it: it says what the product does at the depth the prototype needs. Before the plan, the lead writes `spec/spec.md` from [templates/spec.md](templates/spec.md): the same rules at the depth an automatic build needs, so builders and the auditor never guess.
+
+- Read: the approved req.md and prototype.html (every place and state), decisions.md, discovery.md, the research files, the code that applies today's rules, the living spec (`living-spec.py show <domain>`).
+- Header: `Built from: <the spec.md line of phase-a.py stamp I>` and `Domain: <domain> · base: <fingerprint>` (packs.md "Living spec").
+- One section per req.md rule: `### R-n · <the rule as approved> · nguồn: req.md:<line>` (`· delta: MODIFIED|REMOVED <d>-<k>` when it changes a living rule). Under it:
+  - `- Kịch bản: Cho <state and concrete data>, khi <one action>, thì <what the user sees>`: the normal case, and for a rule with a number or a limit the case at the limit and just past it; one more per failure the rule names.
+  - `- Dữ liệu:` fields read or written, type, validation, where they come from today (`file:line`).
+  - `- Thông báo:` the exact text shown, from the prototype or the product's terms.
+  - `- Quyền:` who may do it, when the rule restricts it.
+  - `- Kiểm:` how a test proves it (the AC-n of task.md and the kind of check).
+- Sections for what no single rule owns: states per screen (empty, loading, error, success), keep-working items (K-n) with their check, non-functional numbers with their source.
+- It adds detail, never behaviour. A rule that req.md lacks, or a change to an approved rule, goes back to req.md and reopens Gate 2 (gates.md). A detail research cannot settle follows the question rules of gates.md.
+- Then the requirement checklist: copy [templates/checklist-requirements.md](templates/checklist-requirements.md) to `spec/checklists/requirements.md`, adapt the items to this spec and answer each (questions about the wording, each citing `spec.md:<n>` or `[Gap]`; a failing item is fixed in spec.md first).
+- `python3 -I <skill>/scripts/phase-a.py lint spec <W>` checks it: a section for every req.md rule and no other, each citing its req.md line, scenarios with `khi`/`thì`, a boundary scenario for a rule with a number, a `Kiểm:` line, the checklist answered, and `Built from:` still matching the approved files. `wave check-spec` runs it too.
+
 ## Spec
+
+The technical spec: `plan/plan.md` in waves with layout 2 (the behaviour spec above is its input), `spec.md` in older waves.
 
 Budget: use policy.json modes.spec_lines. Include interfaces and schemas only. Leave routine implementation choices to the owner.
 
@@ -75,11 +98,24 @@ Run `wave check-spec SLUG` first: it checks by script what can be checked (task.
 [ ] Simplest approach that meets the ACs; added/removed rules or exceptions listed
 ```
 
+## Tasks (waves with layout 2)
+
+Spec Kit's `tasks` step, done by the lead after the plan is checked and before the first `wave start`. Builders never invent their own task split; they tick tasks and keep their progress in `build/tasks/<Sn>-<owner>.md`.
+
+- Read `plan/plan.md` (stages, contracts, data model, owners), `spec/spec.md` (rules, scenarios and checks) and `plan/contracts/` if present.
+- One line per task: `- [ ] T001 [P] [S1] <verb> <what> in \`path\`` — every task names the files it edits in backticks and the stage it belongs to.
+- Phases in this order: setup → foundation (contracts, schema, shared types: blocks the rest) → one phase per stage in plan order, smallest usable slice first → polish (docs, cleanup). Tests come before the code they check for P0 rules and bug fixes.
+- `[P]` = touches no file another task of its stage touches and needs no unfinished task. Tasks on the same file run in order, never `[P]`.
+- Each `[P]` group with its own files is one builder (one owner in `wave plan`); the skill sets no other limit on how many run at once.
+- Every scenario of `spec/spec.md` maps to at least one task that tests it.
+
+`wave check-spec` refuses: no tasks.md, a stage without tasks, a task without a registered `[Sn]` or a file path, a file no owner of that stage owns, and a `[P]` task that shares a file with another task of its stage.
+
 ## Critic loop (only where required by risk in SKILL.md)
 
 - One `wave-critic`, spawned unnamed. Choose the lens from the biggest risk: correctness & contracts (default) · runtime/ops & failure modes · safety & product rules · simplicity & scope. A second critic with a different lens only for destructive, migration or safety-critical work.
 - The lead supplies relevant CodeGraph excerpts for indexed repositories and saves the read-only response unchanged at W/review/critic-<lens>-r<n>.md. The critic answers as the engineer who must build from this spec without asking the author: ≤5 blockers, each with evidence (`spec line` / `file:line`) and what a wrong guess would change in the build. Non-blocking points go under Notes and do not block. "Nothing important left" → APPROVE.
-- Revise **in place**. Before editing, copy `spec.md` → `spec.r<n>.md`. After editing, `diff -u spec.r<n>.md spec.md > review/spec-delta-r<n+1>.diff` and send the same critic (by agent ID) the diff path. Appending fixes at the end of the spec confused critics in past runs (they re-read the old section and flagged it unchanged).
+- Revise **in place**. Before editing, copy `spec.md` → `spec.r<n>.md` (layout 2: `plan/plan.md` → `plan/history/plan.r<n>.md`). After editing, `diff -u spec.r<n>.md spec.md > review/spec-delta-r<n+1>.diff` (layout 2: into `evidence/review/`) and send the same critic (by agent ID) the diff path. Appending fixes at the end of the spec confused critics in past runs (they re-read the old section and flagged it unchanged).
 - Round 2 only when a round-1 blocker touched contracts, data model or a destructive step, and it reviews only the delta diff. Never a round 3: at the cap (policy.json critic_rounds) the lead rules on each open blocker and records it as `LEAD` in Decisions{{enterprise: (in the plan check an open blocker stops the wave instead, gates.md)}}. Evidence from 70 past waves: round 2 only confirmed fixes in about half the waves, its real blockers came from the round-1 fix text, and rounds 3+ (21 of 54 waves) found leftovers, while the auditor caught what critics missed. Do not waive unresolved blockers. Escalate only material exceptions.
 - Stop the critic once the spec is ratified.
 

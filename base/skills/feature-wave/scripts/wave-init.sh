@@ -10,7 +10,26 @@ root="${2:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 W="$root/.wave/$slug"
 now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-mkdir -p "$W"/{research,review,audit,handoff,inbox,wt,scratch,compare,evidence,tasks}
+# Layout (layout.json): brief.py init writes LAYOUT 2 into a new wave; a wave without it (started before 5.3) keeps
+# its flat folders. Only a wave directory that does not exist yet, or is empty, gets LAYOUT 2 here.
+if [[ ! -d "$W" || -z "$(ls -A "$W" 2>/dev/null)" ]]; then
+  mkdir -p "$W" && echo 2 > "$W/LAYOUT"
+fi
+if [[ "$(cat "$W/LAYOUT" 2>/dev/null)" == "2" ]]; then
+  mkdir -p "$W"/intent/ref "$W"/concept/places "$W"/spec/checklists "$W"/plan/{research,contracts,history} \
+    "$W"/build/{handoff,inbox,tasks,design/ref,design/screens} "$W"/evidence/{review,audit,compare,checks,judge} "$W"/work/{scratch,wt}
+  plan="$W/plan/plan.md"; inbox="$W/build/inbox"
+  # Paths the BRIEF names (W = .wave/<slug>; `wave paths <slug>` prints the full map).
+  b_layout="2"; b_req="W/spec/spec.md (each approved rule in build detail; from W/concept/req.md)"; b_plan="W/plan/plan.md"; b_tasks="W/plan/tasks.md"
+  b_prog="W/build/tasks"; b_handoff="W/build/handoff"; b_inbox="W/build/inbox"; b_scratch="W/work/scratch"
+  b_design="W/build/design"
+else
+  mkdir -p "$W"/{research,review,audit,handoff,inbox,wt,scratch,compare,evidence,tasks}
+  plan="$W/spec.md"; inbox="$W/inbox"
+  b_layout="1 (before 5.3: flat files)"; b_req="W/req.md (Phase A waves only)"; b_plan="W/spec.md"
+  b_tasks="the code map in your mission"; b_prog="W/tasks"; b_handoff="W/handoff"; b_inbox="W/inbox"
+  b_scratch="W/scratch"; b_design="design"
+fi
 # Engines/tools that scan the project tree must skip wave state (Godot honours .gdignore).
 [[ -e "$root/.wave/.gdignore" ]] || : > "$root/.wave/.gdignore"
 
@@ -75,13 +94,18 @@ if [[ ! -e "$W/BRIEF.md" ]]; then
 put "$W/BRIEF.md" <<'EOF'
 # Team brief — read fully before touching anything
 
-Repo: <root> · Spec: .wave/<slug>/spec.md · Wave dir: `$W` = .wave/<slug>/
+Repo: <root> · Wave dir: W = .wave/<slug>/ · Layout <layout>: paths follow `wave paths <slug>`
+Behaviour spec: <req> · Plan: <plan> · Tasks: <tasks>
+Your progress: <prog>/<Sn>-<you>.md · Handoff: <handoff>/<you>.md · Inbox: <inbox>/<you>.md · Notes: <scratch>/<you>/ · Scripts: .qa/<slug>/probes/<you>/
+Design refs: <design>/ref/<screen>-<w>.png · Screen specs: <design>/screens/<screen>.md
+The wave folder keeps documents and evidence only. Notes go in <scratch>. Probes, Playwright and other one-off scripts go in .qa/<slug>/probes/<you>/ (deleted at close); acceptance tests in .qa/<slug>/tests/. A script inside the wave stops start, verify and close (layout 2).
 Goal (ASKS IDs): <A1, …>
 State at start (verified by the lead): <BASE, typecheck/lint/test baseline, known-red list>
 
 ## 0. Read first
-- The project's CLAUDE.md (binding; the stricter rule wins), the spec's Contracts + your stage section, and your handoff note if one exists (continue from it, do not redo).
-- `inbox/<you>.md`: every item without a RESOLVED line is yours.
+- The project's CLAUDE.md (binding; the stricter rule wins), the technical spec's Contracts + your stage section, and your handoff note if one exists (continue from it, do not redo).
+- Your tasks come from <tasks>. Copy yours, with the same IDs, into your progress file before the first edit. Do not split, merge or reword them. Resumed after a stop: continue from your handoff note and your unticked tasks.
+- `<inbox>/<you>.md`: every item without a RESOLVED line is yours.
 
 ## 1. Binding rules
 - Intent guard: lead messages are info/questions; only "CHANGE MISSION" or "STOP" changes your mission.
@@ -95,17 +119,17 @@ State at start (verified by the lead): <BASE, typecheck/lint/test baseline, know
 ## 2. Ownership (one owner per path; unit tests follow their code's owner) and grants
 | Teammate | Role | Stage | Owns (may edit) |
 | --- | --- | --- | --- |
-| lead | lead | all | root configs, CLAUDE.md, spec, STATUS.md, ASKS.md, contracts file, anything unowned |
+| lead | lead | all | root configs, CLAUDE.md, requirement, technical spec, tasks, STATUS.md, ASKS.md, contracts, anything unowned |
 
 Grants (lead only): <time · teammate · path · why>
 
 ## 3. Coordination
-- Need a change in someone else's file → append to `inbox/<owner>.md`: `## <ISO-time> FROM <you> — <title>` + problem, evidence (command + output), exact diff. Then continue with other work.
+- Need a change in someone else's file → append to `<inbox>/<owner>.md`: `## <ISO-time> FROM <you> — <title>` + problem, evidence (command + output), exact diff. Then continue with other work.
 - Re-read only your own inbox at every milestone; act; append `RESOLVED by <you>: …`.
 - Timestamps: always `date -u +%Y-%m-%dT%H:%M:%SZ`, never guessed.
 
 ## 4. Runtime & tooling
-| Teammate | Private ports | Scratch dir |
+| Teammate | Private ports | Scratch dir (<scratch>/<name>/) |
 | --- | --- | --- |
 Gate / scoped check / focused test / dev server commands: <exact commands, same as CI>
 Hygiene: `timeout` on anything that can hang; wait with `tail -f <log> | grep -m1 '<final line>'`; never `pgrep -f`/`pkill -f`
@@ -119,21 +143,24 @@ long `test.setTimeout` ≠ hang; leave nothing running.
 1. Every AC you own is met and proven by a real run.
 2. Regression tests next to the code for every product fix.
 3. Scoped checks green: <typecheck / lint / tests commands>.
-4. `handoff/<you>.md` (≤60 lines) rewritten before EVERY run ends:
+4. After EACH task, not only at the end: tick it in `<prog>/<Sn>-<you>.md`, append one line under it (files · check · result), and rewrite `<handoff>/<you>.md` with `STATUS: IN PROGRESS`, done, next, files and the evidence so far. A run can stop at its turn limit at any time; work not in these two files is lost.
+5. `<handoff>/<you>.md` (≤60 lines) rewritten before EVERY run ends:
    `STATUS: DONE | WAITING ON <x> | BLOCKED <why> | IN PROGRESS` · done · open · next · files ·
    `EVIDENCE:` one line per AC — command → exit code + ≤10 lines of output (or DOM/HTTP excerpt).
-5. Final message ≤6 lines: STATUS, files changed, checks with exact results, inbox items filed, open items. Never claim an unobserved pass.
+6. Final message ≤6 lines: STATUS, files changed, checks with exact results, inbox items filed, open items. Never claim an unobserved pass.
 EOF
 # -i.tmp: the only in-place form GNU and BSD (macOS) sed both accept.
-sed -i.tmp "s|<root>|$root|; s|<slug>|$slug|g" "$W/BRIEF.md" && rm -f "$W/BRIEF.md.tmp"
+sed -i.tmp -e "s|<root>|$root|; s|<slug>|$slug|g; s|<layout>|$b_layout|; s|<req>|$b_req|; s|<plan>|$b_plan|" \
+  -e "s|<tasks>|$b_tasks|g; s|<prog>|$b_prog|g; s|<handoff>|$b_handoff|g; s|<inbox>|$b_inbox|g" \
+  -e "s|<scratch>|$b_scratch|g; s|<design>|$b_design|g" "$W/BRIEF.md" && rm -f "$W/BRIEF.md.tmp"
 fi
 
-put "$W/inbox/lead.md" <<EOF
+put "$inbox/lead.md" <<EOF
 # Inbox: lead ($slug) — append only; format in BRIEF.md §3
 EOF
 
-put "$W/spec.md" <<'EOF'
-# Spec: <title>
+put "$plan" <<'EOF'
+# Plan: <title>
 <!-- Budget: see policy.json modes.spec_lines. Signatures/schemas only. Rules: spec-phase.md -->
 ## Problem — ASKS IDs, why, current state (file:line)
 ## Approach (chosen) · Rejected alternatives (why)

@@ -4,6 +4,8 @@ Each scenario uses a throwaway config dir and compares file trees (sha256) befor
 Runs on Linux, macOS and Windows (the symlink scenario is skipped where symlinks need admin rights)."""
 import hashlib
 import json
+import shutil
+import re
 import os
 import subprocess
 import sys
@@ -214,6 +216,36 @@ def main():
         check("uninstall leaves exactly what was there before install", code == 0 and tree(t) == first, out)
         code, out = run(SOLO, t, "restore")
         check("restore undoes uninstall exactly", code == 0 and tree(t) == pre, out)
+
+        # --- skills deleted by hand: no hook breaks, check reports it, uninstall still cleans everything
+        t = tmp / "deleted-by-hand"
+        t.mkdir()
+        (t / "CLAUDE.md").write_text("mine\n")
+        (t / "settings.json").write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}))
+        first = tree(t)
+        run(SOLO, t)
+        shipped_hooks = [f for f in t.rglob("*") if f.is_file() and ("hooks" in f.relative_to(t).parts[:1]
+                         or (f.suffix == ".md" and f.parent.name == "agents" and re.search(r"^hooks\s*:", f.read_text(encoding="utf-8"), re.M)))]
+        check("5.x registers no hook: nothing can fail when a skill folder is gone",
+              not shipped_hooks and (t / "settings.json").read_bytes() == json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
+                  {"type": "command", "command": "echo mine"}]}]}}).encode(), [str(x) for x in shipped_hooks])
+        shutil.rmtree(t / "skills/feature-wave")
+        shutil.rmtree(t / "skills/task-brief")
+        code, out = run(SOLO, t, "check")
+        check("check fails and names the missing skill files", code == 1 and "missing" in out and "skills/" in out, out)
+        code, out = run(SOLO, t, "uninstall")
+        check("uninstall after a manual delete leaves exactly what was there before install", code == 0 and tree(t) == first, out)
+
+        # --- 4.x hooks whose files were deleted by hand are removed from settings, the user's hook stays
+        t = tmp / "legacy-deleted"
+        t.mkdir()
+        legacy_4x(t)
+        shutil.rmtree(t / "skills/feature-wave")
+        (t / "hooks/wave-spawn-guard.py").unlink()
+        code, out = run(SOLO, t)
+        cmds = json.dumps(json.loads((t / "settings.json").read_text(encoding="utf-8-sig")).get("hooks", {}))
+        check("stale 4.x hooks to deleted files are removed; the user's hooks stay",
+              code == 0 and "fwgate" not in cmds and "wave-spawn-guard" not in cmds and "echo mine" in cmds, out[-600:] + cmds)
 
         # --- real failure inside the transaction
         t = tmp / "rollback"

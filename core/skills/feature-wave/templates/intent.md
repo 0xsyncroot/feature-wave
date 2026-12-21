@@ -28,7 +28,7 @@ Status: draft v1 | approved v<n> (<time>, <who>: "<verbatim reply>")
 - LEAD: <lựa chọn đảo ngược được + lý do>
 
 ## Câu hỏi mở
-<none, hoặc mỗi câu một khối:>
+<none, hoặc mỗi câu một khối. Chỉ hỏi điều nghiên cứu không trả lời được (mục Coverage của discovery.md còn Partial/Missing sau thang nghiên cứu). Hỏi từng câu một, tối đa 5 câu mỗi vòng; câu trả lời ghi vào decisions.md mục Clarifications rồi sửa ngay mục nó giải quyết.>
 - Q-n · <câu hỏi, 1 câu đời thường> · căn cứ: <1–2 fact có nguồn> · U-n
   - (Đề xuất) <phương án, ≤5 từ> → <hệ quả · chi phí/rủi ro>
   - <phương án, ≤5 từ> → <hệ quả · chi phí/rủi ro>

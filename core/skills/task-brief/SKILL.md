@@ -123,4 +123,4 @@ When a wave or test run closes, the lead appends one line per brief-caused probl
 - No new asks invented by the lead. Proposals go under Assumptions, marked as proposals.
 - When I5 applies, one judge, fresh context, ≤2 rounds. Self-grading is not a judge.
 - ≤4 questions, once. Only questions whose answer changes the build.
-- Report in the user's language. Keep `task.md` in the language the user wrote in; IDs and section names stay as in the template.
+- Report in the user's language, in everyday words: no skill file names, edition names, role codes or IDs in messages (feature-wave SKILL.md, Talking to the person). Keep `task.md` in the language the user wrote in; IDs and section names stay as in the template.

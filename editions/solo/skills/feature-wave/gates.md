@@ -1,5 +1,7 @@
 # Gates — solo edition
 
+> **Paths.** This file writes wave paths as in waves started before 5.3 (flat: `I/req.md`, `I/review/`). In a wave with a `LAYOUT` file holding 2 they map through layout.json; `wave paths SLUG` prints them: raw, discovery, decisions, intent, ref → `intent/`; req.md, storyboard.json, places/, prototype.html → `concept/`; review/ → `evidence/review/`. After Gate 2 the build adds `spec/spec.md` (each approved rule in build detail, spec-phase.md) and `plan/plan.md` (the technical spec.md of older waves). Script messages already print the layout-2 paths.
+
 Edition: **solo**. One developer is requester, product owner and tech lead, working in the Claude app. **This file overrides other approval rules for Phase A waves.** No user checkpoints and no extra paperwork: the agent self-checks with independent reviewers, keeps going, and reports in the conversation. The build is autonomous as SKILL.md and autonomous.md describe.
 
 ## Paths and records
@@ -10,15 +12,15 @@ Edition: **solo**. One developer is requester, product owner and tech lead, work
 
 ## Flow
 
-The user watches and interrupts when something is wrong; an interruption is feedback at the step that owns it (business → A4, interaction/layout → A6).
+The user watches and interrupts when something is wrong; an interruption is feedback at the step that owns it: before Gate 1, the intent; after it, front.md "Feedback at Gate 2" (req.md, then storyboard, prototype and a review round). The approved intent does not change; a new goal becomes a follow-up request.
 
 - **Gate 1 — self-check.** After A4 the `intent-reviewer` must return PASS (≤2 fix rounds). Write G-1, post one progress line (X, chosen Y, entry → result), continue.
-- **Questions.** Research first (front.md A1–A3). A business or policy question research cannot settle becomes a `LEAD assumption` with the recommended option. Ask (AskUserQuestion, ≤4, one round) only when no option is safe to build: the wrong choice would be destructive or costly to undo.
+- **Questions.** Research first (front.md A1–A3): never ask what the code, the help pages, the running product or an earlier decision answers. A question is allowed only for a `U-n` of the Unknown log whose five rungs show the search: the code paths or symbols searched, the web queries with what they found (cross-check the product's help pages and public docs), the screen opened, the past decisions read; `phase-a.py lint discovery` refuses an empty or unproven rung and `lint intent` a question without its U-n. A business or policy decision research cannot settle, and that changes what the user gets (who qualifies, amounts and limits, scope, who may act, data written, irreversible effects), is asked: one question at a time (AskUserQuestion), recommended option first, at most 5 in Phase A, answers recorded verbatim (front.md "Clarifications"). A reversible design choice (wording, layout, order, naming) stays a `LEAD assumption` with the recommended option. Why: in a blind replay of 3 requests (2026-12-21) the no-question rule guessed 4 of 8 owner-only decisions wrong, including one wrong feature; asking got 7 of 8 right.
 - **Gate 2 — self-check.** Pass when proto-check passes and both A7 reviewers return PASS (≤3 rounds). Write G-2, post the concept summary in the conversation, then continue to the build without waiting:
   1. Intent in 5 lines.
-  2. Decisions taken for the user: the business `LEAD assumption`s only (what a user would notice), at most 7, one line each with its consequence, in plain words without internal IDs; then the path to decisions.md for the rest.
+  2. The user's answers (one line each), then decisions taken for the user: the `LEAD assumption`s a user would notice, at most 7, one line each with its consequence, in plain words without internal IDs; then the path to decisions.md for the rest.
   3. Links: prototype (artifact or file), req.md, main-path screenshots, open reviewer findings.
-  Compile task.md with `Front: yes` and `STATUS: APPROVED (<time>, LEAD self-check: <I>/decisions.md G-2)`.
+  Compile task.md with `Front: yes`, `STATUS: APPROVED (<time>, LEAD self-check: <I>/decisions.md G-2)` and the `Concept:` line of `phase-a.py stamp I`; map every req.md rule to a criterion (`AC-n ← R-n`) or a non-goal. Destructive work needs the user's own words instead: `STATUS: APPROVED (<time>, USER: "<reply>")`.
 - **Stop instead** when the user asked to review first or to stop at a step, a reviewer still reports an open blocker after its round limit (open majors and minors are fixed and logged, not a stop), or the request is ambiguous between two different products or users.
 
 ## Reporting
@@ -38,6 +40,6 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 ## Hand-off
 
-Demo on the real program, checks actually run, evidence paths, residual risks, lessons routed per front.md.
+Demo on the real program, checks actually run, evidence paths, residual risks, lessons drawn by the retro (ledger.md "Retro").
 - UAT invitation in the chat, after `wave close`, at most 15 lines (ledger.md "UAT after close"): build ID, how to open it, where the account is (never a secret), 3–5 scenarios in plain words, limits, how to answer ("Đạt" / "Chưa đạt: …" / "Không thử được: …"). Nobody waits for it.
 - Record only the user's own reply, verbatim: `wave accept SLUG all --quote` or `wave return SLUG Sn --quote` (reopens the same wave). Silence is not acceptance.

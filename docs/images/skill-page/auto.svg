@@ -73,8 +73,8 @@
 <text x="859" y="408.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.7" font-weight="400" fill="#595851" data-width="188">Git + audit + requests</text>
 <path d="M859 425L859 445" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="759" y="447" width="200" height="62" rx="6" fill="#28584a"/>
-<text x="859" y="470.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.3" font-weight="600" fill="#fffefa" data-width="188">Close the wave</text>
-<text x="859" y="493.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.7" font-weight="400" fill="#eaf4f1" data-width="188">Report + status</text>
+<text x="859" y="470.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.3" font-weight="600" fill="#fffefa" data-width="188">Retro + close</text>
+<text x="859" y="493.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.7" font-weight="400" fill="#eaf4f1" data-width="188">Lessons + report</text>
 <path d="M243 478H255q6 0 6-6V229q0-6 6-6H280" fill="none" stroke="#28584a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
 <path d="M482 478H494q6 0 6-6V229q0-6 6-6H519" fill="none" stroke="#28584a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
 <path d="M721 478H733q6 0 6-6V229q0-6 6-6H758" fill="none" stroke="#28584a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>

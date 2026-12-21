@@ -1,11 +1,12 @@
 # Concept & requirement: <tên ngắn>
 Status: draft, from intent v<n> | approved at Gate 2 (<time>, <who>: "<verbatim reply>"{{enterprise: | merge <sha>}})
+Built from: intent.md <fingerprint from `phase-a.py stamp I`>
 
 ## Phương án
-| # | Cách làm (≤3 dòng) | Ưu | Nhược |
-|---|---|---|---|
-| P1 | | | |
-| P2 | | | |
+| # | Cách làm (≤3 dòng) | Ưu | Nhược | Nguồn |
+|---|---|---|---|---|
+| P1 | | | | <intent.md:n, discovery.md:n (sản phẩm đã có gì)> |
+| P2 | | | | |
 Chọn: P<n> — vì <lý do gắn với X và ràng buộc>.
 
 ## Breadboard
@@ -14,14 +15,16 @@ Chọn: P<n> — vì <lý do gắn với X và ràng buộc>.
 | <id> · <tên> | <…> | <place id> | R-n |
 
 ## Quy tắc (EARS)
-- R-1 · When <trigger>, the system shall <observable response>.
-- R-2 · If <unwanted condition>, then the system shall <response>.
-- R-3 · While <state>, the system shall <behavior>.
+Mỗi quy tắc kết thúc bằng nguồn của nó: `· nguồn: intent.md:<n> | discovery.md:<n> | decisions.md:<n> | D-n | UX-n | <file code:dòng> | <URL trợ giúp>`.
+Lựa chọn thiết kế đảo ngược được: `· LEAD: <lý do>`. Không dùng LEAD cho số, ngưỡng, câu chữ của sản phẩm, quyền, tiền hay dữ liệu được ghi: tìm nguồn, hoặc đưa thành câu hỏi / giả định.
+- R-1 · When <trigger>, the system shall <observable response>. · nguồn: <…>
+- R-2 · If <unwanted condition>, then the system shall <response>. · nguồn: <…>
+- R-3 · While <state>, the system shall <behavior>. · LEAD: <lý do>
 <Luật có tính toán, ghép hoặc ngưỡng: thêm một ví dụ `vd: <đầu vào> → <kết quả>` (prototype dùng làm dữ liệu giả, test dùng làm ca kiểm). Luật không thể hiện trên prototype: thêm `no-proto: <lý do>`.>
 
 ## Trạng thái và ca biên
-| Place | Rỗng | Đang tải | Lỗi | Không có quyền (hoặc n/a + lý do) | Nhiều / dài |
-|---|---|---|---|---|---|
+| Place | Rỗng | Đang tải | Lỗi | Không có quyền (hoặc n/a + lý do) | Nhiều / dài | Nguồn |
+|---|---|---|---|---|---|---|
 
 ## Người và hệ thống bị ảnh hưởng
 | Vai trò / hệ thống (năng lực, không ghi endpoint) | Trước → sau | Đọc / ghi | Khi lỗi |
