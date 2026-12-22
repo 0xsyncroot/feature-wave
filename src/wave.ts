@@ -55,7 +55,7 @@ function parser(): Parser {
     .add("--about", { required: true, choices: Object.keys(PERSON) }).add("--question", quote)
     .add("--tried", { required: true, help: "where you looked first and what it said" })
     .add("--evidence", { help: "the file in the wave with what the sources answered (needed for business)" });
-  ap.sub("guard", "hook: holds back a question card without a record and a mission that forbids tests (reads the hook input)");
+  ap.sub("guard", "hook: refuses a question card without a record and a workflow that writes product code; warns about a mission that seems to forbid tests (reads the hook input)");
   add("next", "JSON actions from current evidence");
   add("build-id", "fingerprint verified build before full QA");
   add("diff", "print the product diff since BASE (tracked + untracked, without .wave/.qa) for reviewers");
@@ -133,8 +133,10 @@ function list(awaiting: boolean, open: boolean): void {
 function command(): void {
   const a = options(), cmd: string = a.cmd, slug: string = a.slug;
   if (cmd === "guard") {
-    const no = guard(fs.readFileSync(0, "utf8"));
-    if (no) throw new Exit(2, no); // exit 2 stops the call and Claude reads the reason
+    const said = guard(fs.readFileSync(0, "utf8"));
+    if (said && "refuse" in said) throw new Exit(2, said.refuse); // exit 2 stops the call and Claude reads the reason
+    // exit 0 without a decision: the usual permission rules apply, and Claude reads the text beside the result
+    if (said) print(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said.warn } }));
     return;
   }
   if (cmd === "route") return recommend(a as RouteOptions);

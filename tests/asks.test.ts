@@ -97,17 +97,27 @@ test("the skill carries the hook, and it answers as Claude Code runs it", () => 
 const send = (R: string, tool: string, input: Record<string, unknown>): Ran =>
   node(WAVE, ["guard"], { cwd: R, input: JSON.stringify({ tool_name: tool, cwd: R, tool_input: input }) });
 
-test("a mission that forbids tests is held back unless it says who runs them", () => {
+/** The warning Claude reads, or "" when the hook says nothing. The call always goes out. */
+function warned(R: string, tool: string, input: Record<string, unknown>): string {
+  const r = send(R, tool, input);
+  assert.equal(r.code, 0, r.out);
+  if (!r.stdout.trim()) return "";
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.deepEqual([out.hookEventName, out.permissionDecision], ["PreToolUse", undefined], "a warning decides nothing");
+  return out.additionalContext;
+}
+
+test("a mission that seems to forbid tests goes out with a warning", () => {
   const R = repo();
   for (const s of ["Do NOT run the full test suite.", "Không chạy test, chỉ đọc code.", "QA k test phần này", "Skip the tests for now", "Bỏ qua phần kiểm thử.",
-    "Static review only, don't run `npm test`.", "đừng chạy playwright", "No need to run e2e"]) {
-    const r = send(R, "Agent", { subagent_type: "wave-auditor", prompt: `Audit S1.\n${s}\nReturn the report.` });
-    assert.equal(r.code, 2, s);
-    has(r.stderr, "Tests run by:");
+    "Static review only, don't run `npm test`.", "đừng chạy playwright", "No need to run e2e", "Do not run build or tests there."]) {
+    const said = warned(R, "Agent", { subagent_type: "wave-auditor", prompt: `Audit S1.\n${s}\nReturn the report.` });
+    for (const part of ["Tests run by:", "Nothing was stopped", "wave verify"]) has(said, part);
   }
-  assert.equal(send(R, "SendMessage", { to: "a1", message: "don't run the tests" }).code, 2);
-  assert.equal(send(R, "Workflow", { script: "agent('Fix it. Do not run tests.')" }).code, 2);
-  assert.equal(send(R, "Agent", { subagent_type: "wave-auditor", prompt: "Do not run npm test, the lead has it.\nTests run by: lead → evidence/checks/ci-S1.log" }).code, 0);
+  has(warned(R, "SendMessage", { to: "a1", message: "don't run the tests" }), "Tests run by:");
+  has(warned(R, "Workflow", { script: "agent('Fix it. Do not run tests.')" }), "Tests run by:");
+  has(warned(R, "Workflow", { scriptPath: "x.js", args: { jobs: [{ prompt: "Audit S1. Do not run the tests." }] } }), "Tests run by:");
+  assert.equal(warned(R, "Agent", { subagent_type: "wave-auditor", prompt: "Do not run npm test, the lead has it.\nTests run by: lead → evidence/checks/ci-S1.log" }), "");
 });
 
 test("a workflow does not write product code during the build", () => {
@@ -122,14 +132,17 @@ test("a workflow does not write product code during the build", () => {
   }
   assert.equal(send(R, "Workflow", { scriptPath: path.join(SKILL, "workflows/stage-check.js"), args: { jobs: [{ agentType: "code-reviewer", prompt: "Review it." }] } }).code, 0);
   assert.equal(send(R, "Workflow", { script: "agent('Look for dead links', { agentType: 'Explore' })" }).code, 0);
-  assert.equal(send(R, "Workflow", { scriptPath: "x.js", args: { jobs: [{ prompt: "Audit S1. Do not run the tests." }] } }).code, 2, "a ban inside args");
   assert.equal(send(tmp(), "Workflow", { script: write }).code, 0, "no wave");
 });
 
 test("other missions pass", () => {
   const R = repo();
   for (const s of ["Write the failing test first, then the code. Run the tests of your files.", "Never run tests against the production database.", "Don't run the tests concurrently.",
-    "Do not edit the tests to make them pass.", "The latest test run is in evidence/checks.", "Không sửa test để cho qua.", "Kiểm tra lại, không chạy lệnh git."]) {
+    "Do not edit the tests to make them pass.", "The latest test run is in evidence/checks.", "Không sửa test để cho qua.", "Kiểm tra lại, không chạy lệnh git.",
+    "Never skip tests.", "Không được bỏ qua test nào.", "Do not start the server yourself, the tests start it.", "Never do a broad refactor while the tests are red.",
+    "Write unit tests, but do not run prettier on them.", "Không chạy lệnh git, chỉ chạy test của file mình.", "Đừng chạy seed vì test đã tự seed.",
+    "Do not run the whole suite, only the tests of your files.", "Không cần chạy build trước khi test.", "Do not do QA's job: report defects.", "Do not run qa.py here.",
+    "If the test database is down, do not run the migration; report it."]) {
     const r = send(R, "Agent", { subagent_type: "wave-builder", prompt: s });
     assert.deepEqual([r.code, r.out], [0, ""], s);
   }

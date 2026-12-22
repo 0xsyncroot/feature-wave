@@ -1,4 +1,4 @@
-/** What the lead may not do alone during the build: ask the person without looking first, or hold back a test. The records, and the hook. */
+/** The build runs on its own: a question to the person needs a look first (`wave ask`), and the hook that watches this, workflows and missions. */
 import * as fs from "node:fs";
 import * as path from "node:path";
 import type { Values } from "../lib/args.js";
@@ -70,8 +70,12 @@ function building(cwd: string): string | null {
 }
 
 const NOT = String.raw`(?:\b(?:do not|don['’]?t|never|must not|no need to|ko|k)|không|đừng|khỏi|cấm)\s+(?:cần |được |phải |the )?`;
-const BAN = new RegExp(`${NOT}(?:run|re-?run|execute|start|do|chạy|test|kiểm thử)(?![\\p{L}])|(?:\\bskip|bỏ(?: qua)?)\\s+(?:the |all |any |phần |việc |bước )?(?:tests?|testing|qa|e2e|smoke|kiểm thử)(?![\\p{L}])`, "iu");
-const TEST = /(?<![\p{L}-])(?:tests?|testing|playwright|e2e|smoke|qa|kiểm thử)(?![\p{L}])/iu;
+const TESTS = String.raw`(?<![\p{L}-])(?:tests?|testing|playwright|e2e|smoke|qa|kiểm thử)(?![\p{L}]|['’]s|\.\p{L})`;
+/** Up to four words between the ban and the test it is about; a comma or a word that opens another thought ends it. */
+const GAP = String.raw`(?:\s+(?!(?:before|until|while|when|because|since|with|on|trước|khi|vì|để|do)\s)[^\s,;:]+){0,3}?\s+[^\p{L}\s,;:]*`;
+/** The test must be what is banned: "never skip tests" and "do not run prettier on the tests" are not. */
+const BAN = new RegExp(`${NOT}(?:(?:run|re-?run|execute|start|do|chạy)${GAP}${TESTS}|(?:test|kiểm thử)(?![\\p{L}]))|` +
+  `(?<!${NOT})(?:\\bskip|bỏ(?: qua)?)\\s+(?:the |all |any |phần |việc |bước )?${TESTS}`, "iu");
 /** Not a test held back: a safety line about where or how to run. */
 const SAFETY = /\b(?:prod|production|live|concurrently|in parallel|twice)\b|song song|đồng thời|trùng/i;
 /** These do not run tests in any case. */
@@ -81,7 +85,7 @@ const NO_TESTS = ["test-designer", "wave-researcher", "brief-judge", "business-a
 /** The sentence of a mission that holds tests back without saying who runs them, or null. */
 export function heldTest(text: string): string | null {
   if (/^\W*Tests run by:\s*\S.*(?:→|->)\s*\S/m.test(text)) return null;
-  for (const s of text.split(/\n|[;!?]|\.(?=\s|$)/)) if (BAN.test(s) && TEST.test(s) && !SAFETY.test(s)) return strip(s).slice(0, 160);
+  for (const s of text.split(/\n|[;!?]|\.(?=\s|$)/)) if (BAN.test(s) && !SAFETY.test(s)) return strip(s).slice(0, 160);
   return null;
 }
 /** Every string of a call's input, however deep. */
@@ -95,29 +99,32 @@ function workflowGuard(x: Record<string, unknown>): string | null {
   return sign && `Not started. This workflow uses ${sign}: product code is not written in a workflow, which has no owner per file, no handoff and no way to talk.\n` +
     "Assign the builders (wave assign, wave mission): two or more form an agent team, one works alone. A workflow is for checks and large read-only sweeps: wave stage-check.";
 }
-function missionGuard(tool: string, x: Record<string, unknown>): string | null {
-  if (tool === "Workflow") { const no = workflowGuard(x); if (no) return no; }
+/** A warning, never a refusal: words cannot tell a wrong ban from a good reason, and `wave verify` refuses a stage whose tests did not run. */
+function missionWarning(tool: string, x: Record<string, unknown>): string | null {
   const text = [x.prompt, x.message, x.script, ...strings(x.args)].filter((s) => typeof s === "string").join("\n");
   if (tool === "Agent" && NO_TESTS.includes(String(x.subagent_type))) return null;
   const s = heldTest(text);
-  return s && `Not sent. The mission holds back a test: "${s}".\n` +
-    "If someone else runs it, say so on its own line: `Tests run by: <who> → <result file>` (a run in progress, a shared tree, a batch run). Otherwise take the sentence out: every builder runs the checks of its files, the auditor and QA run the real thing.\n" +
+  return s && `This mission went out and may hold back a test: "${s}". Nothing was stopped; ignore this if it is not a ban.\n` +
+    "If another run has the test (in progress, a shared tree, a batch run), send the agent one line: `Tests run by: <who> → <result file>`. Otherwise tell it to run the checks of its files: `wave verify` refuses the stage without them.\n" +
     "Leaving a test out is the person's decision: wave ask <slug> --about untested.";
 }
 
 /**
  * The PreToolUse hook. During the build a question card needs a record (`wave ask`), and each record lets one card
- * through; a mission that holds back tests must say who runs them. Returns the reason to refuse, or null. Anything
- * unclear passes: the hook must never stop normal work.
+ * through; a workflow that writes product code is refused; a mission that seems to hold back tests goes out with a
+ * warning. Returns the reason to refuse, or the warning, or null. Anything unclear passes: the hook must never stop normal work.
  */
-export function guard(input: string): string | null {
+export function guard(input: string): { refuse: string } | { warn: string } | null {
   try {
     const call = JSON.parse(input) as { tool_name?: string; cwd?: string; tool_input?: Record<string, unknown> };
     const tool = call.tool_name ?? "";
     if (!["AskUserQuestion", "Agent", "SendMessage", "Workflow"].includes(tool) || !call.cwd) return null;
     const w = building(call.cwd);
     if (!w) return null;
-    if (tool !== "AskUserQuestion") return missionGuard(tool, call.tool_input ?? {});
+    if (tool !== "AskUserQuestion") {
+      const x = call.tool_input ?? {}, refuse = tool === "Workflow" ? workflowGuard(x) : null, warn = refuse ? null : missionWarning(tool, x);
+      return refuse ? { refuse } : warn ? { warn } : null;
+    }
     const p = P(w, "asks"), lines = isFile(p) ? splitlines(read(p)) : [], open = lines.findIndex((l) => /\| open \|\s*$/.test(l));
     if (open >= 0) {
       lines[open] = lines[open]!.replace(/\| open \|\s*$/, "| asked |");
@@ -125,10 +132,10 @@ export function guard(input: string): string | null {
       return null;
     }
     const slug = path.basename(w);
-    return `Not asked. The build of ${slug} runs on its own, so settle this yourself first:\n` +
+    return { refuse: `Not asked. The build of ${slug} runs on its own, so settle this yourself first:\n` +
       "1. Look it up: CodeGraph and the code; task.md, spec.md and decisions.md of the wave; then the whole question to the project's sources through its own agent (ask-sources.md); the running product.\n" +
       "2. How to go on, a technical choice, a spent review or repair limit: you decide. Take the safe, reversible option, log it in the plan's Decisions as LEAD with the reason, continue, and report it at the end (autonomous.md \"Settle it yourself\").\n" +
       "3. Only these belong to the person: " + Object.entries(PERSON).map(([k, v]) => `${k} (${v})`).join("; ") + ".\n" +
-      `If it is one of them, record it, then ask again: wave ask ${slug} --about <kind> --question "<question>" --tried "<where you looked: what it said>" [--evidence <file in the wave>]. Do not put the question in plain text instead.`;
+      `If it is one of them, record it, then ask again: wave ask ${slug} --about <kind> --question "<question>" --tried "<where you looked: what it said>" [--evidence <file in the wave>]. Do not put the question in plain text instead.` };
   } catch { return null; }
 }

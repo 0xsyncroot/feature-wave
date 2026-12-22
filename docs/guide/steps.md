@@ -238,7 +238,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 **15. Tests held back** · Lead
 
 - Writes: `Tests run by: <who> → <result file>` in the mission
-- Checked by: The same hook refuses a mission that forbids tests without that line. `wave verify` refuses a test task marked `skipped:` without a person's words
+- Checked by: The same hook warns the lead when a mission seems to forbid tests without that line; the mission still goes out. `wave verify` refuses a test task marked `skipped:` without a person's words
 
 **16. Final test run** · `acceptance-testing`
 
