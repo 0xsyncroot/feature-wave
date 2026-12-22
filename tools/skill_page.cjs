@@ -312,7 +312,7 @@ function repair(){
  pathline('M300 556V568Q300 578 311 578H770Q780 578 780 568V556','ink')
  arr(300,578,300,602,'green');arr(780,578,780,602,'burn')
  node(300,604,542,65,'Resolved   →   Verify the affected stages again','Rerun critical flows and relevant regressions.','green',18,16.5)
- node(780,604,384,65,'Blocked   →   Report the issue','Show evidence and the decision needed.','hold',18,16.5)
+ node(780,604,384,65,'Held   →   One more way, the lead decides','Fresh diagnosis first. Held again: a person.','hold',18,16.5)
  foot(683,'Early stop','The same failure twice without progress can stop work before the ceiling.')
  close()
 }
@@ -371,20 +371,20 @@ function trace(){
 }
 trace()
 function collaboration(){
- open('orchestration','13','How the lead divides the work','Inside AUTO   /   Orchestration','The lead chooses how to execute each group of tasks. Coupled work stays together, independent jobs can run in parallel and large read-only batches can use an available workflow.',717,
+ open('orchestration','13','How the lead divides the work','Inside AUTO   /   Orchestration','The lead chooses how to execute each group of tasks. Coupled work stays together, two or more builders form an agent team, and one workflow checks each built stage.',717,
  'One lead updates the ledger. The choice of workers depends on the task, the risk and the available runtime.')
  node(500,143,457,65,'wave route   /   Choose a work group','Count independent items, then check dependencies.','ink',18,16.5)
  let xs=[141,380,620,859];
  pathline('M141 263V242Q141 231 152 231H848Q859 231 859 242V263','ink')
  rule(500,209,500,231,'ink',1.7)
  for(let x of xs)arr(x,242-(x===380||x===620?11:0),x,263)
- ;[['Lead alone','One bounded task|or tightly coupled files','One writer handles|the sequence.'],['Subagents','Independent tasks|with distinct owners','Specialists work|in parallel.'],['Agent Teams','Direct collaboration|in an interactive session','Use named peers only|when available.'],['Workflow','12+ similar checks|with read-only inputs','Batch, combine results|and retry failures.']].forEach(([t,s,d],i)=>{
+ ;[['Lead alone','One bounded task|or tightly coupled files','One writer handles|the sequence.'],['Agent team','Two or more builders|each with own files','They settle interfaces|with each other.'],['Subagent','One builder, a lookup|or research','Fresh context,|one result back.'],['Workflow','The check of a stage|never product code','Review, audit, then|challenge the findings.']].forEach(([t,s,d],i)=>{
     const x=xs[i];node(x,265,224,92,t,s,'ink',18,16.2);arr(x,358,x,385);node(x,387,224,72,d,'','paper',16.5)
  })
  pathline('M141 460V474Q141 486 153 486H847Q859 486 859 474V460','ink');rule(380,460,380,486,'ink',1.7);rule(620,460,620,486,'ink',1.7)
  arr(500,487,500,515)
  node(500,517,624,72,'Lead records the actual assignments in STATUS.md','Keep one writer per file and store the chosen strategy and dispatch IDs.','green',18.3,16.5)
- text(28,631,'If a team or workflow is unavailable, use ordinary subagents. A routing recommendation does not launch agents.',17.2,'ink',400,'start')
+ text(28,631,'Without agent teams or workflows the same missions go to plain subagents.',17.2,'ink',400,'start')
  foot(662,'Role selection','Choose specialists as needed. A separate auditor checks product-code changes.')
  close()
 }
@@ -578,14 +578,14 @@ function fileflows(solo){
   ['Next','The build starts from the approved req.md and prototype.html.'])
  fileflow('files-3-build-'+ed,'W3'+S,'Build: from the approved concept to a verified build','How a wave runs  /  '+E,
   'Detail every approved rule in spec.md, plan, split into tasks, check them against the intent, design the test cases, build in parallel groups, verify on the real build, then close.',
-  'Automatic after Gate 2. A change during the build goes top down, each file stamped with why (wave trace).',
+  'Automatic after Gate 2: the lead looks things up and decides; a question to a person needs a record (wave ask).',
   [['req.md, prototype.html|code, living spec','Detail every rule','behaviour spec','spec/spec.md|spec/checklists/requirements.md','lint spec: every rule, every screen'],
    ['spec/spec.md, task.md|plan/research/','Plan the build','contracts, stages, screens of each','plan/plan.md',solo?'check-spec; wave-critic when it is needed':'check-spec; wave-critic on every plan'],
    ['plan/plan.md|spec/spec.md','Split into tasks','[P] = no shared file','plan/tasks.md','check-spec: owned files, no clash'],
    ['task.md, req.md, prototype|spec/spec.md, plan/plan.md','Check against the intent','intent-reviewer, fresh context','evidence/review/fidelity-r<n>.md','start refuses on any drift'],
    ['task.md, plan.md, spec.md|prototype.html  (screens)','Design the test cases','while the build runs','.qa/<slug>/testcases.yml|.qa/<slug>/walks.json','a case per rule scenario and screen'],
-   ['plan/tasks.md, BRIEF.md','Build','one builder per [P] group','product code, unit tests|build/handoff/, build/tasks/','a failing check first for each P0'],
-   ['the running build|.qa/<slug>/testcases.yml','Review, audit, verify','reviewer, auditor, stage smoke','evidence/  (read INDEX.md first)|.qa/<slug>/runs/  (smoke)','P0 cases pass; approved screens kept'],
+   ['plan/tasks.md, BRIEF.md','Build as an agent team','one builder per [P] group','product code, unit tests|build/handoff/, build/tasks/','a failing check first for each P0'],
+   ['the running build|.qa/<slug>/testcases.yml','Check the stage','one workflow · reviewer, auditor','evidence/  (read INDEX.md first)|.qa/<slug>/runs/  (smoke)','P0 cases pass; approved screens kept'],
    ['all of the above','Final run, retro, close','lead · test-executor','.qa/<slug>/report.html|retro.md, report.md, living spec','wave close: final run on this build']],
   ['A person tries the build','Only their own words accept or return it.','human'],
   ['Limit','Scripts check form and sources. Reviewers and the auditor judge whether the content is right.'])

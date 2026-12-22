@@ -1,6 +1,7 @@
 /** What a person reads: the state of the wave, the summary in STATUS.md, the close report; and the save after every command. */
 import * as path from "node:path";
 import { cut, finditer, match, print, rstrip, search, sorted, str, sub, words } from "../lib/py.js";
+import { asked } from "./asks.js";
 import { auto, finished, L, layout, now, P, POL, ROLES, save, tiered, v2 } from "./base.js";
 import { chained, traceBaseline, traceNew } from "./chain.js";
 import { qaFailedSince } from "./qa.js";
@@ -45,7 +46,7 @@ export function nextActions(w: string, d: Dict): Dict[] {
         continue;
       }
       ready(w, d, sid);
-      result.push(dict({ stage: sid, action: d.at("running").includes(sid) ? "execute-or-verify" : "start", strategy: strategy(st) }));
+      result.push(dict({ stage: sid, action: d.at("running").includes(sid) ? "execute-or-verify" : "start", strategy: strategy(d, st) }));
     } catch (e) {
       if (!isRefusalOrOs(e)) throw e;
       result.push(dict({ stage: sid, action: "blocked", reason: errText(e) }));
@@ -160,7 +161,8 @@ export function report(w: string, d: Dict): string {
   const retries: string[] = [...d.get("past_retries", []), ...lists("retries"), ...lists("env_retries")].map((r: Dict) => r.get("kind", "impl"));
   const closed = truthy(d.get("closed")), time = elapsed(d.at("started"), d.get("closed", now()));
   const firsts = (d.at("events") as [string, string][]).map(([, e]) => words(e)[0]!);
-  const decisions = firsts.filter((e) => ["accept", "return", "approve", "consent", "unblock", "released"].includes(e));
+  const led = d.get("lead_unblocks", new Dict()).size, decisions = firsts.filter((e) => ["accept", "return", "approve", "consent", "released"].includes(e));
+  decisions.push(...firsts.filter((e) => e === "unblock").slice(led)); // the lead's own are not the person's
   out += "\n## Delivery\n";
   const rounds = d.get("handoffs", []).length + (closed ? 1 : 0), state = uatState(d, w), all: Dict[] = d.get("acceptances", []);
   const human = all.filter((x) => !truthy(x.get("history"))).length;
@@ -189,7 +191,7 @@ export function report(w: string, d: Dict): string {
   }
   out += "\n## Autonomy\n";
   out += `Recorded user decisions ${decisions.length}${tally(decisions)}\n`;
-  out += `Blocked events ${firsts.filter((e) => e === "blocked").length}\n`;
+  out += `Questions asked during the build ${asked(w)} · blocked events ${firsts.filter((e) => e === "blocked").length} · unblocked by the lead ${led}\n`;
   out += "\n## Lessons\n";
   const [, lessons] = retroTables(textOf(path.join(w, "retro.md")));
   out += lessons.length ? `retro.md: ${lessons.length} row(s)${tally(lessons.filter((l) => l[2]).map((l) => words(l[2]!)[0]!))}\n` : "retro.md: no event, nothing to learn by rule\n";

@@ -24,7 +24,7 @@ test("auto chain, no fake acceptance", () => {
   p.autoBrief();
   p.init();
   p.specAc("AC-2");
-  p.cli("plan", "S2", "--after", "S1", "--ac", "AC-2");
+  p.cli("plan", "S2", "--after", "S1", "--because", "the riskiest path first", "--ac", "AC-2");
   p.cli("assign", "S2", "lead", "other.py");
   p.refused("start", "S2");
   p.cli("start", "S1");

@@ -21,7 +21,7 @@ The user watches and interrupts when something is wrong; an interruption is feed
   2. The user's answers (one line each), then decisions taken for the user: the `LEAD assumption`s a user would notice, at most 7, one line each with its consequence, in plain words without internal IDs; then the path to decisions.md for the rest.
   3. Links: prototype (artifact or file), req.md, main-path screenshots, open reviewer findings.
   Compile task.md with `Front: yes`, `STATUS: APPROVED (<time>, LEAD self-check: <I>/decisions.md G-2)` and the `Concept:` line of `phase-a.mjs stamp I`; map every req.md rule to a criterion (`AC-n ← R-n`) or a non-goal. Destructive work needs the user's own words instead: `STATUS: APPROVED (<time>, USER: "<reply>")`.
-- **Stop instead** when the user asked to review first or to stop at a step, a reviewer still reports an open blocker after its round limit (open majors and minors are fixed and logged, not a stop), or the request is ambiguous between two different products or users.
+- **Stop instead** when the user asked to review first or to stop at a step, an open blocker after the round limit that only the user can settle (a business rule, the scope; every other finding is fixed and logged, not a stop), or the request is ambiguous between two different products or users.
 
 ## Reporting
 
@@ -37,7 +37,7 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 - Autonomous build. No plan gate: an independent `wave-critic` reviews the plan when it has a shared contract, a data model or migration, a destructive step or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed from the plan while the build runs, in every wave; `wave verify` needs them reviewed and the stage's P0 cases passing.
 - Every wave: an `intent-reviewer` (mission `fidelity`) checks that spec.md and plan.md say what task.md and the approved req.md say, nothing more; start, verify and close refuse without a current PASS (spec-phase.md "Intent check").
-- Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, a scope change, or a blocker after the repair budget.
+- Look it up and decide before asking (autonomous.md "Settle it yourself"). Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, money, a scope change, a business rule the sources do not settle, or a stage held a second time at the repair limit. Record it with `wave ask` first: a hook holds back a question card without a record.
 - No commit, push, publish or deploy unless the user asked.
 
 ## Hand-off

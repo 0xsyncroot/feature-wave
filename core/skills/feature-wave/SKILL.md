@@ -2,7 +2,7 @@
 name: feature-wave
 description: 'Ground intent, requirement and a clickable prototype first (Phase A; {{solo:both checkpoints self-checked by independent agents}}{{enterprise:the PO approves Gate 1 and Gate 2}}, plan checked by an agent), then autonomously plan, design, implement, repair and verify features, refactors, integrations and migrations in Claude Code. Route by risk, build in small stages, collect real-app and design evidence, and resume from .wave/. Start from task-brief. Triggers include build feature, design and build, intent, prototype, concept, chia team and agent team. Route small reversible fixes to direct and test-only work to acceptance-testing.'
 argument-hint: <feature or problem description> | --front .wave/<slug> | --brief .wave/<slug>/task.md [--manual]
-allowed-tools: Read Glob Grep Edit Write Bash Agent SendMessage ListAgents TaskStop AskUserQuestion Skill
+allowed-tools: Read Glob Grep Edit Write Bash Agent Workflow SendMessage ListAgents TaskStop AskUserQuestion Skill
 disallowed-tools: ScheduleWakeup CronCreate
 hooks:
   PreToolUse:
@@ -10,6 +10,11 @@ hooks:
       hooks:
         - type: command
           command: 'f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/feature-wave/scripts/wave-guard.sh"; [ ! -f "$f" ] || sh "$f"'
+          timeout: 10
+    - matcher: "AskUserQuestion|Agent|SendMessage|Workflow"
+      hooks:
+        - type: command
+          command: 'f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/feature-wave/scripts/wave.mjs"; [ ! -f "$f" ] || node "$f" guard'
           timeout: 10
 ---
 
@@ -21,7 +26,7 @@ You are the Engineering Manager and Tech Lead. Own the outcome from intake throu
 
 - The edition is fixed at install. Never name it, explain it or ask the person to choose one.
 - Messages, cards and summaries use everyday words in the person's language. They never cite skill files (gates.md, front.md), ledger states (`waiting (config)`), role codes (REQUESTER, LEAD) or IDs (Q-1, AC-3, Gate 1): say what happened, what comes next and what the person must do or decide.
-- Never ask the person to paste configuration or fill in a template. A fact the wave needs becomes one question card with options (front.md A4).
+- During the build, look it up and decide before you ask: autonomous.md "Settle it yourself". A hook holds back a question card that has no `wave ask` record. Never ask the person to paste configuration or fill in a template. A fact the wave needs becomes one question card with options (front.md A4).
 
 ## Phase A · Agree before building
 
@@ -93,7 +98,7 @@ Use [policy.json](policy.json) for plan (`plan.spec_lines`, `plan.researchers_ma
 - Then, at the same time: the build starts (`wave start`) and the test cases are designed from the plan: `qa.mjs init <slug> --wave <slug>`, `test-designer` (or the lead for a small wave) writes them from task.md, the plan's Verification rows every spec/spec.md scenario, `qa.mjs lint`, an independent `test-reviewer` (acceptance-testing T0–T2). `wave verify` refuses a stage until its cases are ready, lint clean, reviewed on this set of cases (the review cites the `Cases:` line of `qa.mjs lint`), mapped in a current `testcases.md`, and its P0 cases pass (the stage smoke).
 - Review rounds: `W/evidence/INDEX.md`, written by the script, names the round of each check that counts and why there were others. Read it before opening `evidence/review/` or `evidence/audit/`.
 - Changes during the build: a fix that changes spec/spec.md, the plan, tasks.md or the test cases reaches every file below it, each with its reason: `wave trace SLUG <link> --reason "<what changed and why>" [--ids …] [--no-change]` (spec-phase.md "Changes during the build"). From the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp; the log is `W/evidence/trace.md`.
-- Plan end-to-end behavior first. Split by dependencies and ownership, then check size. Lock shared contracts first. Assign one writer per file. Register stages and inputs in the ledger. Let independent stages overlap only with disjoint writes, stable dependencies and isolated runtime. Declare sequencing with `--after`. Don't wait for an unrelated stage.
+- Plan end-to-end behavior first. Split by dependencies and ownership, then check size. Lock shared contracts first. Assign one writer per file; two or more builders are an agent team (team-protocol.md). Register stages and inputs in the ledger. Let independent stages overlap only with disjoint writes, stable dependencies and isolated runtime. Backend, frontend and AI are owners of one stage and build at the same time against the locked contract. Declare sequencing with `--after … --because "<reason>"`. Don't wait for an unrelated stage.
 - Record additional asks verbatim in ASKS. Refinements enter the current or next stage. Put new scope in backlog and offer separate brief vs explicit extension with cost/time impact. Never redirect live agents silently. Only quote actual user decisions as USER with time, record your choices as LEAD.
 
 ## 2 · Review design and samples
@@ -109,7 +114,7 @@ Write the failing check first for P0 ACs and bug fixes (prompts.md, `RED:` line)
 ## 4 · Verify
 
 1. Snapshot the declared inputs. Run merged CI (typecheck, lint, tests as applicable) once for that build. Record commands and observed results. Reuse successful deterministic checks only with matching inputs, command, environment, dataset and scope. Repeat stale, flaky, suspicious or high-risk checks. Check affected keep-working items.
-2. For every stage that changes product code, including hotfix and deploy lanes, a separate `wave-auditor` checks the diff including new files against every stage AC and the affected K-n rows. Give every reviewer and the auditor the build's sig from `wave snapshot`; each report carries `Snapshot: <sig>` (ledger.md). A new review round after verify means verify again. Always run P0 on the real app with representative data (synthetic is fine when representative; nothing mocked) in a safe environment. Run the stage's P0 test cases as its smoke (`qa.mjs select <qa> --stage Sn`, `qa.mjs start`, run, `qa.mjs collect`): `wave verify` refuses the stage until they pass. For UI independently recheck design fidelity and compare sheets. The lead checks evidence and resolves gaps. Never claim a pass from a file name, hash or agent assertion.
+2. Check the stage in one call: `wave stage-check SLUG Sn --env <env> --run "<how to run the app>"` prints a `Workflow` call (scriptPath and args). Make that call unchanged; it runs `code-reviewer`, `security-engineer` when the plan names the risk, and `wave-auditor` on one build, and has the findings challenged. Then `wave stage-check SLUG Sn --save <result file>` writes the reports and names a check that is missing. No `Workflow` tool: send each entry of `args.jobs` as an ordinary Agent call and save the reports as before (prompts.md "Stage check"). For every stage that changes product code, including hotfix and deploy lanes, a separate `wave-auditor` checks the diff including new files against every stage AC and the affected K-n rows. Give every reviewer and the auditor the build's sig from `wave snapshot`; each report carries `Snapshot: <sig>` (ledger.md). A new review round after verify means verify again. Always run P0 on the real app with representative data (synthetic is fine when representative; nothing mocked) in a safe environment. Run the stage's P0 test cases as its smoke (`qa.mjs select <qa> --stage Sn`, `qa.mjs start`, run, `qa.mjs collect`): `wave verify` refuses the stage until they pass. For UI independently recheck design fidelity and compare sheets. The lead checks evidence and resolves gaps. Never claim a pass from a file name, hash or agent assertion.
 3. Return P0/P1 gaps to the owner. Recheck fixes and impacted regressions. Register failures with `wave retry` before repairing. Respect the persisted stop and budget limits. Never turn an unresolved blocker into PASS. Register fresh evidence with `wave verify`.
 
 ## 5 · Converge

@@ -37,7 +37,8 @@
     "qa": "@root/.qa/{slug}",
     "testcases": "@root/.qa/{slug}/testcases.yml",
     "testcases_md": "@root/.qa/{slug}/testcases.md",
-    "trace": "trace.md"
+    "trace": "trace.md",
+    "asks": "asks.md"
   },
   "2": {
     "task": "task.md",
@@ -78,6 +79,7 @@
     "testcases": "@root/.qa/{slug}/testcases.yml",
     "testcases_md": "@root/.qa/{slug}/testcases.md",
     "trace": "evidence/trace.md",
+    "asks": "evidence/asks.md",
     "index": "evidence/INDEX.md"
   },
   "root_files": [

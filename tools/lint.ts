@@ -16,7 +16,7 @@ const DOMAIN = re(String.raw`\b(payroll|salary|excel|bảng lương|tiền lươ
 // Optional local list of private product and project names (one per line, git-ignored): tools/private-terms.txt
 const TERMS = path.join(path.dirname(fileURLToPath(import.meta.url)), "private-terms.txt");
 const PRIVATE = fs.existsSync(TERMS) ? readText(TERMS).split("\n").map((t) => t.trim()).filter((t) => t && !t.startsWith("#")) : [];
-const BUDGET: Record<string, number> = { "SKILL.md": 90, "front.md": 130, "prototype.md": 45, "prototype-use.md": 40, "prototype-canvas.md": 30, "packs.md": 50, "gates.md": 80 };
+const BUDGET: Record<string, number> = { "SKILL.md": 92, "front.md": 130, "prototype.md": 45, "prototype-use.md": 40, "prototype-canvas.md": 30, "packs.md": 50, "gates.md": 80 };
 // Files carried from the 3.x base keep their own history; only the files written for Phase A must be free of domain words.
 const PHASE_A = [
   "SKILL.md", "front.md", "prototype.md", "prototype-use.md", "prototype-canvas.md", "packs.md", "gates.md", "design-gate.md", "ask-sources.md",

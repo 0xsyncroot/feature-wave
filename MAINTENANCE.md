@@ -34,11 +34,11 @@ Feature Wave depends on Claude Code features that change often: subagent frontma
 | --- | --- | --- |
 | Subagent frontmatter (`tools`, `disallowedTools`, `maxTurns`, `autoCompactWindow`, `effort`, `omitClaudeMd`, `model`) | `base/agents/*.md`, `core/agents/*.md` | An unknown field is ignored silently, so a tool limit can be lost without an error. |
 | MCP patterns in `disallowedTools` (`mcp__*`) | Writer agents | Writers could gain email, payment or other side-effect tools. |
-| Agent Teams (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, interactive only) | `team-protocol.md`, `wave route --teams-available` | Named spawns change meaning; the fallback is ordinary subagents. |
-| Dynamic workflows (`Workflow` tool) | `wave route --workflows-available` | Availability depends on plan and settings; the fallback is subagents in batches. |
+| Agent Teams (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, interactive only; `CLAUDE_CODE_ENTRYPOINT` starting with `sdk` is print mode) | `wave mission` for two or more builders, `team-protocol.md` | Named spawns change meaning; the fallback is ordinary subagents. |
+| Dynamic workflows (`Workflow` tool: `scriptPath`, `args`, `agentType` with `schema`; the run file with `result`) | `workflows/stage-check.js`, `wave stage-check`, `wave route --workflows-available` | Availability depends on plan and settings; the fallback sends the same missions as ordinary Agent calls. |
 | `SendMessage`, `ListAgents`, task notifications | `team-protocol.md` | The roster check falls back to STATUS and handoff notes. |
 | Skill frontmatter (`allowed-tools`, `disallowed-tools`, `argument-hint`) | The three `SKILL.md` files | Tool approval prompts can come back. |
-| `hooks` in skill and subagent frontmatter | `scripts/wave-guard.sh`, called by `feature-wave`, `acceptance-testing` and 11 agents | The guard goes silent; `wave verify` still refuses the same files. |
+| `hooks` in skill and subagent frontmatter | `scripts/wave-guard.sh`, called by `feature-wave`, `acceptance-testing` and 11 agents; `wave.mjs guard` on `AskUserQuestion`, `Agent`, `SendMessage` and `Workflow` in `feature-wave` | The guard goes silent. `wave verify` still refuses the same files and a skipped test task; questions are held back by the text only. |
 | `general-purpose` starts with CLAUDE.md, MCP tools and skills | `ask-sources.md` | Answers no longer follow the project's own rules for its wiki. |
 | `claude --version` output | The maintenance notice | The notice stays silent. |
 
@@ -140,3 +140,21 @@ The docs leave these open. They were tested by running Claude Code against a scr
 - **Moving found old faults.** Nine, each with a test that failed first (`tests/lessons.test.ts`, `tests/qa-faults.test.ts`, "one cell" in `tests/wave-close.test.ts`): a second lesson for a new group was dropped, a date in a test case crashed lint, `init` could join two lines of `.git/info/exclude`.
 - **Company networks.** `lint pack --verify` uses Node's certificate list; a company certificate needs `NODE_EXTRA_CA_CERTS`.
 - **A check that cannot run is a failure.** `wave check-spec` read only the problem lines of `phase-a lint spec`. On Python 3.11 that script crashed, printed none, and a plan without `spec/spec.md` passed (5.3.0 and 5.4.0). It now reports the crash as a problem (`tests/broken-check.test.ts`).
+
+## Fewer questions, no silent skips (6.1.0, 2026-12-22)
+
+- **A limit without a way out becomes a question.** After two plan rounds the guide allowed no third round and `wave start` no build without approval, so a wave asked the person how to go on although the fix was made and the answer recommended. Every limit now names its next step: the closing check, `wave unblock --lead`, a later stage. Check this for each new limit.
+- **It was not missing CLAUDE.md.** Asked on running agents: builders and reviewers have CLAUDE.md; `wave-researcher` leaves it out on purpose. The gaps were ours: read-only reviewers were told to use CodeGraph and had no tool for it (now `mcp__codegraph__codegraph_explore`), and `mcp__*` keeps builders from an MCP wiki (kept: it also keeps them from mail and payment tools; the lead sends the question through `general-purpose`).
+- **Text alone did not hold it.** The rule "look it up first" was there. The hook makes the lead write down what kind of question it is and where it looked.
+- **A script that cannot run is no reason to leave out its step.** A wave could not start a script and dropped the acceptance tests with it.
+- **Forbidding tests is often right, saying nothing about it is not.** 26 missions in local logs told an agent not to run tests, most of them because another run had the machine. The mission must now name that run.
+- **Sequential by layer.** A wave over three repos built backend, then AI, then frontend: `--after` waits for the whole stage, and nothing asked why. The guide said "wait only for the contracts"; now `check-spec` asks for the reason and `wave start` names what else can start.
+
+## Which mechanism does which job (6.1.0, 2026-12-22)
+
+- **Building with two or more people is an agent team by default** (a decision of the user, who saw teams work well). Until now it was opt-in and no ledger showed one in use. Tried on a two-person stage in the desktop app: backend and frontend worked at the same time, found the same gap in the contract, agreed the text in a few messages and sent it to the lead. Both sent it, so the mission now says who does.
+- **The stage check is a workflow, building never is.** A check has fixed steps and must not lose one; a build needs an owner per file, a handoff and talk. `wave stage-check` picks the checkers and writes each mission to a file, so the lead passes on paths and cannot reword a mission.
+- **The script works out the verdict** from the findings. A second agent may refute a finding only with a place in the code, and the refuted ones stay in the report.
+- **One failed build is one repair round.** Review and audit now always run on the same build; counted per report, two failures of one build would have spent the whole repair limit.
+- **Teammates:** hooks and `maxTurns` of a definition are not documented for them, its `skills` do not load, and a resume stops them. `wave verify` stays the check that holds.
+- `node --test <folder>/` fails on Node 22; use a quoted glob in missions.

@@ -46,6 +46,11 @@ Re-review (same critic, by agent ID — keeps its context):
 SendMessage({ to: "<critic agent id>", message: `Round <n>. Diff: <W>/evidence/review/spec-delta-r<n>.diff (spec edited in place).
 Check only that each earlier blocker is resolved and the diff adds none. Return the review for <W>/evidence/review/critic-<lens>-r<n>.md.` })
 ```
+Closing check, after the last round (spec-phase.md "Critic loop"):
+```
+SendMessage({ to: "<critic agent id>", message: `Closing check. Open blockers: <#n and one line each, with the plan line that settles it>. Diff: <W>/evidence/review/spec-delta-r<n>.diff.
+Answer \`fixed\` or \`not fixed\` for each, nothing new. All fixed → Verdict: APPROVE. Return the review for <W>/evidence/review/critic-<lens>-r<n>.md.` })
+```{{enterprise: Enterprise saves it as `plan-r<n>.md` with the current `Spec:` line.}}
 
 ## Implementation (step 3)
 
@@ -69,7 +74,17 @@ Handoff: <W>/build/handoff/<owner>.md with status and evidence per AC.
 
 For foundation work, have the lead or one assigned engineer lock shared contracts and isolate shared entry points before parallel changes. Installs stay with the lead. Send independent calls together. If a pre-upgrade stage lacks wave.json, use its original wave-builder assignment with explicit stage, BRIEF and ownership.
 
-## Verifier (step 4) — one per stage, unnamed (`wave-auditor`)
+## Stage check (step 4)
+
+`wave stage-check SLUG Sn --env <env> --run "<command or URL, ports, account name, data>"` writes each mission to `W/work/scratch/check-<Sn>-r<n>/` (`W/scratch/`) and prints `{ "scriptPath", "args" }`.
+
+1. Call `Workflow` with exactly that. Change nothing in `args`: the script chose the checkers, and the hook reads it.
+2. When it has finished, `wave stage-check SLUG Sn --save <file>`: the output file the notification names, or a file with the returned JSON. It writes `W/evidence/review/code-<Sn>-r<n>.md` (and `security-…`), works out each verdict and says which check has no result. A finding of level P0 or P1 blocks unless the second look refuted it with a place in the code; read the refuted ones. The auditor writes its own files.
+3. Several failed checks of one build are one repair round: one `wave retry` with all the IDs, separated by commas.
+
+Without the `Workflow` tool send every entry of `args.jobs` as an ordinary Agent call (`subagent_type` = its `agentType`), and save each report yourself. Performance is measured, not reviewed: it stays outside the workflow.
+
+## Verifier (step 4) — what the auditor's mission holds, when you write it by hand
 
 ```
 Agent({ subagent_type: "wave-auditor", run_in_background: true,

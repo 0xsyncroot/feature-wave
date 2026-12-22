@@ -51,8 +51,8 @@
 <text x="300" y="629.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="530">Resolved   →   Verify the affected stages again</text>
 <text x="300" y="653" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#eaf4f1" data-width="530">Rerun critical flows and relevant regressions.</text>
 <rect x="588" y="604" width="384" height="65" rx="6" fill="#f6e3d9"/>
-<text x="780" y="629.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#a83e20" data-width="372">Blocked   →   Report the issue</text>
-<text x="780" y="653" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#1c1b18" data-width="372">Show evidence and the decision needed.</text>
+<text x="780" y="629.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#a83e20" data-width="372">Held   →   One more way, the lead decides</text>
+<text x="780" y="653" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#1c1b18" data-width="372">Fresh diagnosis first. Held again: a person.</text>
 <path d="M28 683L972 683" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="28" y="713" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">EARLY STOP</text>
 <text x="970" y="713" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">The same failure twice without progress can stop work before the ceiling.</text>

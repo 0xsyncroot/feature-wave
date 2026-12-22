@@ -17,7 +17,7 @@ Example for a multi-screen UI with an established system and no explicit sample 
 wave init inbox-ui --estimate 12 --budget 20
 wave plan inbox-ui S1 --ac AC-1 --inputs package.json src/tokens.ts --screens inbox-390 inbox-1440 --pilot
 wave assign inbox-ui S1 frontend-inbox src/inbox.tsx tests/inbox.test.ts --role frontend-engineer
-wave plan inbox-ui S2 --ac AC-2 --screens detail-390 --after S1
+wave plan inbox-ui S2 --ac AC-2 --screens detail-390 --after S1 --because "S1 is the UI pilot"
 wave assign inbox-ui S2 lead src/detail.tsx
 wave check-spec inbox-ui                      # then the plan check when its condition holds
 wave start inbox-ui S1                        # the build starts; the first start is the trace baseline
@@ -34,7 +34,7 @@ wave verify inbox-ui S1 …                     # refuses until S1's cases are r
 
 ## Assigning engineers
 
-Run `wave roles` for the registry. The owner is a stable label such as frontend-inbox or backend-export. Put options after the file list. `wave assign SLUG S1 backend-export src/export.ts --role backend-engineer` registers an ordinary subagent. Omission of --role selects the Software Engineer fallback. Include --team only for necessary direct communication. Repeat the intended flags on reassignment. A lead assignment takes neither flag. Advisory and review roles have no builder ownership.
+Run `wave roles` for the registry. The owner is a stable label such as frontend-inbox or backend-export. Put options after the file list. `wave assign SLUG S1 backend-export src/export.ts --role backend-engineer` registers a builder. Omission of --role selects the Software Engineer fallback. Two or more builders at work are an agent team when the session has Agent Teams; `wave mission` decides it. `--team` or `--no-team` fixes it by hand; repeat the intended flags on reassignment. A lead assignment takes none. Advisory and review roles have no builder ownership.
 After start, `wave mission SLUG S1 backend-export` prints a partial Agent call. Append the real size, code map, ACs and commands from prompts.md before dispatch. Preserve the Owner and Assigned files lines verbatim. The CLI maintains the wave:owners block in BRIEF §2. Keep handwritten grants outside that block. Reconcile any conflicting legacy rows before dispatch. Use actual runtime IDs for ordinary subagents. Older active ledgers without dispatch metadata keep their named wave-builder launch convention until replanned. No migration of prior accepted stages. `wave cost` records by-role usage where transcripts identify the type. Do not attribute a whole stage return to an individual engineer without evidence.
 
 ## Proof and user decisions
@@ -44,7 +44,9 @@ wave design-check inbox-ui S1 --review evidence/review/design-S1.md
 wave start inbox-ui S1
 env_id='node22-linux/chromium-1248/seed-v7'
 before=$(wave snapshot inbox-ui S1 --env "$env_id")
-# Run actual merged CI, reviews and independent audit now; each review and the audit cite `Snapshot: $before`. Stop on errors.
+# Run actual merged CI now; it cites `Snapshot: $before`. Stop on errors.
+wave stage-check inbox-ui S1 --env "$env_id" --run "npm run dev, http://localhost:4801, account qa-1, seed v7"  # prints the Workflow call: reviews and audit
+wave stage-check inbox-ui S1 --save "$result_file"  # writes the review reports, names what is missing
 wave verify inbox-ui S1 --snapshot "$before" --env "$env_id" --ci evidence/checks/ci-S1.md --p0 evidence/checks/p0-S1.md --audit evidence/audit/S1-r1.md
 wave next inbox-ui
 ```
@@ -69,7 +71,9 @@ P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only wh
 
 ## Repair classes
 
-`wave retry SLUG S1 --failure ID --class impl|harness|solution|requirement|infra|evidence` prints where the failure goes back to. `impl`, `harness`, `solution` and `requirement` count toward `fix_rounds` (up to `autonomy.max_fix_rounds` with measured `--progress`; the same failure twice without progress stops). `infra` and `evidence` count toward `autonomy.env_retries` and stop with an environment blocker. The report counts failures by class.
+`wave retry SLUG S1 --failure ID --class impl|harness|solution|requirement|infra|evidence` prints where the failure goes back to. Several findings of one build are one round: `--failure ID1,ID2`; an ID that comes back in the next round counts as the same failure. `impl`, `harness`, `solution` and `requirement` count toward `fix_rounds` (up to `autonomy.max_fix_rounds` with measured `--progress`; the same failure twice without progress stops). `infra` and `evidence` count toward `autonomy.env_retries` and stop with an environment blocker. A held stage goes on with `wave unblock SLUG Sn --lead "<another approach>" --evidence <diagnosis file in the wave>` (once per stage, automatic mode) or with `--quote "<the person's words>"`. The report counts failures by class.
+
+`wave ask SLUG --about access|cost|irreversible|scope|business|design|untested|requested --question "…" --tried "…" [--evidence FILE]` records a question that belongs to the person in `W/evidence/asks.md` and lets one question card through (autonomous.md "Settle it yourself").
 
 A `requirement` failure changes what was approved, so the brief changes too. With Phase A: fix the requirement `concept/req.md` (`req.md`), then the behaviour spec `spec/spec.md`, through front.md "Feedback at Gate 2" (storyboard, prototype, review round, a new Gate 2 record), compile `task.md` again with the new `Concept:` line and STATUS. Without Phase A: the user's words in STATUS. Then `wave rebrief SLUG --reason "<what changed>"` checks the brief, refuses the old STATUS or a changed Destructive, Front or UI line, and reopens the stages whose criteria changed (with their dependents). `start`, `verify` and `close` refuse a requirement or prototype (`concept/prototype.html`, `prototype.html`) that differs from the `Concept:` line.
 

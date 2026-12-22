@@ -6,7 +6,7 @@
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE W3 S</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">HOW A WAVE RUNS  /  SOLO</text>
 <text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Build: from the approved concept to a verified build</text>
-<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Automatic after Gate 2. A change during the build goes top down, each file stamped with why (wave trace).</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Automatic after Gate 2: the lead looks things up and decides; a question to a person needs a record (wave ask).</text>
 <text x="28" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
 <text x="330" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP</text>
 <text x="632" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
@@ -71,7 +71,7 @@
 <text x="42" y="644" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">plan/tasks.md, BRIEF.md</text>
 <path d="M300 639L326 639" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="330" y="602" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="632.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Build</text>
+<text x="465" y="632.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Build as an agent team</text>
 <text x="465" y="654.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">one builder per [P] group</text>
 <path d="M602 639L628 639" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="632" y="602" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
@@ -83,8 +83,8 @@
 <text x="42" y="743" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">.qa/&lt;slug&gt;/testcases.yml</text>
 <path d="M300 727L326 727" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="330" y="690" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="720.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Review, audit, verify</text>
-<text x="465" y="742.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">reviewer, auditor, stage smoke</text>
+<text x="465" y="720.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Check the stage</text>
+<text x="465" y="742.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">one workflow · reviewer, auditor</text>
 <path d="M602 727L628 727" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="632" y="690" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
 <text x="648" y="711" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">evidence/  (read INDEX.md first)</text>

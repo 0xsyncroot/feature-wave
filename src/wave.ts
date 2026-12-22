@@ -3,8 +3,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Parser, type Values } from "./lib/args.js";
-import { die, fullmatch, ljust, print, repr, resolve, run } from "./lib/py.js";
+import { die, Exit, fullmatch, ljust, print, repr, resolve, run } from "./lib/py.js";
 import { builders, check, L, layout, LAYOUT, maintenanceNotice, POL, ROLES, ROOT, scoped, setRoot, stray } from "./wave/base.js";
+import { ask, guard, PERSON } from "./wave/asks.js";
 import { operate } from "./wave/commands.js";
 import { uatState } from "./wave/report.js";
 import { ledgers } from "./wave/scope.js";
@@ -22,20 +23,22 @@ function parser(): Parser {
   ap.sub("roles", "list job titles, agent types and responsibilities");
   ap.sub("policy", "print limits and modes");
   const route = ap.sub("route", "recommend execution for one work group, pass confirmed capabilities only").add("--items", { int: true, default: 1 });
-  for (const o of ["coupled", "specialist", "dialogue", "interactive", "teams-available", "repeated", "workflows-available"]) route.add("--" + o, { action: "true" });
+  for (const o of ["coupled", "specialist", "dialogue", "interactive", "teams-available", "read-only", "repeated", "workflows-available"]) route.add("--" + o, { action: "true" });
   add("init", "initialize from an approved task.md in .wave/slug")
     .add(["--fast", "--solo"], { dest: "solo", nargs: "+", metavar: "FILE", help: "fast lane: registers S1 with the lead as owner (no UI, samples or unknowns); wave start S1 after test design" })
     .add("--manual", { action: "true", help: "require actual user acceptance per stage" })
     .add("--estimate").add("--budget").add("--release", { action: "true" });
   const plan = add("plan", "define a stage or replace an unstarted stage", true).add("--ac", { nargs: "+", required: true });
   for (const flag of ["inputs", "screens", "after"]) plan.add("--" + flag, { nargs: "+", default: [] });
+  plan.add("--because", { help: "with --after: why this stage needs the other one finished, not only its contract" });
   plan.add("--pilot", { action: "true" })
     .add("--design-review", { action: "true", help: "require independent UX review even for one screen" })
     .add("--p0-level", { int: true, metavar: "{0,1,2,3,4}", help: "minimum P0 evidence level E0-E4 (default policy.json evidence.p0_min_level)" })
     .add("--limit", { help: "why a lower P0 level is the best possible here" });
   add("assign", "replace one owner’s concrete path list", true).add("owner")
     .add("--role", { choices: builders(), help: "implementation agent type, defaults to wave-builder" })
-    .add("--team", { action: "true", help: "request a named teammate for direct coordination" })
+    .add("--team", { action: "true", help: "always a named teammate; by default two or more builders form a team when the session has Agent Teams" })
+    .add("--no-team", { action: "true", help: "always a plain subagent" })
     .add("files", { nargs: "+" });
   add("mission", "print the registered Agent routing and ownership for a running stage", true).add("owner");
   add("approve", "record actual user sample or design approval", true).add("--quote", quote).add("--sample", { nargs: "+" }).add("--review");
@@ -44,7 +47,15 @@ function parser(): Parser {
     .add("--failure", { required: true, help: "stable issue ID or failure signature" })
     .add("--progress", { action: "true", help: "measured reduction in outstanding failures" })
     .add("--class", { dest: "kind", choices: Object.keys(FAILURE_CLASSES), default: "impl", help: "where the failure goes back to; infra and evidence use a separate bounded budget" });
-  add("unblock", "resume after the user resolves a retry limit", true).add("--quote", quote);
+  add("unblock", "resume a stage held at the retry limit: --lead once per stage, after that the person decides", true)
+    .add("--lead", { help: "the new approach the lead takes, different from the ones that failed" })
+    .add("--evidence", { help: "with --lead: a fresh, independent diagnosis saved in the wave" })
+    .add("--quote", { help: "the person's words" });
+  add("ask", "record a question of the build that belongs to the person; the next question card may then be shown")
+    .add("--about", { required: true, choices: Object.keys(PERSON) }).add("--question", quote)
+    .add("--tried", { required: true, help: "where you looked first and what it said" })
+    .add("--evidence", { help: "the file in the wave with what the sources answered (needed for business)" });
+  ap.sub("guard", "hook: holds back a question card without a record and a mission that forbids tests (reads the hook input)");
   add("next", "JSON actions from current evidence");
   add("build-id", "fingerprint verified build before full QA");
   add("diff", "print the product diff since BASE (tracked + untracked, without .wave/.qa) for reviewers");
@@ -59,6 +70,10 @@ function parser(): Parser {
     .add("--ids", { help: "the IDs it touches, e.g. AC-2,R-3" })
     .add("--no-change", { action: "true", help: "a source changed and this file needs no change: say why" });
   add("snapshot", "print input fingerprint before CI and audit", true).add("--env", quote);
+  add("stage-check", "print the call of the stage-check workflow (review, security, audit), or save its result as reports", true)
+    .add("--env", { help: "the env of wave snapshot" })
+    .add("--run", { help: "how the auditor runs the real thing: command or URL, ports, account name, data; no passwords" })
+    .add("--save", { metavar: "FILE", help: "the finished run: writes evidence/review/<check>-<stage>-r<n>.md and says what is missing" });
   const verify = add("verify", "check audit, CI and P0 evidence for this build", true);
   for (const flag of ["env", "snapshot", "ci", "audit", "p0"]) verify.add("--" + flag, quote);
   add("accept", "record a person's acceptance: a stage (manual mode) or `all` (UAT of a closed wave)", true).add("--quote", quote)
@@ -111,6 +126,11 @@ function list(awaiting: boolean): void {
 
 function command(): void {
   const a = options(), cmd: string = a.cmd, slug: string = a.slug;
+  if (cmd === "guard") {
+    const no = guard(fs.readFileSync(0, "utf8"));
+    if (no) throw new Exit(2, no); // exit 2 stops the call and Claude reads the reason
+    return;
+  }
   if (cmd === "route") return recommend(a as RouteOptions);
   if (cmd === "roles") {
     print("Engineering Manager / Tech Lead · main conversation");
@@ -133,6 +153,7 @@ function command(): void {
     for (const x of stray(w)) print(`  stray          W/${x}`);
     return;
   }
+  if (cmd === "ask") return ask(w, a);
   if (["mission", "next", "build-id", "check-spec", "diff"].includes(cmd)) return operate(w, a);
   locked(path.join(w, ".wave-lock"), () => operate(w, a));
 }

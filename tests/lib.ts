@@ -7,6 +7,9 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { after } from "node:test";
 
+// What the session that runs these tests has switched on must not decide them.
+delete process.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS;
+
 export const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const SKILL = process.env.FW_SKILL_DIR ?? path.join(REPO, "dist/solo/.claude/skills/feature-wave");
 export const WAVE = path.join(SKILL, "scripts/wave.mjs");

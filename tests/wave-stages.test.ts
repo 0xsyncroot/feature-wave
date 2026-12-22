@@ -33,6 +33,37 @@ test("named team", () => {
   assert.equal(JSON.parse(p.cli("mission", "S1", "b-api")).name, "b-api");
 });
 
+test("two or more builders are a team when the session has Agent Teams; one builder is not", () => {
+  const p = new Project(), on = { ...process.env, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1", CLAUDE_CODE_ENTRYPOINT: "cli" };
+  p.init();
+  const mission = (env: NodeJS.ProcessEnv, owner = "b-api"): Json => {
+    const r = node(WAVE, ["mission", "check-wave", "S1", owner], { cwd: p.root.dir, env });
+    assert.equal(r.code, 0, r.out);
+    return { ...JSON.parse(r.stdout), said: r.stderr };
+  };
+  p.cli("start", "S1");
+  assert.ok(!("name" in mission(on)), "one builder has nobody to talk to");
+  p.cli("reopen", "S1", "--reason", "a second builder");
+  p.cli("assign", "S1", "web", "web/page.ts", "--role", "frontend-engineer");
+  p.cli("start", "S1");
+  const m = mission(on);
+  assert.equal(m.name, "b-api");
+  has(m.prompt, "- web · Frontend Engineer · S1 · web/page.ts");
+  has(m.prompt, "SendMessage");
+  lacks(m.prompt, "- b-api ·");
+  const next = node(WAVE, ["next", "check-wave"], { cwd: p.root.dir, env: on });
+  assert.equal(JSON.parse(next.stdout)[0].strategy, "agent-teams");
+  for (const env of [process.env, { ...on, CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }]) { // switched off, print mode
+    const plain = mission(env);
+    assert.ok(!("name" in plain));
+    has(plain.said, "Agent Teams are not on in this session");
+  }
+  p.cli("reopen", "S1", "--reason", "keep them apart");
+  for (const [o, f] of [["b-api", "items.py"], ["web", "web/page.ts"]] as const) p.cli("assign", "S1", o, f, "--no-team");
+  p.cli("start", "S1");
+  assert.ok(!("name" in mission(on)));
+});
+
 test("legacy dispatch: a stage recorded without one uses a named teammate", () => {
   const p = new Project();
   p.init();
@@ -198,6 +229,55 @@ test("maintenance notice", () => {
   lacks(p.call(true, "resume", [], { env }), "NOTE");
 });
 
+test("a stage waits for another only with a shared file or a reason, and start names what can run now", () => {
+  const p = new Project();
+  p.init();
+  p.specAc("AC-2");
+  p.cli("plan", "S2", "--after", "S1", "--ac", "AC-2");
+  p.cli("assign", "S2", "web", "web/page.ts");
+  const out = p.refused("check-spec");
+  has(out, "S2 waits until S1 is built, reviewed and verified, but shares no file with it");
+  p.cli("plan", "S2", "--after", "S1", "--because", "a migration has to land", "--ac", "AC-2");
+  p.cli("assign", "S2", "web", "web/page.ts");
+  lacks(p.cli("check-spec"), "S2 waits until");
+  lacks(p.cli("start", "S1"), "Can start now too");
+  const q = new Project();
+  q.init();
+  q.specAc("AC-2");
+  q.cli("plan", "S2", "--ac", "AC-2");
+  q.cli("assign", "S2", "web", "web/page.ts");
+  has(q.cli("start", "S1"), "Can start now too, nothing holds them: S2");
+  const old = new Project(); // planned by an earlier release: no reason was asked for
+  old.init();
+  old.specAc("AC-2");
+  old.cli("plan", "S2", "--after", "S1", "--ac", "AC-2");
+  old.cli("assign", "S2", "web", "web/page.ts");
+  const d = old.state();
+  delete d.stages.S2.because;
+  old.setState(d);
+  lacks(old.cli("check-spec"), "S2 waits until");
+});
+
+test("the lead releases a held stage once, with a fresh diagnosis; the second time the person decides", () => {
+  const p = new Project();
+  p.init();
+  p.cli("start", "S1");
+  p.cli("retry", "S1", "--failure", "BUG-1");
+  has(p.refused("retry", "S1", "--failure", "BUG-1"), "No question yet");
+  has(p.refused("unblock", "S1"), "Say who decided");
+  has(p.refused("unblock", "S1", "--lead", "sort on read"), "needs --evidence");
+  has(p.refused("unblock", "S1", "--lead", "sort on read", "--evidence", "../../items.py"), "needs --evidence");
+  p.w.write("review/diagnosis-BUG-1.md", "The writer reorders; both fixes patched the reader.\n");
+  p.cli("unblock", "S1", "--lead", "sort on read", "--evidence", "review/diagnosis-BUG-1.md");
+  p.cli("retry", "S1", "--failure", "BUG-1");
+  has(p.refused("retry", "S1", "--failure", "BUG-1"), "wave ask");
+  has(p.refused("unblock", "S1", "--lead", "again", "--evidence", "review/diagnosis-BUG-1.md"), "already unblocked S1 once (sort on read)");
+  p.cli("unblock", "S1", "--quote", "drop the sort");
+  const out = p.cli("report");
+  has(out, "Recorded user decisions 1 · unblock 1");
+  has(out, "unblocked by the lead 1");
+});
+
 test("blocked repair and recovery", () => {
   const p = new Project();
   p.init();
@@ -229,7 +309,8 @@ test("routes", () => {
     ["--specialist", "subagent"],
     ["--items 5 --coupled", "solo"],
     ["--items 2 --dialogue --teams-available", "parallel-subagents"],
-    ["--items 2 --dialogue --teams-available --interactive", "agent-teams"],
+    ["--items 2 --teams-available --interactive", "agent-teams"],
+    ["--items 2 --teams-available --interactive --read-only", "parallel-subagents"],
     ["--items 20 --repeated", "parallel-subagents"],
     ["--items 20 --repeated --workflows-available", "dynamic-workflow"],
   ] as const) {

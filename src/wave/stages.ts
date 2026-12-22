@@ -116,33 +116,71 @@ export function dependencies(d: Dict, sid: string): Set<string> {
   return upstream;
 }
 
+/** The stages that could run now and are not started. */
+export function startable(w: string, d: Dict): string[] {
+  return [...stagesOf(d).keys()].filter((s) => {
+    if (d.at("running").includes(s) || finished(d).has(s) || d.at("verified").has(s)) return false;
+    try { ready(w, d, s); return true; } catch (e) { if (isRefusalOrOs(e)) return false; throw e; }
+  });
+}
+
+/** A stage that waits for a whole other stage (built, reviewed, audited, verified) without sharing a file and without a reason. */
+function waitProblems(d: Dict, sids: string[]): string[] {
+  const out: string[] = [];
+  for (const sid of sids) {
+    const st: Dict = d.at("stages").at(sid);
+    if (!st.has("because") || truthy(st.at("because"))) continue; // planned before 6.1, or the reason is given
+    const mine = new Set(ownedFiles(st).map((x) => scoped(x)));
+    const free = (st.at("after") as string[]).filter((up) => !ownedFiles(d.at("stages").at(up)).some((x) => mine.has(scoped(x))));
+    if (free.length) {
+      out.push(`${sid} waits until ${free.join(", ")} is built, reviewed and verified, but shares no file with it. Lock what they share in plan/contracts/ and drop --after, ` +
+        `so they run at the same time; or say why it must wait: wave plan … ${sid} --after ${free.join(" ")} --because "<reason>"`);
+    }
+  }
+  return out;
+}
+
 function needsBudget(d: Dict): boolean {
   const cap = d.get("budget");
   return cap !== null && (num(d.get("usd", 0)) >= num(cap) || num(d.get("forecast", d.get("estimate")) ?? 0) > num(cap));
 }
 
-export function strategy(st: Dict): string {
-  if ([...(st.get("dispatch", new Dict()) as Dict).values()].some((j: Dict) => j.at("mode") === "team")) return "agent-teams";
-  const n = [...st.at("owners").keys()].filter((o) => o !== "lead").length;
+/** Agent Teams work in this session: the switch is on and it is not print mode or an SDK script. */
+export const teamsHere = (): boolean => /^(?:1|true|yes|on)$/i.test(process.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS ?? "") && !/^sdk/i.test(process.env.CLAUDE_CODE_ENTRYPOINT ?? "");
+
+/** Everyone who builds at the same time as this stage, itself included: [stage, owner, role, files]. */
+export function teammates(d: Dict, st: Dict): [string, string, string, string[]][] {
+  return [...stagesOf(d)].filter(([sid, s]) => s === st || d.at("running").includes(sid)).flatMap(([sid, s]) => [...s.at("owners") as Dict].filter(([o]) => o !== "lead")
+    .map(([o, files]): [string, string, string, string[]] => [sid, o, (s.get("dispatch", new Dict()) as Dict).get(o)?.get("role") ?? "wave-builder", files]));
+}
+/** Two or more builders at work are a team when the session has Agent Teams. One builder is a plain subagent. */
+export function inTeam(d: Dict, st: Dict, owner: string): boolean {
+  const mode = (st.get("dispatch", new Dict()) as Dict).get(owner)?.get("mode");
+  return mode === "team" || (mode === "auto" && teamsHere() && teammates(d, st).length > 1);
+}
+
+export function strategy(d: Dict, st: Dict): string {
+  const agents = [...st.at("owners").keys()].filter((o) => o !== "lead"), n = agents.length;
+  if (agents.some((o) => inTeam(d, st, o))) return "agent-teams";
   return n > 1 ? "parallel-subagents" : n ? "subagent" : "solo";
 }
 
 export interface RouteOptions {
-  items: number; coupled: boolean; specialist: boolean; dialogue: boolean; interactive: boolean; teams_available: boolean; repeated: boolean; workflows_available: boolean;
+  items: number; coupled: boolean; specialist: boolean; dialogue: boolean; interactive: boolean; teams_available: boolean; read_only: boolean; repeated: boolean; workflows_available: boolean;
 }
 export function recommend(a: RouteOptions): void {
   check(a.items >= 1, "Positive item count required");
   const [choice, why] =
     a.coupled ? ["solo", "Sequential or shared edits"]
       : a.repeated && a.workflows_available && a.items >= POL().at("autonomy").at("workflow_min_items") ? ["dynamic-workflow", "Repeated independent probes, combine and verify outputs"]
-        : a.items > 1 && a.dialogue && a.teams_available && a.interactive ? ["agent-teams", "Long-lived direct exchange between independent owners"]
+        : a.items > 1 && !a.read_only && ((a.teams_available && a.interactive) || teamsHere()) ? ["agent-teams", "Builders with their own files who talk to each other directly"]
           : a.items > 1 ? ["parallel-subagents", "Independent tasks, batch within policy limits"]
             : a.specialist ? ["subagent", "Isolated specialist context"] : ["solo", "One bounded task"];
   print(dumps(dict({ strategy: choice, reason: why })));
 }
 
 /** W/review/code-S1.md, code-S1-r2.md … but not code-S10.md. */
-const stageFiles = (folder: string, prefix: string, sid: string): string[] =>
+export const stageFiles = (folder: string, prefix: string, sid: string): string[] =>
   glob(folder, `${prefix}-${sid}*`).filter((f) => fullmatch(`${prefix}-${sid}` + String.raw`(?:[-_.][^/\\]*)?`, nameOf(f)));
 /** Audit files named for the stage: W/audit/S1.md, S1-r2.md, S1/notes.md … but not S10. */
 export const stageAudits = (w: string, sid: string): string[] =>
@@ -159,12 +197,14 @@ const reviewVerdict = (f: string): string | undefined => last(findall(String.raw
 const perfResult = (body: string): string | undefined => last(findall(String.raw`^Result:\s*(\w+)`, body, "m"));
 export const auditVerdict = (f: string): string | undefined => last(findall(String.raw`^#+ Verdict:[ \t]*(\w+)`, text(f), "m"));
 
-/** Failed code/security rounds on earlier builds, and the repairs logged with wave retry. */
+/** Earlier builds that a review, a measurement or the audit did not pass (several failed checks of one build are one repair round), and the repairs logged with wave retry. */
 export function unrepaired(w: string, d: Dict, sid: string, sig: string): [number, number] {
   const old = (f: string): boolean => !bound([f], sig).length && !uncited([f]).length; // a round with no build is refused at verify instead
-  const failed = ["code", "security"].flatMap((kind) => stageFiles(P(w, "review"), kind, sid)).filter((f) => old(f) && (reviewVerdict(f) ?? "PASS") !== "PASS").length +
-    stageFiles(P(w, "checks"), "perf", sid).filter((f) => old(f) && perfResult(text(f)) !== "PASS").length +
-    stageAudits(w, sid).filter((f) => old(f) && auditVerdict(f) !== "PASS").length;
+  const failed = new Set([
+    ...["code", "security"].flatMap((kind) => stageFiles(P(w, "review"), kind, sid)).filter((f) => old(f) && (reviewVerdict(f) ?? "PASS") !== "PASS"),
+    ...stageFiles(P(w, "checks"), "perf", sid).filter((f) => old(f) && perfResult(text(f)) !== "PASS"),
+    ...stageAudits(w, sid).filter((f) => old(f) && auditVerdict(f) !== "PASS"),
+  ].map((f) => snaps(f)[0])).size;
   const logged = d.get("retries", new Dict()).get(sid, []).length + (d.get("past_retries", []) as Dict[]).filter((r) => r.get("stage") === sid).length;
   return [failed, logged];
 }
@@ -196,7 +236,7 @@ const HEAVY = re(String.raw`(quer(y|ies)|repositor|\.sql$|index|cache|worker|que
 const HEAVY_AC = re(String.raw`(\b\d+\s*ms\b|latency|throughput|\bp9[059]\b|per second|timeout|\b\d[\d,.]*\s*(rows|records)\b)`, "i");
 
 /** `## Risks` lines `security: S1, S2 — why`, `performance: S2 — budget …` or `security: none — <reason>`. */
-function risks(spec: string): { security: Set<string>; performance: Set<string> } {
+export function risks(spec: string): { security: Set<string>; performance: Set<string> } {
   const body = resplit(String.raw`^## Risks[^\n]*\n`, spec, 0, "m").slice(1).map((x) => before(x, "\n## ")).join("\n");
   const out = { security: new Set<string>(), performance: new Set<string>() };
   for (const [kind, val] of groups(String.raw`^\s*[-*]?\s*(security|performance)\s*:\s*(.+)$`, body, "mi")) {
@@ -352,6 +392,7 @@ export function specCheck(w: string, d: Dict, sids: string[] | null = null): str
     if (known.length && known.every((r) => search(String.raw`verify:\s*manual`, r, "i"))) probs.push(`${sid} has only manual checks; give at least one AC an automated verify`);
   }
   const two = layout(w) === "2";
+  probs.push(...waitProblems(d, (sids?.length ? sids : [...stages.keys()]).filter((s) => stages.has(s))));
   if (two && stages.size) probs.push(...tasksProblems(w, d, (sids?.length ? sids : [...stages.keys()]).filter((s) => stages.has(s))), ...screenProblems(w));
   const marks = all.flatMap((line, i) => (search(PLACEHOLDER, line) ? [i + 1] : []));
   if (marks.length) probs.push("placeholders (TBD, ???, [NEEDS CLARIFICATION]) at spec.md lines " + marks.slice(0, 8).join(", "));
@@ -394,7 +435,11 @@ export function buildCheck(w: string, d: Dict, sid: string, sig: string): string
   if (!tasks.length) probs.push(`no task list ${L(w, "progress")}/${sid}-<owner>.md`);
   for (const t of tasks) {
     splitlines(read(t)).forEach((line, i) => {
-      if (match(String.raw`^\s*- \[ \]`, line) && !line.includes("skipped:")) probs.push(`${nameOf(t)}:${i + 1} is not done and not \`skipped: <reason>\``);
+      if (!match(String.raw`^\s*- \[ \]`, line)) return;
+      if (!line.includes("skipped:")) probs.push(`${nameOf(t)}:${i + 1} is not done and not \`skipped: <reason>\``);
+      else if (!tiered(d) && d.get("rules", 1) >= 3 && /\btests?\b|\.(?:test|spec)\.|e2e|playwright|kiểm thử/i.test(line) && !/skipped:\s*USER\s*"[^"]+"/.test(line)) {
+        probs.push(`${nameOf(t)}:${i + 1} leaves a test out: write it, or \`skipped: USER "<their words>"\` (wave ask --about untested)`);
+      }
     });
   }
   const said = (f: string): string => reviewVerdict(f) ?? "none";
@@ -514,7 +559,7 @@ export function buildId(w: string, d: Dict): string {
   const stages = stagesOf(d), left = sorted([...stages.keys()].filter((s) => !finished(d).has(s))), blocked: Dict | null = d.get("blocked");
   check(stages.size && !left.length, "Unverified or missing stages" + (left.length
     ? `: ${left.join(", ")} (running: ${d.at("running").join(", ") || "none"}` +
-      (blocked && truthy(blocked) ? `; blocked at the fix limit: ${sorted(blocked.keys()).join(", ")}, needs the user's decision` : "") + "). Verify them (SKILL.md §4), then close"
+      (blocked && truthy(blocked) ? `; blocked at the fix limit: ${sorted(blocked.keys()).join(", ")}` : "") + "). Verify them (SKILL.md §4), then close"
     : ""));
   for (const sid of stages.keys()) fresh(w, d, sid);
   return sha256(dumps([d.at("slug"), d.at("task"), digest(P(w, "plan")), d.at("verified")], { sort: true }));

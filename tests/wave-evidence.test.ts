@@ -83,6 +83,10 @@ test("build check: tasks and test-first are read from files at verify, not left 
   p.w.write("tasks/S1-b-api.md", "- [ ] T1 [AC-1] items.py — keep order skipped: done by T2\n- [x] T2 [AC-1] items.py\n");
   p.w.mkdir("handoff");
   p.w.write("handoff/b-api.md", "RED: AC-1 n/a: the check needs the real list, see p0\n");
+  const kept = p.w.read("tasks/S1-b-api.md"), t3 = "- [ ] T3 [AC-1] tests/test_items.py — order test skipped: ";
+  p.w.write("tasks/S1-b-api.md", kept + t3 + "the script needs a newer Python\n");
+  has(p.p0(false, P0_FULL), "S1-b-api.md:3 leaves a test out");
+  p.w.write("tasks/S1-b-api.md", kept + t3 + 'USER "leave this one out"\n');
   p.p0(true, P0_FULL);
 });
 

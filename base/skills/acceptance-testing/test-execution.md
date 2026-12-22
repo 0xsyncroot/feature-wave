@@ -114,7 +114,7 @@ Template `templates/defect.md` → `.qa/<slug>/defects/BUG-<nnn>.md`. Fields fol
    - **confirmation**: TCs of every `fixed`/`reopened` BUG;
    - **regression**: TCs covering IMP items whose `changed:` match files changed since the given revision, TCs sharing a basis item with the confirmation TCs, and all P0;
    - **warning**: changed files no IMP covers → the designer adds IMP items before the run.
-3. Register a new run (`qa.mjs start`), run, collect, set each BUG `closed` (pass, evidence) or `reopened` (fail, new evidence, `reopen_count+1`). `reopen_count` 3 → escalate to the lead/user.
+3. Register a new run (`qa.mjs start`), run, collect, set each BUG `closed` (pass, evidence) or `reopened` (fail, new evidence, `reopen_count+1`). `reopen_count` 3 → the lead: a fresh diagnosis and another approach. The person only for what belongs to them (feature-wave autonomous.md "Settle it yourself").
 4. Batch: one retest run per fix batch, not per bug, unless a P0 blocks everything.
 5. Final: when no S1/S2 is open → one full run of all ready TCs on the hand-over build → `qa.mjs report`.
 

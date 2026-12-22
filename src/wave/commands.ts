@@ -10,15 +10,16 @@ import {
 import { acText, conceptGuard, fidelityLine, fidelityProblems, gateCheck, specGuard, specState, traceCmd, traceGuard, type TraceOptions } from "./chain.js";
 import { qaFailedSince, qaFailures, qaSlugs, qaStatus, smokeCheck } from "./qa.js";
 import { budget, movedSince, nextActions, persist, report, summary } from "./report.js";
+import { stageCheck, stageCheckSave } from "./check.js";
 import { retroProblems, retroWrite } from "./retro.js";
 import { indexWrite } from "./rounds.js";
 import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, repoOf, scopeProblem, undeclared } from "./scope.js";
 import {
-  acRows, artifacts, auditFiles, auditVerdict, bound, buildCheck, buildId, criteriaOf, dependencies, FAILURE_CLASSES, fingerprint, fresh, keepOf, ledgerless, missionScreens,
-  p0Level, phases, ready, refs, reviewNames, SEVERITIES, severity, snaps, specCheck, specRows, stageAudits, stagesOf, uncited, unrepaired, validate,
+  acRows, artifacts, auditFiles, auditVerdict, bound, buildCheck, buildId, criteriaOf, dependencies, FAILURE_CLASSES, fingerprint, fresh, inTeam, keepOf, ledgerless, missionScreens,
+  p0Level, phases, ready, refs, reviewNames, SEVERITIES, severity, snaps, specCheck, specRows, stageAudits, stagesOf, startable, teammates, uncited, unrepaired, validate,
 } from "./stages.js";
 import {
-  children, Dict, dict, dumps, exists, Float, glob, isDir, isFile, loads, nameOf, num, parent, read, Refusal, rel, sortPaths, suffix, textOf, tidy, truthy, unique,
+  children, Dict, dict, dumps, exists, Float, glob, isDir, isFile, isFilled, loads, nameOf, num, parent, read, Refusal, rel, sortPaths, suffix, textOf, tidy, truthy, unique,
 } from "./values.js";
 
 const isYes = (p: string, t: string, flags = "m"): boolean => search(p, t, flags) !== null;
@@ -134,7 +135,7 @@ function rebrief(w: string, d: Dict, a: Values): void {
   print(`Criteria changed: ${changed ? changed.join(", ") : "unknown (ledger before rebrief)"}`);
   print(`Reopened: ${sorted(affected).join(", ") || "none"}. Update the spec rows of the changed criteria (Change log), ` +
     "plan new criteria, drop removed ones from their stages.");
-  if (truthy(d.get("blocked"))) print(`Still blocked at the fix limit: ${sorted(d.at("blocked").keys()).join(", ")} (wave unblock with the user's words)`);
+  if (truthy(d.get("blocked"))) print(`Still blocked at the fix limit: ${sorted(d.at("blocked").keys()).join(", ")} (wave unblock)`);
 }
 
 function checkSpec(w: string, d: Dict): void {
@@ -156,9 +157,7 @@ function checkSpec(w: string, d: Dict): void {
   print("Spec check: PASS");
 }
 
-function diff(d: Dict): void {
-  const changed = changedFiles(d);
-  check(changed !== null, "No git base was recorded at init: give reviewers the changed files by hand");
+function diffText(d: Dict): string {
   const repos = [...d.get("repos", new Dict()) as Dict].map(([k, v]): [string, string] => [k, v.at("base")]);
   const bases: [string, string][] = repos.length ? repos : [[".", d.at("base")]];
   const nothing = process.platform === "win32" ? "nul" : "/dev/null";
@@ -168,12 +167,17 @@ function diff(d: Dict): void {
     out.push(run("git", "-C", repoOf(name), "diff", base, "--", ".", ":(exclude).wave", ":(exclude).qa"));
     for (const f of newFiles(name)) out.push(child("git", ["-C", repoOf(name), "diff", "--no-index", "--", nothing, f]).stdout);
   }
-  write(out.join(""));
+  return out.join("");
+}
+function diff(d: Dict): void {
+  const changed = changedFiles(d);
+  check(changed !== null, "No git base was recorded at init: give reviewers the changed files by hand");
+  write(diffText(d));
   eprint(`# wave diff ${d.at("slug")}: ${changed.size} changed file(s) since BASE`);
 }
 
 function planStage(d: Dict, sid: string, a: Values): void {
-  const st = dict({ ac: a.ac, inputs: a.inputs, screens: a.screens, after: a.after, pilot: a.pilot, design_review: a.design_review, owners: new Dict() });
+  const st = dict({ ac: a.ac, inputs: a.inputs, screens: a.screens, after: a.after, because: strip(a.because ?? "") || null, pilot: a.pilot, design_review: a.design_review, owners: new Dict() });
   stagesOf(d).set(sid, st);
   const floor = POL().at("evidence").at("p0_min_level"), limit = strip(a.limit ?? "");
   if (a.p0_level !== null) {
@@ -183,9 +187,18 @@ function planStage(d: Dict, sid: string, a: Values): void {
   d.at("approved").delete(sid);
 }
 function assign(st: Dict, a: Values): void {
-  check(a.owner !== "lead" || !(a.role || a.team), "Lead executes directly without --role or --team");
+  check(a.owner !== "lead" || !(a.role || a.team || a.no_team), "Lead executes directly without --role or --team");
+  check(!(a.team && a.no_team), "--team or --no-team, not both");
   st.at("owners").set(a.owner, a.files);
-  if (a.owner !== "lead") st.init("dispatch", new Dict()).set(a.owner, dict({ role: a.role ?? "wave-builder", mode: a.team ? "team" : "subagent" }));
+  if (a.owner !== "lead") st.init("dispatch", new Dict()).set(a.owner, dict({ role: a.role ?? "wave-builder", mode: a.team ? "team" : a.no_team ? "subagent" : "auto" }));
+}
+
+/** What a builder in a team needs to know about the others: who owns what, and how an interface changes. */
+function teamLines(w: string, peers: [string, string, string, string[]][]): string {
+  return "\nYour team. They work at the same time; write to them directly with SendMessage (load it with ToolSearch when it is not listed):\n" +
+    peers.map(([sid, name, role, files]) => `- ${name} · ${ROLES().at(role).at("title")} · ${sid} · ${files.slice(0, 6).join(", ")}${files.length > 6 ? ` (+${files.length - 6})` : ""}`).join("\n") +
+    `\nBuild against ${P(w, "contracts")}/. An interface has to change: agree the exact text with the teammates it touches. The one whose files serve the interface sends it to the lead, who edits the contract; then all of you follow it. ` +
+    "Tell a teammate as soon as something it waits for works, with the file or command that shows it. Never edit a teammate's file.";
 }
 
 function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void {
@@ -193,11 +206,13 @@ function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void
   ready(w, d, sid);
   check(st.at("owners").has(owner) && owner !== "lead", "Expected an assigned agent owner");
   const job: Dict = st.get("dispatch", new Dict()).get(owner, dict({ role: "wave-builder", mode: "legacy" })), role: string = job.at("role");
+  const team = inTeam(d, st, owner), peers = teammates(d, st).filter(([, name]) => name !== owner);
   const call = dict({
     subagent_type: role, run_in_background: true, description: ROLES().at(role).at("title") + " · " + sid + " · " + owner,
-    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + missionScreens(w, sid),
+    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + (team && peers.length ? teamLines(w, peers) : "") + missionScreens(w, sid),
   });
-  if (["team", "legacy"].includes(job.at("mode"))) call.set("name", owner);
+  if (team || job.at("mode") === "legacy") call.set("name", owner);
+  else if (peers.length && job.at("mode") === "auto") eprint("Agent Teams are not on in this session (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1, not print mode): plain subagents, the lead passes messages on.");
   print(dumps(call, { ascii: false, indent: 2 }));
 }
 
@@ -233,7 +248,12 @@ function start(w: string, d: Dict, sid: string): void {
   check(!probs.length, "Spec check failed (wave check-spec SLUG for the report):\n" + bullets(probs));
   check(!d.at("running").includes(sid) && !d.at("verified").has(sid), "Already started or verified, use reopen");
   d.at("running").push(sid);
+  const others = startable(w, d);
+  if (others.length) print(`Can start now too, nothing holds them: ${others.join(", ")} (wave start each, one builder per owner at the same time)`);
 }
+
+/** One repair round may fix several findings: `--failure ITEM-ORDER,NULL-NAME`. */
+const idsOf = (r: Dict): string[] => (r.at("failure") as string).split(",").map((x) => strip(x)).filter(Boolean);
 
 /** Registers a failed attempt; true when the caller has nothing left to save. */
 function retry(w: string, d: Dict, sid: string, a: Values): boolean {
@@ -258,28 +278,39 @@ function retry(w: string, d: Dict, sid: string, a: Values): boolean {
   attempts.push(dict({ time: now(), failure, progress: a.progress, kind }));
   if (attempts.length === 2) print("Round 2: re-diagnose the root cause from scratch (fresh researcher or another owner) before this fix.");
   const limit = a.progress ? pol.at("max_fix_rounds") : POL().at("fix_rounds"), repeat: number = pol.at("repeat_limit"), last = attempts.slice(-repeat);
-  if (attempts.length > limit || (last.length === repeat && new Set(last.map((r) => r.at("failure"))).size === 1 && !a.progress)) {
-    block("Repair stalled or exceeded limit. Report the blocker, continue independent work.");
+  if (attempts.length > limit || (last.length === repeat && last.slice(1).reduce((same, r) => idsOf(r).filter((x) => same.includes(x)), idsOf(last[0]!)).length > 0 && !a.progress)) {
+    block("Repair stalled or exceeded limit. " + (auto(d) && !d.get("lead_unblocks", new Dict()).has(sid)
+      ? `No question yet: a fresh agent finds the root cause, you take another approach, then wave unblock ${a.slug} ${sid} --lead "<approach>" --evidence <diagnosis file>`
+      : "The lead's own unblock is spent: this one is the person's (wave ask). Continue independent work."));
   }
   return false;
 }
 
 /** `wave snapshot` prints the fingerprint of the build; `wave verify` records the evidence for it. True when nothing is to be saved. */
-function snapshotOrVerify(w: string, d: Dict, sid: string, st: Dict, a: Values, verify: boolean): boolean {
-  const running: string[] = d.at("running"), verified: Dict = d.at("verified"), strict = v2(d), blocked: Dict = d.get("blocked", new Dict());
+/** The fingerprint of a stage that may be checked now: it runs, it is not held, and every failed round has its repair. */
+function buildOf(w: string, d: Dict, sid: string, st: Dict, a: Values): string {
+  open(w, d, sid, a);
+  const sig = fingerprint(w, d, st, a.env), [failed, logged] = v2(d) ? unrepaired(w, d, sid, sig) : [0, 0];
+  check(failed <= logged, `${failed} build(s) of ${sid} did not pass a review or an audit, but ${logged} repair(s) are logged. Log the repair first: ` +
+    `wave retry ${a.slug} ${sid} --failure <id> --class <class> (a fix outside the stage's Owns is the lead's: class solution, reopen, plan, assign)`);
+  return sig;
+}
+/** Refuses when the stage may not be checked. */
+function open(w: string, d: Dict, sid: string, a: Values): void {
+  const running: string[] = d.at("running"), verified: Dict = d.at("verified"), blocked: Dict = d.get("blocked", new Dict());
   check(!blocked.has(sid), `${sid} is blocked at the fix limit (${str(blocked.get(sid))}): ` +
-    `it needs the user's decision, then wave unblock ${a.slug} ${sid} --quote "<their words>". Report only until then`);
+    (auto(d) && !d.get("lead_unblocks", new Dict()).has(sid)
+      ? `have an agent that did not write the fixes diagnose it, choose another approach, then wave unblock ${a.slug} ${sid} --lead "<approach>" --evidence <diagnosis file>`
+      : `it needs the person's decision, then wave unblock ${a.slug} ${sid} --quote "<their words>"`));
   check(running.includes(sid) || (auto(d) && verified.has(sid) && !d.at("accepted").has(sid)), "Start this stage first");
   if (verified.has(sid) && auto(d)) check(![...verified.keys(), ...running].some((other) => dependencies(d, other).has(sid)), "Reopen with dependents before reverification");
   ready(w, d, sid);
-  const sig = fingerprint(w, d, st, a.env), stage: string = `${d.at("slug")} ${sid}`;
-  if (!verify) {
-    const [failed, logged] = strict ? unrepaired(w, d, sid, sig) : [0, 0];
-    check(failed <= logged, `${failed} review or audit round(s) of ${sid} did not pass but ${logged} repair(s) are logged. Log the repair first: ` +
-      `wave retry ${a.slug} ${sid} --failure <id> --class <class> (a fix outside the stage's Owns is the lead's: class solution, reopen, plan, assign)`);
-    print(sig);
-    return true;
-  }
+}
+
+function snapshotOrVerify(w: string, d: Dict, sid: string, st: Dict, a: Values, verify: boolean): boolean {
+  if (!verify) { print(buildOf(w, d, sid, st, a)); return true; }
+  open(w, d, sid, a);
+  const verified: Dict = d.at("verified"), strict = v2(d), sig = fingerprint(w, d, st, a.env), stage: string = `${d.at("slug")} ${sid}`;
   if (strict) specGuard(w, d); // enterprise: also after start and on the --fast lane
   const probs = [...specCheck(w, d, [sid]), ...buildCheck(w, d, sid, sig), ...smokeCheck(d, sid)];
   check(sig === a.snapshot, "Build or dataset changed. Re-run affected checks.");
@@ -293,7 +324,7 @@ function snapshotOrVerify(w: string, d: Dict, sid: string, st: Dict, a: Values, 
     }
     const [failed, logged] = unrepaired(w, d, sid, sig);
     if (failed > logged) {
-      probs.push(`${failed} review or audit round(s) of ${sid} on earlier builds did not pass, but ${logged} repair(s) are logged: ` +
+      probs.push(`${failed} earlier build(s) of ${sid} did not pass a review or an audit, but ${logged} repair(s) are logged: ` +
         `run \`wave retry ${stage} --failure <id> --class <class>\` for each fix round (autonomous.md)`);
     }
   }
@@ -322,7 +353,7 @@ function snapshotOrVerify(w: string, d: Dict, sid: string, st: Dict, a: Values, 
   const v = dict({ snapshot: sig, env: a.env, files: artifacts(w, files), refs: refs(st, w), level, time: now() });
   verified.set(sid, v);
   if (strict) v.update(dict({ reviews: reviewNames(w, sid, sig), audit: a.audit, audits: true, acs: acRows(w, st) }));
-  if (auto(d)) drop(running, sid);
+  if (auto(d)) drop(d.at("running"), sid);
   return false;
 }
 
@@ -563,7 +594,7 @@ export function operate(w: string, a: Values): void {
   }
   const sid: string = a.stage ?? "", found = stagesOf(d).get(sid), st = found ?? new Dict();
   if (sid && c !== "plan" && !(c === "accept" && sid === "all")) check(found != null, "Unknown stage");
-  if ("quote" in a) check(strip(a.quote), "User quote required");
+  if ("quote" in a && c !== "unblock") check(strip(a.quote), "User quote required");
   switch (c) {
     case "next": print(dumps(nextActions(w, d), { ascii: false, indent: 2 })); return;
     case "diff": return diff(d);
@@ -584,10 +615,25 @@ export function operate(w: string, a: Values): void {
     case "start": start(w, d, sid); break;
     case "retry": if (retry(w, d, sid, a)) return; break;
     case "unblock": {
-      check(d.get("blocked", new Dict()).pop(sid), "No retry blocker");
+      const lead = strip(a.lead ?? ""), led: Dict = d.init("lead_unblocks", new Dict());
+      check(strip(a.quote ?? "") || lead, `Say who decided: --lead "<the new approach>" --evidence <diagnosis file in the wave>, or --quote "<the person's words>"`);
+      check(d.get("blocked", new Dict()).has(sid), "No retry blocker");
+      if (lead) {
+        check(auto(d) && !led.has(sid), auto(d) ? `The lead already unblocked ${sid} once (${str(led.get(sid)?.get("approach"))}). ` +
+          `This one is the person's: say what was tried and the options, then --quote "<their words>"` : "Manual mode: the person decides (--quote)");
+        const f = path.resolve(w, a.evidence ?? "");
+        check(a.evidence && !path.relative(w, f).startsWith("..") && isFilled(f), "--lead needs --evidence: a diagnosis in the wave by an agent that did not write the failed fixes");
+        led.set(sid, dict({ time: now(), approach: lead, evidence: a.evidence }));
+      }
+      d.at("blocked").pop(sid);
       const rounds: Dict[] = [...d.get("retries", new Dict()).pop(sid, []), ...d.get("env_retries", new Dict()).pop(sid, [])];
       d.init("past_retries", []).push(...rounds.map((r) => merged(r, dict({ stage: sid }))));
       break;
+    }
+    case "stage-check": {
+      if (a.save) return stageCheckSave(w, sid, a.save, now());
+      check(strip(a.env ?? ""), "--env is required (as for wave snapshot)");
+      return stageCheck(w, d, sid, buildOf(w, d, sid, st, a), strip(a.run ?? ""), changedFiles(d) === null ? null : diffText(d));
     }
     case "snapshot": case "verify": if (snapshotOrVerify(w, d, sid, st, a, c === "verify")) return; break;
     case "accept": if (sid === "all") acceptAll(w, d, a); else acceptStage(w, d, sid, a.quote); break;
