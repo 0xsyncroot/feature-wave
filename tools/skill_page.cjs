@@ -742,4 +742,26 @@ function waveOverview(solo){
 }
 waveOverview(false);waveOverview(true)
 
+// The pictures of README.vi.md: the same drawings with the words of tools/figures.vi.txt.
+function vietnamese(ids){
+ const words=new Map(),out=path.join(assets,'vi'),missing=[]
+ for(const l of fs.readFileSync(path.join(__dirname,'figures.vi.txt'),'utf8').split('\n')){
+  if(!l.trim()||l.startsWith('#'))continue
+  const at=l.includes(' == ')?l.lastIndexOf(' == '):l.indexOf(' = ');words.set(l.slice(0,at),l.slice(at+(l.includes(' == ')?4:3)))
+ }
+ const plain=s=>s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
+ const code=s=>/^[\w.\/<>*, -]+$/.test(s)&&/[._\/-]/.test(s)&&!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/.test(s)||/^(lint \w+|wave \w+|lint \w+, lint \w+|proto-check, lint concept|qa\.mjs lint)$/.test(s)
+ const tr=s=>{if(words.has(s))return words.get(s);if(/^FIGURE /.test(s))return s.replace('FIGURE','HÌNH');if(!code(s))missing.push(s);return s}
+ fs.mkdirSync(out,{recursive:true})
+ for(const id of ids){
+  const s=fs.readFileSync(path.join(assets,id+'.svg'),'utf8')
+   .replace(/(<text [^>]*>)(.*?)(<\/text>)/g,(_,o,w,c)=>o+clean(tr(plain(w)))+c)
+   .replace(/(<title id="title">)(.*?)(<\/title>)/,(_,o,w,c)=>o+clean(tr(plain(w)))+c)
+   .replace(/\n<desc id="description">.*?<\/desc>/,'').replace('aria-labelledby="title description"','aria-labelledby="title" lang="vi"')
+  fs.writeFileSync(path.join(out,id+'.svg'),s)
+ }
+ if(missing.length)throw new Error('No Vietnamese in tools/figures.vi.txt for:\n'+[...new Set(missing)].join('\n'))
+}
+vietnamese(['files-0-overview-enterprise','chain','files-1-intent-enterprise','challenge-1-intent-enterprise','files-2-concept-enterprise','challenge-2-req-enterprise','challenge-3-prototype-enterprise','files-3-build-enterprise','challenge-4-build-enterprise','orchestration','resume','challenge-5-qa'])
+
 if(process.env.FW_WRITE_INDEX)fs.writeFileSync(path.join(root,'figures.json'),JSON.stringify(figs,null,2))

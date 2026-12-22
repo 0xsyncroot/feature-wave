@@ -1,6 +1,6 @@
 # Feature Wave
 
-**Enterprise** (this page) · [Solo](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md)
+**Enterprise** (this page) · [Tiếng Việt](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.vi.md) · [Solo](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md)
 
 **Claude Code skills for teams that want to agree on a change before anyone builds it.** A product owner approves the goal and a clickable prototype. The agent team then plans, builds and checks the change, and delivers draft pull requests.
 
@@ -138,6 +138,14 @@ Without an intents repo, the product owner approves by a reply in the session, r
 ## Flow 2 · Settle the requirement and the prototype
 
 **The question at Gate 2: is this what the product should do, and would people really use it this way?** `req.md` says it in rules, `prototype.html` lets you click it. They are approved together.
+
+`req.md` is a business requirement, not a design document:
+
+| File | Answers | When |
+|---|---|---|
+| `req.md` | What must the product do? Rules, limits, rights, errors, who is affected, what is left out | Before Gate 2 |
+| `prototype.html` | What does it look like and how is it used? | Before Gate 2 |
+| `spec/spec.md` | What exactly must a builder build? Data, exact messages, every scenario | After Gate 2 |
 
 ![Requirement and prototype: req.md, storyboard.json, a generated prototype.html, two independent reviews, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-2-concept-enterprise.svg)
 

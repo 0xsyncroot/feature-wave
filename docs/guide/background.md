@@ -76,10 +76,10 @@ Measured on a real customer request (not published) with two independent runs to
 npm run build                               # bundles src/ and assembles dist/solo and dist/enterprise
 npm run lint                                # types, then both built editions
 npm test                                    # everything in tests/, run against the built solo payload
-node tools/skill_page.cjs                   # regenerates the 40 diagrams in docs/images/skill-page/ (README, SOLO, docs/guide, REFERENCE)
+node tools/skill_page.cjs                   # regenerates the 40 diagrams in docs/images/skill-page/, and 12 of them in Vietnamese in vi/
 ```
 
-`README.md` is the enterprise page and `SOLO.md` the solo page. Both stay short, one idea per table cell; the details both share are in `docs/guide/`. `REFERENCE.md` is the workflow reference. A change to a stage updates the guide page it belongs to and the diagrams. The editions share all code. The build sets the edition in the bundled scripts and filters the package; the files that differ are `skills/feature-wave/gates.md`, plus `CLAUDE-snippet.md` and `managed-settings.example.json` in the enterprise edition.
+`README.md` is the enterprise page, `README.vi.md` its Vietnamese version, and `SOLO.md` the solo page. They stay short, one idea per table cell; the details they share are in `docs/guide/`. `REFERENCE.md` is the workflow reference. A change to a stage updates the guide page it belongs to and the diagrams. The editions share all code. The build sets the edition in the bundled scripts and filters the package; the files that differ are `skills/feature-wave/gates.md`, plus `CLAUDE-snippet.md` and `managed-settings.example.json` in the enterprise edition.
 
 Put private product or project names that must never appear in the shared skill in `tools/private-terms.txt`, one per line. The file is git-ignored; lint fails when any name appears.
 

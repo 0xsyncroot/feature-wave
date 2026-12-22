@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 717" width="1000" height="717">
+<title id="title">Lead chia việc thế nào</title>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="717" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">HÌNH 13</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">PHẦN TỰ ĐỘNG   /   ĐIỀU PHỐI</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Lead chia việc thế nào</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Chỉ lead ghi ledger. Chọn ai làm tùy việc, rủi ro và công cụ đang có.</text>
+<rect x="271.5" y="143" width="457" height="65" rx="6" fill="#1c1b18"/>
+<text x="500" y="168.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="445">wave route   /   Chọn nhóm làm việc</text>
+<text x="500" y="192" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#dad8ce" data-width="445">Đếm phần việc độc lập, rồi xét phụ thuộc.</text>
+<path d="M141 263V242Q141 231 152 231H848Q859 231 859 242V263" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 209L500 231" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M141 242L141 263" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M380 231L380 263" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M620 231L620 263" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M859 242L859 263" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="29" y="265" width="224" height="92" rx="6" fill="#1c1b18"/>
+<text x="141" y="293.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="212">Lead tự làm</text>
+<text x="141" y="317.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">Một việc gọn</text>
+<text x="141" y="337.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">hoặc file dính chặt nhau</text>
+<path d="M141 358L141 385" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="29" y="387" width="224" height="72" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="141" y="416.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">Một agent viết</text>
+<text x="141" y="437.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">làm tuần tự.</text>
+<rect x="268" y="265" width="224" height="92" rx="6" fill="#1c1b18"/>
+<text x="380" y="293.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="212">Agent team</text>
+<text x="380" y="317.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">Từ hai builder trở lên</text>
+<text x="380" y="337.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">mỗi builder file riêng</text>
+<path d="M380 358L380 385" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="268" y="387" width="224" height="72" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="380" y="416.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">Tự thống nhất interface</text>
+<text x="380" y="437.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">với nhau.</text>
+<rect x="508" y="265" width="224" height="92" rx="6" fill="#1c1b18"/>
+<text x="620" y="293.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="212">Subagent</text>
+<text x="620" y="317.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">Một builder, tra cứu</text>
+<text x="620" y="337.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">hoặc tìm hiểu</text>
+<path d="M620 358L620 385" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="508" y="387" width="224" height="72" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="620" y="416.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">Context trống,</text>
+<text x="620" y="437.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">trả về một kết quả.</text>
+<rect x="747" y="265" width="224" height="92" rx="6" fill="#1c1b18"/>
+<text x="859" y="293.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="212">Workflow</text>
+<text x="859" y="317.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">Kiểm một stage</text>
+<text x="859" y="337.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#dad8ce" data-width="212">không viết code sản phẩm</text>
+<path d="M859 358L859 385" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="747" y="387" width="224" height="72" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="859" y="416.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">Review, audit, rồi</text>
+<text x="859" y="437.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="212">phản biện các finding.</text>
+<path d="M141 460V474Q141 486 153 486H847Q859 486 859 474V460" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M380 460L380 486" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M620 460L620 486" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 487L500 515" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="188" y="517" width="624" height="72" rx="6" fill="#28584a"/>
+<text x="500" y="545.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.3" font-weight="600" fill="#fffefa" data-width="612">Thư mục wave ghi ai làm gì</text>
+<text x="500" y="569.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#eaf4f1" data-width="612">Đóng phiên là team dừng. wave resume cho biết ai dừng ở đâu.</text>
+<text x="28" y="631" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="400" fill="#1c1b18">Không có agent team hay workflow thì cùng nhiệm vụ đó giao cho subagent thường.</text>
+<path d="M28 662L972 662" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="692" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">CHỌN VAI</text>
+<text x="970" y="692" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Chọn chuyên gia khi cần. Một auditor riêng xem thay đổi code.</text>
+</svg>
