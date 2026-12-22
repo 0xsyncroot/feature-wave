@@ -46,6 +46,12 @@ export function qaFailures(d: Dict): [string, string][] {
   });
 }
 
+/** Test cases of the linked QA that this environment could not run, each with what is missing. */
+export const notRunHere = (d: Dict): Dict[] => (v2(d) ? qaSlugs(d.at("slug")).flatMap((q) => qaStatus(q).get("cannot_run", []) as Dict[]) : []);
+
+/** Of the cases that were open at close, those that still never ran on this build. */
+export const stillNotRun = (d: Dict): Dict[] => (truthy(d.get("not_run")) ? notRunHere(d) : []);
+
 /** Linked QA runs after the delivered build's run that failed (a smoke or retest after close found a problem). */
 export function qaFailedSince(d: Dict): string[] {
   const build = d.get("build_id");
@@ -98,7 +104,11 @@ export function smokeCheck(d: Dict, sid: string): string[] {
   if (!q) return [`test cases not ready for the stage smoke: ${why}`];
   const sm: Dict = qaStatus(q).get("stages")?.get(sid) ?? new Dict(), p0: string[] = sm.get("p0") ?? [], pass: string[] = sm.get("pass", []);
   if (!p0.length) return [`no ready P0 test case with \`stage: ${sid}\` in .qa/${q}/testcases.yml: the stage smoke has nothing to run`];
-  const miss = p0.filter((t) => !pass.includes(t));
+  const off = sm.get("cannot_run", []) as string[], miss = p0.filter((t) => !pass.includes(t) && !off.includes(t));
+  if (off.length && !truthy((d.at("stages").get(sid) as Dict | null)?.get("limit"))) {
+    return [`this environment cannot run ${off.join(", ")}: try to repair it first, then record it once and go on: ` +
+      `wave limit ${d.at("slug")} ${sid} --level 2 --tried "<what you tried and saw>" --needs "<what is missing>" --evidence <log>`];
+  }
   return miss.length
     ? [`stage smoke: P0 test case(s) of ${sid} not passing in the latest collected run: ${miss.slice(0, 8).join(", ")} ` +
       `(qa.mjs select ${q} --stage ${sid}, qa.mjs start, run, qa.mjs collect)`]

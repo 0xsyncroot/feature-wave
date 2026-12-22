@@ -67,11 +67,22 @@ Before 5.3 the same files are `review/design-S1.md`, `evidence/ci-S1.md`, `evide
 | E3 | Real app: the running app end to end (browser, API, job) on representative data in a safe environment. Synthetic data is fine when representative; no mocked or faked part |
 | E4 | Target: observed in the target environment (production-like staging, or after an authorized release) |
 
-P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only when you tried the real path and it cannot run (a disposable local database or service counts as real), and say why: `wave plan SLUG S1 --ac AC-1 --p0-level 2 --limit 'vendor sandbox unavailable'`. The close report lists each stage's level and limit as residual risk. A limit no longer counts once the stage is verified at E3 or above. A level is a claim about the run, so the auditor checks it against the trace.
+P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only when you tried the real path and it cannot run (a disposable local database or service counts as real). Known at the plan: `wave plan SLUG S1 --ac AC-1 --p0-level 2 --limit 'vendor sandbox unavailable'`. Found while the stage runs: `wave limit`, below. The close report lists each stage's level and limit as residual risk. A limit no longer counts once the stage is verified at E3 or above. A level is a claim about the run, so the auditor checks it against the trace.
+
+### When this environment cannot run a test
+
+It is never a reason to stop the wave, and never a pass. In this order:
+
+1. **Repair the environment yourself**: start the service, a disposable local database or container, seed data, another runner or port. Log each failed attempt: `wave retry SLUG Sn --failure ID --class infra` (at most `autonomy.env_retries`).
+2. **It still does not run: record it once and go on.** `wave limit SLUG Sn --level 2 --tried "<what you ran and what it answered>" --needs "<what must be there>" --evidence <log>`. It works on a running stage, needs no reopen, and frees a stage that environment retries put on hold. In a destructive wave going on without the real run is the person's decision: add `--quote "<their words>"`.
+3. **Run everything else** at the level this environment reaches. Each test case that cannot run gets a `blocked` row with `actual:`, `needs:` and an evidence file (acceptance-testing, test-execution.md §3). The next stages start as usual.
+4. **Need access or money for it?** Ask with `wave ask --about access|cost`, and work on meanwhile.
+
+What stays strict: a case that ran and failed stays a failure, also when a later run is blocked; at least one P0 case must have passed; a `blocked` row without its reason and file counts as a failure. The hand-off names these cases first ("Not tested here"), the state is `VERIFIED · limits`, never `READY_FOR_UAT`, and `wave released` refuses until they ran on this build.
 
 ## Repair classes
 
-`wave retry SLUG S1 --failure ID --class impl|harness|solution|requirement|infra|evidence` prints where the failure goes back to. Several findings of one build are one round: `--failure ID1,ID2`; an ID that comes back in the next round counts as the same failure. `impl`, `harness`, `solution` and `requirement` count toward `fix_rounds` (up to `autonomy.max_fix_rounds` with measured `--progress`; the same failure twice without progress stops). `infra` and `evidence` count toward `autonomy.env_retries` and stop with an environment blocker. A held stage goes on with `wave unblock SLUG Sn --lead "<another approach>" --evidence <diagnosis file in the wave>` (once per stage, automatic mode) or with `--quote "<the person's words>"`. The report counts failures by class.
+`wave retry SLUG S1 --failure ID --class impl|harness|solution|requirement|infra|evidence` prints where the failure goes back to. Several findings of one build are one round: `--failure ID1,ID2`; an ID that comes back in the next round counts as the same failure. `impl`, `harness`, `solution` and `requirement` count toward `fix_rounds` (up to `autonomy.max_fix_rounds` with measured `--progress`; the same failure twice without progress stops). `infra` and `evidence` count toward `autonomy.env_retries` and then lead to `wave limit` (`infra`) or to a diagnosis of what keeps changing the build (`evidence`). A held stage goes on with `wave unblock SLUG Sn --lead "<another approach>" --evidence <diagnosis file in the wave>` (once per stage, automatic mode) or with `--quote "<the person's words>"`. The report counts failures by class.
 
 `wave ask SLUG --about access|cost|irreversible|scope|business|design|untested|requested --question "…" --tried "…" [--evidence FILE]` records a question that belongs to the person in `W/evidence/asks.md` and lets one question card through (autonomous.md "Settle it yourself").
 
@@ -117,11 +128,19 @@ wave close SLUG --qa .qa/QA_SLUG/report.html --demo "<how a person opens this bu
 
 ## Retro
 
-An after-action review of the wave, before `wave close` (close refuses until it is done). It is how lessons reach the product's knowledge folder: drawn from events, never written from memory.
+An after-action review of the wave. The events are written down **when they happen**; the lessons are drawn from them before `wave close`. Never from memory.
 
-1. `wave retro SLUG` writes `W/retro.md` with one row per event the ledger recorded: each repaired failure (a single infra or evidence retry is not one; a repeat is), each return, complaint (`wave miss`) and block, each Phase A review round after the first, each later round of the design review, intent check or plan check that followed a refusal (layout 2), each decision a person made. The rule fixes the events in advance; no event means nothing to learn and close passes.
-2. Fill each event: expected, actual, why (the contributing cause, never a person or agent to blame) and evidence (a file).
-3. Draw lessons. A lesson passes three tests: significant (its event cost a repair, a block, a return or a correction), valid (its source file shows it) and applicable (a later wave on this product can act on it). Write it as one line `situation → what to do`, at most 200 characters, without this wave's IDs. Op: `ADD <group>` (a new group: `ADD <group>: <one-line summary>`), `EDIT lessons.md:<n>` when a lesson already says much the same, `CONFIRM lessons.md:<n>`, `OUTDATE lessons.md:<n>` with the evidence, `SKILL` for a defect of the skill itself (listed in report.md for the maintainer; the skill changes only when it reproduces on two products), or `NONE` with the reason (one-off, environment, already covered). Every event has at least one row.
+1. **The script adds the row.** `W/retro.md` gets one row per event at the moment the ledger records it: each repaired failure (a single infra or evidence retry is not one; a repeat is), each environment limit, return, complaint (`wave miss`) and block, each Phase A review round after the first, each later round of the design review, intent check or plan check that followed a refusal (layout 2), each decision a person made. One more round of the same failure updates its row. `wave retro SLUG` lists them at any time.
+2. **You explain it while you know it**: expected, actual, why (the contributing cause, never a person or agent to blame) and evidence (a file). Three steps wait for it:
+
+   | Step | Rows it waits for |
+   | --- | --- |
+   | `wave start` | what happened before the build: intent, requirement, prototype, design and plan rounds, a person's decisions, a rebrief |
+   | `wave verify Sn` | repairs, limits, holds and returns of that stage |
+   | `wave close` | the rest: QA failures, complaints, and a lesson row for every event |
+
+   `wave mission` gives the explained rows to the next builder, so the same wave does not repeat them. Waves started before 6.3 fill all rows at close.
+3. **Draw lessons at close.** A lesson passes three tests: significant (its event cost a repair, a block, a return or a correction), valid (its source file shows it) and applicable (a later wave on this product can act on it). Write it as one line `situation → what to do`, at most 200 characters, without this wave's IDs. Op: `ADD <group>` (a new group: `ADD <group>: <one-line summary>`), `EDIT lessons.md:<n>` when a lesson already says much the same, `CONFIRM lessons.md:<n>`, `OUTDATE lessons.md:<n>` with the evidence, `SKILL` for a defect of the skill itself (listed in report.md for the maintainer; the skill changes only when it reproduces on two products), or `NONE` with the reason (one-off, environment, already covered). Every event has at least one row.
 4. Name the product's knowledge folder on the `Pack:` line ([packs.md](packs.md); a product without one gets `~/.claude/packs/<product>`), then run `node ${CLAUDE_SKILL_DIR}/scripts/phase-a.mjs lessons apply W`. It applies the rows as small edits, never a rewrite; it also confirms the lessons discovery marked `applies`, archives those marked `outdated` and those unconfirmed for 180 days, refuses an ADD that repeats an existing lesson, and writes `Applied:` into retro.md.
 5. `wave retro SLUG` prints `Retro: done` when nothing is missing.
 

@@ -91,7 +91,7 @@ Vì sao cần agent riêng: [Anthropic nhận thấy](https://www.anthropic.com/
 |---|---|---|
 | `raw.md` | Yêu cầu đúng như bạn đưa, dành cho ai và vào lúc nào | Không bao giờ viết lại lời |
 | `answers/` | Hôm nay việc này được làm thế nào, theo wiki của đội, trang trợ giúp và các yêu cầu cũ | Mỗi agent một câu hỏi trọn vẹn, câu trả lời có nguồn |
-| `discovery.md` | Sự thật về sản phẩm hôm nay, mười mảng được chấm rõ, một phần hoặc thiếu, và điều còn chưa biết | Mỗi sự thật ghi nguồn, ví dụ `checkout/fees.py:22` |
+| `discovery.md` | Sự thật về sản phẩm hôm nay, mười mảng được chấm rõ, một phần hoặc thiếu, và điều còn chưa biết | Mỗi sự thật ghi nguồn, ví dụ `checkout/fees.ts:22` |
 | `decisions.md` | Mọi câu trả lời và lựa chọn, kèm ai quyết | Chỉ thêm dòng, không sửa dòng cũ |
 | `intent.md` | Kết luận, tối đa 60 dòng | Chỉ dẫn từ các file ở trên |
 
@@ -234,8 +234,10 @@ Chỉ sửa mỗi prototype thì không qua được bước kiểm, vì khi đ�
 1. **Lập plan.** `plan.md` và `tasks.md` chia task thành các stage, mỗi file có một chủ.
 2. **Đối chiếu với bản đã duyệt.** Không được mất, thêm hay đổi điều gì.
 3. **Làm từng stage,** với tiêu chí quan trọng nhất thì có test fail trước.
-4. **Kiểm stage đó** trên bản đang chạy. Chỗ hỏng quay về người giữ phần đó.
+4. **Kiểm stage đó** trên bản đang chạy. Chỗ hỏng quay về người giữ phần đó. Test nào máy này không chạy được thì wave vẫn đi tiếp: test đó được ghi là chưa chạy, kèm thứ còn thiếu.
 5. **Close** sau lần test cuối trên bản hoàn chỉnh. `report.md` trả lời từng ý trong yêu cầu của bạn.
+
+**Bài học được gom ngay trong lúc làm.** Mỗi lần sửa, bị trả lại hay gặp giới hạn đều được ghi kèm nguyên nhân khi vừa xảy ra, rồi mới làm tiếp. Builder sau đọc được ngay. Cuối wave, nó thành bài học cho wave kế tiếp.
 
 [Từng bước, kèm file đọc và ghi (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md)
 

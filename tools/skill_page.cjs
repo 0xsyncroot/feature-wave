@@ -306,7 +306,7 @@ function repair(){
   let y=323+i*44;rect(42,y,113,35,'ink',5);text(98,y+23,t,14.5,'white',600,'middle','mono');text(169,y+23,u,16.6,'ink',400,'start','sans',0,391)
  })
  text(299,534,'2 rounds by default, up to 4 with measured progress',16.5,'burn',600)
- node(780,323,352,75,'infra','Restore access, service or connectivity.','paper',18,16.5)
+ node(780,323,352,75,'infra','Restore it. Not possible here: record|the limit (wave limit) and go on.','paper',18,16.5)
  node(780,410,352,75,'evidence','Rerun missing or stale checks on this build.','paper',18,16.5)
  text(780,534,'Separate budget of 3 retries',16.5,'burn',600)
  pathline('M300 556V568Q300 578 311 578H770Q780 578 780 568V556','ink')
@@ -700,12 +700,12 @@ function fileflows(solo){
 fileflows(false);fileflows(true)
 
 fileflow('files-4-lessons','W4','Lessons: what a wave learns and how the next one uses it','How a wave runs  /  Both editions',
- 'At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.',
+ 'At the start a wave reads the product pack lessons that apply. During the wave each event is written down and explained when it happens. At the end the retro turns the events into lessons and writes them back to the pack.',
  'The pack is the product’s knowledge folder: ~/.claude/packs/<product>/ or the one named in discovery.md.',
  [['<pack>/lessons.md|intent/raw.md','Find the lessons|that apply','start · phase-a.mjs lessons','intent/discovery.md  (Pack lessons)','each marked applies or outdated'],
   ['capabilities.md, ux.md|glossary.md, living spec','Use the product knowledge','research, req.md, reviews','sources cited in|discovery.md, req.md, spec.md','lint: cited lines must exist'],
-  ['the ledger: repairs, returns,|blocks, person’s decisions','List what happened','end · wave retro','retro.md  (events)','close refuses until it is done'],
-  ['retro.md|the evidence files','Draw lessons','significant, valid, applicable','retro.md  (ADD, EDIT, CONFIRM,|OUTDATE, SKILL, NONE)','one line: situation → what to do'],
+  ['the ledger: repairs, limits,|returns, person’s decisions','Write down each event|and its cause','when it happens · script, lead','retro.md  (events)','start and verify wait for the cause'],
+  ['retro.md|the evidence files','Draw lessons','end · significant, valid, applicable','retro.md  (ADD, EDIT, CONFIRM,|OUTDATE, SKILL, NONE)','one line: situation → what to do'],
   ['retro.md|discovery.md verdicts','Write them to the pack','phase-a.mjs lessons apply','<pack>/lessons.md|<pack>/lessons-archive.md','no duplicates; stale rows to the archive'],
   ['spec/spec.md  (approved rules)','Update how the product|behaves','close · living-spec.mjs merge','specs/<domain>/spec.md','refuses an unknown or stale rule id']],
  null,

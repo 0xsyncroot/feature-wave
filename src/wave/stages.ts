@@ -35,7 +35,7 @@ export const FAILURE_CLASSES: Record<string, string> = {
   solution: "Approach does not work: change the plan (Technical decisions, Change log) before the next attempt; reopen dependents if a contract changes.",
   requirement: "Requirement wrong or missing: fix req.md (front.md \"Feedback at Gate 2\": storyboard, prototype, review, a new Gate 2 " +
     "approval) or, without Phase A, the user's decision; compile task.md again, then wave rebrief: it reopens the stages whose criteria changed.",
-  infra: "Environment failure (network, quota, port, service down): bounded retry, not a repair. Do not change product code for it.",
+  infra: "Environment failure (network, quota, port, service down): bounded retry, not a repair. Do not change product code for it. Cannot be repaired here: wave limit, and go on.",
   evidence: "Evidence stale or incomplete: rerun the check on the current build, no code change.",
 };
 
@@ -44,7 +44,7 @@ export function p0Level(p0: string, st: Dict): number {
   const levels = findall(String.raw`^Level:[ \t]*E([0-4])\b`, p0, "m");
   check(levels.length === 1, "P0 evidence needs one 'Level: E0..E4' line (ledger.md, Evidence levels)");
   const level = Number(levels[0]), need = st.get("p0_level", POL().at("evidence").at("p0_min_level"));
-  check(level >= need, `P0 evidence is E${level}; this stage needs E${need}. Run the real path, or re-plan with --p0-level and --limit`);
+  check(level >= need, `P0 evidence is E${level}; this stage needs E${need}. Run the real path, or, when this environment cannot run it, record that: wave limit`);
   const data = findall(String.raw`^Data:[ \t]*(\S.*)$`, p0, "m");
   check(data.length === 1, "P0 evidence needs one 'Data:' line naming the data and environment used");
   check(level < 3 || !search(MOCK_DATA, sub(NO_MOCK, " ", data[0]!)),
@@ -200,12 +200,13 @@ export const auditVerdict = (f: string): string | undefined => last(findall(Stri
 /** Earlier builds that a review, a measurement or the audit did not pass (several failed checks of one build are one repair round), and the repairs logged with wave retry. */
 export function unrepaired(w: string, d: Dict, sid: string, sig: string): [number, number] {
   const old = (f: string): boolean => !bound([f], sig).length && !uncited([f]).length; // a round with no build is refused at verify instead
-  const failed = new Set([
-    ...["code", "security"].flatMap((kind) => stageFiles(P(w, "review"), kind, sid)).filter((f) => old(f) && (reviewVerdict(f) ?? "PASS") !== "PASS"),
-    ...stageFiles(P(w, "checks"), "perf", sid).filter((f) => old(f) && perfResult(text(f)) !== "PASS"),
-    ...stageAudits(w, sid).filter((f) => old(f) && auditVerdict(f) !== "PASS"),
-  ].map((f) => snaps(f)[0])).size;
-  const logged = d.get("retries", new Dict()).get(sid, []).length + (d.get("past_retries", []) as Dict[]).filter((r) => r.get("stage") === sid).length;
+  const builds = (files: string[]): Set<string> => new Set(files.filter(old).map((f) => snaps(f)[0]!));
+  const found = builds([...["code", "security"].flatMap((kind) => stageFiles(P(w, "review"), kind, sid)).filter((f) => (reviewVerdict(f) ?? "PASS") !== "PASS"),
+    ...stageFiles(P(w, "checks"), "perf", sid).filter((f) => perfResult(text(f)) !== "PASS")]);
+  const ran = [...builds(stageAudits(w, sid).filter((f) => auditVerdict(f) !== "PASS"))].filter((b) => !found.has(b)).length;
+  const failed = found.size + ran, count = (k: string): number => d.get(k, new Dict()).get(sid, []).length;
+  // an environment failure answers for a run that did not pass, never for a finding of a reviewer
+  const logged = count("retries") + (d.get("past_retries", []) as Dict[]).filter((r) => r.get("stage") === sid).length + Math.min(count("env_retries"), ran);
   return [failed, logged];
 }
 

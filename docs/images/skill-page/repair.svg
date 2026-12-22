@@ -38,8 +38,9 @@
 <text x="169" y="478" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#1c1b18" data-width="391">Revisit the brief and any affected approval.</text>
 <text x="299" y="534" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">2 rounds by default, up to 4 with measured progress</text>
 <rect x="604" y="323" width="352" height="75" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
-<text x="780" y="353.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="340">infra</text>
-<text x="780" y="377" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#595851" data-width="340">Restore access, service or connectivity.</text>
+<text x="780" y="342.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="340">infra</text>
+<text x="780" y="366.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#595851" data-width="340">Restore it. Not possible here: record</text>
+<text x="780" y="387.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#595851" data-width="340">the limit (wave limit) and go on.</text>
 <rect x="604" y="410" width="352" height="75" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="780" y="440.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="340">evidence</text>
 <text x="780" y="464" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#595851" data-width="340">Rerun missing or stale checks on this build.</text>

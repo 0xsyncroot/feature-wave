@@ -8,10 +8,10 @@ import {
   run, save, scoped, script, tiered, TRACE, v2,
 } from "./base.js";
 import { acText, conceptGuard, fidelityLine, fidelityProblems, gateCheck, specGuard, specState, traceCmd, traceGuard, type TraceOptions } from "./chain.js";
-import { qaFailedSince, qaFailures, qaSlugs, qaStatus, smokeCheck } from "./qa.js";
+import { notRunHere, stillNotRun, qaFailedSince, qaFailures, qaSlugs, qaStatus, smokeCheck } from "./qa.js";
 import { budget, movedSince, nextActions, persist, report, summary } from "./report.js";
 import { stageCheck, stageCheckSave } from "./check.js";
-import { retroProblems, retroWrite } from "./retro.js";
+import { learned, retroProblems, retroWrite, unexplained } from "./retro.js";
 import { seats, takeOver } from "./resume.js";
 import { indexWrite } from "./rounds.js";
 import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, repoOf, scopeProblem, undeclared } from "./scope.js";
@@ -212,7 +212,7 @@ function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void
   const team = inTeam(d, st, owner), peers = teammates(d, st).filter(([, name]) => name !== owner);
   const call = dict({
     subagent_type: role, run_in_background: true, description: ROLES().at(role).at("title") + " · " + sid + " · " + owner,
-    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + (team && peers.length ? teamLines(w, d, peers) : "") + takeOver(w, d, sid, owner) + missionScreens(w, sid),
+    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + (team && peers.length ? teamLines(w, d, peers) : "") + takeOver(w, d, sid, owner) + learned(w) + missionScreens(w, sid),
   });
   if (team || job.at("mode") === "legacy") call.set("name", owner);
   else if (peers.length && job.at("mode") === "auto") eprint("Agent Teams are not on in this session (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1, not print mode): plain subagents, the lead passes messages on.");
@@ -247,8 +247,9 @@ function start(w: string, d: Dict, sid: string): void {
     }
   }
   ready(w, d, sid);
-  const probs = specCheck(w, d, [sid]);
+  const probs = specCheck(w, d, [sid]), open_ = unexplained(w, d);
   check(!probs.length, "Spec check failed (wave check-spec SLUG for the report):\n" + bullets(probs));
+  check(!open_.length, "Before the build, write down what already went differently, while it is known:\n" + bullets(open_));
   check(!d.at("running").includes(sid) && !d.at("verified").has(sid), "Already started or verified, use reopen");
   d.at("running").push(sid);
   const others = startable(w, d);
@@ -273,7 +274,10 @@ function retry(w: string, d: Dict, sid: string, a: Values): boolean {
   if (kind === "infra" || kind === "evidence") {
     const env: Dict[] = d.init("env_retries", new Dict()).init(sid, []);
     env.push(dict({ time: now(), failure, kind }));
-    if (env.length > pol.at("env_retries")) block("Environment or evidence failure keeps repeating. Report the blocker, continue independent work.");
+    if (env.length > pol.at("env_retries")) block(kind === "infra"
+      ? `The environment failed ${env.length} times. Stop retrying: this is not a reason to stop the wave. Record what it cannot run and go on:\n` +
+        `wave limit ${a.slug} ${sid} --level 2 --tried "<what you tried and saw>" --needs "<what is missing>" --evidence <log>`
+      : `The proof went stale ${env.length} times: something changes the build while it is checked. Find what, then wave unblock ${a.slug} ${sid} --lead "<how the build stays still>" --evidence <diagnosis file>`);
     persist(w, d, `retry ${sid} ${kind} ${failure}`);
     return true;
   }
@@ -287,6 +291,28 @@ function retry(w: string, d: Dict, sid: string, a: Values): boolean {
       : "The lead's own unblock is spent: this one is the person's (wave ask). Continue independent work."));
   }
   return false;
+}
+
+/**
+ * `wave limit`: this environment cannot run the real path of a stage. The build goes on, checked as far as this environment
+ * reaches; what was not run stays open in the hand-off and keeps the wave from `released`.
+ */
+function limitStage(d: Dict, sid: string, st: Dict, a: Values, w: string): void {
+  const tried = strip(a.tried ?? "").replace(/\s+/g, " "), needs = strip(a.needs ?? "").replace(/\s+/g, " "), floor: number = POL().at("evidence").at("p0_min_level");
+  check(d.at("running").includes(sid) && !d.at("verified").has(sid), "`wave limit` is for a running stage that is not verified yet");
+  check(tried.length >= 20, "--tried: the command or step you ran against the real path, and what it answered");
+  check(needs, "--needs: what must be there to run it (a service, an account, a device, data)");
+  const f = [w, ROOT].map((base) => path.resolve(base, a.evidence ?? "")).find((p) => a.evidence && !path.relative(ROOT, p).startsWith("..") && isFilled(p));
+  check(f, "--evidence: a file of this project that shows the attempt (a log, a screenshot)");
+  check(a.level >= 1 && a.level < floor, `--level is the highest level this environment reaches, below E${floor}: 2 = the real handler on test data, 1 = unit tests`);
+  check(!truthy(d.get("destructive")) || strip(a.quote ?? ""), "This wave has a destructive step: going on without its real run is the person's decision. Ask (wave ask --about untested), then add --quote \"<their words>\"");
+  st.update(dict({ p0_level: a.level, limit: `${tried} · needs: ${needs}` }));
+  d.init("limits", new Dict()).set(sid, dict({ time: now(), tried, needs, evidence: rel(ROOT, f!), quote: strip(a.quote ?? "") || null }));
+  const env: Dict[] = d.init("env_retries", new Dict()).init(sid, []), over = env.length > POL().at("autonomy").at("env_retries");
+  if (over && env.at(-1)!.get("kind") === "infra" && env.at(-1)!.at("failure") === str(d.get("blocked", new Dict()).get(sid))) d.at("blocked").pop(sid);
+  env.push(dict({ time: now(), failure: "cannot run here", kind: "infra" }));
+  print(`${sid} goes on at E${a.level}. Still to do here: every check this environment can run, and each case it cannot as a \`blocked\` row with needs: in manual.yml.\n` +
+    `Then take a new snapshot and check the stage again. The hand-off lists what was not run; when ${needs} is there, run those cases on the same build.`);
 }
 
 /** `wave snapshot` prints the fingerprint of the build; `wave verify` records the evidence for it. True when nothing is to be saved. */
@@ -315,7 +341,7 @@ function snapshotOrVerify(w: string, d: Dict, sid: string, st: Dict, a: Values, 
   open(w, d, sid, a);
   const verified: Dict = d.at("verified"), strict = v2(d), sig = fingerprint(w, d, st, a.env), stage: string = `${d.at("slug")} ${sid}`;
   if (strict) specGuard(w, d); // enterprise: also after start and on the --fast lane
-  const probs = [...specCheck(w, d, [sid]), ...buildCheck(w, d, sid, sig), ...smokeCheck(d, sid)];
+  const probs = [...specCheck(w, d, [sid]), ...buildCheck(w, d, sid, sig), ...smokeCheck(d, sid), ...unexplained(w, d, sid)];
   check(sig === a.snapshot, "Build or dataset changed. Re-run affected checks.");
   if (strict) {
     for (const [flag, f] of [["--audit", a.audit], ["--ci", a.ci], ["--p0", a.p0]] as [string, string][]) {
@@ -430,7 +456,13 @@ function cost(d: Dict, a: Values): void {
 
 function released(w: string, d: Dict, a: Values): void {
   check(truthy(d.get("closed")) && truthy(d.get("qa")) && !truthy(d.get("released")), "Need closed release candidate with final QA");
-  check(d.get("build_id") === buildId(w, d) && digest(scoped(d.at("qa").at("path"))) === d.at("qa").at("sha256"), "Release evidence stale");
+  const build = d.get("build_id"), off = stillNotRun(d);
+  check(!off.length, `Not released: ${off.map((x) => `${str(x.at("tc"))} (needs ${str(x.at("needs"))})`).join(", ")} never ran. Run them on this build first (qa.mjs start --build-id "$(wave build-id SLUG)")`);
+  if (truthy(d.get("not_run"))) { // they ran after close: the report written then is the one that counts
+    check(qaSlugs(d.at("slug")).every((q) => { const s = qaStatus(q); return s.get("ready") === true && s.get("last_build") === build; }), "The run after close did not pass for this build");
+    d.update(dict({ not_run: [], qa: dict({ path: d.at("qa").at("path"), sha256: digest(scoped(d.at("qa").at("path"))) }) }));
+  }
+  check(build === buildId(w, d) && digest(scoped(d.at("qa").at("path"))) === d.at("qa").at("sha256"), "Release evidence stale");
   const proves = (t: string): boolean => {
     const target = findall("^Target: (.+)$", t, "m");
     return onlyPass(findall("^Result: (.+)$", t, "m")) && t.includes(d.at("build_id")) && target.length === 1 && target[0] === a.target;
@@ -550,6 +582,9 @@ function close(w: string, d: Dict, a: Values): void {
       "that owns the fix, wave start, wave retry --failure \"<qa> <run> <case>\", fix, verify");
     const retro = retroProblems(w, d);
     check(!retro.length, "Retro not done (ledger.md \"Retro\"):\n- " + retro.join("\n- "));
+    const off = notRunHere(d);
+    d.set("not_run", off);
+    if (off.length) print(`Closed with ${off.length} test case(s) this environment could not run: ${off.map((x) => str(x.at("tc"))).join(", ")}. Say so first in the hand-off.`);
     d.set("uat", dict({ demo: strip(a.demo ?? "") || null, none: strip(a.uat_none ?? "") || null }));
   }
   if (layout(w) === "2") tidyUp(w);
@@ -584,7 +619,7 @@ export function operate(w: string, a: Values): void {
     budget(d);
     return;
   }
-  check(!truthy(d.get("closed")) || ["accept", "released", "next", "return", "miss"].includes(c), "Wave closed");
+  check(!truthy(d.get("closed")) || ["accept", "released", "next", "return", "miss", "build-id"].includes(c), "Wave closed");
   if (c === "rebrief") return rebrief(w, d, a);
   check(digest(P(w, "task")) === d.at("task"), "Approved brief changed. A requirement repair: wave rebrief after a new approval; new scope: a new brief.");
   if (c === "trace") return traceCmd(w, d, a as TraceOptions);
@@ -597,7 +632,7 @@ export function operate(w: string, a: Values): void {
   }
   const sid: string = a.stage ?? "", found = stagesOf(d).get(sid), st = found ?? new Dict();
   if (sid && c !== "plan" && !(c === "accept" && sid === "all")) check(found != null, "Unknown stage");
-  if ("quote" in a && c !== "unblock") check(strip(a.quote), "User quote required");
+  if ("quote" in a && c !== "unblock" && c !== "limit") check(strip(a.quote), "User quote required");
   switch (c) {
     case "next": print(dumps(nextActions(w, d), { ascii: false, indent: 2 })); return;
     case "diff": return diff(d);
@@ -617,6 +652,7 @@ export function operate(w: string, a: Values): void {
     case "approve": case "design-check": approve(w, d, sid, st, a, c === "design-check"); break;
     case "start": start(w, d, sid); break;
     case "retry": if (retry(w, d, sid, a)) return; break;
+    case "limit": limitStage(d, sid, st, a, w); break;
     case "unblock": {
       const lead = strip(a.lead ?? ""), led: Dict = d.init("lead_unblocks", new Dict());
       check(strip(a.quote ?? "") || lead, `Say who decided: --lead "<the new approach>" --evidence <diagnosis file in the wave>, or --quote "<the person's words>"`);

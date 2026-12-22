@@ -4,8 +4,8 @@ import { cut, finditer, match, print, rstrip, search, sorted, str, sub, words } 
 import { asked } from "./asks.js";
 import { auto, finished, L, layout, now, P, POL, ROLES, save, tiered, v2 } from "./base.js";
 import { chained, traceBaseline, traceNew } from "./chain.js";
-import { qaFailedSince } from "./qa.js";
-import { retroTables } from "./retro.js";
+import { qaFailedSince, stillNotRun } from "./qa.js";
+import { explains, retroLive, retroTables } from "./retro.js";
 import { standing } from "./resume.js";
 import { indexWrite } from "./rounds.js";
 import { fileHash } from "./scope.js";
@@ -30,6 +30,8 @@ export function uatState(d: Dict, w: string): string {
   if (truthy(u.get("none"))) return "CLOSED · UAT n/a: " + u.at("none");
   const lim = [...verified].filter(([, v]) => v.get("level", 3) < 3).map(([sid, v]) => `${sid} P0 at E${v.at("level")}`);
   for (const [sid, st] of stagesOf(d)) if (truthy(st.get("limit")) && verified.get(sid, new Dict()).get("level", 0) < 3) lim.push(`${sid}: ${st.at("limit")}`);
+  const off = stillNotRun(d).length;
+  if (off) lim.push(`${off} test case(s) not run here`);
   if (d.get("scope_check") === "unavailable") lim.push("changed-file check unavailable (no git)");
   if (v2(d) && !truthy(u.get("demo"))) lim.push("no way to open the build for UAT (close --demo)");
   return lim.length ? "VERIFIED · limits: " + lim.join("; ") : "READY_FOR_UAT";
@@ -130,6 +132,10 @@ export function persist(w: string, d: Dict, event: string): void {
   }
   indexWrite(w, d);
   d.at("events").push([now(), event]);
+  if (explains(d) && ["retry", "blocked", "unblock", "limit", "return", "reopen", "rebrief", "miss"].includes(what)) {
+    const news = retroLive(w, d);
+    if (news) print(`retro.md: ${news} new event(s). Fill expected, actual, why and evidence as soon as you know the cause: wave verify asks for them.`);
+  }
   save(path.join(w, "wave.json"), dumps(d, { ascii: false, indent: 2 }) + "\n");
   if (["init", "plan", "assign", "start"].includes(what)) updateOwners(w, d);
   const p = path.join(w, "STATUS.md"), s = read(p), mark = "<!-- wave:auto -->";
@@ -173,6 +179,12 @@ export function report(w: string, d: Dict): string {
   const firsts = (d.at("events") as [string, string][]).map(([, e]) => words(e)[0]!);
   const led = d.get("lead_unblocks", new Dict()).size, decisions = firsts.filter((e) => ["accept", "return", "approve", "consent", "released"].includes(e));
   decisions.push(...firsts.filter((e) => e === "unblock").slice(led)); // the lead's own are not the person's
+  const off = stillNotRun(d);
+  if (off.length || truthy(d.get("limits"))) {
+    out += "\n## Not tested here\n";
+    for (const [sid, x] of d.get("limits", new Dict()) as Dict) out += `${sid} · tried: ${x.at("tried")} · needs: ${x.at("needs")} · ${x.at("evidence")}\n`;
+    for (const x of off) out += `${str(x.at("tc"))} ${str(x.at("priority"))} ${str(x.get("title"))} · needs: ${str(x.at("needs"))}\n`;
+  }
   out += "\n## Delivery\n";
   const rounds = d.get("handoffs", []).length + (closed ? 1 : 0), state = uatState(d, w), all: Dict[] = d.get("acceptances", []);
   const human = all.filter((x) => !truthy(x.get("history"))).length;

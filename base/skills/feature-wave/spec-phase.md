@@ -77,9 +77,9 @@ Sections (template created by `wave-init.sh`):
   Name hot shared files explicitly (lockfiles, root configs, schema/migrations, i18n/copy modules, generated fixtures, registries) and give each one owner.
 - **Verification** — one row per AC and K-n of task.md, IDs only:
   ```
-  AC-1 | verify: pytest tests/auth/test_expiry.py::test_401 | S1 | P0
+  AC-1 | verify: npm test -- tests/auth/expiry.test.ts | S1 | P0
   AC-2 | verify: manual — pause via /admin, enqueue 3, observe 0 processed for 60 s | S2 | P1
-  K-1  | verify: pytest tests/report/test_totals.py | S2
+  K-1  | verify: npm test -- tests/report/totals.test.ts | S2
   ```
   `wave check-spec` refuses an AC of task.md without a row (or a Change log line saying why it left), a row without `verify:` or a priority, a stage with only manual checks, and a K-n without a row (dropping one changes the brief). Close needs an audit row `K-n | MET | evidence`.
 - **Technical decisions** — `D-n | decision | why, rejected | source: LEAD / USER (time, verbatim) / CRITIC r<n>` (an ADR line each). Product decisions stay in task.md.

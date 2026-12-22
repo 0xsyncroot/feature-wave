@@ -1,5 +1,6 @@
 /**
- * Retro at close: an After Action Review over events fixed in advance (as postmortem triggers are), then lessons that
+ * Retro: an After Action Review over events fixed in advance (as postmortem triggers are). Each event gets its row when it
+ * happens and is explained before the work goes on (rules 4); at close the lessons are drawn from those rows: lessons that
  * pass the lessons-learned test (significant, valid, applicable) applied as small edits (add, edit, confirm, outdate),
  * never a rewrite of the lessons file.
  */
@@ -66,7 +67,8 @@ export function retroTriggers(w: string, d: Dict): Event[] {
   for (const r of d.get("past_retries", []) as Dict[]) rounds.add(r.get("stage", "?"), r.get("kind", "impl"), r.at("failure"));
   for (const { key: [sid, kind, f], n } of rounds.all()) out.push([`repair ${sid} · ${kind} · ${f} · ${n} round(s)`, evidenceFor(w, sid!, f!)]);
   for (const [sid, rs] of listsOf(d, "env_retries")) for (const r of rs) env.add(sid, r.at("failure"));
-  for (const { key: [sid, f], n } of env.all()) if (n >= 2) out.push([`environment repeat ${sid} · ${f} · ${n} times`, ""]);
+  for (const { key: [sid, f], n } of env.all()) if (n >= 2 && f !== "cannot run here") out.push([`environment repeat ${sid} · ${f} · ${n} times`, ""]);
+  for (const [sid, x] of d.get("limits", new Dict()) as Dict) out.push([`environment limit ${sid} · needs: ${cut(strip(sub("[|`]", " ", x.at("needs"))), 0, 60)}`, x.at("evidence")]);
   for (const [sid, n] of d.get("returns", new Dict()) as Dict) if (n) out.push([`returned by a person ${sid} · ${n} time(s)`, ""]);
   for (const m of d.get("misses", []) as Dict[]) out.push([`complaint ${m.at("category")} · ${m.at("test")}`, ""]);
   for (const [, e] of d.get("events", []) as [string, string][]) if (words(e)[0] === "blocked") out.push([strip(`blocked ${words(e)[1] ?? ""}`), ""]);
@@ -107,6 +109,40 @@ export function retroTables(doc: string): [Map<string, string[]>, string[][]] {
   return [events, lessons];
 }
 
+/** An event without its count, so that a second round updates its row instead of adding one. */
+const stemOf = (event: string): string => sub(String.raw`\s*·\s*\d+ (?:round\(s\)|times|time\(s\))$`, "", strip(event));
+/** Rules 4: the rows of retro.md are written and explained along the way, not from memory at the end. */
+export const explains = (d: Dict): boolean => d.get("rules", 1) >= 4;
+/** Where an event must be explained: before its own stage passes, at close (QA, complaints), else before the next stage starts. */
+const dueAt = (event: string): string =>
+  search(String.raw`^(?:repair|environment repeat|environment limit|returned by a person|blocked) (S\d+)\b`, event)?.[1] ?? (match("(?:QA|complaint) ", event) ? "close" : "start");
+
+/** Adds the events of now to retro.md, without a "nothing happened" row. How many rows are new. */
+export function retroLive(w: string, d: Dict): number {
+  const before = retroTables(textOf(path.join(w, "retro.md")))[0].size;
+  if (!retroTriggers(w, d).length) return 0;
+  retroWrite(w, d);
+  return retroTables(textOf(path.join(w, "retro.md")))[0].size - before;
+}
+const evidenceFound = (w: string, cell: string): boolean => [w, intentDir(w), ROOT].some((base) => exists(under(base, strip(cell, "`").split(":")[0]!)));
+/** What is wrong with a row, or null: expected, actual and why in words, evidence that is a file. */
+function rowProblem(w: string, c: string[]): string | null {
+  if (c.length < 6 || c.slice(2, 6).some((x) => !x || x.startsWith("<"))) return "fill expected, actual, why and evidence";
+  return evidenceFound(w, strip(c[5]!)) ? null : `evidence ${c[5]} is not a file`;
+}
+/** Events that are due now and not explained yet: those of a stage, or without a stage those from before the build. */
+export function unexplained(w: string, d: Dict, sid = "start"): string[] {
+  if (!explains(d)) return [];
+  retroLive(w, d);
+  return [...retroTables(textOf(path.join(w, "retro.md")))[0]].filter(([k, c]) => k !== "T-0" && dueAt(c[1] ?? "") === sid)
+    .flatMap(([k, c]) => { const p = rowProblem(w, c); return p ? [`retro.md ${k} (${c[1]}): ${p}`] : []; });
+}
+/** What this wave already learned, for the next builder's mission. */
+export function learned(w: string): string {
+  const rows = [...retroTables(textOf(path.join(w, "retro.md")))[0]].filter(([k, c]) => k !== "T-0" && !rowProblem(w, c)).slice(-8);
+  return rows.length ? "\nAlready happened in this wave, do not repeat it:\n" + rows.map(([, c]) => `- ${cut(c[3]!, 0, 140)} Why: ${cut(c[4]!, 0, 160)}`).join("\n") : "";
+}
+
 /** Creates retro.md, or appends the events it does not list yet. Returns the events. */
 export function retroWrite(w: string, d: Dict): Event[] {
   const trig = retroTriggers(w, d), p = path.join(w, "retro.md"), doc = textOf(p);
@@ -116,10 +152,15 @@ export function retroWrite(w: string, d: Dict): Event[] {
     save(p, retroHead(d.at("slug"), pack ? strip(pack[1]!) : "<knowledge folder of the product, or none>", rows(trig, 1) || "| T-0 | none: the wave ran as planned | | | | |\n"));
     return trig;
   }
-  const [events] = retroTables(doc), known = new Set([...events.values()].map((c) => c[1] ?? ""));
-  const fresh = trig.filter(([e]) => !known.has(e));
-  if (!fresh.length) return trig;
-  const n = Math.max(0, ...[...events.keys()].map((k) => Number(k.slice(2)))), all = splitlines(doc);
+  const [events] = retroTables(doc), known = new Map([...events].map(([k, c]) => [stemOf(c[1] ?? ""), [k, c[1] ?? ""] as const]));
+  const fresh = trig.filter(([e]) => !known.has(stemOf(e))), all = splitlines(doc);
+  let counted = false;
+  for (const [e] of trig) { // one more round of a known event: same row, new count
+    const [k, was] = known.get(stemOf(e)) ?? ["", e], i = was === e ? -1 : all.findIndex((l) => match(String.raw`^\|\s*${k}\s*\|`, l));
+    if (i >= 0) { all[i] = all[i]!.replace(was, () => e); counted = true; }
+  }
+  if (!fresh.length) { if (counted) save(p, all.join("\n") + "\n"); return trig; }
+  const n = Math.max(0, ...[...events.keys()].map((k) => Number(k.slice(2))));
   const at = all.findLastIndex((l) => match(String.raw`^\|\s*T-\d+\s*\|`, l));
   if (events.size && at < 0) throw new Refusal("max() iterable argument is empty");
   all.splice(events.size ? at + 1 : all.length, 0, rstrip(rows(fresh, n + 1), "\n"));
@@ -132,12 +173,12 @@ export function retroProblems(w: string, d: Dict): string[] {
   const trig = retroTriggers(w, d), p = path.join(w, "retro.md");
   if (!isFile(p)) return trig.length ? [`run \`wave retro ${d.at("slug")}\` and fill retro.md (${trig.length} event(s))`] : [];
   const doc = textOf(p), [events, lessons] = retroTables(doc);
-  const listed = new Set([...events.values()].map((c) => c[1] ?? ""));
-  const probs = trig.filter(([e]) => !listed.has(e)).map(([e]) => `event not in retro.md: ${e} (run \`wave retro\`)`);
+  const listed = new Set([...events.values()].map((c) => stemOf(c[1] ?? "")));
+  const probs = trig.filter(([e]) => !listed.has(stemOf(e))).map(([e]) => `event not in retro.md: ${e} (run \`wave retro\`)`);
   const real = [...events].filter(([k]) => k !== "T-0");
   for (const [k, c] of real) {
-    if (c.length < 6 || c.slice(2, 6).some((x) => !x || x.startsWith("<"))) probs.push(`${k}: fill expected, actual, why and evidence`);
-    else if (![w, intentDir(w), ROOT].some((base) => exists(under(base, strip(c[5]!, "`").split(":")[0]!)))) probs.push(`${k}: evidence ${c[5]} is not a file`);
+    const p = rowProblem(w, c);
+    if (p) probs.push(`${k}: ${p}`);
   }
   const covered = new Set(lessons.flatMap((l) => findall(String.raw`T-\d+`, l[1] ?? "")));
   for (const [k] of real) if (!covered.has(k)) probs.push(`${k}: no lesson row (a lesson, SKILL or NONE with the reason)`);

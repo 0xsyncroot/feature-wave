@@ -83,7 +83,7 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 |---|---|---|
 | `raw.md` | Your request as you gave it, who it is for and at what moment | Never reworded |
 | `answers/` | How the job is done today, from the team's wiki, help pages and earlier requests | One whole question per agent, each answer with sources |
-| `discovery.md` | Facts about today's product, ten areas rated clear, partial or missing, and what is still unknown | Every fact names a source, such as `checkout/fees.py:22` |
+| `discovery.md` | Facts about today's product, ten areas rated clear, partial or missing, and what is still unknown | Every fact names a source, such as `checkout/fees.ts:22` |
 | `decisions.md` | Every answer and every choice, with who made it | Rows are added, never changed |
 | `intent.md` | The conclusion, at most 60 lines | Only cites the files above |
 
@@ -224,8 +224,10 @@ Fixing only the prototype fails the check, because the requirement would then sa
 1. **Plan.** `plan.md` and `tasks.md` split the work into stages and give every file one owner.
 2. **Compare with what was approved.** Nothing may be lost, added or changed.
 3. **Build each stage,** with a check that fails first for the most important criteria.
-4. **Check the stage** on the running product. A failure goes back to the owner of that part.
+4. **Check the stage** on the running product. A failure goes back to the owner of that part. A test this computer cannot run does not stop the wave: it is listed as not run, with what it needs.
 5. **Close** after a final test run on the finished build. `report.md` answers every point of your request.
+
+**Lessons are collected on the way.** Each repair, return or limit is written down with its cause when it happens, before the work goes on. The next builders read it, and at the end it becomes a lesson for the next wave.
 
 [Every step, with the files it reads and writes](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md)
 

@@ -84,6 +84,8 @@ export class Project {
   readonly w = new Folder(this.root.at(`.wave/${SLUG}`));
   /** 5.3: reviewed test cases before start, a stage smoke before verify, a final run before close. */
   autoQa = true;
+  /** Rules 4: explain the events in retro.md before the next step asks for them. */
+  explain = true;
   /** Register a passing final run before close. */
   finalQa = true;
   private wave = WAVE;
@@ -205,6 +207,7 @@ export class Project {
         this.w.write(`${reviews}/plan-r1.md`, "# Plan review\n## Verdict: APPROVE\n");
       }
     }
+    if (cmd !== "close" && this.explain && (d?.rules ?? 1) >= 4 && this.w.has("retro.md")) this.fillRetro();
     const cases = this.fixtureCases();
     if (!cases) return;
     const runs = this.q().names("runs").length, rid = (kind: string): string => `${kind}-${String(runs + 1).padStart(3, "0")}`;
@@ -329,7 +332,7 @@ export class Project {
   fillRetro(...lessons: string[]): void {
     const doc = this.w.read("retro.md").replace(/^(\| T-\d+ \| [^|]+)\| *\| *\| *\| *[^|]*\|$/gm,
       (_, row: string) => `${row}| order kept | order reversed | the fixture reversed it | items.py |`);
-    this.w.write("retro.md", `${doc.replace(/\n+$/, "")}\n${lessons.join("\n")}\n`);
+    this.w.write("retro.md", `${doc.replace(/\n+$/, "")}\n${lessons.length ? lessons.join("\n") + "\n" : ""}`);
   }
 }
 

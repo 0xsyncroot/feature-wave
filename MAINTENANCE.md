@@ -181,3 +181,18 @@ README.md had grown to 6,500 words with table cells of up to 570 characters, and
 - **For each new check:** block only when the script is certain and no later step catches it in time. A guess warns. A check that blocks often and finds little becomes a warning or goes.
 - The warning reaches the lead beside the result, after the mission went out. So it says what to send now, not to send again. Seen in real Claude Code 2.1.354 with a scripted local model: the agent started, the lead read the warning, "Never skip tests" gave none.
 - Kept as they are: a builder role in a workflow is refused (a decision of the user: teams build), and code review runs on every stage. No old wave had both a review and an audit for one stage, so there is no number yet for what review adds. Compare them after a few waves.
+
+## Python left in the texts (6.3.0, 2026-12-22)
+
+- The scripts had moved to TypeScript, but the start pages still gave a `.py` file as the example of a source, a guide showed pytest commands, and three pictures named the old brief script. A reader took it for Python still in use. The lint skipped `evals/` and never read the pages or pictures; it now reads both.
+- Kept on purpose: `src/lib/py.ts` (behaviour old files rely on), `tools/legacy-files.txt` (what an upgrade removes), `.py` in the lists of file types (a user's product may be written in Python), and the Python project the tests use as a sample.
+
+## A test the environment cannot run, and events written on the way (6.3.0, 2026-12-22)
+
+- **The guide and the scripts said opposite things.** The guide: record the case `blocked` and go on, it is a residual risk. The scripts treated `blocked` as a failure in four places (stage smoke, the P0 criterion, the failure count of a run, the P0 evidence of `wave verify`), and after three infra retries the stage was held with no command to go on. So the wave stopped, or an agent was pushed to call it passed.
+- **Three states instead of two.** A case passed, failed, or was not run here. The third needs what was tried, what is missing and a file; without them it is a failure, so "blocked" is no way around a red test. A case that failed when it last ran stays failed.
+- **The price is paid at the end, not in the middle:** no `READY_FOR_UAT`, first in the hand-off, no `wave released`. A destructive wave asks the person before it goes on.
+- **An infra retry answers for a failed run, never for a finding of a reviewer** (`unrepaired`), so the class cannot be used to skip a repair.
+- **Events live, lessons at the end.** Until now everything in retro.md was filled at close, from memory, by a lead whose context had been summarized since. The script now adds the row when the event happens, and the next key step waits for the cause. Lessons are still drawn once, at close, by the three tests: a lesson drawn in the heat of one repair is mostly about that repair.
+- **Rules 4** holds the new gates; waves under way keep rules 3. `wave limit` works for both.
+- Not measured yet: how long filling a row takes, and whether the builders of a wave repeat less. Look at the next waves.

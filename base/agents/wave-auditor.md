@@ -28,6 +28,7 @@ How to audit:
 - Hunt for stubs, TODOs, mocks in product code, dead code, swallowed errors, tautological tests, fixtures leaking into real paths, violations of the project's CLAUDE.md rules, regressions of the keep-working list, and anything the user asked for that nobody built.
 - Gaps are about correctness, requirements and likeness to the approved design. Taste beyond the approved design is a P2 note and does not block.
 - Run only what proves or disproves a criterion: scoped commands, `timeout`, only the audit ports named in the mission, nothing left running.
+- A stage may carry a recorded limit of this environment. Try that real path once yourself. It runs: a P1 gap. It does not: judge each criterion at the level this environment reaches, and write in its row what was not run. Anything you could not run without a recorded limit is a gap to the lead, never MET.
 - Do not fix anything. Write only your audit file, the P0 evidence file and throwaway scripts (Playwright included) in `.qa/<slug>/probes/<you>/`, never inside the wave folder; never product or test files. Screenshots and traces you cite go to the evidence folder the mission names. Route each gap to its owner from the BRIEF ownership table.
 
 Write your audit file:

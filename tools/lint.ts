@@ -5,6 +5,7 @@
  *   3. Every relative Markdown link in feature-wave/*.md and task-brief/SKILL.md resolves.
  *   4. gates.md declares the expected edition.
  *   5. Nothing in the payload needs Python, and every script a guide names exists.
+ *   6. No Python file or pytest in what a person reads: the start pages, docs/guide, the pictures, the skill texts (the scripts are TypeScript).
  * Usage: npx tsx tools/lint.ts dist/solo/.claude solo
  */
 import * as fs from "node:fs";
@@ -25,6 +26,14 @@ const PHASE_A = [
   "default-ui/tokens.css", "default-ui/components.css", "default-ui/components.md", "default-ui/STANDARD.md", "default-ui/fonts.css", "default-ui/fonts/OFL.txt",
   "default-ui/icons/icons.json", "default-ui/icons/LICENSE.txt", "scripts/default-ui.mjs", "scripts/wave-guard.sh",
 ];
+
+/** Examples and pictures that still show a Python file or pytest. A bare `.py` in a list of file types is fine. */
+function pythonShown(root: string): string[] {
+  const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const files = [...["README.md", "README.vi.md", "SOLO.md", "REFERENCE.md"].map((f) => path.join(repo, f)), ...walk(path.join(repo, "docs/guide")), ...walk(path.join(repo, "docs/images")), ...walk(root)];
+  return files.filter((f) => /\.(md|svg)$/.test(f)).flatMap((f) => readText(f).split("\n").flatMap((line, i) =>
+    (/[\w-]\.py\b|\bpytest\b/.test(line) ? [`Python shown in ${posix(path.relative(repo, f))}:${i + 1}: ${/.{0,30}(?:\.py\b|\bpytest\b)/.exec(line)![0]}`] : [])));
+}
 
 export function lint(root: string, edition: string): string[] {
   const errs: string[] = [];
@@ -64,6 +73,7 @@ export function lint(root: string, edition: string): string[] {
   }
   const gates = path.join(fw, "gates.md");
   if (!fs.existsSync(gates) || !readText(gates).includes(`Edition: **${edition}**`)) errs.push(`gates.md is not the ${edition} edition`);
+  errs.push(...pythonShown(root));
   return errs;
 }
 

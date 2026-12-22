@@ -70,8 +70,8 @@ What each step reads, what it writes and who checks it. The examples use one req
 
 Example facts in `discovery.md`:
 
-> The shipping fee is a flat ₫15,000 · `checkout/fees.py:22`
-> An invoice stores the fee at the time it is issued · `billing/invoice.py:48`
+> The shipping fee is a flat ₫15,000 · `checkout/fees.ts:22`
+> An invoice stores the fee at the time it is issued · `billing/invoice.ts:48`
 
 A script checks the form of both files: the person and moment, the entry point, the lessons that apply, five research steps per unknown, options for every question. An independent agent checks each fact against its source and tries to answer open questions itself. Answers given before Gate 1 update every file they touch. After Gate 1 the intent does not change; a new goal becomes a new request.
 
@@ -235,27 +235,32 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Writes: `evidence/asks.md`: each question put to a person, and where the answer was looked for first
 - Checked by: A hook. The lead looks it up (CodeGraph, the wave's files, the wiki through its own agent, the running product) and decides what can be undone. A question card needs a record (`wave ask`): access, cost, irreversible, scope, a business rule the sources do not settle, a new visual direction, leaving a test out
 
-**15. Tests held back** · Lead
+**15. The environment cannot run a test** · Lead
+
+- Writes: a `wave limit` with what was tried, what is needed and a log; a `blocked` row for each test case that cannot run
+- Checked by: `wave verify` accepts those cases only with that limit. A failed test is never covered by it. The wave goes on; the hand-off names the cases first, and `wave released` refuses until they ran
+
+**16. Tests held back** · Lead
 
 - Writes: `Tests run by: <who> → <result file>` in the mission
 - Checked by: The same hook warns the lead when a mission seems to forbid tests without that line; the mission still goes out. `wave verify` refuses a test task marked `skipped:` without a person's words
 
-**16. Final test run** · `acceptance-testing`
+**17. Final test run** · `acceptance-testing`
 
 - Writes: `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html`
 - Checked by: `qa.mjs`; `wave close` needs a passing run registered for the final build, in every wave
 
-**17. Retro** · Lead
+**18. Retro** · Lead
 
-- Writes: `retro.md`: events, causes, lessons
-- Checked by: `wave retro`, `phase-a.mjs lessons apply`
+- Writes: `retro.md`: events, causes, lessons. The events and causes are already there: each was added when it happened
+- Checked by: `wave start` (events before the build) and `wave verify` (events of the stage) wait for the causes, `wave close` for the lessons; `phase-a.mjs lessons apply`
 
-**18. Close** · Lead
+**19. Close** · Lead
 
 - Writes: `report.md`; the approved rules merged into the product's living spec
 - Checked by: `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder
 
-**19. Hand-off** · A person
+**20. Hand-off** · A person
 
 - Writes: Their verbatim reply
 - Checked by: `wave accept` or `wave return`
@@ -266,7 +271,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 
 ## 4. Lessons: what a wave learns and how the next one uses it
 
-![At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-4-lessons.svg)
+![At the start a wave reads the product pack lessons that apply. During the wave each event is written down and explained when it happens. At the end the retro turns the events into lessons and writes them back to the pack.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-4-lessons.svg)
 
 Lessons live with the product, not in the skill: in its pack (`~/.claude/packs/<product>/`, or the pack discovery.md names). They are drawn from what happened in the wave, never written from memory.
 
@@ -276,7 +281,7 @@ Lessons live with the product, not in the skill: in its pack (`~/.claude/packs/<
 | `<pack>/lessons-archive.md` | Close: outdated lessons, and those unconfirmed for 180 days | Never by a wave; a row comes back with a fresh source |
 | `<pack>/capabilities.md`, `ux.md`, `glossary.md` | By hand or a maintenance wave, each line with its source | Research, req.md, the prototype check (`proto-check --ux`) and the reviews |
 | `specs/<domain>/spec.md` (living spec) | Close: `living-spec.mjs merge` adds, changes or removes rules from spec.md | Research before code (`living-spec.mjs show`) |
-| `W/retro.md` | End of the wave: `wave retro` lists the events (repairs, returns, blocks, extra review rounds, a person's decisions); the lead fills cause, evidence and the lesson | Close refuses until it is done |
+| `W/retro.md` | During the wave: the script adds a row for each event (repairs, environment limits, returns, blocks, extra review rounds, a person's decisions) and the lead fills the cause. At the end: the lesson | The next builders of the same wave, in their mission. Start, verify and close wait until their rows are filled |
 
 A lesson passes three tests: its event cost a repair, a block, a return or a correction; its source file shows it; a later wave on this product can act on it. A defect of the skill itself goes to report.md and changes the skill only when it shows on two products.
 

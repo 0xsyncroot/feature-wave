@@ -2,7 +2,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { has, lacks, matches, run } from "./lib.js";
-import { BRIEF_MD, DEMO, Project, SLUG, sub } from "./wave-fixture.js";
+import { BRIEF_MD, DEMO, P0_FULL, Project, SLUG, sub } from "./wave-fixture.js";
 
 test("full", () => {
   const p = new Project();
@@ -124,7 +124,7 @@ test("changed files and uat lifecycle", () => {
   p.root.write("shared.py", "def order(x): return list(x)"); // changed again: the old reason no longer covers it
   has(p.refused("close"), "shared.py");
   p.cli("scope", "shared.py", "other.py", "--reason", "still unrelated");
-  has(p.refused("close", ...DEMO), "wave retro check-wave"); // a return and a complaint: retro first
+  has(p.refused("close", ...DEMO), "no lesson row"); // a return and a complaint: retro first
   has(p.cli("retro"), "2 event(s)");
   p.fillRetro("| L-1 | T-1, T-2 | NONE | one-off: the order was reversed by a test fixture | |");
   p.cli("close", ...DEMO);
@@ -154,18 +154,21 @@ test("retro reads a row with one cell", () => {
 /** Repairs become events by rule; a lesson must be one line, free of this wave's IDs, sourced and applied to the pack. */
 test("retro draws lessons from ledger events", () => {
   const p = new Project();
+  p.explain = false;
   p.init();
   p.cli("start", "S1");
-  p.cli("retry", "S1", "--failure", "code-S1-M1-sort", "--class", "impl");
-  p.cli("retry", "S1", "--failure", "503", "--class", "infra"); // one environment hiccup is not an event
   p.w.mkdir("review");
   p.w.write("review/code-S1.md", "M1: sort is not stable\n");
-  p.proof();
-  p.asksDone();
+  p.cli("retry", "S1", "--failure", "code-S1-M1-sort", "--class", "impl");
+  p.cli("retry", "S1", "--failure", "503", "--class", "infra"); // one environment hiccup is not an event
   has(p.cli("retro"), "1 event(s)");
   const doc = p.w.read("retro.md");
   has(doc, "| T-1 | repair S1 · impl · code-S1-M1-sort · 1 round(s) | | | | review/code-S1.md |");
   lacks(doc, "503");
+  has(p.p0(false, P0_FULL), "retro.md T-1"); // the stage does not pass before its event is explained
+  p.fillRetro();
+  p.proof();
+  p.asksDone();
   p.fillRetro("| L-1 | T-1 | ADD Sorting | Sort fails S1 | review/code-S1.md |");
   const out = p.cli("retro");
   for (const want of ["situation → what to do", "cites IDs of this wave (S1)", "Pack: name the product's knowledge folder", "lessons not applied"]) has(out, want);

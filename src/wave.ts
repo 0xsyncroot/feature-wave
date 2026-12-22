@@ -47,6 +47,12 @@ function parser(): Parser {
     .add("--failure", { required: true, help: "stable issue ID or failure signature" })
     .add("--progress", { action: "true", help: "measured reduction in outstanding failures" })
     .add("--class", { dest: "kind", choices: Object.keys(FAILURE_CLASSES), default: "impl", help: "where the failure goes back to; infra and evidence use a separate bounded budget" });
+  add("limit", "this environment cannot run the real path of a stage: record it once, go on at the level it reaches", true)
+    .add("--level", { int: true, required: true, metavar: "{1,2}", help: "the highest evidence level this environment reaches" })
+    .add("--tried", { required: true, help: "what you ran against the real path and what it answered" })
+    .add("--needs", { required: true, help: "what must be there to run it" })
+    .add("--evidence", { required: true, help: "a file that shows the attempt" })
+    .add("--quote", { help: "a wave with a destructive step: the person's words" });
   add("unblock", "resume a stage held at the retry limit: --lead once per stage, after that the person decides", true)
     .add("--lead", { help: "the new approach the lead takes, different from the ones that failed" })
     .add("--evidence", { help: "with --lead: a fresh, independent diagnosis saved in the wave" })

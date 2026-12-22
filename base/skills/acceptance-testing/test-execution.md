@@ -48,7 +48,7 @@ test('TC-W-003 owner sees report evidence thumbnails', { tag: ['@TC-W-003', '@P0
 - Every `ui:`/`visual:` expected gets a `shot()` at that moment; `db:`/`net:`/`audit:` expected are asserted in code, and the value is attached (`info.attach('db', { body })`).
 - A case that covers a prototype place (`P-<id>`) runs its walks: `execFileSync('node', ['<feature-wave skill>/scripts/proto-walk.mjs', '--walks', '.qa/<slug>/walks.json', '--only', 'W-<id>', '--build', baseURL, '--out', '.qa/<slug>/evidence/walks/'])` inside its `test()`; exit 1 (a `MUST` difference) fails the case. `review` differences do not fail it: look at the picture, then write one `accept` line `{"has", "why"}` in walks.json or file a defect; `qa.mjs status` stays open until none is left. A `MUST` is accepted only with a `why` citing the line that approved it (`spec.md:<n>`), which the lead writes, not the executor. Attach the side-by-side `W-<id>.png`. `prototype: step … (the walk itself is wrong)` is a walk to fix, not a defect. Never add an `accept` line to get green.
 - Data: seed in `beforeAll`/`beforeEach` with the prefix, clean in `afterAll` even on failure. Tests must not depend on each other's data or order. Use production-length text in fixtures (long court names, long notes): short fixture text hid a real layout overflow for a whole release.
-- An environment that cannot reach a branch (e.g. a routing service not running locally) → record that row `blocked` in `manual.yml` with the reason; never fake it. It shows as a residual risk in the report.
+- **When the environment cannot run a case** (no database, no emulator, a service that is not there): try to repair it, then record a `blocked` row in `manual.yml` with `actual:` (what you tried and what it answered), `needs:` (what must be there) and an evidence file. The case is then *not run here*: neither pass nor failure, listed first in the report and the hand-off. Never fake it. Without all three it counts as a failure, and so does a case that failed the last time it ran. In a wave the lead adds `wave limit` for the stage.
 - Data-driven TC: loop over `data` rows inside the spec, `test.step('<row>')` per row.
 
 ## 4 Healing rules
@@ -92,6 +92,12 @@ Speed levers (use them; record which in STATUS):
     viewport: android-1080x2400
     actual: "Sheet shows '3/3 ảnh'; 'Gửi báo cáo' disabled"
     evidence: [evidence/TC-M-004/sheet.png, evidence/TC-M-004/db.txt]
+  - tc: TC-M-005
+    status: blocked
+    viewport: android-1080x2400
+    actual: "adb devices: list is empty; the emulator image is not installed"
+    needs: "an Android emulator or a phone"     # without actual, needs and evidence it counts as a failure
+    evidence: [evidence/TC-M-005/adb.txt]
   ```
 - Mobile lane (Android emulator): `adb exec-out screencap -p > evidence/<TC>/<step>.png`, `adb shell uiautomator dump` for the node tree (assert on text/enabled from the dump, not on the picture alone), `adb shell input tap/text`. iOS simulator only if the profile says it exists. The installed build must be the hand-over build — record its version.
 - **Looking at screenshots (context cost).** Every image you Read stays in your context for every later turn. The `shot()` files (full page) are evidence for the report and for humans; do not Read them. Prove each P0 result from the DOM first: the TC's `ui:` text, role and state in the ariaSnapshot, plus a layout check (`toBeInViewport`, bounding boxes not overlapping or overflowing). Read an image only when (a) the TC failed or is flaky, (b) the TC has a `visual:` expectation, or (c) the DOM cannot show the result (canvas, video, generated image). Then take a viewport shot at the TC's viewport (`page.screenshot({ fullPage: false })`, ≤1440 px wide) into `runs/<id>/peek/`, Read it once, and write what you saw into the result. One image per TC per run. A green assertion with a broken screen is still a FAIL; the layout check is how you catch it without an image.

@@ -117,8 +117,9 @@ export const TRACE = String.raw`(?:\s*(?:←|<-)[^|\n]*)?`;
 /**
  * Ledger rules version written at init; older ledgers keep the checks they started with.
  * 3 (5.3): no S/M/L tiers. Code review, test cases (a linked QA) and the final QA run are required in every wave.
+ * 4 (6.3): an event of the wave is explained when it happens: `wave start` and `wave verify` ask for the rows of retro.md.
  */
-export const RULES = 3;
+export const RULES = 4;
 
 export const v2 = (d: Dict): boolean => d.get("rules", 1) >= 2;
 /** A ledger from before 5.3 carries its tier and keeps the tier's rules; a 5.3 wave has none. */

@@ -713,6 +713,25 @@ function effective(run: Run, doc: Dict): Results {
   return eff;
 }
 
+/** A blocked row that says what was tried (actual), what is missing (needs) and shows the attempt (an evidence file). */
+function cannotRunRow(run: Run, r: Dict): boolean {
+  const said = (k: string): boolean => Boolean(strip(txt(get(r, k, ""))));
+  return item(r, "status") === "blocked" && said("needs") && (said("actual") || said("error")) && list(r, "evidence").some((e) => isFile(join(run.dir, str(e))));
+}
+/** Cases this environment cannot run. A case that failed the last time it did run is not one: the failure stays open. */
+function cannotRun(run: Run, doc: Dict, eff: Results): Dict[] {
+  const ran = new Map<unknown, string>(), out: Dict[] = [];
+  for (const rid of run.runIds()) for (const r of each(get(run.results(rid), "results", []))) if (["pass", "fail", "flaky"].includes(item(r, "status"))) ran.set(hash(item(r, "tc")), item(r, "status"));
+  for (const c of casesOf(doc).filter(isReady)) {
+    const id = item(c, "id"), held = rowsOf(eff, id).filter((r) => item(r, "status") === "blocked");
+    if (statusOf(eff, id) !== "blocked" || !held.length || !held.every((r) => cannotRunRow(run, r)) || ["fail", "flaky"].includes(ran.get(hash(id)) ?? "")) continue;
+    const r = held[0]!;
+    out.push(new Map<string, unknown>([["tc", id], ["title", get(c, "title", "")], ["priority", get(c, "priority")], ["stage", get(c, "stage") ?? null],
+      ["tried", or(get(r, "actual"), get(r, "error"))], ["needs", get(r, "needs")], ["evidence", list(r, "evidence")]]));
+  }
+  return out;
+}
+
 function combine(statuses: string[]): string {
   const s = setOf(statuses);
   if (s.has("fail") || s.has("flaky")) return s.has("flaky") && !s.has("fail") ? "flaky" : "fail";
@@ -1350,7 +1369,11 @@ function cmdCollect(a: Values): void {
     if (v && !v.has(hash(get(m, "viewport")))) die(`manual.yml: ${txt(get(m, "tc"))} lists viewports ${repr(order(v))}: give each row one of them as viewport:`);
     rows.push(new Map<string, unknown>([["tc", item(m, "tc")], ["title", get(m, "title", "")], ["viewport", get(m, "viewport", "manual")], ["status", item(m, "status")],
       ["duration_ms", 0], ["error", get(m, "error", "")], ["actual", get(m, "actual", "")],
-      ["evidence", list(m, "evidence").map((e) => (path.isAbsolute(str(e)) ? rel(e, run.dir) : e))], ["source", "manual"]]));
+      ["evidence", list(m, "evidence").map((e) => (path.isAbsolute(str(e)) ? rel(e, run.dir) : e))], ["source", "manual"],
+      ...(yes(get(m, "needs")) ? [["needs", get(m, "needs")] as [string, unknown]] : [])]));
+    if (item(m, "status") === "blocked" && !cannotRunRow(run, rows[rows.length - 1]!)) {
+      print(`  WARN ${txt(item(m, "tc"))} is blocked without needs:, actual: and an evidence file: it counts as a failure (test-execution.md "When the environment cannot run a case")`);
+    }
   }
   if (!rows.length) die(`no results in ${rdir} (pw.json / manual.yml)`);
   const ready = setOf(casesOf(run.doc()).filter(isReady).map((c) => item(c, "id")));
@@ -1385,7 +1408,7 @@ function cmdCollect(a: Values): void {
 const count = <X>(xs: Iterable<X>): Map<X, number> => { const n = new Map<X, number>(); for (const x of xs) n.set(hash(x), (n.get(x) ?? 0) + 1); return n; };
 
 interface Criterion { name: string; ok: boolean; value: string }
-interface Verdict { crit: Criterion[]; eff: Results; bugs: Dict[]; runs: string[] }
+interface Verdict { crit: Criterion[]; eff: Results; bugs: Dict[]; runs: string[]; notRun: Dict[] }
 
 function evaluate(run: Run, doc: Dict): Verdict {
   const { errors, rows } = lint(run, null, false, true);
@@ -1399,6 +1422,9 @@ function evaluate(run: Run, doc: Dict): Verdict {
     return [cs.filter((c) => statusOf(eff, id(c)) === "pass").length, cs.length];
   };
   const [p0, p0n] = rate("P0"), [p1, p1n] = rate("P1");
+  const notRun = cannotRun(run, doc, eff), off = setOf(notRun.map((x) => x.get("tc")));
+  const [o0, o1] = ["P0", "P1"].map((p) => notRun.filter((x) => x.get("priority") === p).length) as [number, number];
+  const here = (n: number): string => (n ? ` · ${n} ca môi trường này không chạy được` : "");
   const covered = rows.filter((r) => r.ready > 0).length;
   const blocking = bugs.filter((b) => ["S1", "S2"].includes(get(b, "severity")) && !["closed", "rejected"].includes(get(b, "status")));
   const userOk = (b: Dict): boolean => typeof get(b, "user_ok") === "string" && Boolean(strip(get(b, "user_ok"))); // deferral needs the user's verbatim OK
@@ -1412,7 +1438,7 @@ function evaluate(run: Run, doc: Dict): Verdict {
   for (const b of basisOf(doc)) {
     if (!needsNegative(b)) continue;
     const negs = live.filter((c) => covers(c, get(b, "id")) && isNegative(c)).map(id);
-    if (negs.length && !negs.some((n) => statusOf(eff, n) === "pass")) negOpen.push(`${txt(item(b, "id"))}: ${joined(", ", negs)}`);
+    if (negs.length && !negs.some((n) => statusOf(eff, n) === "pass" || off.has(n))) negOpen.push(`${txt(item(b, "id"))}: ${joined(", ", negs)}`);
   }
   const last = runs[runs.length - 1];
   const pending = run.pending();
@@ -1421,8 +1447,8 @@ function evaluate(run: Run, doc: Dict): Verdict {
   const missingLast = order(live.flatMap((c) => each(or(get(c, "viewports"), [null])).filter((vp) => (yes(vp) ? !have.has(repr([id(c), vp])) : !haveTc.has(id(c)))).map((vp) => (yes(vp) ? `${txt(id(c))}[${txt(vp)}]` : id(c)))));
   const crit: Criterion[] = [
     { name: "Bao phủ test basis (mọi mục có TC ready)", ok: covered === rows.length && !errors.length, value: `${covered}/${rows.length} mục; lint lỗi ${errors.length}` },
-    { name: "P0 PASS 100%", ok: p0n > 0 && p0 === p0n, value: `${p0}/${p0n}` },
-    { name: "P1 PASS ≥ 95%", ok: p1n === 0 || p1 / p1n >= 0.95, value: `${p1}/${p1n}` },
+    { name: "P0 PASS 100%", ok: p0 > 0 && p0 + o0 === p0n, value: `${p0}/${p0n}${here(o0)}` },
+    { name: "P1 PASS ≥ 95%", ok: p1n === o1 || p1 / (p1n - o1) >= 0.95, value: `${p1}/${p1n}${here(o1)}` },
     { name: "0 lỗi S1/S2 còn mở; S3/S4 mở phải được hoãn có đồng ý", ok: !blocking.length && !loose.length, value: `S1/S2 mở ${blocking.length} · S3/S4 chưa xử lý ${loose.length}` },
     { name: "Không lỗi console / 5xx trong luồng P0", ok: !noisy.length, value: joined(", ", noisy) || "0" },
     { name: "Mọi PASS có bằng chứng", ok: !noEv.length && !gone.length, value: joined(", ", [...noEv, ...gone.slice(0, 5).map((x) => `không thấy tệp ${x}`)]) || "đủ" },
@@ -1434,7 +1460,7 @@ function evaluate(run: Run, doc: Dict): Verdict {
   ];
   const kept = walkState(run);
   if (kept) crit.push({ name: "Bản build giữ điều đã duyệt trên prototype", ...kept });
-  return { crit, eff, bugs, runs };
+  return { crit, eff, bugs, runs, notRun };
 }
 
 /** Does the build keep what was approved on the prototype? Whether it does and what is left; null without walks.
@@ -1493,14 +1519,15 @@ function designState(run: Run, doc: Dict): Dict {
 }
 
 /** Per wave stage: its ready P0 cases and those whose latest result passed (the stage smoke). */
-function stageState(doc: Dict, eff: Results): Dict {
+function stageState(doc: Dict, eff: Results, notRun: Dict[]): Dict {
   const out: Dict = new Map();
   for (const c of casesOf(doc)) {
     if (!isReady(c) || get(c, "priority") !== "P0" || !yes(get(c, "stage"))) continue;
     const key = txt(get(c, "stage")), id = item(c, "id");
-    if (!out.has(key)) out.set(key, new Map([["p0", []], ["pass", []]]));
+    if (!out.has(key)) out.set(key, new Map([["p0", []], ["pass", []], ["cannot_run", []]]));
     out.get(key).get("p0").push(id);
     if (statusOf(eff, id) === "pass") out.get(key).get("pass").push(id);
+    if (notRun.some((x) => x.get("tc") === id)) out.get(key).get("cannot_run").push(id);
   }
   return out;
 }
@@ -1511,7 +1538,7 @@ function cmdStatus(a: Values): void {
   const doc = run.doc();
   const cs = casesOf(doc);
   const by = count(cs.map((c) => get(c, "status")));
-  const { crit, eff, bugs, runs } = evaluate(run, doc);
+  const { crit, eff, bugs, runs, notRun } = evaluate(run, doc);
   const allOk = crit.every((c) => c.ok);
   if (a.json) {
     const results = runs.map((r) => run.results(r));
@@ -1524,10 +1551,11 @@ function cmdStatus(a: Values): void {
       ["pending", run.pending()],
       ["linked_waves", order(setOf([get(doc, "wave"), ...metas.map((m) => get(m, "wave"))].filter((w) => yes(w) && w !== "null")))],
       ["run_info", results.map((r, i) => new Map<string, unknown>([["run", runs[i]], ["build", get(r, "wave_build")], ["registered", yes(get(r, "registered"))],
-        ["fail", each(item(r, "results")).filter((x) => ["fail", "flaky", "blocked"].includes(item(x, "status"))).length]]))],
+        ["fail", each(item(r, "results")).filter((x) => ["fail", "flaky", "blocked"].includes(item(x, "status")) && !cannotRunRow(run, x)).length]]))],
       ["registered_builds", order(setOf(metas.map((m) => get(m, "wave_build")).filter(yes)))],
       ["design", designState(run, doc)],
-      ["stages", stageState(doc, eff)],
+      ["stages", stageState(doc, eff, notRun)],
+      ["cannot_run", notRun],
       ["criteria", crit.map((c) => new Map<string, unknown>([["name", c.name], ["ok", c.ok], ["value", c.value]]))]]), { ascii: false }));
     return;
   }
@@ -1539,7 +1567,8 @@ function cmdStatus(a: Values): void {
   for (const b of open) print(`  ${txt(item(b, "id"))} ${get(b, "severity")} ${get(b, "status")} owner=${txt(get(b, "owner"))} ${txt(get(b, "title"))}`);
   print("exit criteria:");
   for (const c of crit) print(`  [${c.ok ? "x" : " "}] ${c.name} — ${c.value}`);
-  print("VERDICT: " + (allOk ? "READY TO HAND OVER" : "NOT READY"));
+  for (const x of notRun) print(`  NOT RUN HERE ${txt(x.get("tc"))} ${txt(x.get("priority"))} · tried: ${txt(x.get("tried"))} · needs: ${txt(x.get("needs"))}`);
+  print("VERDICT: " + (!allOk ? "NOT READY" : notRun.length ? `READY TO HAND OVER, ${notRun.length} CASE(S) NOT RUN HERE` : "READY TO HAND OVER"));
 }
 
 // ---------------------------------------------------------------- report
@@ -1617,7 +1646,7 @@ function flowSvg(n: { basis: number; cases: number; ready: number; runs: number;
 function cmdReport(a: Values): void {
   const run = new Run(repoRoot(a.root), a.slug).need();
   const doc = run.doc();
-  const { crit, eff, bugs, runs } = evaluate(run, doc);
+  const { crit, eff, bugs, runs, notRun } = evaluate(run, doc);
   const { warns, rows } = lint(run);
   const live = liveCases(doc);
   const ready = live.filter(isReady);
@@ -1625,7 +1654,7 @@ function cmdReport(a: Values): void {
   const st = (c: Dict): string => statusOf(eff, id(c)) ?? "none";
   const plan: boolean = a.plan;
   const ok = crit.every((c) => c.ok) && !plan;
-  const verdict = plan ? "KẾ HOẠCH — CHƯA CHẠY" : ok ? "SẴN SÀNG BÀN GIAO" : "CHƯA ĐẠT";
+  const verdict = plan ? "KẾ HOẠCH — CHƯA CHẠY" : !ok ? "CHƯA ĐẠT" : notRun.length ? `SẴN SÀNG BÀN GIAO, CÒN ${notRun.length} CA CHƯA CHẠY ĐƯỢC` : "SẴN SÀNG BÀN GIAO";
   const open = bugs.filter((b) => BUG_OPEN.includes(get(b, "status")));
   const notes = mdSections(join(run.dir, "STATUS.md"), ["Deviations", "Blocking factors", "Residual risks", "Lessons learned", "Fact / Assumption / Unknown"]);
   const wave = get(doc, "wave");
@@ -1649,6 +1678,11 @@ function cmdReport(a: Values): void {
   const summary = `${ready.length} test case ready / ${rows.length} mục test basis. ` + (!last ? "Chưa có lần chạy."
     : `P0 PASS ${p0}; lỗi mở ${open.length} (${open.filter((b) => ["S1", "S2"].includes(get(b, "severity"))).length} nghiêm trọng S1/S2). Lần chạy cuối: ${last}.`);
   o.push(`<p>${esc(summary)} Chế độ: ${esc(get(doc, "mode"))}${waveStatus ? " · wave " + esc(wave) : ""} · BASE ${esc(cut(txt(base), 0, 10))}.</p>`);
+  if (notRun.length && !plan) {
+    o.push('<h2>Chưa chạy được ở môi trường này</h2><div class="card scroll"><table><tr><th>Ca</th><th>Đã thử</th><th>Cần có để chạy</th></tr>');
+    for (const x of notRun) o.push(`<tr><td>${esc(txt(x.get("tc")))} ${esc(txt(x.get("title")))}</td><td>${esc(txt(x.get("tried")))}</td><td>${esc(txt(x.get("needs")))}</td></tr>`);
+    o.push("</table></div>");
+  }
   o.push('<h2>Quy trình</h2><div class="card scroll"><div style="min-width:760px">' +
     flowSvg({ basis: rows.length, cases: live.length, ready: ready.length, runs: runs.length, bugs: bugs.length, open: open.length }, verdict) + "</div></div>");
   if (!plan) {

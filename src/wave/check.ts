@@ -53,6 +53,8 @@ export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: st
       ...(list(d.get("keep")).length ? [`Keep working (one row each, MET or not, for those this stage can affect): ${list(d.get("keep")).join(", ")}`] : []),
       ...(truthy(st.at("screens")) ? [`Screens to compare with their approved picture: ${(st.at("screens") as string[]).join(", ")}. Sheets: ${P(w, "compare")}/${sid}/<screen>.png`] : []),
       `Write ${auditFile} and ${p0} as your instructions say, each with the line Snapshot: ${sig}. Minimum P0 level: E${st.get("p0_level", 3)}.`,
+      ...(truthy(st.get("limit")) ? [`Recorded limit of this environment: ${st.at("limit")}. Try the real path once yourself first: if it runs, that is a P1 gap. ` +
+        "If it does not, judge every criterion at the level this environment reaches and write in its row what was not run; that alone is no gap."] : []),
     ].join("\n") + missionScreens(w, sid),
   }));
   const challenge = [...shared, "Other reviewers reported the findings below. Try to refute each one from the code: is the triggering state reachable, does another line already handle it, does the approved behaviour ask for it? " +
