@@ -60,7 +60,7 @@ Write `discovery.md` from [templates/discovery.md](templates/discovery.md). It m
 
 - X = the user's real problem: who, which task, what blocks them, what success looks like.
 - Y = any means named in the request. Classify each: `fixed` (the user insists; keep verbatim), `candidate` (a suggestion; may be replaced), `none`.
-- Counterexample: "If Y were built exactly, what could still fail for X?" One concrete line.
+- Counterexample: "If Y were built exactly, what could still fail for X?" One concrete situation a test could replay, not "if it has errors". With `Y: none`, ask it of the outcome. It is a promise to req.md: a rule there prevents it (and so gets a criterion and a test), or a no-go or concern says it stays. `lint intent` wants X, a class for each Y and the counterexample; `lint req` wants the answer.
 - Do not replace a fixed Y. Only the approver gates.md names may change one, before Gate 1 is approved; record the change verbatim as a new intent version. Do not invent thresholds.
 
 ## A3 Questions — only what research cannot settle
@@ -104,7 +104,7 @@ The lead writes req.md as the answer to this prompt (what the product will do an
 |---|---|
 | Options | intent X, Y and constraints; what the product already does (capabilities.md, discovery.md); the attach candidates |
 | Breadboard | the intent journey; the real screens in `I/ref/` and `ui/components.md`; the entry, dialog and step patterns of ux.md |
-| Rules | what the system does in the intent journey, decisions.md; the rules the product applies today (code, help pages); glossary.md terms; lessons |
+| Rules | what the system does in the intent journey, its counterexamples, decisions.md; the rules the product applies today (code, help pages); glossary.md terms; lessons |
 | States | how the product shows empty, loading, error and no-permission today (ux.md, screenshots, code) |
 | Affected users and systems | intent's table; who reads and writes, which systems feed or consume the data (discovery.md) |
 | No-gos, concerns | intent Y and constraints; the organisation's policy skills |

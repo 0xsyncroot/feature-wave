@@ -33,6 +33,7 @@ Lựa chọn thiết kế đảo ngược được: `· LEAD: <lý do>`. Không 
 ## Câu hỏi mở từ intent
 | Q-n / LEAD assumption | Đã trả lời (R-n, D-n) hoặc chuyển tiếp (giả định, C-n + owner) |
 |---|---|
+| Phản ví dụ | <R-n ngăn nó, hoặc NG-n / C-n nói rõ nó còn đó> |
 
 ## Không làm
 - NG-1 · <…> · vì <…>

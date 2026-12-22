@@ -5,7 +5,7 @@ Status: draft v1 | approved v<n> (<time>, <who>: "<verbatim reply>")
 <Ai, đang làm việc gì, bị chặn ở đâu. 2–4 câu, có nguồn.>
 - X (vấn đề gốc): <…>
 - Y (cách làm được nêu): <…> · loại: fixed | candidate | none
-- Phản ví dụ: <nếu làm đúng Y mà X vẫn hỏng thì do đâu>
+- Phản ví dụ: <một tình huống cụ thể: làm đúng Y mà X vẫn hỏng. Có nhiều thì đánh số: Phản ví dụ 1, 2. req.md phải trả lời từng cái>
 
 ## Kết quả mong muốn
 <Dấu hiệu quan sát được khi xong. Không bịa ngưỡng.>

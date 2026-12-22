@@ -196,3 +196,10 @@ README.md had grown to 6,500 words with table cells of up to 570 characters, and
 - **Events live, lessons at the end.** Until now everything in retro.md was filled at close, from memory, by a lead whose context had been summarized since. The script now adds the row when the event happens, and the next key step waits for the cause. Lessons are still drawn once, at close, by the three tests: a lesson drawn in the heat of one repair is mostly about that repair.
 - **Rules 4** holds the new gates; waves under way keep rules 3. `wave limit` works for both.
 - Not measured yet: how long filling a row takes, and whether the builders of a wave repeat less. Look at the next waves.
+
+## The counterexample has to land somewhere (6.4.0, 2026-12-22)
+
+- **Checked before adding a rule.** The worry was that X, Y or the counterexample stay blank. In four real intents none was blank, and reviewers looked at them unasked. But three of them went on to a req.md, and none of those answers its counterexamples (four): some are covered by a rule, and nobody can tell which.
+- **So the rule is on the answer:** `lint req` wants a row per counterexample that cites an R-n, NG-n or C-n of that req.md. An R-n brings a criterion and a test with it. A D-n alone is refused, it gives nothing to test.
+- `lint intent` checks presence and the class of each Y, because the other check reads those lines. Tried on copies of the four intents: no false report. Whether the case is realistic and the rule prevents it stays with the reviewer.
+- For waves in the 5.3 layout only. Nothing approved is asked again: the wave commands compare fingerprints (`conceptGuard`) and never lint req.md, and `lint req` answers only for counterexamples the frozen intent has. A wave still writing its req.md adds one row.

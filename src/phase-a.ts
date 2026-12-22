@@ -296,6 +296,42 @@ function questions(doc: string): Question[] {
 }
 const entryRow = (journey: string): string[] | undefined => rows(journey).find((r) => match("(Điểm vào|Entry)", r[0]!, "i"));
 
+/** The framing of the request in intent.md: the problem X, each means Y the request names, and how X could still fail with Y built. */
+function framing(doc: string): { x: string; ys: string[]; counters: { label: string; text: string }[] } {
+  const items: string[] = [];
+  for (const l of splitlines(section(doc, "Vấn đề", "Problem") ?? "")) {
+    if (match(String.raw`\s*[-*]\s`, l)) items.push(strip(sub(String.raw`^\s*[-*]\s+|\*\*`, "", l)));
+    else if (items.length && match(String.raw`\s+\S`, l)) items[items.length - 1] += " " + strip(l); // a wrapped line
+  }
+  const counters = items.flatMap((i) => { const m = match(String.raw`(?:Phản ví dụ|Counterexample)\s*(\d*)[^:]*:\s*(.*)$`, i, "i"); return m ? [{ n: m[1]!, text: m[2]! }] : []; })
+    .filter((c) => c.text && !c.text.startsWith("<"));
+  return {
+    x: items.map((i) => match(String.raw`X\b[^:]*:\s*([^<\s].*)$`, i)?.[1]).find(Boolean) ?? "",
+    ys: items.filter((i) => match(String.raw`Y(?:-?\d+)?(?![\wÀ-ỹ])`, i)),
+    counters: counters.map((c, k) => ({ label: counters.length > 1 ? `Phản ví dụ ${c.n || k + 1}` : "Phản ví dụ", text: c.text })),
+  };
+}
+/** Front.md A2: X, every Y with its class, and at least one counterexample. */
+function framingProblems(doc: string): string[] {
+  const { x, ys, counters } = framing(doc), probs: string[] = [];
+  if (!x) probs.push("Problem: no `- X (vấn đề gốc): …` line: what blocks the person, without the means the request names");
+  if (!ys.length) probs.push("Problem: no `- Y (cách làm được nêu): …` line; the request names no means: `- Y: none`");
+  for (const y of ys) if (!search(String.raw`\b(?:fixed|candidate|none)\b`, y) || search(String.raw`fixed\s*\|\s*candidate`, y)) probs.push(`Problem: \`${cut(y, 0, 50)}\` has no class: fixed, candidate or none`);
+  if (!counters.length) probs.push("Problem: no `- Phản ví dụ: …` line: one situation in which Y is built exactly and X still fails");
+  return probs;
+}
+/** Each counterexample of the intent is answered in req.md: a rule that prevents it, or a no-go or concern that says it stays. */
+function counterProblems(I: string, doc: string): string[] {
+  const table = rows(section(doc, "Câu hỏi mở từ intent", "Open questions from intent") ?? "");
+  const known = new Set([...rulesOf(doc)].map(([id]) => id).concat(findall(String.raw`^\s*[-*]\s*\**((?:NG|C)-\d+)\b`, doc, "m")));
+  return framing(text(P(I, "intent"))).counters.flatMap(({ label, text: what }) => {
+    const row = table.find((r) => match(escape(label) + String.raw`(?!\s*\d)`, strip(r[0]!, "*` "), "i"));
+    const cited = findall(String.raw`\b(?:R-\d+[a-z]?|NG-\d+|C-\d+)\b`, row?.slice(1).join(" ") ?? ""), gone = cited.filter((c) => !known.has(c));
+    if (gone.length) return [`${label}: ${gone.join(", ")} is not in req.md`];
+    return cited.length ? [] : [`${label} (${cut(what, 0, 90)}): nothing in req.md answers it. Add the row \`| ${label} | R-n |\` to "Câu hỏi mở từ intent": the rule that prevents it, or the NG-n or C-n that says it stays`];
+  });
+}
+
 function lintIntent(I: string): string[] {
   const doc = text(P(I, "intent")), disc = text(P(I, "discovery")), probs: string[] = [];
   if (!doc) return ["intent.md is missing"];
@@ -303,6 +339,7 @@ function lintIntent(I: string): string[] {
   const head = lines.slice(0, first < 0 ? lines.length : first).filter((l) => strip(l));
   if (head.length !== 2 || !head[0]!.startsWith("# ") || !head[1]!.startsWith("Status:"))
     probs.push("Header: only the title line and one `Status:` line before the first section (templates/intent.md)");
+  if (layout2(I)) probs.push(...framingProblems(doc));
   if (lines.length > 60) probs.push(`intent.md has ${lines.length} lines; the limit is 60`);
   const qs = questions(doc), known = new Set(findall(String.raw`^- (U-\d+) ·`, disc, "m"));
   for (const { id: q, line, options } of qs) {
@@ -1051,6 +1088,7 @@ export function lintReq(I: string): string[] {
   else if (built[1] !== fingerprint(P(I, "intent"))) probs.push("intent.md changed after Gate 1: the approved intent is frozen. Restore it; a change of goal is a new request");
   const rules = rulesOf(doc);
   if (!rules.length) probs.push("Rules: no `- R-n · …` line");
+  if (layout2(I)) probs.push(...counterProblems(I, doc));
   for (const [rid, body] of rules) {
     const m = search(SOURCE, body);
     if (m) probs.push(...sourceProblems(I, m[1]!, pack, rid));

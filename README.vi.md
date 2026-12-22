@@ -121,7 +121,7 @@ Thứ tự suy nghĩ: **ai, lúc nào → vấn đề → hôm nay có gì → c
 | Phương pháp | Dùng để làm gì ở đây | Từ đâu |
 |---|---|---|
 | Intent trước spec | Thống nhất riêng mục tiêu, trước mọi giải pháp | [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) |
-| Tách vấn đề và cách làm | Yêu cầu thường nêu sẵn giải pháp. Agent đi tìm vấn đề phía sau | [XY problem](https://xyproblem.info/) |
+| Tách vấn đề và cách làm | Yêu cầu thường nêu sẵn giải pháp. Agent đi tìm vấn đề phía sau, và nêu một tình huống mà làm đúng giải pháp rồi vấn đề vẫn còn. Requirement phải trả lời tình huống đó | [XY problem](https://xyproblem.info/) |
 | Quét độ phủ | Chấm mười mảng, để chỗ hổng lộ ra trước khi build chứ không phải sau đó | [Spec Kit](https://github.com/github/spec-kit), `clarify` |
 | Thử bác bỏ | Reviewer tự đi tìm câu trả lời cho từng câu hỏi mở | Quy tắc của chúng tôi |
 

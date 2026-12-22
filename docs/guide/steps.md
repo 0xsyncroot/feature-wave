@@ -56,7 +56,7 @@ What each step reads, what it writes and who checks it. The examples use one req
 **7. Write the intent**
 
 - Reads: The template and the files above
-- Writes: `intent.md`, at most 60 lines, every fact with its source
+- Writes: `intent.md`, at most 60 lines, every fact with its source; the problem, the solutions the request names, and a case where they are built and the problem stays. `req.md` must answer that case
 
 **8. Check, then Gate 1**
 

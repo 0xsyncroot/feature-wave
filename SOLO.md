@@ -113,7 +113,7 @@ The order of thinking is: **person and moment → problem → what exists today 
 | Method | What it does here | From |
 |---|---|---|
 | Intent before specification | The goal is agreed on its own, before any solution | [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) |
-| Problem and means apart | The request often names a solution. The agent looks for the problem behind it | [XY problem](https://xyproblem.info/) |
+| Problem and means apart | The request often names a solution. The agent looks for the problem behind it, and names a case where the solution is built and the problem is still there. The requirement must answer that case | [XY problem](https://xyproblem.info/) |
 | Coverage scan | Ten areas are rated, so a gap shows before the build and not after | [Spec Kit](https://github.com/github/spec-kit), `clarify` |
 | Try to refute | The reviewer searches for an answer to each open question itself | Our own rule |
 
