@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 900" width="1000" height="900">
+<title id="title">How the build is challenged</title>
+<desc id="description">Three challenges: the plan before any code, the plan against what was approved, and every built stage. Findings of the stage reviewers are themselves challenged. Failures go back to the owner of the files.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="900" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE C4 S</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">FLOW 3  /  SOLO</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">How the build is challenged</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Three moments: before any code, against what was approved, and after every stage.</text>
+<text x="28" y="149" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">1  IS THE PLAN SOUND?  WHEN IT CARRIES RISK</text>
+<rect x="28" y="160" width="214" height="88" rx="6" fill="#1c1b18"/>
+<text x="135" y="197.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#fffefa" data-width="202">Lead</text>
+<text x="135" y="219.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#dad8ce" data-width="202">plan.md, tasks.md</text>
+<path d="M244 204L270 204" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="274" y="160" width="214" height="88" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="381" y="197.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="202">wave check-spec</text>
+<text x="381" y="219.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#595851" data-width="202">every criterion has a check</text>
+<path d="M490 204L516 204" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="520" y="160" width="452" height="88" rx="6" fill="#f6e3d9"/>
+<text x="746" y="187.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#a83e20" data-width="440">Architecture reviewer</text>
+<text x="746" y="210" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">Reads it as the engineer who must build it without asking.</text>
+<text x="746" y="229" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">At most 5 blockers, each with evidence and the smallest fix.</text>
+<text x="972" y="270" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="944">2 rounds, then a last check that answers only: fixed or not fixed.</text>
+<text x="28" y="293" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">2  IS IT STILL WHAT WAS APPROVED?  EVERY WAVE</text>
+<rect x="28" y="304" width="214" height="88" rx="6" fill="#1c1b18"/>
+<text x="135" y="341.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#fffefa" data-width="202">Lead</text>
+<text x="135" y="363.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#dad8ce" data-width="202">spec.md, plan.md</text>
+<path d="M244 348L270 348" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="274" y="304" width="214" height="88" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="381" y="341.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="202">lint spec</text>
+<text x="381" y="363.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#595851" data-width="202">every rule is there, none new</text>
+<path d="M490 348L516 348" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="520" y="304" width="452" height="88" rx="6" fill="#f6e3d9"/>
+<text x="746" y="331.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#a83e20" data-width="440">Requirements reviewer</text>
+<text x="746" y="354" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">Marks every rule: same, narrowed, widened, changed or missing.</text>
+<text x="746" y="373" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">Looks for behaviour that nobody approved.</text>
+<text x="972" y="414" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="944">Anything but “same” is corrected in the plan, or the build may not start.</text>
+<text x="28" y="437" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">3  DOES THE STAGE WORK?  EVERY STAGE</text>
+<rect x="28" y="448" width="214" height="88" rx="6" fill="#1c1b18"/>
+<text x="135" y="476.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#fffefa" data-width="202">Builder</text>
+<text x="135" y="498.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#dad8ce" data-width="202">code, and for a key rule</text>
+<text x="135" y="516.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#dad8ce" data-width="202">a check that failed first</text>
+<path d="M244 492L270 492" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="274" y="448" width="214" height="88" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="381" y="485.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="202">Automatic tests</text>
+<text x="381" y="507.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#595851" data-width="202">types, lint, unit tests</text>
+<path d="M490 492L516 492" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="520" y="448" width="452" height="88" rx="6" fill="#f6e3d9"/>
+<text x="746" y="475.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#a83e20" data-width="440">Three checkers on the same build</text>
+<text x="746" y="498" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">Code reviewer  ·  Auditor who runs the real app</text>
+<text x="746" y="517" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">Security engineer when the plan names the risk</text>
+<text x="972" y="558" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="944">Each report names the exact build it looked at.</text>
+<path d="M600 540L600 596" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="520" y="600" width="452" height="82" rx="6" fill="#f6e3d9"/>
+<text x="746" y="624.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#a83e20" data-width="440">Second look: is the finding itself right?</text>
+<text x="746" y="647" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">Another agent tries to refute each blocking finding from the</text>
+<text x="746" y="666" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="440">code. Only a line that proves it wrong removes the finding.</text>
+<path d="M516 641L490 641" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="274" y="600" width="214" height="82" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="381" y="625" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#1c1b18" data-width="202">wave verify</text>
+<text x="381" y="646.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#595851" data-width="202">a program decides,</text>
+<text x="381" y="665.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="400" fill="#595851" data-width="202">not an agent</text>
+<path d="M272 641H145Q135 641 135 631V540" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
+<text x="40" y="664" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20">Fails: back to the</text>
+<text x="40" y="684" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20">owner of the files</text>
+<path d="M381 684L381 724" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28" y="728" width="944" height="64" rx="6" fill="#28584a"/>
+<text x="500" y="753.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="932">Next stage, then close</text>
+<text x="500" y="776.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#eaf4f1" data-width="932">The auditor’s own observations are not put to a vote: it saw them in the running app.</text>
+<path d="M28 818L972 818" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="848" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">LIMIT</text>
+<text x="970" y="848" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">2 repair rounds, up to 4 while it measurably improves. Then a new approach.</text>
+</svg>

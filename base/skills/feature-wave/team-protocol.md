@@ -21,7 +21,7 @@ Everything that must survive compaction, a usage limit or a new session lives in
 
 | File | Owner | Purpose |
 |---|---|---|
-| `STATUS.md` | lead | Ledger: route and conditions (fast lane, plan check, destructive), BASE, baseline, commit policy, keep-working list, stage log, roster (name · role · model · owns · state · handoff), AC board, open decisions. **Update after every phase event.** First thing to read on resume. |
+| `STATUS.md` | lead | Ledger: route and conditions (fast lane, plan check, destructive), BASE, baseline, commit policy, keep-working list, open decisions. Below its marker `wave` writes who stands where, the AC board and the stage log at every command; never edit that part. On resume run `wave resume SLUG`, which reads the same from the files as they are now. |
 | `ASKS.md` | lead | The user's asks/issues/added tasks verbatim with IDs, status, evidence. The final report follows it. |
 | `concept/req.md` (`req.md`) | lead | The requirement: the rules approved at Gate 2 (Phase A). |
 | `spec/spec.md` (5.3, Phase A waves) | lead | The behaviour spec: each approved rule with scenarios, data, messages, permissions and its check. |
@@ -44,8 +44,8 @@ The lead works from these files, not chat memory. Notifications can be summarize
 
 ## Spawning
 
-- **Separate title, owner and runtime.** The type selects expertise. The Owner ID identifies files, handoff, inbox and scratch across runs. Record the actual returned agent ID in the roster. Use title plus area in descriptions and progress. Track ordinary subagents by ID, including on re-review. Never assume the Owner ID can receive messages.
-- **Two or more builders are an agent team.** `wave mission` gives the call a `name` (the Owner), and tells each member who else is at work, what they own and how an interface changes. They write to each other directly; the lead edits the contract they agree on. Send all calls of a stage in one message. Teams need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` and a session that is not print mode; without them `wave mission` falls back to plain subagents by itself and the lead passes messages on. A resumed session has lost its team: start a new member from the handoff. A teammate loads no skills of its definition, and its hooks and turn limit are not documented: name the reference files in the mission, and rely on `wave verify`.
+- **Separate title, owner and runtime.** The type selects expertise. The Owner ID identifies files, handoff, inbox and scratch across runs. Note the returned agent ID in STATUS. Use title plus area in descriptions and progress. Track ordinary subagents by ID, including on re-review. Never assume the Owner ID can receive messages.
+- **Two or more builders are an agent team.** `wave mission` gives the call a `name` (the Owner), and tells each member who else is at work, what they own and how an interface changes. They write to each other directly; the lead edits the contract they agree on. Send all calls of a stage in one message. Teams need `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` and a session that is not print mode; without them `wave mission` falls back to plain subagents by itself and the lead passes messages on. A closed session has lost its team: `wave resume` shows who stopped where, `wave mission` starts the replacement. A teammate loads no skills of its definition, and its hooks and turn limit are not documented: name the reference files in the mission, and rely on `wave verify`.
 - **A plain subagent, without a name,** for one builder alone, a lookup, research, and every reviewer or auditor (they stay apart from the team whose work they judge). Reuse it by its ID, otherwise replace it from its handoff. `--team` or `--no-team` on `wave assign` overrides the choice; say why in STATUS.
 - **Model:** respect the session model and role frontmatter. Record the observed model when available. Stop unneeded workers after verification. The number of builders is the number of independent `[P]` groups in the plan; the skill sets no limit.
 - **Worktrees** only when two live slices must mutate the same files, or for a parallel stage run apart from main. Create them under `W/work/wt/<name>` (`W/wt/<name>`; git-excluded, survives reboot), never in `/tmp`; remove each with `git worktree remove` once its branch is merged. Pitfalls: `isolation` on the call turns a named teammate into a plain subagent; a worktree branches from the default branch, so uncommitted foundation work is invisible unless `worktree.baseRef: "head"` or the foundation is committed (needs the commit policy); a worktree is a fresh checkout (re-install deps, copy `.env`); ports, databases and caches are NOT isolated. Pattern that worked: builder in worktree → `patches/<slice>.patch` → lead applies on an integration tree, resolves conflicts, runs the gate.
@@ -54,7 +54,7 @@ The lead works from these files, not chat memory. Notifications can be summarize
 
 Each stage runs: foundation (if contracts are new or changed) → builders (UI: compare sheets on real data before DONE) → gate (`TREE CLEAN`) → verify (one verifier: diff vs ACs + real-app P0 run + compare sheets) → record VERIFIED and continue automatically (manual/legacy only waits for user acceptance). Split a stage when its slices are independent, so builders run in parallel. The next stage's build may overlap this stage's verify only when their files are disjoint.
 
-Stage close: commit per policy · move resolved inbox items to the inbox folder's `_archive.md` · STATUS stage log + AC board · ASKS statuses · save sheets and progress for final handoff without pausing · stop the stage's agents.
+Stage close: commit per policy · move resolved inbox items to the inbox folder's `_archive.md` · ASKS statuses · save sheets and progress for final handoff without pausing · stop the stage's agents.
 
 ## The lead event loop
 
@@ -77,7 +77,7 @@ The user may write mid-run: answer yourself. New asks → ASKS.md, then the curr
 Messaging discipline:
 - Put tasks in files (BRIEF, spec, inbox) and send short pointers. Batch everything for one teammate into one message.
 - A message that changes a mission starts with `CHANGE MISSION:`; a halt with `STOP:`. Anything else is info.
-- Before resuming or spawning, reconcile STATUS roster + `ListAgents` (when the session has it) + handoff notes; never spawn a second copy of a live teammate, never re-spawn a slice whose handoff says `STATUS: DONE` with green evidence.
+- Before resuming or spawning, compare `wave resume` with `ListAgents` (when the session has it); never spawn a second copy of a live teammate, never re-spawn a slice whose handoff says `STATUS: DONE` with green evidence.
 
 ## Coordination files
 

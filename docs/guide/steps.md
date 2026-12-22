@@ -1,0 +1,319 @@
+# Every step of a wave
+
+[Enterprise](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) · [Solo](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md) · **Steps** · [Checks](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md) · [Install](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/install.md) · [Background and limits](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md) · [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md)
+
+What each step reads, what it writes and who checks it. The examples use one request: free shipping from ₫500,000 in items, with the original fee kept on every finalized invoice.
+
+**The two editions run the same steps.** They differ at the gates. Enterprise: the product owner merges a pull request at each gate. Solo: independent agents and scripts pass both gates, and the agent asks you only what research could not settle.
+
+- [1. Intent](#1-intent-did-we-understand-the-problem)
+- [2. Requirement and prototype](#2-requirement-and-prototype-is-this-what-the-product-should-do)
+- [3. Automatic build](#3-automatic-build)
+- [4. Lessons](#4-lessons-what-a-wave-learns-and-how-the-next-one-uses-it)
+- [Folders and files](#folders-and-files)
+
+## 1. Intent: did we understand the problem?
+
+![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
+
+<details>
+<summary>The same picture for the solo edition</summary>
+
+![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
+
+</details>
+
+**1. Read the request**
+
+- Reads: Your words, attachments, earlier messages
+- Writes: `raw.md`: who it is for and at what moment
+
+**2. Ask how the job is done today**
+
+- Reads: The team's wiki (a folder of .md files or an MCP server), help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague; each goes to its own agent, all at once, which reads the source by the project's own rules (CLAUDE.md, MCP tools)
+- Writes: One answer with sources per question in `answers/`; a script refuses a wave without them
+
+**3. Research today's product**
+
+- Reads: Matching lessons from earlier waves, the product's capability list, the code (CodeGraph when indexed), help pages, the running screen
+- Writes: `discovery.md` (each fact with its source), `discovery-web.md`, screenshots in `ref/`
+
+**4. Separate the problem from the means**
+
+- Reads: `raw.md`, `discovery.md`
+- Writes: The problem (X) and the means the request names (Y)
+
+**5. Rate ten areas**
+
+- Reads: `discovery.md`
+- Writes: A coverage table: scope, data, flow, non-functional, integrations, edge cases, constraints, terms, completion, placeholders; each clear, partial or missing, with evidence
+
+**6. Settle unknowns**
+
+- Reads: `discovery.md`, the code, the web, the running product
+- Writes: Researchable: back to research. Reversible: the agent decides and gives a reason. Business, only after the search is written down (code searched, web queries and what they found): one question at a time, recommended option first, at most 5. Recorded in `decisions.md`
+
+**7. Write the intent**
+
+- Reads: The template and the files above
+- Writes: `intent.md`, at most 60 lines, every fact with its source
+
+**8. Check, then Gate 1**
+
+- Reads: `intent.md` and its sources
+- Writes: `evidence/review/intent-r<n>.md`, the gate record
+
+**9. Freeze**
+
+- Reads: `intent.md`
+- Writes: Its fingerprint in the `Built from:` line of `req.md`
+
+Example facts in `discovery.md`:
+
+> The shipping fee is a flat ₫15,000 · `checkout/fees.py:22`
+> An invoice stores the fee at the time it is issued · `billing/invoice.py:48`
+
+A script checks the form of both files: the person and moment, the entry point, the lessons that apply, five research steps per unknown, options for every question. An independent agent checks each fact against its source and tries to answer open questions itself. Answers given before Gate 1 update every file they touch. After Gate 1 the intent does not change; a new goal becomes a new request.
+
+## 2. Requirement and prototype: is this what the product should do?
+
+![Requirement and prototype: req.md, storyboard.json, a generated prototype.html, two independent reviews, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-2-concept-enterprise.svg)
+
+<details>
+<summary>The same picture for the solo edition</summary>
+
+![Requirement and prototype: req.md, storyboard.json, a generated prototype.html, two independent reviews, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-2-concept-solo.svg)
+
+</details>
+
+**1. Write the requirement**
+
+- Reads: `intent.md`, `discovery.md`, the living spec, the code that applies today's rules, help pages, the product's UX patterns and terms, `decisions.md`
+- Writes: `req.md`: options, screens and links, rules, states, affected systems, each with its source
+
+**2. Look up missing facts**
+
+- Reads: Code, help pages, running product
+- Writes: New facts at the end of `discovery.md`
+
+**3. Study the screen today**
+
+- Reads: Its code (CodeGraph) or wiki and help pages, screenshots
+- Writes: More facts in `discovery.md`
+
+**4. Collect the real controls, once per product**
+
+- Reads: The product's own component source
+- Writes: A kit in the product pack: the real components, fonts and styles in one file, and a catalog with two real usages of each (React; other products: markup and styles captured from the running product)
+
+**5. No controls yet (a new product)**
+
+- Reads: The product's colours and font, if any
+- Writes: The built-in control set, on a written [standard](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/core/skills/feature-wave/default-ui/STANDARD.md) for type, sizes, spacing and contrast. A product with its own look sets its measured values on top and redraws only what differs
+
+**6. Draw the screens with Claude Design, when the account has it**
+
+- Reads: A drawing brief a script writes from `req.md` and `intent.md`; the product's design system
+- Writes: One private canvas with an artboard per screen and state. You can change it by hand. A script reads it back into `canvas/`, `places/` and `storyboard.json`, and stops when a screen is missing or a word differs from the requirement
+
+**7. Without Claude Design: draft by script, then lay out**
+
+- Reads: `req.md`, `intent.md`, the catalog of controls
+- Writes: `storyboard.json` and one file per screen in `places/`: every screen, link, rule and state of the requirement, clickable at once, then with the real order, wording and mock data
+
+**8. Generate the prototype**
+
+- Reads: `storyboard.json`
+- Writes: `prototype.html` (by script, never by hand), a click-through report and screenshots
+
+**9. Review, then Gate 2**
+
+- Reads: All of the above
+- Writes: `evidence/review/design-r<n>.md`, `evidence/review/concept-r<n>.md`, the gate record
+
+The intent says what problem; the requirement says what the product will do and how it is used, never how it is built. Rules are one testable sentence each:
+
+> R-2 · When the item subtotal reaches ₫500,000, the system shall show a shipping fee of ₫0. · source: intent.md:14
+> R-4 · If an invoice was issued before the change, then the system shall show the fee it stored. · source: discovery.md:9
+
+A rule with a formula gets a small calculation in the storyboard, so the prototype computes from what the reviewer types: three items at ₫150,000 show ₫450,000.
+
+Scripts check that every option, rule and state names a source, and that cited lines of the wave's own files, decisions and UX patterns exist (code paths and URLs are checked by form); that a rule the agent decided alone sets no number; that the storyboard has the requirement's screens, links and rules per screen; that the prototype is exactly the generator's output; and that every rule appears on a reachable screen. Two independent agents review design and content; each review carries fingerprints of `req.md` and `prototype.html`, so a later change needs a new round.
+
+Feedback on the prototype goes down the chain from the highest file it touches: `req.md` first, then the canvas or the storyboard, then a generated prototype and a new review round. Fixing the prototype alone fails the checks.
+
+<details>
+<summary><strong>The prompts the agent answers (shortened)</strong></summary>
+
+Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First give each source one whole question through its own agent. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
+
+Requirement: "Read the approved intent.md and write the requirement for adding it to the existing product. Ground every part in how the product works today. End every option, rule and state with its source. Describe any concern, especially where policies contradict each other."
+
+Storyboard: "Turn this draft into the screens a user of this product would recognise: keep its places, links, rules and states; the first place as the screen is today; real controls; mock data from each rule's example; a source for each place."
+
+The full prompts are in `front.md` and `prototype.md` of the skill.
+
+</details>
+
+## 3. Automatic build
+
+![Build: spec.md details every approved rule, then plan.md, tasks.md, the build, review and audit on the real build, retro and close.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-3-build-enterprise.svg)
+
+<details>
+<summary>The same picture for the solo edition</summary>
+
+![Build: spec.md details every approved rule, then plan.md, tasks.md, the build, review and audit on the real build, retro and close.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-3-build-solo.svg)
+
+</details>
+
+**1. Compile the brief** · Lead
+
+- Writes: `task.md`: one acceptance criterion per rule, decisions, non-goals
+- Checked by: `brief.mjs lint`
+
+**2. Behaviour spec** · Lead
+
+- Writes: `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md`
+- Checked by: `phase-a.mjs lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype
+
+**3. Plan** · Lead, researchers
+
+- Writes: `plan/plan.md` (`spec.md` in older waves), on Spec Kit's plan: summary, technical context, reuse, contracts and data model, project rules check, stages with owners, Verification rows (IDs only), technical decisions, risks and rollback; `plan/research/`
+- Checked by: `wave check-spec`: every criterion and K-n has a Verification row with a test command and a priority
+
+**4. Intent check** · `intent-reviewer` (mission fidelity)
+
+- Writes: `evidence/review/fidelity-r<n>.md`: each ask and rule `same`, `narrowed`, `widened`, `changed` or `missing` in spec and plan; each invented behaviour; gaps (a wrong build a planned check would let pass), hints for the test cases
+- Checked by: start, verify and close refuse until the newest round cites the current files, every row is `same` and no finding is a blocker
+
+**5. Tasks** · Lead
+
+- Writes: `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish
+- Checked by: `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file
+
+**6. Plan check** · `wave-critic`
+
+- Writes: `evidence/review/plan-r<n>.md`
+- Checked by: every wave; recorded in `GATES.md`; a later plan change needs a dated Change log line
+- Solo: runs when the plan has shared contracts, a data model or migration, a destructive step or more than one owner; `wave start` then refuses without its APPROVE
+
+**7. Test cases, while the build runs** · `test-designer`, `test-reviewer` (acceptance-testing)
+
+- Writes: `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads
+- Checked by: `qa.mjs lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set
+
+**8. Changes during the build** · Lead
+
+- Writes: The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs
+- Checked by: `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp
+
+**9. Build in stages** · One builder per `[P]` group, no fixed number; one writer per file. Two or more are an agent team and settle interfaces with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
+
+- Writes: Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion
+- Checked by: `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo
+
+**10. Review and audit** · One workflow per stage (`wave stage-check`): `code-reviewer`, `wave-auditor`, and `security-engineer` when the plan names the risk, on the same build; one more agent tries to refute the findings. Performance is measured when the plan names the risk
+
+- Writes: `evidence/review/`, `evidence/audit/`, each bound to the build it checked; a checker without a result is named; the stage's P0 test cases run as its smoke
+- Checked by: `wave verify` refuses the stage until its smoke run passes
+
+**11. Review index** · `wave` (script)
+
+- Writes: `evidence/INDEX.md`, rewritten at every wave command: for each check the number of rounds (`-r1`, `-r2`, …), the round that counts, whether it covers the files as they are now, and what each refused round asked to fix
+- Checked by: generated from the reports; `STATUS.md` and `report.md` point to it
+
+**12. Resume** · `wave` (script)
+
+- Writes: `wave resume` and the end of `STATUS.md`: for every builder done, unfinished (with the next task), waiting or to repair; files changed after its last note; agreements made by message; open findings; the command that starts a replacement
+
+**13. Repair** · The owner of the failing part
+
+- Checked by: `wave retry`: at the round limit the stage is held. The lead releases it once, with a fresh diagnosis and another approach (`wave unblock --lead`); held again, a person decides
+
+**14. Stuck, or a choice to make** · Lead
+
+- Writes: `evidence/asks.md`: each question put to a person, and where the answer was looked for first
+- Checked by: A hook. The lead looks it up (CodeGraph, the wave's files, the wiki through its own agent, the running product) and decides what can be undone. A question card needs a record (`wave ask`): access, cost, irreversible, scope, a business rule the sources do not settle, a new visual direction, leaving a test out
+
+**15. Tests held back** · Lead
+
+- Writes: `Tests run by: <who> → <result file>` in the mission
+- Checked by: The same hook refuses a mission that forbids tests without that line. `wave verify` refuses a test task marked `skipped:` without a person's words
+
+**16. Final test run** · `acceptance-testing`
+
+- Writes: `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html`
+- Checked by: `qa.mjs`; `wave close` needs a passing run registered for the final build, in every wave
+
+**17. Retro** · Lead
+
+- Writes: `retro.md`: events, causes, lessons
+- Checked by: `wave retro`, `phase-a.mjs lessons apply`
+
+**18. Close** · Lead
+
+- Writes: `report.md`; the approved rules merged into the product's living spec
+- Checked by: `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder
+
+**19. Hand-off** · A person
+
+- Writes: Their verbatim reply
+- Checked by: `wave accept` or `wave return`
+
+### When a session closes
+
+![A closed session ends the agent team. Code, ticked tasks, handoffs, reviews and the ledger stay on disk; the memory of each member and unwritten agreements are lost. wave resume sorts the builders into done, unfinished, waiting and to repair, and prints the next command.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/resume.svg)
+
+## 4. Lessons: what a wave learns and how the next one uses it
+
+![At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-4-lessons.svg)
+
+Lessons live with the product, not in the skill: in its pack (`~/.claude/packs/<product>/`, or the pack discovery.md names). They are drawn from what happened in the wave, never written from memory.
+
+| File | Written when | Read when |
+|---|---|---|
+| `<pack>/lessons.md` | Close: `phase-a.mjs lessons apply` applies the retro rows as small edits (add, sharpen, confirm, mark outdated) | Start: `phase-a.mjs lessons <pack> --request raw.md` prints the groups and the lessons that share terms with the request; discovery.md marks each `applies` or `outdated` |
+| `<pack>/lessons-archive.md` | Close: outdated lessons, and those unconfirmed for 180 days | Never by a wave; a row comes back with a fresh source |
+| `<pack>/capabilities.md`, `ux.md`, `glossary.md` | By hand or a maintenance wave, each line with its source | Research, req.md, the prototype check (`proto-check --ux`) and the reviews |
+| `specs/<domain>/spec.md` (living spec) | Close: `living-spec.mjs merge` adds, changes or removes rules from spec.md | Research before code (`living-spec.mjs show`) |
+| `W/retro.md` | End of the wave: `wave retro` lists the events (repairs, returns, blocks, extra review rounds, a person's decisions); the lead fills cause, evidence and the lesson | Close refuses until it is done |
+
+A lesson passes three tests: its event cost a repair, a block, a return or a correction; its source file shows it; a later wave on this product can act on it. A defect of the skill itself goes to report.md and changes the skill only when it shows on two products.
+
+## Folders and files
+
+```
+.wave/<slug>/
+  task.md  wave.json  STATUS.md  ASKS.md  BRIEF.md  report.md  LAYOUT
+  intent/     raw.md  answers/  discovery.md  decisions.md  intent.md  ref/
+  concept/    req.md  canvas/  storyboard.json  places/  prototype.html   Phase A, approved at Gate 2
+  spec/       spec.md  checklists/                                  after Gate 2: each rule in build detail
+  plan/       plan.md  tasks.md  research/  contracts/  history/
+  build/      handoff/  inbox/  tasks/  design/ref/  design/screens/
+  evidence/   INDEX.md  trace.md  review/  audit/  compare/  checks/
+  work/       scratch/  wt/        notes and worktrees; scratch is deleted at close
+.qa/<slug>/
+  probes/<owner>/                 Playwright and other one-off scripts; deleted at close
+  tests/                          acceptance tests (acceptance-testing)
+```
+
+The wave folder keeps documents and evidence only. `wave paths <slug>` prints where each file goes and lists stray files; start, verify and close refuse a stray file, and any script or tool output (`.mjs`, `.py`, a Playwright test, `node_modules`, `test-results`) inside the wave. Waves started before 5.3 keep their flat files.
+
+Enterprise keeps the approved documents in an intents repo as well:
+
+```
+<intents repo>/<slug>/          reviewed on PRs (flat files)
+  raw.md, discovery.md, decisions.md
+  intent.md                     Gate 1 PR
+  req.md, prototype.html        Gate 2 PR
+  ref/, review/, GATES.md       PR links and merge commits
+.wave/<slug>/                   build ledger, git-excluded (folders: see "The wave folder")
+  task.md, wave.json, GATES.md
+  spec/spec.md                  each approved rule in build detail (after Gate 2)
+  plan/plan.md, plan/tasks.md   plan and tasks
+  evidence/INDEX.md             which review round counts, and why there were others
+  evidence/review/plan-r<n>.md  plan check, cites Spec: <sha256>
+  evidence/review/code-<stage>.md, evidence/audit/  each cites Snapshot: <sig>
+  report.md                     close report with the UAT state
+<pack or repo>/specs/<domain>/spec.md   living spec: rules and scenarios of spec/spec.md, merged at close
+```

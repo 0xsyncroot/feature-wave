@@ -193,7 +193,7 @@ export function reviewNames(w: string, sid: string, sig: string | null = null): 
   return [...stageFiles(P(w, "review"), "code", sid), ...stageFiles(P(w, "review"), "security", sid), ...stageFiles(P(w, "checks"), "perf", sid), ...audits].map((f) => rel(w, f));
 }
 
-const reviewVerdict = (f: string): string | undefined => last(findall(String.raw`^\W*Verdict:\W*(\w+)`, text(f), "m"));
+export const reviewVerdict = (f: string): string | undefined => last(findall(String.raw`^\W*Verdict:\W*(\w+)`, text(f), "m"));
 const perfResult = (body: string): string | undefined => last(findall(String.raw`^Result:\s*(\w+)`, body, "m"));
 export const auditVerdict = (f: string): string | undefined => last(findall(String.raw`^#+ Verdict:[ \t]*(\w+)`, text(f), "m"));
 

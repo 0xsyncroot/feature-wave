@@ -61,6 +61,7 @@ Size: areas <n> · files <n> · est. turns <n>
 Code map: <path:lines and planned edit per file>
 Tasks: copy your tasks from <W>/plan/tasks.md, same IDs and text, into <W>/build/tasks/<Sn>-<owner>.md first; never split, merge or reword them. (Before 5.3: write <W>/tasks/<Sn>-<owner>.md, one line per edit from the code map: `- [ ] T<n> [AC-x] <path> — <edit>`.) Tick each when done, `skipped: <reason>` otherwise.
 After each task: tick it, append one line under it (files · check · result) and rewrite your handoff with STATUS: IN PROGRESS, done, next, files and evidence so far. You stop at 200 turns; work not in these files is lost.
+Agreed something with a teammate: one line in your handoff at once, `Agreed with <name>: <exact text>`; messages are lost when the session closes.
 Resumed: continue from your handoff and the first unticked task.
 Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records one line per P0 AC, `RED: AC-<n> <cmd> → exit <n>` (or `RED: AC-<n> n/a: <reason>`), before the passing run. `wave verify` reads these lines for P0 ACs; the auditor checks the bug-fix ones.
 Read <W>/BRIEF.md and the technical spec's Contracts + your stage (<W>/plan/plan.md; <W>/spec.md before 5.3). Current assignment and shared constraints: <...>.

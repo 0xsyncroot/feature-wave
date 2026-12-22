@@ -6,6 +6,7 @@ import { auto, finished, L, layout, now, P, POL, ROLES, save, tiered, v2 } from 
 import { chained, traceBaseline, traceNew } from "./chain.js";
 import { qaFailedSince } from "./qa.js";
 import { retroTables } from "./retro.js";
+import { standing } from "./resume.js";
 import { indexWrite } from "./rounds.js";
 import { fileHash } from "./scope.js";
 import { buildId, fresh, phases, ready, stagesOf, strategy } from "./stages.js";
@@ -85,10 +86,19 @@ export function summary(w: string, d: Dict): string {
     const m = search(String.raw`^STATUS:\s*(WAITING|BLOCKED).*`, read(p), "m");
     if (m) out.push(`${stem(p)}: ${m[0]}`);
   }
+  if (!closed) out.push(...standing(w, d));
   if (layout(w) === "2" && isFile(P(w, "index"))) out.push(`Reviews: ${L(w, "index")} names the round that counts for each check`);
   if (num(d.get("lead_last", 0)) > 450000) out.push("WARNING: hand over at next stage boundary");
   if (d.has("usd")) out.push(`API estimate $${fixed3(d.at("usd"))} · output ${str(d.at("out"))} · forecast $${fixed3(d.at("forecast"))}`);
   return out.join("\n");
+}
+
+/** STATUS.md: the parts the lead used to fill in by hand, from the ledger. The QA report reads the first two. */
+function board(d: Dict): string {
+  const rows = [...stagesOf(d)].flatMap(([sid, st]) => (st.at("ac") as string[]).map((ac) =>
+    `- ${ac} · ${sid} · ${d.at("accepted").has(sid) ? "accepted" : d.at("verified").has(sid) ? "verified" : d.at("running").includes(sid) ? "in work" : "open"}`));
+  const log = (d.at("events") as [string, string][]).slice(-20).map(([at, what]) => `- ${at} · ${cut(words(what).join(" "), 0, 160)}`);
+  return `## AC board\n${rows.join("\n") || "- no stage planned yet"}\n\n## Stage log (last 20 commands of \`wave\`)\n${log.join("\n")}\n\n## State now\n`;
 }
 
 /** Updates only the owned block. Retains the lead's handwritten grants and notes. */
@@ -123,7 +133,7 @@ export function persist(w: string, d: Dict, event: string): void {
   save(path.join(w, "wave.json"), dumps(d, { ascii: false, indent: 2 }) + "\n");
   if (["init", "plan", "assign", "start"].includes(what)) updateOwners(w, d);
   const p = path.join(w, "STATUS.md"), s = read(p), mark = "<!-- wave:auto -->";
-  const block = mark + "\n" + summary(w, d) + "\n<!-- /wave:auto -->";
+  const block = mark + "\n" + board(d) + summary(w, d) + "\n<!-- /wave:auto -->";
   save(p, s.includes(mark) ? sub("<!-- wave:auto -->.*?<!-- /wave:auto -->", block, s, 0, "s") : rstrip(s) + "\n\n" + block + "\n");
 }
 

@@ -1,0 +1,48 @@
+# Install, upgrade and undo
+
+[Enterprise](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) · [Solo](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md) · [Steps](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md) · [Checks](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md) · **Install** · [Background and limits](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md) · [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md)
+
+Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+. Tested on Windows 10/11 (Git Bash), macOS and Linux (including WSL). `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
+
+```bash
+npx feature-wave --dry-run                  # show the plan: files added, updated, removed; CLAUDE.md change
+npx feature-wave                            # install or upgrade the solo edition into $CLAUDE_CONFIG_DIR or ~/.claude
+npx feature-wave --edition enterprise       # enterprise edition
+npx feature-wave check                      # read-only health check
+npx feature-wave restore                    # undo the last install, upgrade or uninstall
+npx feature-wave uninstall                  # remove everything it installed: skills, agents, the CLAUDE.md block
+```
+
+Deleting a skill folder by hand breaks nothing: Feature Wave 5.x writes no hook into `settings.json`. Its one hook, in the skill and agent files, refuses a script written into a wave folder and passes when its script is gone. The installer also removes 4.x hooks that point at deleted files. `check` then lists the missing files, and `uninstall` removes the rest and returns your folder to how it was before the install.
+
+On Windows, run the same commands in PowerShell, cmd or Git Bash. `npx feature-wave@latest` always fetches the newest version. Restart Claude Code after installing.
+
+Call a skill directly when you want one part only:
+
+```text
+/feature-wave <feature or problem description>
+/feature-wave --front .wave/<slug>          # intent and prototype for a brief marked Front: yes
+/acceptance-testing <feature> --wave <slug>
+```
+
+## What the installer changes, and how to undo it
+
+| It owns | How it is controlled |
+|---|---|
+| The skill and agent files it copies | Listed with their SHA-256 in `feature-wave-version.json`. An upgrade adds, updates and removes only these. A file you edited is reported and saved to the backup. |
+| One block in your `CLAUDE.md` | Only the text between `<!-- feature-wave:start -->` and `<!-- feature-wave:end -->`. Your own text, BOM and line endings stay as they are. A hand-edited block, broken markers or two blocks stop the installer with nothing written; `--force` replaces a hand-edited block, `--no-claude-md` leaves the file alone. |
+| 4.x leftovers | The 4.x `CLAUDE.md` block is replaced. 4.x hooks are removed from `settings.json`; other hooks and keys stay. 4.x launchers and profiles move to the backup (`--keep-legacy` skips this). |
+
+Every run saves what it overwrites or removes in `backups/feature-wave-<time>/` with a journal, and rolls back by itself if any step fails. It never touches `packs/`, `.qa/`, `node_modules/` or your other settings. Upgrading keeps the installed edition; switching editions needs `--force`.
+
+The installer puts exactly one edition on a machine; they never mix. Enterprise: also paste `CLAUDE-snippet.md` (printed by the installer) into the project or organisation `CLAUDE.md` and fill in the PO, policy owners, intents repo, the systems you change and which destructive actions the agent may run. Missing configuration never stops a wave. With no PO named, the agent asks who approves. With no intents repo, the product owner approves each gate by a reply in the session, recorded word for word, instead of a pull request merge.
+
+## From source
+
+```bash
+git clone https://github.com/0xsyncroot/sdlc-native-wave.git
+cd sdlc-native-wave
+npm install                                 # TypeScript and esbuild, for building only
+npm run build                               # writes dist/solo, dist/enterprise and zips
+node cli.cjs --dry-run                      # same CLI as npx, run from the checkout
+```

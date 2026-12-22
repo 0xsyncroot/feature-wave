@@ -4,4 +4,5 @@
 - Bug fixes, refactors and test-only work skip Phase A; `task-brief` routes them.
 - Prototypes use the product's real controls: a pack in `~/.claude/packs/<product>/` or the project design system.
 - Report in the conversation. No commit, push, release or destructive action unless asked.
+- Repo with a `.wave/` folder: before continuing earlier work, run `node ~/.claude/skills/feature-wave/scripts/wave.mjs list --open`; for a wave it lists, start the `feature-wave` skill and run `wave resume <slug>`. A closed session ended its agent team; the wave folder says who stopped where.
 {{platform}}

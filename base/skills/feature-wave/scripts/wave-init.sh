@@ -57,7 +57,7 @@ fi
 put() { [[ -e "$1" ]] || cat > "$1"; }
 
 put "$W/STATUS.md" <<EOF
-# Wave status: $slug — lead-owned ledger (source of truth after compaction or a session limit)
+# Wave status: $slug — the lead writes above the marker, wave.mjs writes below it (who stands where, AC board, stage log)
 Started: $now · Repo: $root · Wave dir: $W
 
 ## Triage
@@ -70,13 +70,6 @@ Commit policy: none unless explicitly authorized
 
 ## Keep-working list (existing behaviours this wave must not break)
 - K1 …
-
-## Stage log (append: ISO time · stage · event · evidence · next step)
-- $now · 0 · wave dir created
-
-## Roster (name · role · model · owns · state: running/waiting/done/stopped/replaced · handoff)
-
-## AC board (AC-id · stage · state: open/built/audited/verified · evidence pointer)
 
 ## Open decisions / escalations
 

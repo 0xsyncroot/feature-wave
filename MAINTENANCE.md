@@ -158,3 +158,16 @@ The docs leave these open. They were tested by running Claude Code against a scr
 - **One failed build is one repair round.** Review and audit now always run on the same build; counted per report, two failures of one build would have spent the whole repair limit.
 - **Teammates:** hooks and `maxTurns` of a definition are not documented for them, its `skills` do not load, and a resume stops them. `wave verify` stays the check that holds.
 - `node --test <folder>/` fails on Node 22; use a quoted glob in missions.
+
+## Resuming a wave (6.2.0, 2026-12-22)
+
+- **What the lead had to write by hand was not written.** In two real waves the roster in STATUS.md was empty and the stage log held one line, while the builders' own handoffs were there (12 in one wave). `wave resume` only told the lead to compare the files. So the script now reads them: task lists, handoffs, the owners' files and the latest reviews (`src/wave/resume.ts`).
+- **A handoff file serves all stages of its owner.** One older than the start of the stage says nothing about it.
+- **A finding belongs to one owner:** the one it names, else the one whose file it names first. Matching any file blamed the backend for a page bug whose evidence mentioned the API.
+- **Lost for good with a closed session:** the members' memory and messages. Hence the `Agreed with` line, and the list of files changed after the last note.
+- **Hooks tried in real Claude Code (2.1.354, scripted local model):** a workflow with a builder role and a mission that forbids tests are refused, a review workflow runs, and the skill text shows the open waves. Question cards do not exist in print mode, so that hook was run by hand only. The guard watches new-layout waves only.
+- The open waves reach a new session twice: a line in the managed CLAUDE.md block, and the skill text itself, which runs `wave list --open` when it loads.
+
+## The start pages stay short (6.2.0, 2026-12-22)
+
+README.md had grown to 6,500 words with table cells of up to 570 characters, and the picture of who does the work was only in REFERENCE.md. The owner of the project found it hard to read. Now `README.md` (enterprise) and `SOLO.md` answer: how to start, how a wave runs, what a person decides, how the files hold each other, then one section per flow. A flow section always has the same parts: the question it settles, the picture, its files, how the agent gets there, the method behind it with its source, the figure `challenge-*` that shows who tries to prove the work wrong, how the gate is passed. The figure shows the mechanism, the text gives the grounds. A change to a reviewer mission or a round limit changes its `challenge-*` figure (`contest()` in `tools/skill_page.cjs`). Name a source only when the skill really uses the method; otherwise write "Our own rule". Everything else is in `docs/guide/`: steps, checks, install, background. A new rule or command goes into the guide page it belongs to; a start page changes only when what a person does or sees changes. Both start pages have the same sections: change both.

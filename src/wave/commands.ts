@@ -12,6 +12,7 @@ import { qaFailedSince, qaFailures, qaSlugs, qaStatus, smokeCheck } from "./qa.j
 import { budget, movedSince, nextActions, persist, report, summary } from "./report.js";
 import { stageCheck, stageCheckSave } from "./check.js";
 import { retroProblems, retroWrite } from "./retro.js";
+import { seats, takeOver } from "./resume.js";
 import { indexWrite } from "./rounds.js";
 import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, repoOf, scopeProblem, undeclared } from "./scope.js";
 import {
@@ -194,10 +195,12 @@ function assign(st: Dict, a: Values): void {
 }
 
 /** What a builder in a team needs to know about the others: who owns what, and how an interface changes. */
-function teamLines(w: string, peers: [string, string, string, string[]][]): string {
+function teamLines(w: string, d: Dict, peers: [string, string, string, string[]][]): string {
+  const over = new Set([...new Set(peers.map(([sid]) => sid))].flatMap((sid) => seats(w, d, sid).filter((s) => s.state === "done" || s.state === "repaired").map((s) => `${sid} ${s.owner}`)));
   return "\nYour team. They work at the same time; write to them directly with SendMessage (load it with ToolSearch when it is not listed):\n" +
-    peers.map(([sid, name, role, files]) => `- ${name} · ${ROLES().at(role).at("title")} · ${sid} · ${files.slice(0, 6).join(", ")}${files.length > 6 ? ` (+${files.length - 6})` : ""}`).join("\n") +
+    peers.map(([sid, name, role, files]) => `- ${name} · ${ROLES().at(role).at("title")} · ${sid} · ${files.slice(0, 6).join(", ")}${files.length > 6 ? ` (+${files.length - 6})` : ""}${over.has(`${sid} ${name}`) ? ` · handed over, may be gone: read ${path.join(P(w, "handoff"), `${name}.md`)}, ask the lead` : ""}`).join("\n") +
     `\nBuild against ${P(w, "contracts")}/. An interface has to change: agree the exact text with the teammates it touches. The one whose files serve the interface sends it to the lead, who edits the contract; then all of you follow it. ` +
+    "Write what you agree into your own handoff at once, one line `Agreed with <name>: <exact text>`: messages are gone when the session closes. " +
     "Tell a teammate as soon as something it waits for works, with the file or command that shows it. Never edit a teammate's file.";
 }
 
@@ -209,7 +212,7 @@ function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void
   const team = inTeam(d, st, owner), peers = teammates(d, st).filter(([, name]) => name !== owner);
   const call = dict({
     subagent_type: role, run_in_background: true, description: ROLES().at(role).at("title") + " · " + sid + " · " + owner,
-    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + (team && peers.length ? teamLines(w, peers) : "") + missionScreens(w, sid),
+    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + (team && peers.length ? teamLines(w, d, peers) : "") + takeOver(w, d, sid, owner) + missionScreens(w, sid),
   });
   if (team || job.at("mode") === "legacy") call.set("name", owner);
   else if (peers.length && job.at("mode") === "auto") eprint("Agent Teams are not on in this session (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1, not print mode): plain subagents, the lead passes messages on.");
@@ -577,7 +580,7 @@ export function operate(w: string, a: Values): void {
   if (c === "status" || c === "resume" || c === "report") {
     if (d.at("task") !== digest(P(w, "task"))) print("WARNING: task.md changed. Reconcile the approved brief.");
     print(c === "report" ? report(w, d) : summary(w, d));
-    if (c === "resume") print("Reconcile STATUS, ASKS, BRIEF, inbox, live agents, handoffs, env and baseline before dispatch.");
+    if (c === "resume") print("Teammates do not survive a closed session; what they left on disk does. ListAgents first: message a live agent instead of a second mission. Then ASKS, the inbox, env and baseline (recovery.md).");
     budget(d);
     return;
   }

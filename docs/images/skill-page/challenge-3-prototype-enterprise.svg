@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 756" width="1000" height="756">
+<title id="title">How prototype.html is challenged</title>
+<desc id="description">A script generates the prototype, another clicks every state, a UX reviewer and the requirements reviewer challenge it separately, blockers go back, then Gate 2.</desc>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="756" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE C3 E</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">FLOW 2  /  ENTERPRISE</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">How prototype.html is challenged</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">A program clicks through it, then two agents judge it separately.</text>
+<text x="28" y="145" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES</text>
+<text x="360" y="145" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">SCRIPT REFUSES</text>
+<text x="692" y="145" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">INDEPENDENT AGENT CHALLENGES</text>
+<rect x="28" y="156" width="270" height="108" rx="6" fill="#1c1b18"/>
+<text x="163" y="193.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="258">Lead</text>
+<text x="163" y="216.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="258">draws the screens;</text>
+<text x="163" y="235.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="258">a script generates the page</text>
+<rect x="360" y="156" width="270" height="108" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="495" y="193.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="258">proto-check, lint concept</text>
+<text x="495" y="216.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">clicks every state, compares</text>
+<text x="495" y="235.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">it with req.md</text>
+<rect x="692" y="156" width="280" height="51" rx="6" fill="#f6e3d9"/>
+<text x="832" y="174.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20" data-width="268">UX reviewer</text>
+<text x="832" y="195.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="400" fill="#1c1b18" data-width="268">against the real screens</text>
+<rect x="692" y="213" width="280" height="51" rx="6" fill="#f6e3d9"/>
+<text x="832" y="231.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20" data-width="268">Requirements reviewer</text>
+<text x="832" y="252.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="400" fill="#1c1b18" data-width="268">against the rules</text>
+<path d="M300 210L356 210" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M632 210L688 210" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M832 266V284Q832 292 824 292H171Q163 292 163 284V268" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
+<rect x="220" y="278" width="556.1" height="28" rx="0" fill="#faf9f5"/>
+<text x="498" y="298" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Blocker: req.md if it is a rule, then the drawing, then a new page.</text>
+<text x="28" y="338" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">WHAT IT TRIES TO PROVE WRONG</text>
+<text x="512" y="338" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">SENT BACK WHEN</text>
+<rect x="28" y="350" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="375" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Does it look and work like the product today?</text>
+<path d="M490 369L508 369" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="350" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="375" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">A pattern of the product is broken without reason</text>
+<rect x="28" y="396" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="421" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Can people read and use every screen?</text>
+<path d="M490 415L508 415" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="396" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="421" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Text is cut or unreadable, a step is broken</text>
+<rect x="28" y="442" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="467" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Can I reach every rule and state by clicking?</text>
+<path d="M490 461L508 461" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="442" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="467" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">A dead end, or a rule shown nowhere</text>
+<rect x="28" y="488" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="513" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Did I open every screenshot I judge?</text>
+<path d="M490 507L508 507" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="488" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="513" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">One was not opened: no pass for that screen</text>
+<rect x="28" y="534" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="559" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Is this the version I reviewed?</text>
+<path d="M490 553L508 553" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="534" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="559" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">The page changed after the review</text>
+<path d="M500 578L500 603" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28" y="606" width="944" height="64" rx="6" fill="#da7958"/>
+<text x="500" y="631.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">Gate 2   /   the product owner clicks through it and merges</text>
+<text x="500" y="654.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Policy owners answer their concerns. An open blocker needs a written reason.</text>
+<path d="M28 688L972 688" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="718" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">LIMIT</text>
+<text x="970" y="718" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">At most 2 more rounds. Open findings are then shown at the gate.</text>
+</svg>

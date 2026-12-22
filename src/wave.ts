@@ -92,7 +92,8 @@ function parser(): Parser {
     .add("--release", { action: "true" })
     .add("--demo", { help: "how a person opens this build for UAT (URL, command, role); no secrets" })
     .add("--uat-none", { help: "why there is nothing for a person to try (internal change)" });
-  ap.sub("list", "closed waves and their UAT state (stdout only)").add("--awaiting-uat", { action: "true" });
+  ap.sub("list", "waves and their UAT state (stdout only)").add("--awaiting-uat", { action: "true" })
+    .add("--open", { action: "true", help: "only waves still in work, with the command that shows where each one stands" });
   return ap;
 }
 
@@ -108,7 +109,7 @@ function options(): Values {
 /** The nearest folder, from here up, that holds a path. */
 const findRoot = (sub: string): void => setRoot([ROOT, ...parents(ROOT)].find((p) => isDir(path.join(p, sub))) ?? ROOT);
 
-function list(awaiting: boolean): void {
+function list(awaiting: boolean, open: boolean): void {
   findRoot(".wave");
   for (const j of ledgers()) {
     const name = nameOf(parent(j));
@@ -117,6 +118,11 @@ function list(awaiting: boolean): void {
     catch (e) {
       if (!(isRefusalOrOs(e) || e instanceof MissingKey || e instanceof TypeError)) throw e;
       print(`${name} · unreadable ledger: ${errText(e)}`);
+      continue;
+    }
+    if (open) {
+      const at = (d.get("running", []) as string[]).join(", ");
+      if (!truthy(d.get("closed"))) print(`${d.at("slug")} · open${at ? ` · ${at} in work` : ""} · wave resume ${d.at("slug")}`);
       continue;
     }
     if (awaiting && (/^(?:OPEN|ACCEPTED|STALE)/.test(state) || truthy((d.get("uat") ?? new Map()).get("none")))) continue;
@@ -138,7 +144,7 @@ function command(): void {
     return;
   }
   if (cmd === "policy") return print(dumps(POL(), { indent: 2 }));
-  if (cmd === "list") return list(a.awaiting_uat);
+  if (cmd === "list") return list(a.awaiting_uat, a.open);
   check(fullmatch("[a-z0-9][a-z0-9-]{1,48}", slug), "Invalid slug");
   findRoot(path.join(".wave", slug));
   if (cmd === "init" || cmd === "resume") maintenanceNotice(print);
