@@ -1,4 +1,4 @@
-# Feature Wave · Solo
+# sdlc-native-wave · Solo
 
 [Enterprise](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) · **Solo** (this page)
 
@@ -10,7 +10,7 @@
 
 ## Start
 
-You need [Claude Code](https://claude.com/claude-code) and Node.js 20 or newer. The first line only shows what would change.
+You need [Claude Code](https://claude.com/claude-code) and Node.js 20 or newer. The npm package and the skill are named `feature-wave`. The first line only shows what would change.
 
 ```bash
 npx feature-wave --dry-run

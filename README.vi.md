@@ -1,4 +1,4 @@
-# Feature Wave
+# sdlc-native-wave
 
 [English](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) · **Tiếng Việt** (trang này) · [Bản solo, tiếng Anh](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md)
 
@@ -10,7 +10,7 @@
 
 ## Bắt đầu
 
-Bạn cần [Claude Code](https://claude.com/claude-code) và Node.js 20 trở lên.
+Bạn cần [Claude Code](https://claude.com/claude-code) và Node.js 20 trở lên. Gói npm và skill có tên là `feature-wave`.
 
 **1. Cài đặt.** Dòng đầu chỉ cho xem sẽ thay đổi những gì.
 

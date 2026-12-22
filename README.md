@@ -1,4 +1,4 @@
-# Feature Wave
+# sdlc-native-wave
 
 **Enterprise** (this page) · [Tiếng Việt](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.vi.md) · [Solo](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md)
 
@@ -10,7 +10,7 @@
 
 ## Start
 
-You need [Claude Code](https://claude.com/claude-code) and Node.js 20 or newer.
+You need [Claude Code](https://claude.com/claude-code) and Node.js 20 or newer. The npm package and the skill are named `feature-wave`.
 
 **1. Install.** The first line only shows what would change.
 
