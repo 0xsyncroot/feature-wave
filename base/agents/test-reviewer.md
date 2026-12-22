@@ -15,4 +15,5 @@ Read `~/.claude/skills/acceptance-testing/test-review.md` (binding: procedure, c
 - Compare each P0 TC's expected results with the requirement text, not with the code.
 - Findings carry evidence (`spec line`, `file:line`, lint line) and the change you expect. No style opinions as blockers.
 - Round ≥2: check only the earlier findings and TCs whose `changes:` grew.
+- Copy the `Cases:` line of the lint output you reviewed into the review: an APPROVE counts only for that set of cases.
 - Return the review for the lead to save at that path.

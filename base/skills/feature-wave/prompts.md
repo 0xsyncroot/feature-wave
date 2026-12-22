@@ -60,7 +60,7 @@ Resumed: continue from your handoff and the first unticked task.
 Test first: for each P0 AC with an automated verify, and for every bug fix, T1 adds the check and runs it failing; the handoff records one line per P0 AC, `RED: AC-<n> <cmd> → exit <n>` (or `RED: AC-<n> n/a: <reason>`), before the passing run. `wave verify` reads these lines for P0 ACs; the auditor checks the bug-fix ones.
 Read <W>/BRIEF.md and the technical spec's Contracts + your stage (<W>/plan/plan.md; <W>/spec.md before 5.3). Current assignment and shared constraints: <...>.
 Deliver: <one verifiable outcome> · ACs: <ids, observable results and checks>.
-UI if applicable: <approved refs, states, viewport and comparison instructions>.
+UI if applicable: <approved refs, states, viewport and comparison instructions>. Phase A wave: `wave mission` prints the approved screens of the stage with a link per state; keep steps, words and states, use the product's own controls, and list every departure you need in the handoff as `Differs: P-<id> · what · why` (prototype-use.md). You do not approve it.
 Scoped tests: <commands>. Dependencies: <what must land before which check>.
 Private ports: <ports>. Notes: <W>/work/scratch/<owner>/. Scripts and probes: .qa/<slug>/probes/<owner>/, never inside <W>. Inbox: <W>/build/inbox/<owner>.md.
 Handoff: <W>/build/handoff/<owner>.md with status and evidence per AC.
@@ -75,10 +75,11 @@ For foundation work, have the lead or one assigned engineer lock shared contract
 Agent({ subagent_type: "wave-auditor", run_in_background: true,
   description: "Verify stage <Sn>",
   prompt: `Verify wave "<slug>" stage <Sn>. TREE CLEAN at <time>.
-Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids> in <W>/plan/plan.md.
+Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids>: what each says in <W>/task.md (and spec/spec.md scenarios), how each is checked in the Verification rows of <W>/plan/plan.md.
 P0 flows to run on representative data (nothing mocked): <AC-id: flow in one line, data/account to use>.
 Stage smoke: the stage's P0 test cases in .qa/<qa>/tests (qa.py select <qa> --stage <Sn>; register with qa.py start, run, qa.py collect); `wave verify` refuses the stage until they pass. A throwaway probe only for a P0 flow no case covers.
 UI screens × viewports: <screen>-<w> → ref <W>/build/design/ref/<screen>-<w>.png · url <url> · real-data state in <W>/build/design/screens/<screen>.md.
+Approved screens of the stage (Phase A wave): <P-ids>. Read each `Differs:` line of the handoffs: a departure without a line under `## Khác bản đã duyệt` of spec/spec.md is a gap for the lead to decide.
 Builders' evidence: <W>/build/handoff/<names>.md and task lists <W>/build/tasks/<Sn>-*.md (a P0 AC with an automated verify and no `RED:` line in the handoff is a gap; so is an unticked task without `skipped: <reason>`). Ownership for routing gaps: <W>/BRIEF.md §2.
 Keep working: <K-n rows of the technical spec this stage can affect>; write a row `K-n | MET | evidence` for each.
 Build: Snapshot: <sig from wave snapshot>; copy this line into the audit file.
@@ -89,7 +90,7 @@ Ask the verifier for one standalone `Result: PASS` in the separate P0 evidence f
 
 Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed (see the inbox _archive.md <times>). Re-verify those gaps, re-run every P0 flow of the stage and the compare sheets the fixes touched. Write …-r<n>.md." })`
 
-## Testing (every wave: designed after the plan check, before `wave start`) — see the acceptance-testing skill
+## Testing (every wave: designed from the plan while the build runs) — see the acceptance-testing skill
 
 Spawn templates for `test-designer`, `test-reviewer`, `test-executor` live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the plan `W/plan/plan.md` (`W/spec.md` before 5.3; ACs, stage plan, Risks, Project rules), the behaviour spec `W/spec/spec.md` (each R-n and its scenarios), `W/task.md`, `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
 

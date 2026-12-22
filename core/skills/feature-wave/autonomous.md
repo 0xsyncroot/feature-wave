@@ -20,6 +20,21 @@ Use `wave route` on a work group, then apply the recommendation through assignme
 - Add `--repeated --workflows-available` only for many similar independent items and an available Workflow tool. The local threshold is configurable. Use bounded batches of read-only probes or verification, aggregate findings, deduplicate and retry only failed items. Inspect orchestration before running. Keep writes under registered ownership. If unavailable, use ordinary agents in batches. Never bypass an explicit tool denial.
 - Record recommended vs actual strategy, reason and returned IDs in STATUS. Also tell the user in one line when a stage starts: `S2 · subagents ×3 (independent items) · Frontend Engineer, Backend Engineer`. Progress lines follow one shape: `Role · scope — doing → next · waiting on X | done | unknown · evidence path`, and say only what a notification or file confirms. A successful mission preview does not mean an agent started. Use `wave next SLUG` after events, never as a polling loop. Start ready stages with disjoint writes, reconcile any that are already running, and inspect blocked reasons. Do not respawn existing work.
 
+### Which mechanism does which job
+
+Take the first row that fits. Each row down costs more or binds more.
+
+| Mechanism | Its job here | Not for |
+|---|---|---|
+| Hook, a script (`wave-guard.sh`, in the frontmatter of the skills and the writing agents) | A rule a script can decide at the moment of the write: no scripts inside a wave folder | Judgement; anything `wave verify` already refuses in time |
+| `wave`, `phase-a.py`, `qa.py` | Every check between steps: approval, evidence, test cases, ownership | Work that needs a reader |
+| Lead, this conversation | State, decisions, talking to the person, tightly coupled or one-writer work | Reading that floods the context |
+| Plain subagent, unnamed, in parallel | The default for independent work: questions to the sources, researchers, builders, reviewers, auditors. Reviewers start fresh; never a fork, which carries the lead's view | A second writer on the same files |
+| Dynamic workflow | Many similar items that need the same steps and a cross-check (`wave route --repeated`): a large audit, a migration over many files | A step where the person must answer: a run takes no input |
+| Agent team | Builders who must keep negotiating a shared contract (`wave route --dialogue`) | Sequential work, same files, print mode; the feature is experimental |
+
+A subagent that must know the project's rules or call an MCP tool is a type that has them: `general-purpose` has both, `wave-researcher` neither.
+
 ## Execute → verify → repair
 
 - Build the smallest complete behavior first. Smoke on representative data. For work with an external or real-data path, S1 probes the riskiest real path end to end before stages run in parallel; if it cannot run, keep the AC open and record the limit. Use the actual runner for CI and real P0 checks. P0 proof needs the stage's evidence level (ledger.md, Evidence levels): E3, the running app on representative data, unless the plan records a lower level with its reason. Every stage that changes product code gets an independent `wave-auditor`, including the fast, hotfix and deploy lanes: in 70 past waves the auditor found a real P0/P1 in work reported DONE in about 50 of 60 audited waves, and the lead's own PASS was a recurring miss. Only a docs or config change with no runtime behavior may use lead-assembled evidence. Record who produced the report. Include observations and exactly one standalone `Result: PASS` in each of the separate CI and P0 files only after success. No assertion-only passes.

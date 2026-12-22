@@ -6,7 +6,7 @@
 <title>Prototype · WAVE_TITLE</title>
 <style id="shell">
   /* Prototype chrome only. Never product UI: it disappears with ?clean=1. */
-  :root{--fw-bar-h:46px}body.fw-clean{--fw-bar-h:0px}
+  :root{--fw-bar-h:46px;--fw-bar-own:46px}body.fw-clean{--fw-bar-h:0px}
   .fw-bar{position:sticky;top:0;z-index:9999;box-sizing:border-box;min-height:46px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 12px;background:#1b2230;color:#eef1f5;border-bottom:2px solid #e3b341;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .fw-bar *{box-sizing:border-box}
   .fw-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
@@ -42,6 +42,10 @@
   .fw-approx{position:relative;box-shadow:inset 0 0 0 1px #8250df}
   .fw-approx::before{content:"≈";position:absolute;top:-10px;left:-6px;font:600 11px system-ui;background:#8250df;color:#fff;padding:0 4px;border-radius:3px}
   .fw-sim{font-style:italic}
+  /* Steps the prototype cannot perform: a strip of prototype chrome above the screen, never inside it. */
+  .fw-sims{position:sticky;top:var(--fw-bar-own);z-index:9998;display:flex;flex-wrap:wrap;gap:6px;margin-top:-14px;padding:6px 12px;background:#232b3a;color:#aab4c3;font:13px/1.35 system-ui,sans-serif}
+  .fw-sims .fw-sim{font:inherit;color:#eef1f5;min-height:28px;padding:0 10px;border:1px dashed #7d8799;border-radius:6px;background:transparent;cursor:pointer}
+  body.fw-clean .fw-sims{display:none}
   .fw-note{display:none;margin:8px;padding:8px 10px;border-left:3px solid #0969da;background:#ddf4ff;color:#0a3069;font:13px/1.5 system-ui,sans-serif}
   body.fw-notes .fw-note{display:block;position:relative;z-index:9998;box-shadow:0 1px 3px rgba(31,35,40,.25)}
   .fw-hidden{display:none !important}
@@ -54,7 +58,7 @@
 </style>
 </head>
 <!-- data-init: starting state, e.g. "batch=none;role=manager". Reset returns to it. -->
-<body data-init="">
+<body data-init="" class="fw-nomarks">
 <div class="fw-bar" role="toolbar" aria-label="Điều khiển prototype">
   <div class="fw-tag"><b>Prototype</b><small>Dữ liệu giả, không lưu thật</small></div>
   <div class="fw-group fw-nav">
@@ -64,7 +68,7 @@
     <button type="button" id="fw-reset">Làm lại<span class="fw-hide-sm"> từ đầu</span></button>
   </div>
   <div class="fw-group fw-push">
-    <button type="button" class="fw-switch" id="fw-marks" role="switch" aria-checked="true" title="Viền và nhãn cho phần thêm mới (Mới), phần sửa trên màn có sẵn (Đã đổi), control chưa có trong bộ giao diện (≈). Tắt để xem như người dùng."><span class="fw-knob"></span><span class="fw-hide-sm">Dấu thay đổi</span><span class="fw-key" aria-hidden="true"><i class="k-new">Mới</i><i class="k-chg">Đã đổi</i><i class="k-apx">≈</i></span></button>
+    <button type="button" class="fw-switch" id="fw-marks" role="switch" aria-checked="false" title="Viền và nhãn cho phần thêm mới (Mới), phần sửa trên màn có sẵn (Đã đổi), control chưa có trong bộ giao diện (≈). Bật để thấy phần khác với hôm nay."><span class="fw-knob"></span><span class="fw-hide-sm">Dấu thay đổi</span><span class="fw-key" aria-hidden="true"><i class="k-new">Mới</i><i class="k-chg">Đã đổi</i><i class="k-apx">≈</i></span></button>
     <button type="button" class="fw-switch" id="fw-notes" role="switch" aria-checked="false" title="Hiện quy tắc R-n mà màn này thể hiện"><span class="fw-knob"></span>Ghi chú quy tắc</button>
   </div>
   <span id="fw-where" class="fw-sr" aria-live="polite"></span>
@@ -74,13 +78,20 @@
 Markup contract (see prototype.md):
   <section class="place" data-place="id" data-title="Tên" [data-enter="k=v;k2=v2"]>  one per breadboard place; first = real attach point
   data-go="place"            navigate (may be combined with data-set)
-  data-set="k=v;k2=v2"       change state
+  data-set="k=v;k2=v2"       change state;  value ! = flip a yes/no key (empty <-> 1)
+  data-on-if="k=v"           chosen item: class is-on and aria-selected / aria-checked / aria-pressed when all conditions hold
+  data-state="empty|loading|error|denied|many"   the element that shows this state of req.md's states table
   data-show-if="k=v,k2=v2"   visible only when all conditions hold;  value * = any non-empty value, ! prefix = not equal
   data-hide-if="k=v"         hidden when all conditions hold
-  data-capture="k"           input whose value is stored in state on the next click
+  data-pop="k" or "k=v"      a list, menu, dialog or drawer: open while k is 1 (or v); a click outside it or Esc empties k
+  data-invalid-if="k=v"      field in error (its wrapper, or the input of a table cell): class is-invalid, and aria-invalid on the input
+  data-filter="k"            rows or options under it stay visible only when they contain the text typed into k (and their data-show-if holds); [data-none] shows when none does
+  data-alike                 its controls all do the same: proto-check tries the first and the last
+  data-capture="k"           input whose value is stored in state as it is typed
   data-bind="k"              element text replaced by state[k]
   data-static                existing control outside the scope of this change (no action needed)
-  class fw-new / fw-changed / fw-approx / fw-sim   added / changed / approximated control / simulated step
+  class fw-new / fw-changed / fw-approx   added / changed / approximated control; the marks show when the reviewer turns them on
+  <div class="fw-sims"><button class="fw-sim" data-set="…">[Giả lập] …</button></div>   first in the place: simulated steps, outside the product screen
 -->
 <section class="place" data-place="start" data-title="Điểm vào">
   <div class="fw-note">Rules: R-1</div>
@@ -112,14 +123,48 @@ Markup contract (see prototype.md):
     var o = document.createElement('option'); o.value = p.dataset.place;
     o.textContent = p.dataset.title || p.dataset.place; jump.appendChild(o);
   });
+  function shows(el) { return (!el.dataset.showIf || holds(el.dataset.showIf)) && !(el.dataset.hideIf && holds(el.dataset.hideIf)); }
   function apply() {
     document.querySelectorAll('[data-show-if],[data-hide-if]').forEach(function (el) {
-      var show = (!el.dataset.showIf || holds(el.dataset.showIf)) && !(el.dataset.hideIf && holds(el.dataset.hideIf));
-      el.classList.toggle('fw-hidden', !show);
+      el.classList.toggle('fw-hidden', !shows(el));
+    });
+    document.querySelectorAll('[data-on-if]').forEach(function (el) {
+      var on = holds(el.dataset.onIf), role = el.getAttribute('role') || ''; el.classList.toggle('is-on', on);
+      if (el.hasAttribute('aria-haspopup')) el.setAttribute('aria-expanded', String(on));
+      else if (role || el.localName === 'button') el.setAttribute(role === 'tab' || role === 'option' ? 'aria-selected' : /radio|checkbox|switch/.test(role) ? 'aria-checked' : 'aria-pressed', String(on));
     });
     document.querySelectorAll('[data-bind]').forEach(function (el) {
       if (state[el.dataset.bind] !== undefined) el.textContent = state[el.dataset.bind];
     });
+    document.querySelectorAll('[data-invalid-if]').forEach(function (el) {
+      var bad = holds(el.dataset.invalidIf), sel = 'input,textarea,[aria-haspopup]', inp = el.matches(sel) ? el : el.querySelector(sel); el.classList.toggle('is-invalid', bad);
+      if (inp) { if (bad) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }
+    });
+    if (!window.FwKit) document.querySelectorAll('input[data-capture],textarea[data-capture]').forEach(function (el) { var v = state[el.dataset.capture]; if (v !== undefined && el.value !== v && el !== document.activeElement) el.value = v; });
+    document.querySelectorAll('[data-filter]').forEach(function (el) {
+      var want = plain(state[el.dataset.filter] || ''), left = 0, none = el.querySelector('[data-none]');
+      el.querySelectorAll('[role=option],[data-item],tbody>tr').forEach(function (x) { var ok = shows(x) && plain(x.textContent).indexOf(want) >= 0; x.classList.toggle('fw-hidden', !ok); if (ok) left++; });
+      if (none) none.classList.toggle('fw-hidden', left > 0);
+    });
+    if (bar) barHeight();
+    document.querySelectorAll('[data-pop]').forEach(function (el) {
+      var on = holds(popIf(el)); el.classList.toggle('fw-hidden', !on); if (!on) return;
+      el.classList.remove('is-up', 'is-end'); if (getComputedStyle(el).position !== 'absolute') return;
+      var r = el.getBoundingClientRect(), a = el.parentNode.getBoundingClientRect(); // a list near an edge opens the other way
+      if (r.bottom > window.innerHeight && a.top - r.height > (bar ? bar.offsetHeight : 0)) el.classList.add('is-up');
+      if (r.right > document.documentElement.clientWidth) el.classList.add('is-end');
+    });
+  }
+  function popIf(el) { var c = el.dataset.pop; return c.indexOf('=') < 0 ? c + '=1' : c; }
+  function plain(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim(); }
+  // Close open lists and dialogs that a click or Esc leaves; the control that opened one toggles it itself.
+  function closePops(target, trigger) {
+    var set = parse(trigger ? trigger.dataset.set : '', ';'), any = false;
+    document.querySelectorAll('.place.fw-on [data-pop]:not(.fw-hidden)').forEach(function (el) {
+      var k = popIf(el).split('=')[0].trim(); if (k in set || (target && target !== el && el.contains(target))) return;
+      state[k] = ''; any = true;
+    });
+    return any;
   }
   function show(id, push) {
     if (!byId[id]) { console.error('Unknown place: ' + id); return; }
@@ -131,12 +176,18 @@ Markup contract (see prototype.md):
     apply(); window.scrollTo(0, 0);
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-go],[data-set]'); if (!t || t.closest('.fw-bar')) return;
+    if (e.target.closest('.fw-bar')) return;
+    var t = e.target.closest('[data-go],[data-set]'), left = !e.target.closest('.fw-sims') && closePops(e.target, t); if (!t) { if (left) apply(); return; }
     e.preventDefault();
     document.querySelectorAll('.place.fw-on [data-capture]').forEach(function (inp) { state[inp.dataset.capture] = inp.value; });
-    var set = parse(t.dataset.set, ';'); Object.keys(set).forEach(function (k) { state[k] = set[k]; });
+    var set = parse(t.dataset.set, ';'); Object.keys(set).forEach(function (k) { state[k] = set[k] === '!' ? (state[k] ? '' : '1') : set[k]; });
     if (t.dataset.go) show(t.dataset.go, true); else apply();
   });
+  document.addEventListener('input', function (e) {
+    var el = e.target.closest('[data-capture]'); if (!el || window.FwKit) return; // a kit has its own listener
+    state[el.dataset.capture] = el.value; apply();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closePops(null, null)) apply(); });
   document.getElementById('fw-back').onclick = function () {
     if (!history.length) return; var h = history.pop(); state = JSON.parse(h[1]); show(h[0], false);
   };
@@ -147,7 +198,11 @@ Markup contract (see prototype.md):
   sw('fw-notes', function (on) { document.body.classList.toggle('fw-notes', on); });
   sw('fw-marks', function (on) { document.body.classList.toggle('fw-nomarks', !on); });
   var bar = document.querySelector('.fw-bar');
-  function barHeight() { if (!document.body.classList.contains('fw-clean')) document.documentElement.style.setProperty('--fw-bar-h', bar.offsetHeight + 'px'); }
+  function barHeight() {
+    if (document.body.classList.contains('fw-clean')) return;
+    var sims = document.querySelector('.place.fw-on > .fw-sims'), own = bar.offsetHeight, css = document.documentElement.style;
+    css.setProperty('--fw-bar-own', own + 'px'); css.setProperty('--fw-bar-h', own + (sims ? sims.offsetHeight - 14 : 0) + 'px');
+  }
   if (window.ResizeObserver) new ResizeObserver(barHeight).observe(bar); else window.addEventListener('resize', barHeight);
   barHeight();
   document.getElementById('fw-reset').onclick = function () { history = []; init(); show(places[0].dataset.place, false); };

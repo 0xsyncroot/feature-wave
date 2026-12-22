@@ -1,6 +1,6 @@
 {
   "name": "feature-wave",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "description": "Claude Code skills for an AI-native SDLC, built on Anthropic's playbook: agree on intent and a clickable prototype, then plan, build and verify autonomously. Solo and enterprise editions. Unofficial.",
   "keywords": [
     "claude-code",
@@ -16,7 +16,7 @@
     "url": "git+https://github.com/0xsyncroot/feature-wave.git"
   },
   "bugs": "https://github.com/0xsyncroot/feature-wave/issues",
-  "license": "MIT",
+  "license": "(MIT AND OFL-1.1 AND ISC)",
   "engines": {
     "node": ">=20"
   },
@@ -30,7 +30,7 @@
     "docs/images/"
   ],
   "scripts": {
-    "prepack": "python3 tools/build.py && python3 tools/lint.py dist/solo/.claude solo && python3 tools/lint.py dist/enterprise/.claude enterprise && python3 -I base/skills/feature-wave/evals/test_wave.py && python3 -I base/skills/feature-wave/evals/test_discovery.py && python3 -I base/skills/feature-wave/evals/test_living_spec.py && python3 tools/test_install.py"
+    "prepack": "python3 tools/build.py && python3 tools/lint.py dist/solo/.claude solo && python3 tools/lint.py dist/enterprise/.claude enterprise && python3 -I base/skills/feature-wave/evals/test_wave.py && python3 -I base/skills/feature-wave/evals/test_discovery.py && python3 -I base/skills/feature-wave/evals/test_living_spec.py && python3 -I base/skills/feature-wave/evals/test_guard.py && python3 -I base/skills/feature-wave/evals/test_prototype.py && python3 tools/test_install.py"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

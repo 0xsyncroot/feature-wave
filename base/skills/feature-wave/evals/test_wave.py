@@ -126,7 +126,7 @@ class Wave(unittest.TestCase):
         cases = []
         for i, ac in enumerate(acs, 1):
             cases.append(dict(id=f"TC-W-{i:03d}", title=f"{ac} holds", covers=[ac] + [r for r in rules if i == 1],
-                              type="functional", priority="P0", surface="web", steps=["Open the order"],
+                              type="functional", priority="P0", surface="web", steps=["Open the order"], preconditions=["Order list 2,1 saved"],
                               expected=[f"ui: order 2,1 for {ac}"], automation="manual: fixture", status="ready",
                               viewports=["desktop"], stage=owner.get(ac, "S1")))
         n = len(cases)
@@ -139,9 +139,17 @@ class Wave(unittest.TestCase):
         doc = dict(slug=SLUG, wave=SLUG, feature="fixture", basis=basis, cases=cases, surfaces=["web"], viewports=["desktop"])
         (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
         (q / "reviews").mkdir(parents=True, exist_ok=True)
-        (q / "reviews/review-r1.md").write_text("Fixture review of the cases.\n## Verdict: APPROVE\n", encoding="utf-8")
+        self._qa_review(SLUG)
         (q / "shot.png").write_bytes(png())
         return q, cases
+
+    def _qa_review(self, slug, verdict="APPROVE"):
+        """An independent review cites the set of cases it read (`Cases:` from qa.py lint)."""
+        out = self._qa_sh("lint", slug).stdout
+        fp = re.search(r"^Cases: ([0-9a-f]{12})", out, re.M)
+        (self.root / ".qa" / slug / "reviews").mkdir(parents=True, exist_ok=True)
+        (self.root / ".qa" / slug / "reviews/review-r1.md").write_text(
+            f"Fixture review of the cases.\nCases: {fp.group(1) if fp else 'none'}\n## Verdict: {verdict}\n", encoding="utf-8")
 
     def _qa_pass(self, rid, cases, build=None):
         q = self.root / ".qa" / SLUG
@@ -238,7 +246,7 @@ class Wave(unittest.TestCase):
         (self.w / "evidence/ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
         (self.w / "evidence/p0").write_text(f"Snapshot: {sig}\nLevel: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n")
         (self.w / "audit/one").write_text(f"Snapshot: {sig}\nAC-1 | MET | fixture\n## Verdict: PASS\n")
-        self.cli(
+        return self.cli(
             "verify",
             "S1",
             "--env",
@@ -805,9 +813,9 @@ class Wave(unittest.TestCase):
         data = json.loads((self.w / "wave.json").read_text(encoding="utf-8"))
         data["tier"] = "M"
         (self.w / "wave.json").write_text(json.dumps(data), encoding="utf-8")
-        self.assertIn("Project rules applied", self.cli("check-spec", ok=False))
+        self.assertIn("Project rules check", self.cli("check-spec", ok=False))
         spec = (self.w / "spec.md").read_text(encoding="utf-8")
-        (self.w / "spec.md").write_text(spec.replace("## Left to the builder", "keep order | CLAUDE.md:1 | AC-1 checks it\n## Left to the builder"), encoding="utf-8")
+        (self.w / "spec.md").write_text(spec.replace("## Stages", "keep order | CLAUDE.md:1 | AC-1 checks it\n## Stages", 1), encoding="utf-8")
         self.assertIn("Spec check: PASS", self.cli("check-spec"))
 
     def test_build_check(self):
@@ -942,6 +950,7 @@ class Wave(unittest.TestCase):
                     expected=["ui: order 2,1"],
                     automation="manual: fixture",
                     status="ready",
+                    preconditions=["The order list holds 2,1"],
                 )
             ],
         )
@@ -1001,7 +1010,7 @@ class Wave(unittest.TestCase):
         q = self.root / ".qa" / slug
         case = dict(id="TC-W-001", title="Order", covers=["AC-1"], type="functional", priority="P0", surface="web",
                     steps=["Open the order"], expected=["ui: order 2,1"], automation="manual: fixture", status="ready",
-                    viewports=list(viewports), stage="S1")
+                    viewports=list(viewports), stage="S1", preconditions=["Order list 2,1 saved"])
         doc = dict(slug=slug, wave=wave, basis=[dict(id="AC-1", kind="ac", text="Order", priority="P0", negative="n/a: fixture")],
                    cases=[case], **extra)
         (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
@@ -1096,6 +1105,7 @@ class Wave(unittest.TestCase):
         self.done()
         bid = self.cli("build-id")
         self.qa_case(SLUG, wave=SLUG, viewports=("desktop",))
+        self._qa_review(SLUG)  # the stage smoke of the repaired build needs reviewed cases
         self.qa_run(SLUG, "001", [("desktop", "fail")], build=bid)
         self.qa("collect", SLUG, "--run", "001")
         self.qa("report", SLUG)
@@ -1163,7 +1173,7 @@ class Wave(unittest.TestCase):
             f.write("K-1 |\n")
         self.cli("plan", "S1", "--ac", "AC-1")
         self.cli("assign", "S1", "b-api", "items.py")
-        self.assertIn("K-1 row in spec.md needs a behaviour and a check", self.cli("check-spec", ok=False))
+        self.assertIn("K-1 row in spec.md needs a check", self.cli("check-spec", ok=False))
         spec = (self.w / "spec.md").read_text(encoding="utf-8")
         (self.w / "spec.md").write_text(spec.replace("K-1 |\n", "K-1 | Old orders keep their order | verify: old.py | P0\n"), encoding="utf-8")
         self.cli("check-spec")
@@ -1597,18 +1607,44 @@ class Wave(unittest.TestCase):
         self.cli("close")  # no linked test run
 
     def test_new_wave_needs_cases_review_and_smoke(self):
-        """Without the harness: start refuses until test cases exist, lint clean and reviewed; verify refuses until the stage smoke passes."""
+        """The test cases are designed while the build runs: start needs none; verify needs them lint clean, reviewed on this
+        set of cases, mapped in testcases.md, and the stage's P0 cases passing (the smoke)."""
         self.auto_qa = False
         self.init()
-        self.assertIn("Design the test cases before the build: no test cases", self.cli("start", "S1", ok=False))
-        self.auto_qa = True
-        self.cli("start", "S1")  # the harness designs and reviews the fixture cases
-        q = self.root / ".qa" / SLUG
-        (q / "reviews/review-r1.md").write_text("## Verdict: REVISE\n", encoding="utf-8")
-        self.cli("reopen", "S1", "--reason", "review sent the cases back")
+        self.cli("start", "S1")  # no test cases yet: the build and the test design run side by side
+        self.assertIn("test cases not ready for the stage smoke: no test cases", self.proof(ok=False))
+        q, cases = self._qa_fixture() if (self.__dict__.update(auto_qa=True) or True) else (None, None)
         self.auto_qa = False
-        self.assertIn("review missing", self.cli("start", "S1", ok=False))
-        self.auto_qa = True
+        doc = json.loads((q / "testcases.yml").read_text(encoding="utf-8"))
+        doc["cases"][0]["expected"] = ["ui: the list shows 2,1 after a reload"]  # changed after the review
+        (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
+        self.qa("lint", SLUG)
+        self.assertIn("of an older set of cases", self.proof(ok=False))
+        self._qa_review(SLUG)  # a new round on this set of cases
+        (q / "testcases.md").write_text("hand edit\n", encoding="utf-8")
+        self.assertIn("testcases.md edited by hand", self.proof(ok=False))
+        self.qa("lint", SLUG)
+        self.assertIn("stage smoke: P0 test case(s) of S1 not passing", self.proof(ok=False))
+        self._qa_pass("smoke-1", cases)
+        self.proof()
+
+    def test_lint_refuses_unclear_cases(self):
+        """A case anyone can run and judge the same way: one objective, actions in steps, a checkable result, known data."""
+        q = self.qa_case("clarity")
+        doc = json.loads((q / "testcases.yml").read_text(encoding="utf-8"))
+        c = doc["cases"][0]
+        c.update(title="Order page works correctly", steps=["Open the order", "Check the list"], expected=["ui: the list is shown properly"],
+                 preconditions=[], covers=["AC-1"])
+        c.pop("data", None)
+        doc["cases"].append(dict(c, id="TC-W-002", title="Save the list", steps=["Save <list name>"], expected=["ui: TBD"],
+                                 preconditions=["Owner logged in"]))
+        (q / "testcases.yml").write_text(json.dumps(doc), encoding="utf-8")
+        out = self.qa("lint", "clarity", ok=False)
+        for want in ('vague title "Order page works correctly"', 'step "Check the list" is a check, not an action',
+                     'vague expected "ui: the list is shown properly"', "ready P0 case needs preconditions or data",
+                     'placeholder in steps: "Save <list name>"', 'placeholder in expected: "ui: TBD"'):
+            self.assertIn(want, out)
+        self.assertRegex(out, r"(?m)^Cases: [0-9a-f]{12}")
 
     def test_brief_routes(self):
         """task-brief 5.3: `Route: … · Destructive: …`; an old `Tier:` field is still read; `LEAD auto: <route>`."""
@@ -1645,7 +1681,8 @@ class Wave(unittest.TestCase):
         q = self.root / ".qa" / SLUG
         case = lambda i, covers: dict(id=f"TC-W-00{i}", title=f"case {i}", covers=covers, type="functional", priority="P0",
                                       surface="web", steps=["Save"], expected=[f"ui: result {i}"], automation="manual: fixture",
-                                      status="ready", viewports=["desktop"], stage="S1")
+                                      status="ready", viewports=["desktop"], stage="S1",
+                                      preconditions=["The list holds 2,1"])
         basis = [dict(id="AC-1", kind="ac", text="The items shall preserve order", priority="P0", negative="n/a: fixture"),
                  dict(id="R-1", kind="spec", text="Saving keeps the order", priority="P1")]
         write = lambda cases, b=basis: (q / "testcases.yml").write_text(json.dumps(
@@ -1657,6 +1694,8 @@ class Wave(unittest.TestCase):
         write([case(1, ["AC-1", "R-1"]), case(2, ["R-1"])])
         self.qa("lint", SLUG)
         m = (q / "testcases.md").read_text(encoding="utf-8")
+        for part in ("**Trước khi chạy**", "- The list holds 2,1", "**Các bước**", "**Kết quả phải thấy**"):
+            self.assertIn(part, m)  # a person reads the whole case, not a list repr
         self.assertIn("TỰ SINH", m); self.assertIn("R-1", m); self.assertIn("TC-W-002", m)
         (q / "testcases.md").write_text(m + "\nghi tay\n", encoding="utf-8")
         self.assertIn("edited by hand", self.qa("lint", SLUG))
@@ -1771,7 +1810,7 @@ class ProtoGen(unittest.TestCase):
         self.assertIn("@scope (.w) {\nbutton{color:red}", html)
         self.assertIn('<div class="top">Lương ✓</div><main><button', html)
         self.assertIn('<div class="fw-note">Rules: R-1</div>', html)
-        self.assertIn('<body data-init="a=1">', html)
+        self.assertIn('<body data-init="a=1"', html)
         self.assertNotIn('data-place="start" data-title="Điểm vào"', html)
         self.assertTrue((self.I / "assets/img/logo.svg").is_file())
         self.assertNotIn("proto-logic", html)  # no logic: the same bytes as before logic existed
@@ -2300,6 +2339,29 @@ class Layout(unittest.TestCase):
         self.assertIn("W/diag2.mjs", out)
         self.assertIn("W/evidence/notes.txt", out)
 
+    def test_index_reads_the_formats_reviewers_write(self):
+        """Why a round was refused, from each report format; a pass and a minor item give no reason."""
+        import importlib.machinery, importlib.util
+        path = str(CLI)
+        loader = importlib.machinery.SourceFileLoader("wave_cli", path)
+        mod = importlib.util.module_from_spec(importlib.util.spec_from_loader("wave_cli", loader))
+        loader.exec_module(mod)
+        for text, want in (
+            ("| A1 | same | s:1 | - |\n| R-2 | narrowed | spec.md:9 | the limit case is gone |\n", ["R-2 narrowed: the limit case is gone"]),
+            ("| + | invented | plan.md:4 | a retry button |\n", ["+ invented: a retry button"]),
+            ("| 1 | minor | a.md:1 | typo | x |\n| 2 | blocker | a.md:2 | no owner | x |\n", ["no owner"]),
+            ("| 1 | major | a.md:2 | weak rule | x |\n", ["weak rule"]),
+            ("1. blocker · intent.md:7 — contradicts the brief\n2. minor · x — y\n", ["intent.md:7 — contradicts the brief"]),
+            ("## Blockers (≤5)\n### B1 · **No rollback**\n- Problem: x\n### B2 · No backup\n## Notes\n- n\n", ["B1 · No rollback", "B2 · No backup"]),
+            ("## Criteria\nAC-1 | MET | ok\nAC-2 | MISSING | fee not shown\n## Gaps\n- none\n", ["AC-2 MISSING: fee not shown"]),
+            ("## Gaps (priority order)\n1. P1 · b-api · old invoice changed\n2. P2 · b-ui · spacing\n", ["P1 · b-api · old invoice changed"]),
+            ("## Findings\n### Major\n- sort is not stable\n### Minor\n", ["sort is not stable"]),
+            ("## Blockers\n- none\n", []),
+        ):
+            self.assertEqual(mod.round_reasons(text), want, text)
+        for text, want in (("**Verdict:** PASS", "PASS"), ("Verdict: REVISE\n\nVerdict: PASS\n", "PASS"), ("## Verdict: GAPS", "GAPS"), ("notes", "")):
+            self.assertEqual(mod.round_verdict(text), want)
+
     def test_old_wave_keeps_flat_files(self):
         w = self.root / ".wave" / "old"
         w.mkdir(parents=True)
@@ -2379,14 +2441,44 @@ class Layout(unittest.TestCase):
                 if lay == "2":  # a shared contract in the plan: solo needs the plan check before the build
                     with p("plan").open("a") as f:
                         f.write("\n## Contracts\n- items.py `items` keeps the saved order (read by the report)\n")
-                wave("check-spec")
-                self.assertIn("Design the test cases before the build", wave("start", "S1", ok=False))
+                chain = wave("check-spec")
+                if lay == "2":
+                    # the intent check: spec and plan say what task.md and the approved req.md say, nothing more
+                    self.assertIn("no W/evidence/review/fidelity-r<n>.md", wave("start", "S1", ok=False))
+                    line = re.search(r"^(Chain: .*?)  \(the intent check", chain, re.M).group(1)
+                    fid = p("review") / "fidelity-r1.md"
+                    fid.write_text(f"| A1 | same | spec.md:5 | - |\n| R-1 | widened | plan.md:9 | adds a sort option |\n{line}\nVerdict: PASS\n")
+                    self.assertIn("PASS with R-1 widened", wave("start", "S1", ok=False))
+                    fid.write_text(f"| A1 | same | spec.md:5 | - |\n{line}\nVerdict: PASS\n")
+                    self.assertIn("no row for R-1", wave("start", "S1", ok=False))
+                    rows = "| A1 | same | spec.md:5 | - |\n| R-1 | same | spec.md:9 | - |\n"
+                    gap = "| G1 | R-1 | plan.md:12 | Wrong build: the order resets on reload and the check still passes | reload, then check |\n"
+                    def refused(text):
+                        fid.write_text(f"{rows}{text}")
+                        return wave("start", "S1", ok=False)
+                    self.assertIn("is major, which this check does not use", refused(f"| 1 | major | plan.md:12 | weak | x |\n{line}\nVerdict: PASS\n"))
+                    self.assertIn("PASS with finding #1 blocker", refused(f"| 1 | blocker | plan.md:12 | no check | x |\n{line}\nVerdict: PASS\n"))
+                    self.assertIn("the rule gives PASS", refused(f"{gap}{line}\nVerdict: REVISE\n"))
+                    # a gap and a minor finding do not hold the build: the gap is a hint for the test cases
+                    # the review index: written even when start is refused, it names the open finding
+                    index = W / lay_["index"]
+                    self.assertIn("open in r1", refused(f"| 1 | blocker | plan.md:12 | no check \\| refusal | x |\n{line}\nVerdict: REVISE\n") and index.read_text(encoding="utf-8"))
+                    (p("review") / "fidelity-r2.md").write_text(f"{rows}{line}\nVerdict: PASS\n")
+                    out = wave("retro")  # a refused round followed by another one is an event of the wave
+                    self.assertIn("Intent check: spec and plan round 2 after a refusal | | | | evidence/review/fidelity-r1.md", (W / "retro.md").read_text(encoding="utf-8"))
+                    (W / "retro.md").unlink(); (p("review") / "fidelity-r2.md").unlink()
+                    fid.write_text(f"{rows}| 1 | minor | plan.md:3 | summary misses A2 | add it |\n{gap}{line}\nVerdict: PASS\n")
+                    self.assertIn("Plan check needed (shared contracts in the plan)", wave("start", "S1", ok=False))
+                    (p("review") / "plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
+                wave("start", "S1"); wave("mission", "S1", "b-api")
+                # the test cases are designed from the plan while the build runs
                 # test cases: from task.md, the plan's ACs and (layout 2) every scenario of spec/spec.md
                 qa("init", "--wave", "demo")
                 basis = [dict(id="AC-1", kind="ac", text="The items shall preserve order", priority="P0", negative="n/a: fixture")]
                 cases = [dict(id="TC-W-001", title="Saved order is kept", covers=["AC-1"], type="functional", priority="P0",
                               surface="web", steps=["Save the list 2,1"], expected=["ui: the list shows 2,1"],
-                              automation="manual: fixture", status="ready", viewports=["desktop"], stage="S1")]
+                              automation="manual: fixture", status="ready", viewports=["desktop"], stage="S1",
+                              preconditions=["Logged in as the list owner", "The list holds 2,1"])]
                 if lay == "2":
                     basis.append(dict(id="R-1", kind="spec", text="When the list is saved, the system shall keep the order", priority="P1"))
                     cases[0]["covers"].append("R-1")
@@ -2395,18 +2487,42 @@ class Layout(unittest.TestCase):
                 (Q / "shot.png").write_bytes(png())
                 qa("lint")
                 self.assertIn("TỰ SINH", (Q / "testcases.md").read_text(encoding="utf-8"))  # the map a person reads
-                self.assertIn("review missing", wave("start", "S1", ok=False))
+                cases_line = re.search(r"^Cases: (\w{12})", qa("lint"), re.M).group(1)
                 (Q / "reviews").mkdir(exist_ok=True)
-                (Q / "reviews/review-r1.md").write_text("Cases cover AC-1 and every scenario.\n## Verdict: APPROVE\n")
-                if lay == "2":
-                    self.assertIn("Plan check needed (shared contracts in the plan)", wave("start", "S1", ok=False))
-                    (p("review") / "plan-r1.md").write_text("# Plan review\n## Verdict: APPROVE\n")
-                wave("start", "S1"); wave("mission", "S1", "b-api")
+                (Q / "reviews/review-r1.md").write_text(f"Cases cover AC-1 and every scenario.\nCases: {'0' * 12}\n## Verdict: APPROVE\n")
+                g = json.loads(qa("status", "--json"))["design"]
+                self.assertEqual((g["approved"], g["reviewed"]), (True, False))  # an APPROVE of another set of cases does not count
+                if lay == "2":  # a draft is not in the chain yet: the designer edits it freely
+                    self.assertIn("once reviewed", wave("trace"))
+                (Q / "reviews/review-r1.md").write_text(f"Cases cover AC-1 and every scenario.\nCases: {cases_line}\n## Verdict: APPROVE\n")
                 (root / "items.py").write_text("items=[2,1]  # kept\n")
                 for k in ("progress", "handoff", "review", "checks", "audit"):
                     p(k).mkdir(parents=True, exist_ok=True)
                 (p("progress") / "S1-b-api.md").write_text("- [x] T001 [AC-1] items.py — keep order\n")
                 (p("handoff") / "b-api.md").write_text("RED: AC-1 python3 -I check_order.py → exit 1\n")
+                if lay == "2":  # the trace chain: a change during the build reaches every file below it, with its reason
+                    log = W / lay_["trace"]
+                    self.assertIn("baseline at the first wave start", log.read_text(encoding="utf-8"))
+                    with p("plan").open("a") as f:
+                        f.write("- 2026-12-21 · AC-1 checks the saved order, not the shown one · review note · AC-1\n")
+                    self.assertIn("W/plan/plan.md changed with no logged reason", wave("close", ok=False))
+                    self.assertIn("Stamp the files above first", wave("trace", "tasks", "--reason", "tasks follow the new plan", ok=False))
+                    self.assertIn("--reason", wave("trace", "plan", "--reason", "short", ok=False))
+                    wave("trace", "plan", "--reason", "Clarified what AC-1 checks after the code review", "--ids", "AC-1")
+                    out = wave("trace")
+                    self.assertIn("W/plan/plan.md changed after W/plan/tasks.md was built from it", out)
+                    self.assertIn("did not: update it", wave("trace", "tasks", "--reason", "tasks follow the new plan", ok=False))
+                    wave("trace", "tasks", "--reason", "No task depends on the clarified wording", "--no-change")
+                    self.assertIn("changed after .qa/demo/testcases.yml", wave("close", ok=False))
+                    wave("trace", "testcases", "--reason", "TC-W-001 already checks the saved order", "--no-change", "--ids", "TC-W-001")
+                    self.assertIn("reviewed another version of plan.md", wave("close", ok=False))  # the change gets an intent check too
+                    line = re.search(r"^(Chain: .*?)  \(the intent check", wave("check-spec"), re.M).group(1)
+                    (p("review") / "fidelity-r2.md").write_text(f"| A1 | same | plan.md:20 | - |\n| R-1 | same | spec.md:9 | - |\n{line}\nVerdict: PASS\n")
+                    text = log.read_text(encoding="utf-8")
+                    self.assertEqual(text.count("· why: "), 3)
+                    self.assertIn("W/plan/plan.md · updated · after: its own edit · why: Clarified what AC-1 checks", text)
+                    self.assertIn(".qa/demo/testcases.yml · no change needed · after: W/plan/plan.md", text)
+                    self.assertTrue(any(e[1].startswith("trace plan") for e in json.loads((W / "wave.json").read_text())["events"]))
                 sig = wave("snapshot", "S1", "--env", "runtime-v1").splitlines()[-1].strip()
                 (p("review") / "code-S1.md").write_text(f"Snapshot: {sig}\nNo defects found.\nVerdict: PASS\n")
                 (p("checks") / "ci").write_text(f"Snapshot: {sig}\nResult: PASS\n")
@@ -2442,7 +2558,19 @@ class Layout(unittest.TestCase):
                     self.assertIn("Loose scripts at the .qa root: loose.mjs", wave("close", ok=False))
                     (root / ".qa" / "loose.mjs").unlink()
                     (root / ".qa" / "playwright.config.ts").write_text("x")
+                if lay == "2":
+                    index.write_text("edited by hand")
                 out = wave("close")
+                if lay == "2":  # a later agent finds the round that counts without opening every report
+                    text = index.read_text(encoding="utf-8")
+                    row = next(x for x in text.splitlines() if x.startswith("| Intent check"))
+                    self.assertIn("| 2 | [fidelity-r2.md](review/fidelity-r2.md) | PASS | yes | r1 passed; checked again later |", row)
+                    self.assertIn("| Code review S1 | 1 | [code-S1.md](review/code-S1.md) | PASS | yes: the verified build | - |", text)
+                    self.assertIn("| Test cases | 1 |", text)
+                    self.assertIn("W/evidence/INDEX.md names the round that counts", (W / "report.md").read_text(encoding="utf-8"))
+                    self.assertNotIn("edited by hand", text)  # generated: a hand edit does not survive
+                else:
+                    self.assertFalse((W / "evidence" / "INDEX.md").exists())
                 self.assertEqual(lay == "2", not p("scratch").exists())
                 if lay == "2":
                     self.assertFalse((root / ".qa" / "demo" / "probes").exists())

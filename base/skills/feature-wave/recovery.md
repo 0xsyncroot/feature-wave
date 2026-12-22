@@ -2,7 +2,7 @@
 
 For a replacement, look up its stable owner and original role using `wave mission SLUG Sn OWNER`. Ordinary subagents are contacted by their returned agent ID. Record the replacement ID under the same owner. Name only explicit teammates or pre-upgrade named assignments. For old ledgers without wave.json continue the prior protocol.
 
-Read `wave resume SLUG` and `wave next SLUG` after interruption. Respect saved review mode, retry and budget stops. No new human decision for a fresh autonomous VERIFIED stage. Reopen stale prerequisites before continuing. Never repeat an external side effect on resume without reconciling its actual outcome.
+Read `wave resume SLUG` and `wave next SLUG` after interruption. For what the reviews concluded, open `W/evidence/INDEX.md` (waves started with 5.3) and read only the round it names. Respect saved review mode, retry and budget stops. No new human decision for a fresh autonomous VERIFIED stage. Reopen stale prerequisites before continuing. Never repeat an external side effect on resume without reconciling its actual outcome.
 
 Principle: **salvage from disk, never restart from scratch.** Files in the tree, research, spec, audit files, task progress files and handoff notes are the expensive part already paid for. Paths follow `wave paths SLUG` (team-protocol.md "Durable state"; the flat path of a wave before 5.3 in parentheses).
 

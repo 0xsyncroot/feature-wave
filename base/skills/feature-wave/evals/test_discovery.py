@@ -31,6 +31,14 @@ def coverage(overrides=None):
             + "\n".join(rows[i] for i in sorted(rows) if rows[i]) + "\n")
 
 
+QUESTIONS = """## Questions to the sources
+| ID | Question, as asked | Source | Answer |
+|---|---|---|---|
+| Q-1 | To import a payroll sheet, from the file to the paid list, what has to be done and by whom? | wiki/ | answers/q-1.md |
+| Q-2 | What did customers ask before about importing sheets, and what became of it? | wiki/ | n/a: no source keeps requests |
+"""
+
+
 def discovery(cov):
     return f"""# Discovery: x
 Pack: none · Help sites searched: help.example
@@ -45,6 +53,7 @@ Pack: none · Help sites searched: help.example
 
 Only candidate: the import lives only in the welcome checklist
 
+{QUESTIONS}
 {cov}
 ## Unknown log
 - U-1 · Which sheets? · 1 request: not said · 2 code: importer.py · 3 web: "import payroll" → https://help.example/import · 4 app: n/a: no login · 5 decisions/pack: none → open
@@ -79,8 +88,9 @@ class Base(unittest.TestCase):
 
     def new_layout(self):
         (self.I / "LAYOUT").write_text("2\n", encoding="utf-8")
-        for d in ("intent", "spec/checklists", "evidence/review"):
+        for d in ("intent/answers", "spec/checklists", "evidence/review"):
             (self.I / d).mkdir(parents=True, exist_ok=True)
+        (self.I / "intent/answers/q-1.md").write_text("1. Drop the sheet (wiki/import.md:4)\n", encoding="utf-8")
         (self.I / "intent/raw.md").write_text(RAW, encoding="utf-8")
 
     def run_(self, *args, ok=True):
@@ -93,6 +103,21 @@ class Coverage(Base):
     def write(self, cov):
         self.new_layout()
         (self.I / "intent/discovery.md").write_text(discovery(cov), encoding="utf-8")
+
+    def test_questions_to_the_sources(self):
+        """Q-1 is asked whole, by an agent whose answer is on disk; a keyword, a missing answer or no section is refused."""
+        self.write(coverage())
+        self.run_("lint", "discovery", str(self.I))
+        f = self.I / "intent/discovery.md"
+        good = f.read_text(encoding="utf-8")
+        q1 = [l for l in good.splitlines() if l.startswith("| Q-1")][0]
+        for bad, want in ((good.replace(QUESTIONS, ""), "Questions to the sources: section missing"),
+                          (good.replace(q1 + "\n", ""), "Q-1 (how the whole job is done today) is missing"),
+                          (good.replace(q1, "| Q-1 | import payroll sheet | wiki/ | answers/q-1.md |"), "Q-1: write the whole question"),
+                          (good.replace("answers/q-1.md", "answers/q-9.md"), "Q-1: no answer file in intent/answers/"),
+                          (good.replace("n/a: no source keeps requests", "n/a: <reason>"), "Q-2: no answer file")):
+            f.write_text(bad, encoding="utf-8")
+            self.assertIn(want, self.run_("lint", "discovery", str(self.I), ok=False))
 
     def test_old_wave_needs_no_coverage_table(self):
         (self.I / "raw.md").write_text(RAW, encoding="utf-8")

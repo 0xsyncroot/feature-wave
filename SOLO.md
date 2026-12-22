@@ -32,12 +32,12 @@ Nobody waits at the gates: independent agents and scripts pass them, and the age
 ```
 .wave/<slug>/
   task.md  wave.json  STATUS.md  ASKS.md  BRIEF.md  report.md  LAYOUT
-  intent/     raw.md  discovery.md  decisions.md  intent.md  ref/
+  intent/     raw.md  answers/  discovery.md  decisions.md  intent.md  ref/
   concept/    req.md  storyboard.json  places/  prototype.html      Phase A, approved at Gate 2
   spec/       spec.md  checklists/                                  after Gate 2: each rule in build detail
   plan/       plan.md  tasks.md  research/  contracts/  history/
   build/      handoff/  inbox/  tasks/  design/ref/  design/screens/
-  evidence/   review/  audit/  compare/  checks/
+  evidence/   INDEX.md  trace.md  review/  audit/  compare/  checks/
   work/       scratch/  wt/        notes and worktrees; scratch is deleted at close
 .qa/<slug>/
   probes/<owner>/                 Playwright and other one-off scripts; deleted at close
@@ -57,6 +57,7 @@ The table lists every step with what it reads and writes.
 | Step | Reads | Writes |
 |---|---|---|
 | Read the request | Your words, attachments, earlier messages | `raw.md`: who it is for and at what moment |
+| Ask how the job is done today | The team's wiki (a folder of .md files or an MCP server), help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague; each goes to its own agent, all at once, which reads the source by the project's own rules (CLAUDE.md, MCP tools) | One answer with sources per question in `answers/`; a script refuses a wave without them |
 | Research today's product | Matching lessons from earlier waves, the product's capability list, the code (CodeGraph when indexed), help pages, the running screen | `discovery.md` (each fact with its source), screenshots in `ref/` |
 | Separate the problem from the means | `raw.md`, `discovery.md` | The problem (X) and the means the request names (Y) |
 | Rate ten areas | `discovery.md` | A coverage table: scope, data, flow, non-functional, integrations, edge cases, constraints, terms, completion, placeholders; each clear, partial or missing, with evidence |
@@ -83,8 +84,11 @@ The table lists every step with what it reads and writes.
 | Write the requirement | `intent.md`, `discovery.md`, the living spec, the code that applies today's rules, help pages, the product's UX patterns and terms, `decisions.md` | `req.md`: options, screens and links, rules, states, affected systems, each with its source |
 | Look up missing facts | Code, help pages, running product | New facts at the end of `discovery.md` |
 | Study the screen today | Its code (CodeGraph) or wiki and help pages, screenshots | More facts in `discovery.md` |
-| Write the storyboard | `req.md`, the product's control catalog | `storyboard.json`: one place per screen, real controls, the rules it shows, its source, an optional calculation |
-| Generate the prototype | `storyboard.json` | `prototype.html` (by script, never by hand), a click-through report and screenshots |
+| Collect the real controls, once per product | The product's own component source | A kit in the product pack: the real components, fonts and styles in one file, and a catalog with two real usages of each (React; other products: markup and styles captured from the running product) |
+| No controls yet (a new product) | The product's colours and font, if any | The built-in control set, on a written [standard](https://github.com/0xsyncroot/feature-wave/blob/main/core/skills/feature-wave/default-ui/STANDARD.md) for type, sizes, spacing and contrast. A product with its own look sets its measured values on top and redraws only what differs |
+| Draft the storyboard, by script | `req.md`, `intent.md` | `storyboard.json` and one file per screen in `places/`: every screen, link, rule and state of the requirement, clickable at once |
+| Lay out each screen | The draft, the catalog of controls | The same files with the real order, wording and mock data, the source of each screen, an optional calculation |
+| Generate the prototype | `storyboard.json` | `prototype.html` (by script, never by hand) drawn with the real controls, a click-through report and screenshots |
 | Review, then Gate 2 | All of the above | `evidence/review/design-r<n>.md`, `evidence/review/concept-r<n>.md`, the gate record |
 
 The intent says what problem; the requirement says what the product will do and how it is used, never how it is built. Rules are one testable sentence each:
@@ -101,11 +105,11 @@ Feedback on the prototype goes down the chain from the highest file it touches: 
 <details>
 <summary><strong>The prompts the agent answers (shortened)</strong></summary>
 
-Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
+Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First give each source one whole question through its own agent. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
 
 Requirement: "Read the approved intent.md and write the requirement for adding it to the existing product. Ground every part in how the product works today. End every option, rule and state with its source. Describe any concern, especially where policies contradict each other."
 
-Storyboard: "Turn the approved req.md into a storyboard on the product's real controls: one place per breadboard place, the same links and rules, the first place as the screen is today, every state, mock data from each rule's example, and a source for each place."
+Storyboard: "Turn this draft into the screens a user of this product would recognise: keep its places, links, rules and states; the first place as the screen is today; real controls; mock data from each rule's example; a source for each place."
 
 The full prompts are in `front.md` and `prototype.md` of the skill.
 
@@ -121,12 +125,15 @@ The table lists every step with what it reads and writes.
 |---|---|---|---|
 | Compile the brief | Lead | `task.md`: one acceptance criterion per rule, decisions, non-goals | `brief.py lint` |
 | Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.py lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
-| Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves): approach, contracts, data model, stages; `plan/research/` | `wave check-spec`: every criterion has a test command and a priority |
+| Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves), on Spec Kit's plan: summary, technical context, reuse, contracts and data model, project rules check, stages with owners, Verification rows (IDs only), technical decisions, risks and rollback; `plan/research/` | `wave check-spec`: every criterion and K-n has a Verification row with a test command and a priority |
+| Intent check | `intent-reviewer` (mission fidelity) | `evidence/review/fidelity-r<n>.md`: each ask and rule `same`, `narrowed`, `widened`, `changed` or `missing` in spec and plan; each invented behaviour; gaps (a wrong build a planned check would let pass), hints for the test cases | start, verify and close refuse until the newest round cites the current files, every row is `same` and no finding is a blocker |
 | Tasks | Lead | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish | `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file |
 | Plan check | `wave-critic` | `evidence/review/plan-r<n>.md` or `critic-*.md` | when the plan has shared contracts, a data model or migration, a destructive step or more than one owner; `wave start` refuses without its APPROVE |
-| Test cases | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's criteria and every scenario of `spec/spec.md`; `testcases.md`, the generated map a person reads | `qa.py lint`: a case per scenario; `wave start` refuses until the cases are ready and an independent review says APPROVE |
+| Test cases, while the build runs | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads | `qa.py lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set |
+| Changes during the build | Lead | The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs | `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp |
 | Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo |
 | Review and audit | `code-reviewer` and `wave-auditor` on every stage, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked; the stage's P0 test cases run as its smoke | `wave verify` refuses the stage until its smoke run passes |
+| Review index | `wave` (script) | `evidence/INDEX.md`, rewritten at every wave command: for each check the number of rounds (`-r1`, `-r2`, …), the round that counts, whether it covers the files as they are now, and what each refused round asked to fix | generated from the reports; `STATUS.md` and `report.md` point to it |
 | Repair | The owner of the failing part | — | `wave retry`: round limits, then the wave stops |
 | Final test run | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html` | `qa.py`; `wave close` needs a passing run registered for the final build, in every wave |
 | Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.py lessons apply` |
@@ -161,7 +168,7 @@ npx feature-wave restore                    # undo the last install, upgrade or 
 npx feature-wave uninstall                  # remove everything it installed: skills, agents, the CLAUDE.md block
 ```
 
-Deleting a skill folder by hand breaks nothing: Feature Wave 5.x registers no hooks. `check` then lists the missing files, and `uninstall` removes the rest and returns your folder to how it was before the install.
+Deleting a skill folder by hand breaks nothing: Feature Wave 5.x writes no hook into `settings.json`. Its one hook, in the skill and agent files, refuses a script written into a wave folder and passes when its script is gone. `check` then lists the missing files, and `uninstall` removes the rest and returns your folder to how it was before the install.
 
 It installs into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) for all your projects. Restart Claude Code after installing. What the installer changes and how to undo it: [Install](https://github.com/0xsyncroot/feature-wave/blob/main/README.md#install).
 

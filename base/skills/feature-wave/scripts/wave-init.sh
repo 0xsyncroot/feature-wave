@@ -161,21 +161,18 @@ EOF
 
 put "$plan" <<'EOF'
 # Plan: <title>
-<!-- Budget: policy.json plan.spec_lines. Signatures/schemas only. Rules: spec-phase.md -->
-## Problem — ASKS IDs, why, current state (file:line)
-## Approach (chosen) · Rejected alternatives (why)
+<!-- How it is built (Spec Kit's plan.md, plus stages, verification and risks). What it does lives in task.md and
+     spec/spec.md: cite their IDs (A1, AC-1, K-1, R-1), never copy their text. Budget: policy.json plan.spec_lines.
+     Rules: spec-phase.md "Plan". -->
+## Summary — the approach chosen and 1–2 rejected (why); the asks and ACs it serves (IDs); a refactor states before → after
+## Technical context — only what this change touches: language/framework, storage, test runner, constraints, scale (file:line)
 ## Reuse — capability | REUSE/EXTEND/CREATE/UNKNOWN | source file:line · tests: existing → extend → new on the real handler
-## Before → after (refactors: simpler)
-## Contracts — interfaces / signatures / API shapes / data model & migrations (expand → contract)
-## Stage plan — per stage: "## Sn: <behaviour>" · Blocked by · Owns: paths → builder (with the docs that describe a changed contract) · ACs · fits one fresh context
-## Acceptance criteria — AC-n | EARS sentence | verify: command / manual steps | stage | P0/P1
-## Keep working — K-n | behaviour (task.md) | verify: command / manual steps | stage
-## Decisions — D-n | decision | source: USER (time, verbatim) / LEAD / CRITIC r<n>
-## Risks & rollback — `security: S1 — why` · `performance: S2 — budget (p95 < 300 ms on 10k rows)` · or `security: none — reason`
-## Out of scope
-## Project rules applied — rule | source file:line | how honored (whenever the project has a CLAUDE.md or a pack)
-## Left to the builder
-## Assumptions
+## Contracts and data model — interfaces, signatures, API shapes, schema, migrations (expand → contract); large ones in plan/contracts/, plan/data-model.md
+## Project rules check — rule | source file:line | how this plan honors it (whenever the project has a CLAUDE.md or a pack)
+## Stages — per stage "### Sn: <behaviour>" · Blocked by · Owns: paths → owner (with docs of a changed contract) · ACs: IDs · Screens: P-ids of the approved prototype · fits one fresh context
+## Verification — AC-n or K-n | verify: command / manual steps | stage | P0/P1 (IDs only: the sentence stays in task.md)
+## Technical decisions — D-n | decision | why, rejected | source: LEAD / USER (time, verbatim) / CRITIC r<n>
+## Risks and rollback — `security: S1 — why` · `performance: S2 — budget (p95 < 300 ms on 10k rows)` · or `security: none — reason`; how to roll back
 ## Change log — time · change · why · ACs/owners affected
 EOF
 

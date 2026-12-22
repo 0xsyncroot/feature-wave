@@ -34,7 +34,8 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 ## After Gate 2
 
-- Autonomous build. No plan gate: an independent `wave-critic` reviews the plan when it has a shared contract, a data model or migration, a destructive step or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed and reviewed before the build, in every wave.
+- Autonomous build. No plan gate: an independent `wave-critic` reviews the plan when it has a shared contract, a data model or migration, a destructive step or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed from the plan while the build runs, in every wave; `wave verify` needs them reviewed and the stage's P0 cases passing.
+- Every wave: an `intent-reviewer` (mission `fidelity`) checks that spec.md and plan.md say what task.md and the approved req.md say, nothing more; start, verify and close refuse without a current PASS (spec-phase.md "Intent check").
 - Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, a scope change, or a blocker after the repair budget.
 - No commit, push, publish or deploy unless the user asked.
 

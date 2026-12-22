@@ -4,6 +4,13 @@ description: 'Ground intent, requirement and a clickable prototype first (Phase 
 argument-hint: <feature or problem description> | --front .wave/<slug> | --brief .wave/<slug>/task.md [--manual]
 allowed-tools: Read Glob Grep Edit Write Bash Agent SendMessage ListAgents TaskStop AskUserQuestion Skill
 disallowed-tools: ScheduleWakeup CronCreate
+hooks:
+  PreToolUse:
+    - matcher: "Write|Edit"
+      hooks:
+        - type: command
+          command: 'f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/feature-wave/scripts/wave-guard.sh"; [ ! -f "$f" ] || sh "$f"'
+          timeout: 10
 ---
 
 # Feature Wave — $ARGUMENTS
@@ -26,13 +33,13 @@ Waves started with 5.3 use the folders in [layout.json](layout.json) (`wave path
 
 | Spec Kit | Feature Wave | Checked by |
 |---|---|---|
-| constitution | project CLAUDE.md + product pack; plan section "Project rules applied" | `wave check-spec`, critic |
+| constitution | project CLAUDE.md + product pack; plan section "Project rules check" | `wave check-spec`, critic |
 | specify · clarify | Phase A: `intent/` then `concept/req.md` + prototype, approved at Gate 2 (front.md); task.md alone without Phase A (task-brief) | `phase-a.py lint`, `brief.py lint`, intent-reviewer |
 | spec (build detail) | `spec/spec.md`, after Gate 2 (5.3 waves with Phase A): each approved rule with scenarios, data, messages and its check; no new behaviour (spec-phase.md "Behaviour spec") | `phase-a.py lint spec` in `wave check-spec`, critic |
 | plan | `plan/plan.md` (spec.md): approach, contracts, data model, stage plan, ACs with `verify:` | spec-phase.md self-check, critic |
 | tasks | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\`` (spec-phase.md "Tasks"); `wave plan` registers the stages and owners | `wave check-spec` |
 | analyze | `wave check-spec` → `evidence/review/analyze.md` | script; `wave start` and `wave verify` refuse on failure |
-| (test design) | `.qa/<slug>/testcases.yml` + generated `testcases.md`: cases from task.md, the plan's ACs and every spec.md scenario | `qa.py lint`, `test-reviewer`; `wave start` refuses until ready |
+| (test design) | `.qa/<slug>/testcases.yml` + generated `testcases.md`: cases from task.md, the plan's ACs and every spec.md scenario | `qa.py lint`, `test-reviewer` citing the `Cases:` line; `wave verify` refuses a stage until they are ready and its P0 cases pass |
 | implement · converge | builders by `[P]` group, test first for P0 and bug fixes, independent `wave-auditor` on real data | `wave verify` |
 
 `wave status` prints the same phases in one line.
@@ -57,7 +64,7 @@ Two routes, no size tiers. Choose by risk, the highest risk wins.
 | Researchers | the plan's Reuse table has an UNKNOWN row; one researcher per open question, at most `plan.researchers_max` |
 | Plan check by `wave-critic` | {{enterprise:every wave (gates.md)}}{{solo:the plan has a shared contract, a data model or migration, a destructive step or more than one owner; `wave start` refuses without its `Verdict: APPROVE`}} |
 | Fast lane (`wave init --fast`) | one lead-owned stage, no UI, no samples, no UNKNOWN row |
-| Test cases (acceptance-testing) | always: designed after the plan check, reviewed, ready before the first `wave start`; each stage's P0 cases are its smoke; the final run on the delivered build before close |
+| Test cases (acceptance-testing) | always: designed from the plan while the build runs; reviewed; each stage's P0 cases are its smoke before `wave verify`; the final run on the delivered build before close |
 | Code review by `code-reviewer` | always, for every stage that changes product code |
 | Security or performance review | the plan's `## Risks` names the stage (scripts force the line for sensitive or heavy files) |
 | Independent `wave-auditor` on the real app | always |
@@ -82,7 +89,10 @@ Use [policy.json](policy.json) for plan (`plan.spec_lines`, `plan.researchers_ma
 - Before the spec, when the product has a knowledge folder ([packs.md](packs.md)) and Phase A did not run: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/phase-a.py lessons <pack> --request W/task.md`; apply the lessons it lists and name them in the spec.
 - Fast lane (one lead-owned stage, no UI, samples or UNKNOWN rows): `wave init SLUG --fast FILE ...` initializes and registers S1 with the lead as owner. Write the smallest plan with goal, affected paths, AC IDs, checks and rollback. Reuse brief details. The lead may own all code.
 - Every wave: follow [spec-phase.md](spec-phase.md): behaviour spec (Phase A waves), plan, tasks, `wave check-spec`, the plan check when its condition holds. Locate code via CodeGraph first when indexed. Investigate only real unknowns.
-- Then the test cases, before any build: `qa.py init <slug> --wave <slug>`, `test-designer` (or the lead for a small wave) writes them from task.md, the plan's ACs and spec/spec.md scenarios, `qa.py lint`, an independent `test-reviewer` (acceptance-testing T0–T2). `wave start` refuses until they are ready and reviewed.
+- Intent check before the build: an `intent-reviewer` (mission `fidelity`) compares spec.md and plan.md with task.md and the approved req.md, citing the `Chain:` line of `wave check-spec`; PASS needs every row `same` and no blocker, its gaps (a wrong build a planned check lets pass) are hints for the test-designer and the builder, and start, verify and close refuse without a current PASS (spec-phase.md "Intent check").
+- Then, at the same time: the build starts (`wave start`) and the test cases are designed from the plan: `qa.py init <slug> --wave <slug>`, `test-designer` (or the lead for a small wave) writes them from task.md, the plan's Verification rows every spec/spec.md scenario, `qa.py lint`, an independent `test-reviewer` (acceptance-testing T0–T2). `wave verify` refuses a stage until its cases are ready, lint clean, reviewed on this set of cases (the review cites the `Cases:` line of `qa.py lint`), mapped in a current `testcases.md`, and its P0 cases pass (the stage smoke).
+- Review rounds: `W/evidence/INDEX.md`, written by the script, names the round of each check that counts and why there were others. Read it before opening `evidence/review/` or `evidence/audit/`.
+- Changes during the build: a fix that changes spec/spec.md, the plan, tasks.md or the test cases reaches every file below it, each with its reason: `wave trace SLUG <link> --reason "<what changed and why>" [--ids …] [--no-change]` (spec-phase.md "Changes during the build"). From the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp; the log is `W/evidence/trace.md`.
 - Plan end-to-end behavior first. Split by dependencies and ownership, then check size. Lock shared contracts first. Assign one writer per file. Register stages and inputs in the ledger. Let independent stages overlap only with disjoint writes, stable dependencies and isolated runtime. Declare sequencing with `--after`. Don't wait for an unrelated stage.
 - Record additional asks verbatim in ASKS. Refinements enter the current or next stage. Put new scope in backlog and offer separate brief vs explicit extension with cost/time impact. Never redirect live agents silently. Only quote actual user decisions as USER with time, record your choices as LEAD.
 

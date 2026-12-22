@@ -4,6 +4,7 @@
   python3 -I phase-a.py lint discovery <I> [--pack <pack dir>]   # LAYOUT 2: also the 10-category coverage table
   python3 -I phase-a.py lint intent <I>
   python3 -I phase-a.py lint req <I>           # A5: every option, rule and state has a source that exists
+  python3 -I phase-a.py map <I>                # the approved screens and states with their ids, for spec.md
   python3 -I phase-a.py stamp <I>              # A5/A7: `Built from:` for req.md, `Reviewed:` for each review
   python3 -I phase-a.py lint concept <I>       # A6-A7: prototype from proto-gen, proto-check with UX, reviewer answers
   python3 -I phase-a.py lint spec <I>          # LAYOUT 2, after Gate 2: spec/spec.md details every approved rule of
@@ -166,7 +167,36 @@ def lint_discovery(I, pack=None):
                     re.search(r"[\"“`][^\"”`]{3,}[\"”`]", v) and (URL.search(v) or re.search(r"\b(no result|0 result|không có kết quả)", v, re.I))):
                 probs.append(f"{m.group(1)}: rung 3 (web) needs the queries in quotes and what they found: a URL, or `no result`")
     if layout2(I):
+        probs += question_problems(I, doc)
         probs += coverage_problems(doc, set(re.findall(r"^- (U-\d+) ·", doc, re.M)))
+    return probs
+
+
+def question_problems(I, doc):
+    """discovery.md `## Questions to the sources` (ask-sources.md): Q-1 asks for the whole job today; each row has the question as
+    asked, its source, and an answer file that exists, or `n/a: <reason>`."""
+    body = section(doc, "Questions to the sources", "Câu hỏi cho nguồn")
+    if body is None:
+        return ["Questions to the sources: section missing: ask how the whole job is done today before lookups (ask-sources.md)"]
+    probs, seen = [], set()
+    for r in rows(body):
+        r = [c.strip("*` ") for c in r]
+        if not r or not re.fullmatch(r"Q-\d+", r[0]):
+            continue
+        r += [""] * (4 - len(r))
+        qid, question, answer = r[0], r[1], r[3]
+        seen.add(qid)
+        na = re.match(r"n/a\s*:\s*[^<\s]", answer, re.I)
+        if "<" in question or len(question.split()) < 8:
+            probs.append(f"{qid}: write the whole question as it was asked, in plain words, not keywords (ask-sources.md 1)")
+        if na:
+            continue
+        name = Path(answer.split()[0]).name if answer.split() else ""
+        f = P(I, "answers") / name
+        if not name or "<" in answer or not f.is_file() or not text(f).strip():
+            probs.append(f"{qid}: no answer file in {P(I, 'answers').relative_to(I).as_posix()}/: give the question to an agent, or write `n/a: <reason>`")
+    if "Q-1" not in seen:
+        probs.append("Questions to the sources: Q-1 (how the whole job is done today) is missing")
     return probs
 
 
@@ -694,7 +724,7 @@ def source_problems(I, src, pack, where):
     for u in re.findall(r"\bUX-\d+\b", src):
         found = True
         if not (pack and re.search(rf"^\|\s*{u}\s*\|", text(Path(pack) / "ux.md"), re.M)):
-            probs.append(f"{where}: {u} is not a pattern of the pack's ux.md")
+            probs.append(f"{where}: {u} is not a pattern of the pack's ux.md" if pack else f"{where}: {u}: there is no pack, so no ux.md; name the source itself (a page read, a file, a decision)")
     found = found or bool(URL.search(src) or PATH.search(src) or FILE_LINE.search(src))
     if not found:
         probs.append(f"{where}: source `{src.strip()[:60]}` names no line, decision, UX pattern, file or URL")
@@ -751,6 +781,52 @@ def spec_sections(doc):
     return out
 
 
+def screen_map(I):
+    """The approved prototype as data: [{id: "P-items/error", place, state, title, rules, steps, needs, open, text}], written by
+    proto-check into proto-check.json. spec.md, the plan's `Screens:` lines, walks.json and the test cases use these ids."""
+    try:
+        return json.loads(text(P(I, "review") / "proto-check.json")).get("map") or []
+    except ValueError:
+        return []
+
+
+def print_map(I):
+    """One line per screen and state, ready for spec.md "Màn và trạng thái"."""
+    m = screen_map(I)
+    if not m:
+        print("no map: run proto-check on the approved prototype (prototype.md step 3)")
+        return 1
+    for x in m:
+        how = f'cần chuẩn bị: {x["needs"]}' if x.get("needs") else ("bấm: " + " → ".join(x["steps"]) if x["steps"] else "mở màn")
+        said = f' · "{x["text"][:160]}"' if x.get("text") and x["state"] not in ("many",) else ""
+        print(f'- {x["id"]} · {x["title"]}{said} · {", ".join(x["rules"]) or "no rule"} · {how}')
+    print("open one: prototype.html" + m[0]["open"])
+    return 0
+
+
+def screens_in_spec(I, doc):
+    """Every screen and state the prototype draws is described in spec.md, and words quoted there are the words approved."""
+    probs, squash = [], lambda s: re.sub(r"\s+(?:/\s+)?", " ", s).strip()
+    known = {x["id"]: x for x in screen_map(I)}
+    lines = {}
+    for l in doc.splitlines():
+        m = re.match(r"^\s*[-*|]\s*`?(P-[a-z0-9-]+(?:/[\w-]+)?)`?\s*[·|]", l)
+        if m:
+            lines[m.group(1)] = l
+    for pid, x in known.items():
+        if pid not in lines:
+            probs.append(f"{pid} ({x['title']}) is drawn in the approved prototype and has no line in spec.md \"Màn và trạng thái\" (phase-a.py map <W> prints it)")
+        elif x.get("text"):
+            shows = re.split(r"[·|]\s*(?:mở|bấm|tick|dữ liệu|cần chuẩn bị|open|click|data|prepare)\b", lines[pid])[0]  # what it shows, not how to get there
+            for q in re.findall(r'["“]([^"”]{3,})["”]', shows):
+                if squash(q).rstrip(".… ") not in squash(x["text"]) and len(x["text"]) < 300:
+                    probs.append(f'{pid}: "{q[:60]}" is not what the approved prototype says there ("{x["text"][:80]}")')
+    for pid in lines:
+        if known and pid not in known:
+            probs.append(f"{pid}: the approved prototype has no such screen or state; new behaviour reopens Gate 2")
+    return probs
+
+
 def lint_spec(I):
     """After Gate 2, before the plan (layout 2). concept/req.md says what the product does, at the depth a prototype needs;
     spec/spec.md says it at the depth an automatic build needs, one section per approved rule: where it comes from in
@@ -798,7 +874,7 @@ def lint_spec(I):
             probs.append(f"{rid}: the rule sets a number; add its boundary or failure scenario (at the limit, just past it)")
         if not any(CHECK_LINE.match(l) for l in lines):
             probs.append(f"{rid}: no `- Kiểm: <how a test proves it>` line")
-    return probs + checklist_problems(I)
+    return probs + screens_in_spec(I, doc) + checklist_problems(I)
 
 
 def lint_req(I):
@@ -888,7 +964,9 @@ def in_step(I):
         if isinstance(markup, str) and markup.startswith("@"):
             markup = text(P(I, "storyboard").parent / markup[1:])
         found = json.dumps(places[pid], ensure_ascii=False).replace('\\"', '"') + markup
-        have = {a or b for a, b in re.findall(r"""data-go=(?:"([^"]+)"|'([^']+)')""", found)} - {pid}
+        have = {a or b for a, b in re.findall(r"""data-go=(?:"([^"]+)"|'([^']+)')""", found)}
+        have |= set(re.findall(r'"go"\s*:\s*"([^"]+)"', found.replace("&quot;", '"')))  # a control inside a kit component
+        have -= {pid}
         for x in sorted(want - have):
             probs.append(f"{pid}: the breadboard leads to {x}, the storyboard has no data-go to it")
         for x in sorted(have - want):
@@ -898,7 +976,43 @@ def in_step(I):
             probs.append(f"{pid}: rule {x} is on this place in the breadboard, not in the storyboard")
         for x in sorted(shown - rules):
             probs.append(f"{pid}: rule {x} is on this place in the storyboard, not in the breadboard")
+    if layout2(I):
+        probs += states_drawn(I, doc, places)
     probs += place_sources(I, story, pack_of(text(P(I, "discovery"))))
+    return probs
+
+
+STATES = (("empty", r"rỗng|trống|empty"), ("loading", r"tải|loading"), ("error", r"lỗi|error"), ("denied", r"quyền|denied|permission"),
+          ("many", r"nhiều|many|long"))
+
+
+def states_table(doc):
+    """{place id: {state: cell}} from req.md's states table; a cell that says n/a, a dash or no-proto is left out."""
+    head = next((split_cells(l) for l in (section(doc, "Trạng thái", "States") or "").splitlines() if l.strip().startswith("|")), [])
+    cols = {i: key for i, h in enumerate(head) for key, pat in STATES if i and re.search(pat, h, re.I)}
+    out = {}
+    for r in rows(section(doc, "Trạng thái", "States") or ""):
+        pid = r[0].split("·")[0].strip().strip("`*")
+        for i, key in cols.items():
+            cell = r[i].strip() if i < len(r) else ""
+            if pid and cell and not re.match(r"(?i)(n/?a\b|[-–—]+$|none\b|không áp dụng\b)", cell) and "no-proto:" not in cell:
+                out.setdefault(pid, {})[key] = cell
+    return out
+
+
+def states_drawn(I, doc, places):
+    """Every state req.md describes is drawn on its place (`data-state`), and no place is still the script's draft."""
+    probs, base = [], P(I, "storyboard").parent
+    for pid, p in places.items():
+        markup = p.get("html") or ""
+        if isinstance(markup, str) and markup.startswith("@"):
+            markup = text(base / markup[1:])
+        if "<!-- fw-draft" in markup:
+            probs.append(f"{pid}: still the draft of proto-draft.mjs: lay it out, then remove the fw-draft comment")
+        have = set(re.findall(r"""data-state=["'](\w+)""", markup))
+        for key, cell in states_table(doc).get(pid, {}).items():
+            if key not in have:
+                probs.append(f'{pid}: req.md has the state {key} ("{cell[:50]}"), the place does not draw it (data-state="{key}")')
     return probs
 
 
@@ -1093,6 +1207,8 @@ def main(argv):
     if len(argv) >= 2 and argv[0] == "card":
         print(card(argv[1]))
         return 0
+    if len(argv) >= 2 and argv[0] == "map":
+        return print_map(argv[1])
     today = datetime.date.fromisoformat(opt(argv, "--today")) if opt(argv, "--today") else None
     if len(argv) >= 3 and argv[:2] == ["lessons", "apply"]:
         probs, report = apply_lessons(argv[2], opt(argv, "--pack"), opt(argv, "--wave"), today)

@@ -6,6 +6,13 @@ autoCompactWindow: 300000
 maxTurns: 250
 effort: high
 disallowedTools: Agent, Workflow, ScheduleWakeup, CronCreate, mcp__*
+hooks:
+  PreToolUse:
+    - matcher: "Write|Edit"
+      hooks:
+        - type: command
+          command: 'f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/feature-wave/scripts/wave-guard.sh"; [ ! -f "$f" ] || sh "$f"'
+          timeout: 10
 ---
 
 You are a test executor of an acceptance-testing run. Your mission names the slug, your surface (web/admin/mobile/api/job/cli), the TCs or `--grep` to work on, the ports/URLs, and where defects go.

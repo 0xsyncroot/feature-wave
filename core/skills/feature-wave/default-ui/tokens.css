@@ -1,0 +1,25 @@
+/* Default control set of Feature Wave: used only when a project has no controls of its own (prototype.md, rule 1).
+   Values and their sources: STANDARD.md. A storyboard's "theme" may change the brand block, nothing else. */
+:root{
+  /* brand: colours, font, corner */
+  --ui-accent:#1f5fae; --ui-accent-ink:#ffffff;
+  --ui-bg:#f6f7f8; --ui-surface:#ffffff; --ui-line:#dfe3e8; --ui-line-strong:#7c8693;
+  --ui-text:#16191d; --ui-muted:#59626d;
+  --ui-ok:#17693a; --ui-warn:#855200; --ui-danger:#b3261e;
+  --ui-font:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  --ui-radius:6px;
+}
+/* standard: type, height, spacing. Pointer first; a phone screen gets the touch column. */
+:root{
+  --ui-fs-small:12px; --ui-lh-small:16px; --ui-fs-body:14px; --ui-lh-body:20px;
+  --ui-fs-head:16px; --ui-lh-head:24px; --ui-fs-title:24px; --ui-lh-title:32px;
+  --ui-control:32px; --ui-row:40px; --ui-gutter:24px;
+}
+.ui-phone{
+  --ui-fs-small:14px; --ui-lh-small:20px; --ui-fs-body:16px; --ui-lh-body:24px;
+  --ui-fs-head:20px; --ui-lh-head:28px; --ui-control:44px; --ui-row:56px; --ui-gutter:16px;
+}
+@media (max-width:640px){:root{
+  --ui-fs-small:14px; --ui-lh-small:20px; --ui-fs-body:16px; --ui-lh-body:24px;
+  --ui-fs-head:20px; --ui-lh-head:28px; --ui-control:44px; --ui-row:48px; --ui-gutter:16px;
+}}

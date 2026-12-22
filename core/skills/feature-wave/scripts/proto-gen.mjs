@@ -12,11 +12,15 @@
 // Storyboard (unknown keys are errors):
 // {
 //   "title": "Lập bảng lương từ Excel",                 // prototype title
-//   "pack": "~/.claude/packs/<product>",                 // pack root or its ui/ folder; optional
+//   "pack": "~/.claude/packs/<product>" | "default",     // pack root or its ui/ folder; optional. "default": the built-in control
+//                                                        // set (default-ui/), for a project with no controls of its own
+//   "theme": { "accent": "#0b6e4f", "radius": "6px" },   // with "default": the project's own values (names: tokens.css without --ui-)
 //   "css": ["fonts.css", "tokens.css", "components.css", {"file": "ava.css", "scope": ".mcw-host"}],
 //                                                        // pack ui files in include order; default: those that exist.
 //                                                        // scope wraps a widget's CSS in @scope (…) so it cannot leak
 //                                                        // into the page (shadow-root CSS hosted in light DOM, packs.md)
+//   "kit": "~/.claude/packs/<product>/ui/kit",           // the product's own components (proto-kit.mjs); default: <pack ui>/kit when it
+//                                                        // exists. Places then draw controls with <fw-kit c="Button" props='{…}'>
 //   "assets": "copy",                                    // copy (default): referenced pack files → <out dir>/assets/ | inline: data: URIs
 //   "protoCss": "…" | "@file.css",                       // layout glue the pack lacks (counted as approximation)
 //   "init": "k=v;k2=v2",                                  // starting state
@@ -29,6 +33,7 @@
 //   "places": [
 //     { "id": "start", "title": "Điểm vào", "rules": ["R-1"], "enter": "k=", "frame": "app",
 //       "source": "ref/start.png, discovery.md:12, src/pages/Start.tsx:40",   // where this place comes from (phase-a lint concept)
+//       "note": "breaks ux: UX-35 because …",        // optional, shown with the reviewer's rule notes
 //       "html": "…" | "@places/start.html" }
 //   ]
 // }
@@ -39,11 +44,14 @@ import { resolve, dirname, join, extname, relative } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { expandDefault } from './default-ui.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHELL = resolve(HERE, '../templates/prototype-shell.html');
-const TOP = new Set(['title', 'pack', 'css', 'assets', 'protoCss', 'init', 'logic', 'frames', 'entry', 'main', 'places']);
-const PLACE = new Set(['id', 'title', 'rules', 'enter', 'frame', 'html', 'source']);
+const RUNTIME = resolve(HERE, '../templates/kit-runtime.js');
+const DEFAULT_UI = resolve(HERE, '../default-ui');
+const TOP = new Set(['title', 'pack', 'theme', 'kit', 'css', 'assets', 'protoCss', 'init', 'logic', 'frames', 'entry', 'main', 'places']);
+const PLACE = new Set(['id', 'title', 'rules', 'enter', 'frame', 'html', 'source', 'note']);
 const MIME = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
@@ -79,17 +87,22 @@ if (!Array.isArray(story.places) || !story.places.length) fail('places: at least
 
 // Pack: ui folder, CSS in include order, snippet catalog.
 let ui = null;
-if (story.pack) {
+const plain = story.pack === 'default';
+if (plain) ui = DEFAULT_UI;
+else if (story.pack) {
   const root = resolve(storyDir, expandHome(story.pack));
   ui = existsSync(join(root, 'ui')) ? join(root, 'ui') : root;
   if (!existsSync(ui)) fail(`pack: folder not found ${story.pack}`);
 }
-const cssFiles = story.css ?? (ui ? ['fonts.css', 'tokens.css', 'components.css'].filter((f) => existsSync(join(ui, f))) : []);
+// A product pack may build on the default set: ui/theme.css sets the product's values and restyles only what differs, components.md adds
+// or replaces patterns. The controls, their lists, dialogs and checks are then those of the default set (packs.md, "On the default set").
+const onDefault = !plain && ui && existsSync(join(ui, 'theme.css'));
+const cssFiles = story.css ?? (ui ? (onDefault ? ['fonts.css', 'theme.css'] : ['fonts.css', 'tokens.css', 'components.css']).filter((f) => existsSync(join(ui, f))) : []);
 if (cssFiles.length && !ui) fail('css: needs "pack"');
 const snippets = new Map();
-if (ui && existsSync(join(ui, 'components.md'))) {
+for (const dir of [onDefault && DEFAULT_UI, ui]) if (dir && existsSync(join(dir, 'components.md'))) {
   // "### Name (`.x`) — origin" followed by the first ```html block before the next heading.
-  const md = read(join(ui, 'components.md')).replace(/\r\n/g, '\n');
+  const md = read(join(dir, 'components.md')).replace(/\r\n/g, '\n');
   const re = /^#{2,4} +(.+)$/gm;
   const heads = [...md.matchAll(re)];
   heads.forEach((h, i) => {
@@ -100,11 +113,57 @@ if (ui && existsSync(join(ui, 'components.md'))) {
     snippets.set(name.toLowerCase(), code[1].replace(/\n$/, ''));
   });
 }
-const expand = (html, what) => html.replace(/\{\{snippet:([^}]+)\}\}/g, (_, n) => {
+const expand = (html, what) => { const out = snip(html, what); return plain || onDefault ? expandDefault(out, what, fail) : out; };
+const snip = (html, what, depth = 0) => html.replace(/\{\{snippet:([^}]+)\}\}/g, (_, n) => {
   const s = snippets.get(n.trim().toLowerCase());
   if (s === undefined) { fail(`${what}: unknown snippet "${n.trim()}" (known: ${[...snippets.keys()].join(' | ') || 'none'})`); return ''; }
-  return s;
+  if (depth > 3) { fail(`${what}: snippet "${n.trim()}" contains itself`); return ''; }
+  return snip(s, what, depth + 1); // a pattern may hold another one
 });
+
+// Kit: the product's own components, built by proto-kit.mjs. With a kit, a control drawn by hand is an error, not a style choice.
+let kit = null;
+const kitDir = story.kit ? resolve(storyDir, expandHome(story.kit)) : ui && existsSync(join(ui, 'kit', 'kit.json')) ? join(ui, 'kit') : null;
+if (kitDir) {
+  if (['kit.json', 'kit.js', 'kit.css'].some((f) => !existsSync(join(kitDir, f)))) fail(`kit: ${story.kit || kitDir} has no built kit; run proto-kit.mjs`);
+  else {
+    kit = JSON.parse(read(join(kitDir, 'kit.json')));
+    const old = Object.entries(kit.files).filter(([f, h]) => { const p = join(kit.repo, f); return existsSync(kit.repo) && (!existsSync(p) || createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 12) !== h); }).map(([f]) => f);
+    if (old.length) console.warn(`~ the kit is older than the code (${old.length} file(s): ${old.slice(0, 4).join(', ')}): build it again with proto-kit.mjs --config ${join(kitDir, 'kit.config.json')}`);
+  }
+}
+// Default control set: only its classes, and every button or field carries one. A typo or a home-made control fails here.
+const uiClasses = plain || onDefault ? new Set([...(read(join(DEFAULT_UI, 'components.css')) + (onDefault ? read(join(ui, 'theme.css')) : '')).matchAll(/\.(ui-[\w-]+)/g)].map((m) => m[1])) : null;
+const checkPlain = (html, at) => {
+  if (!plain && !onDefault) return;
+  for (const [m] of html.matchAll(/\bclass=(?:"[^"]*"|'[^']*')/g)) for (const x of m.slice(7, -1).split(/\s+/)) if (/^ui-/.test(x) && !uiClasses.has(x)) fail(`${at}: the default set has no class "${x}" (default-ui/components.md)`);
+  for (const [tag, n] of html.matchAll(/<(button|input|select|textarea)\b[^>]*>/g)) if (!/\b(ui-[\w-]+|fw-(approx|sim))\b/.test(tag)) fail(`${at}: <${n}> without a class of the default set (default-ui/components.md), or mark it fw-approx`);
+  if (/<select\b/.test(html)) fail(`${at}: <select> opens the browser's own list; write {{select …}} (default-ui/components.md)`);
+};
+let theme = '';
+if (story.theme !== undefined) {
+  const names = new Set([...read(join(DEFAULT_UI, 'tokens.css')).split('/* standard:')[0].matchAll(/--ui-([\w-]+)\s*:/g)].map((m) => m[1]));
+  if (!plain) fail('theme: only with "pack": "default"; a product pack brings its own tokens');
+  for (const [k, v] of Object.entries(story.theme ?? {})) if (!names.has(k) || typeof v !== 'string' || /[;{}<]/.test(v)) fail(`theme.${k}: names are ${[...names].join(' ')}, each with one CSS value`);
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const [a, b] = [story.theme?.accent, story.theme?.['accent-ink'] ?? '#ffffff'], hex = /^#[0-9a-f]{6}$/i;
+  if (hex.test(a) && hex.test(b)) { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p), r = (x + 0.05) / (y + 0.05); if (r < 4.5) fail(`theme: text ${b} on accent ${a} has contrast ${r.toFixed(1)}, under 4.5; set "accent-ink" to a dark colour`); }
+  theme = `\n/* theme from the storyboard */\n:root{${Object.entries(story.theme ?? {}).map(([k, v]) => `--ui-${k}:${v}`).join(';')}}`;
+}
+const used_kit = new Set();
+const checkKit = (html, at) => {
+  const tags = [...html.matchAll(/<fw-kit\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g)];
+  if (tags.length && !kit) { fail(`${at}: <fw-kit> needs a kit (storyboard "kit", built by proto-kit.mjs)`); return; }
+  if (!kit) return;
+  for (const [, a] of tags) {
+    const get = (n) => { const m = a.match(new RegExp(`(?:^|\\s)${n}=(?:"([^"]*)"|'([^']*)')`)); return m ? (m[1] ?? m[2]).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') : null; };
+    const name = (get('c') || '').split('.')[0];
+    if (!kit.components[name]) fail(`${at}: the kit has no "${name}". Add its module to kit.config.json, or report the control as missing; known: ${Object.keys(kit.components).join(' ')}`);
+    else used_kit.add(name);
+    for (const n of ['props', 'on']) if (get(n)) try { JSON.parse(get(n)); } catch (e) { fail(`${at}: <fw-kit c="${name}"> ${n} is not JSON: ${e.message}`); }
+  }
+  for (const [tag, n] of html.matchAll(/<(button|input|select|textarea)\b[^>]*>/g)) if (!/\bfw-(approx|sim)\b/.test(tag)) fail(`${at}: hand-drawn <${n}>: use the kit's component, or mark it fw-approx and list it as missing`);
+};
 
 // Frames and places.
 const frames = {};
@@ -115,7 +174,7 @@ for (const [name, v] of Object.entries(story.frames ?? {})) {
 }
 const ids = new Set();
 const cited = new Set();
-const sections = [];
+const sections = [], drafts = [];
 for (const [i, p] of (story.places ?? []).entries()) {
   const at = `places[${i}]${p && p.id ? ` (${p.id})` : ''}`;
   for (const k of Object.keys(p ?? {})) if (!PLACE.has(k)) fail(`${at}: unknown key "${k}" (allowed: ${[...PLACE].join(', ')})`);
@@ -128,18 +187,26 @@ for (const [i, p] of (story.places ?? []).entries()) {
   rules.forEach((r) => cited.add(r));
   let body = expand(ref(p.html ?? '', `${at}.html`), `${at}.html`).trim();
   if (/<script\b/i.test(body)) fail(`${at}: no <script> in a place; behavior comes only from the data-* contract`);
+  if (/class="[^"]*\bfw-sim\b/.test(body) && !/^<div class="fw-sims">/.test(body)) console.warn(`~ ${at}: a simulated step sits inside the product screen; put it in <div class="fw-sims"> at the top of the place`);
   if (/<section[^>]*class="[^"]*\bplace\b/.test(body)) fail(`${at}: a place cannot contain another place`);
   if (p.frame !== undefined) {
     if (!frames[p.frame]) fail(`${at}: unknown frame "${p.frame}"`);
-    else body = frames[p.frame].replace('{{content}}', () => body);
+    else {
+      const sims = body.match(/^<div class="fw-sims">[\s\S]*?<\/div>/)?.[0] ?? '', rest = body.slice(sims.length); // simulated steps stay outside the product frame
+      body = sims + frames[p.frame].replace('{{content}}', () => rest);
+    }
   }
+  checkKit(body, at);
+  checkPlain(body, at);
+  if (/<!-- fw-draft\b/.test(body)) drafts.push(p.id);
   const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const enter = p.enter ? ` data-enter="${attr(p.enter)}"` : '';
-  const note = rules.length ? `<div class="fw-note">Rules: ${rules.join(', ')}</div>\n` : '';
+  const note = rules.length || p.note ? `<div class="fw-note">${rules.length ? `Rules: ${rules.join(', ')}` : ''}${p.note ? ` · ${attr(p.note)}` : ''}</div>\n` : '';
   sections.push(`<section class="place" data-place="${p.id}" data-title="${attr(p.title)}"${enter}>\n${note}${body}\n</section>`);
 }
 const all = sections.join('\n');
 for (const m of all.matchAll(/data-go="([^"]*)"/g)) if (!ids.has(m[1])) fail(`data-go="${m[1]}": no place with that id`);
+for (const m of all.matchAll(/\son=(?:'([^']*)'|"([^"]*)")/g)) for (const g of (m[1] ?? m[2]).replace(/&quot;/g, '"').matchAll(/"go"\s*:\s*"([^"]*)"/g)) if (!ids.has(g[1])) fail(`on "go":"${g[1]}": no place with that id`);
 if (story.main !== undefined) {
   if (!Array.isArray(story.main) || !story.main.length) fail('main: a list of place ids');
   else story.main.forEach((id) => { if (!ids.has(id)) fail(`main: unknown place "${id}"`); });
@@ -184,7 +251,8 @@ const assetRef = (target, baseDir, what) => {
   if (mode === 'inline') return `data:${MIME[extname(file).toLowerCase()] || 'application/octet-stream'};base64,${readFileSync(file).toString('base64')}`;
   return relative(ui, file).split('\\').join('/'); // the out dir mirrors the pack ui layout
 };
-const product = cssFiles.map((entry) => {
+const base = onDefault ? ['tokens.css', 'components.css'].map((f) => `/* default-ui/${f} */\n${read(join(DEFAULT_UI, f))}`).join('\n') + '\n' : '';
+const product = base + cssFiles.map((entry) => {
   const { file: f, scope } = typeof entry === 'string' ? { file: entry } : (entry ?? {});
   if (typeof f !== 'string' || (scope !== undefined && typeof scope !== 'string')) { fail('css: each entry is "file.css" or {"file": "…", "scope": ".selector"}'); return ''; }
   if (entry && typeof entry === 'object') for (const k of Object.keys(entry)) if (!['file', 'scope'].includes(k)) fail(`css ${f}: unknown key "${k}"`);
@@ -238,10 +306,17 @@ if (errors.length) {
 }
 const digest = createHash('sha256').update(read(storyPath)).digest('hex').slice(0, 12);
 swap(/WAVE_TITLE/, () => esc(story.title), 'WAVE_TITLE');
-swap(/<style id="product">[\s\S]*?<\/style>/, () => `<style id="product">\n${product}\n</style>`, 'product style');
+swap(/<style id="product">[\s\S]*?<\/style>/, () => `<style id="product">\n${product}${theme}\n</style>`, 'product style');
 swap(/<style id="proto">[\s\S]*?<\/style>/, () => `<style id="proto">\n${proto}\n</style>`, 'proto style');
-swap(/<body data-init="[^"]*">/, () => `<body data-init="${(story.init ?? '').replace(/"/g, '&quot;')}">`, 'body data-init');
+swap(/<body data-init="[^"]*"/, () => `<body data-init="${(story.init ?? '').replace(/"/g, '&quot;')}"`, 'body data-init');
 swap(/<section class="place" data-place="start"[\s\S]*?<\/section>/, () => placesHtml, 'example place');
+if (kit) {  // only then: a storyboard without a kit gives the same bytes as before
+  const need = Object.fromEntries([...used_kit].map((n) => [n, kit.components[n].required]).filter(([, v]) => v.length));
+  swap(/<style id="proto">/, (m) => `<style id="kit">\n${read(join(kitDir, 'kit.css'))}\n</style>\n${m}`, 'proto style');
+  swap(/\n<script>\n\(function \(\) \{/, (m) => `\n<script id="kit-js">\n${read(join(kitDir, 'kit.js'))}\n</script>\n<script id="kit-runtime">\nwindow.FwKitRequired = ${JSON.stringify(need)};\n${read(RUNTIME)}</script>${m}`, 'shell script');
+  swap(/function apply\(\) \{\n/, (m) => `${m}    fwKit(state, holds);\n`, 'apply()');
+  swap(/window\.__fw = \{\n/, (m) => `${m}    set: function (k, v) { state[k] = v; apply(); },\n`, '__fw');
+}
 if (logic) {  // only then: a storyboard without logic gives the same bytes as before
   swap(/\n<script>\n\(function \(\) \{/, (m) => `\n<script id="proto-logic">\n${logic}\n</script>${m}`, 'shell script');
   swap(/function apply\(\) \{\n/, (m) => `${m}    fwCompute(state);\n`, 'apply()');
@@ -256,6 +331,7 @@ if (mode === 'copy') for (const f of [...used].sort()) {
   copyFileSync(f, to);
 }
 const kb = (n) => `${Math.round(n / 1024)} KB`;
-console.log(`wrote ${relative(process.cwd(), outPath) || outPath} · ${ids.size} places · ${kb(Buffer.byteLength(shell))} · assets ${mode}: ${used.size} file(s)`);
+console.log(`wrote ${relative(process.cwd(), outPath) || outPath} · ${ids.size} places · ${kb(Buffer.byteLength(shell))} · assets ${mode}: ${used.size} file(s)${kit ? ` · kit: ${[...used_kit].sort().join(' ') || 'no component used'}` : ''}`);
 const placeArg = [...ids].join(',');
 console.log(`next: node ${join(HERE, 'proto-check.mjs')} --file ${relative(process.cwd(), outPath)} --places ${placeArg}${args.req ? ` --req ${args.req}` : ''}${story.main ? ` --main "${story.main.join('>')}"` : ''} --out ${relative(process.cwd(), existsSync(join(outDir, '..', 'LAYOUT')) ? join(outDir, '..', 'evidence', 'review') : join(outDir, 'review'))}/`);
+if (drafts.length) console.log(`~ still a draft from proto-draft: ${drafts.join(' ')} (lay the place out, then remove its fw-draft comment; lint concept refuses a draft)`);

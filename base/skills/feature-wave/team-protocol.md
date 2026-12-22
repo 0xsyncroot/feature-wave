@@ -29,6 +29,7 @@ Everything that must survive compaction, a usage limit or a new session lives in
 | `plan/tasks.md` (layout 2 only) | lead | The task list (spec-phase.md "Tasks"). Builders take their tasks from it and never re-split them. |
 | `BRIEF.md` | lead | Binding team rules: ownership, private ports/scratch, scoped checks, lead decisions, done definition. |
 | `plan/research/<key>.md` (`research/`) | researcher | Facts with `file:line`. |
+| `evidence/INDEX.md` (layout 2 only) | `wave` (script) | Which round of each review counts and what the refused ones asked to fix. Open it before any review file; never edit it. |
 | `evidence/review/` (`review/`) | critic, reviewers | `critic-<lens>-r<n>.md`, `spec-delta-r<n>.diff`, code, security and design reviews. |
 | `evidence/audit/` (`audit/`) | auditor | `<stage>-r<n>.md`: AC table + routed gaps + verdict. |
 | `evidence/checks/`, `evidence/compare/` (`evidence/`, `compare/`) | lead, auditor | CI and P0 evidence; compare sheets. |

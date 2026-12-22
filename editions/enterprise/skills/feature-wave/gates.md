@@ -62,19 +62,23 @@ Before committing: replace personal data and secrets in raw.md with placeholders
 4. Without an `Intents repo`, steps 1–3 happen in the session: post req.md's summary, the prototype path and its screenshots, ask each concern owner's card, then the PO's approval card; an open blocker is shown with the card and needs the PO's reason to waive it.
 5. After the approval, compile `W/task.md` with `Front: yes`, the `Concept:` line of `phase-a.py stamp I` (every req.md rule an `AC-n ← R-n` or a non-goal) and `STATUS: APPROVED (<time>, PO <name> merge <PR link or sha>)`, or `STATUS: APPROVED (<time>, PO <name> in session: "<words>")` when approved in the session.
 
+## Intent check (automatic, no person)
+
+Every wave, before the plan check: an `intent-reviewer` (mission `fidelity`) checks that spec.md and plan.md say what task.md and the req.md the product owner approved say, nothing more. Start, verify and close refuse without a current PASS (spec-phase.md "Intent check"). A finding that needs the approved requirement changed goes back to the product owner at Gate 2.
+
 ## Plan check (automatic, no person)
 
 Not a gate: no person approves it. Applies to every feature-wave, with or without Phase A.
 1. `wave init`, then write the technical spec and register the stage plan in `W` (`wave plan` per stage; SKILL.md §1, spec-phase.md): stages, owners, ACs per stage traced to req.md rules (`AC-n ← R-m`), contracts, rollback, tests, destructive actions by name.
 2. Run the spec-phase self-check, then an independent `wave-critic` on spec and plan (≤2 rounds; round 2 on the diff only, spec-phase.md). Give it the `Spec: <sha256>` line `wave check-spec` printed; the report quotes it. Save the report unchanged as `W/review/plan-r<n>.md`.
-3. `wave check-spec` must pass first. On `## Verdict: APPROVE` record in `W/GATES.md`: `| Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |`. `wave check-spec` fails without a registered stage plan. `wave start` refuses until that row exists and the report says APPROVE with a `Spec:` line, and until the test cases are ready and reviewed (acceptance-testing T0–T2; the fast lane too). Start, verify and close refuse a spec.md that differs from that version unless new dated Change log lines were added. Still REVISE after round 2: stop and report the open findings.
+3. `wave check-spec` must pass first. On `## Verdict: APPROVE` record in `W/GATES.md`: `| Plan check | approved | wave-critic | review/plan-r<n>.md | <time> |`. `wave check-spec` fails without a registered stage plan. `wave start` refuses until that row exists and the report says APPROVE with a `Spec:` line. The test cases are designed while the build runs; `wave verify` refuses a stage until they are reviewed and its P0 cases pass. Start, verify and close refuse a spec.md that differs from that version unless new dated Change log lines were added. Still REVISE after round 2: stop and report the open findings.
 4. Destructive or irreversible actions on shared data (migrations, deletes, bulk writes) are reviewed by `wave-critic` with the safety lens: exact action, target, backup, dry run, rollback. The action runs only when the standing authorization in the project CLAUDE.md covers that kind of action on that environment. After the plan check, `wave consent SLUG --quote` records that authorization line verbatim for the current spec; the brief itself needs no approval for it. Not covered: skip that action, continue the rest, and report it as a permission exception. This is a safety limit, not a gate.
 5. A plan change that alters a req.md rule or the approved scenario reopens Gate 2: the PO approves the changed req.md and prototype, task.md is compiled again with the new `Concept:` line and STATUS, then `wave rebrief` (ledger.md). Other departures update the spec and plan in the same build PR.
 
 ## Design tooling
 
 Mostly run from the CLI. The prototype is always `I/prototype.html` (prototype.md), never a claude.ai Artifact or an external design tool, so it lives in the intents repo and is reviewed in the PR with its screenshots.
-- Build it only from the project's own controls: the organisation's design system or the product pack, with their real markup and CSS. Do not restyle them.
+- Build it only from the project's own controls: the organisation's design system or the product pack, with their real markup and CSS. Do not restyle them. A project with no controls yet uses the default control set with its colours, font and corner as `theme`; say so at Gate 2.
 - An element with no matching control: use the `frontend-design` skill within the project's tokens, mark it `fw-new` + `fw-approx`, and list it at Gate 2 as a design-system gap.
 
 ## Build and delivery

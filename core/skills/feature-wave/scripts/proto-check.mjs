@@ -68,8 +68,10 @@ const controls = await page.evaluate(() => {
   let n = 0; const out = [];
   document.querySelectorAll('.place').forEach(p => {
     p.querySelectorAll('[data-go],[data-set]').forEach(el => {
+      const same = el.closest('[data-alike]'); // a long list of equal choices: its first and last stand for all
+      if (same && !el.dataset.go) { const all = [...same.querySelectorAll('[data-set]:not(:disabled)')]; if (el !== all[0] && el !== all[all.length - 1]) return; }
       el.dataset.fwId = String(n++);
-      out.push({ id: el.dataset.fwId, place: p.dataset.place, go: el.dataset.go || null, label: (el.textContent || el.getAttribute('aria-label') || '?').trim().slice(0, 50) });
+      out.push({ id: el.dataset.fwId, place: p.dataset.place, go: el.dataset.go || null, sim: !!el.closest('.fw-sims,.fw-sim'), label: (el.textContent || el.getAttribute('aria-label') || '?').trim().slice(0, 50) });
     });
   });
   const inert = [];
@@ -171,45 +173,88 @@ async function afterMatches(fid) {
 // Breadth-first exploration of (place, state).
 const key = (place, st) => place + '|' + JSON.stringify(Object.keys(st).sort().map(k => [k, st[k]]));
 const startCfg = await page.evaluate(() => ({ place: window.__fw.current(), state: window.__fw.state() }));
-startCfg.path = [startCfg.place];
+startCfg.path = [startCfg.place]; startCfg.steps = []; startCfg.sims = [];
+// The map for the later phases: every place, and every drawn state of it, with the clicks that lead there (names as a user reads
+// them) or, for a state only a [Giả lập] button shows, what must be prepared. spec.md, the plan, the walks and the test cases use its ids.
+const names = new Map(), map = new Map(), unnamed = new Set();
+const nameOf = async (fid) => { if (!names.has(fid)) { const s = (await page.locator(`[data-fw-id="${fid}"]`).ariaSnapshot()).split('\n')[0]; names.set(fid, (s.match(/"((?:[^"\\]|\\.)*)"/)?.[1] ?? '').replace(/\\(.)/g, '$1')); } return names.get(fid); };
+const stateKeys = await page.evaluate(() => { const out = new Set(); document.querySelectorAll('[data-set],[data-enter],[data-init],[data-capture]').forEach(el => { for (const p of [el.dataset.set, el.dataset.enter, el.dataset.init].filter(Boolean).join(';').split(';')) out.add(p.split('=')[0].trim()); if (el.dataset.capture) out.add(el.dataset.capture); }); return [...out].filter(Boolean); });
+const stateText = (st) => stateKeys.filter(k => (st[k] ?? '') !== (startCfg.state[k] ?? '')).map(k => `${k}=${st[k] ?? ''}`).join(';');
+function note(cfg, state, text) {
+  const id = `P-${cfg.place}${state ? `/${state}` : ''}`, old = map.get(id);
+  if (old && (!old.needs || cfg.sims.length)) return;
+  map.set(id, { id, place: cfg.place, state, ...(cfg.sims.length ? { needs: cfg.sims.at(-1), from: { place: cfg.place, state: stateText(cfg.state) }, steps: [] } : { from: { place: startCfg.place, state: '' }, steps: cfg.steps }),
+    open: `?place=${cfg.place}${stateText(cfg.state) ? `&state=${encodeURIComponent(stateText(cfg.state))}` : ''}&clean=1`, text });
+}
 const main = typeof args.main === 'string' ? args.main.split('>').map(s => s.trim()) : [];
 const candidates = { [startCfg.place]: [startCfg] };
-const queue = [startCfg];
+const queue = [startCfg], later = []; // states that show something new go first, so a stop at the limit still leaves every screen seen
+const looks = new Set();
+const look = () => page.evaluate(() => { const p = document.querySelector('.place.fw-on'); return p.dataset.place + '|' + p.innerText + '|' + [...p.querySelectorAll('.is-on')].length; });
 const seen = new Set([key(startCfg.place, startCfg.state)]);
 const firstVisit = { [startCfg.place]: startCfg };
 const clicked = new Set();
-let clicks = 0, truncated = false;
-while (queue.length) {
-  const cfg = queue.shift();
+let clicks = 0, truncated = false, stuck = 0, told = Date.now();
+const neverSeen = () => controls.list.filter(c => !clicked.has(c.id)).length;
+const shown = new Set(); // data-state elements a person can reach
+const inFileStates = await page.evaluate(() => [...document.querySelectorAll('.place [data-state]')].map(el => el.closest('.place').dataset.place + ' ' + el.dataset.state));
+while (queue.length || later.length) {
+  const cfg = queue.shift() ?? later.shift();
+  if (Date.now() - told > 15000) { told = Date.now(); console.error(`… ${seen.size} states, ${neverSeen()} control(s) not pressed yet`); }
   await page.evaluate(c => window.__fw.restore(c.place, c.state), cfg);
   await uxCheck(cfg.place);
+  for (const s of await page.evaluate(pid => [...document.querySelectorAll(`.place[data-place="${pid}"] [data-state]`)].filter(el => el.getClientRects().length).map(el => [el.dataset.state, (() => { const act = [...el.querySelectorAll('button,[role=button],a')], was = act.map(b => b.style.display); act.forEach(b => { b.style.display = 'none'; }); const s = el.innerText; act.forEach((b, i) => { b.style.display = was[i]; }); return s.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' / ').slice(0, 300); })() || el.getAttribute('aria-label') || '']), cfg.place)) { shown.add(cfg.place + ' ' + s[0]); note(cfg, s[0], s[1]); }
+  for (const s of await page.evaluate(pid => [...document.querySelectorAll(`.place[data-place="${pid}"] :is([role=alert],.ui-error)`)].filter(el => el.getClientRects().length && !el.closest('[data-state]')).map(el => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), cfg.place)) unnamed.add(`${cfg.place}: "${s.slice(0, 80)}"`);
+  if (!map.has(`P-${cfg.place}`) || map.get(`P-${cfg.place}`).needs) note(cfg, '', '');
   const visible = await page.evaluate(pid => [...document.querySelectorAll(`.place[data-place="${pid}"] [data-fw-id]`)]
-    .filter(el => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0) && el.getClientRects().length > 0).map(el => el.dataset.fwId), cfg.place);
+    .filter(el => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0) && el.getClientRects().length > 0 && !el.disabled)
+    .filter(el => { // a control under a dialog or an open list cannot be pressed in this state; it must be reachable in another
+      el.scrollIntoView({ block: 'center', inline: 'center' });
+      const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !hit || el === hit || el.contains(hit) || (hit.contains(el) && getComputedStyle(hit).position !== 'fixed');
+    }).map(el => el.dataset.fwId), cfg.place);
   for (const fid of visible) {
     await page.evaluate(c => window.__fw.restore(c.place, c.state), cfg);
     const meta = controls.list.find(c => c.id === fid);
-    const hits = await afterMatches(fid);
-    await page.locator(`[data-fw-id="${fid}"]`).click();
+    const hits = await afterMatches(fid), name = await nameOf(fid);
+    // The first press of a control is a real mouse click; in later states the same events are sent in the page, which saves the wait
+    // for two frames per click. That nothing lies over it was tested above, in every state.
+    try {
+      if (clicked.has(fid) && !args['real-clicks']) await page.evaluate((id) => {
+        const el = document.querySelector(`[data-fw-id="${id}"]`), r = el.getBoundingClientRect(), at = { bubbles: true, cancelable: true, composed: true, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+        for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) { if (t === 'mouseup') el.focus?.({ preventScroll: true }); el.dispatchEvent(new (t[0] === 'p' ? PointerEvent : MouseEvent)(t, { ...at, pointerType: 'mouse', isPrimary: true })); }
+        el.click();
+      }, fid);
+      else await page.locator(`[data-fw-id="${fid}"]`).click({ timeout: 4000 });
+    } catch (e) {
+      const why = `${cfg.place}: "${meta.label}" cannot be pressed: ${(/<[^>]+>[^\n]*intercepts pointer events|element is not (?:enabled|stable|visible)/.exec(e.message) || ['no click within 4 s'])[0].slice(0, 160)}`;
+      if (!problems.includes(why)) problems.push(why);
+      if (++stuck > 5) { console.error(problems.join('\n')); process.exit(1); }
+      continue;
+    }
     if (hits.length) await uxCheck(await page.evaluate(() => window.__fw.current()), hits);
     clicks++;
     clicked.add(fid);
     const next = await page.evaluate(() => ({ place: window.__fw.current(), state: window.__fw.state() }));
     next.path = cfg.path.concat(next.place);
+    next.steps = cfg.steps.concat(meta.sim ? [] : [name || meta.label]); next.sims = meta.sim ? cfg.sims.concat(meta.label.replace(/^\[Giả lập\]\s*/, '')) : cfg.sims;
     (candidates[next.place] = candidates[next.place] || []).length < 40 && candidates[next.place].push(next);
     if (meta.go && next.place !== meta.go) problems.push(`${cfg.place}: "${meta.label}" should open ${meta.go} but landed on ${next.place}`);
     if (!firstVisit[next.place]) firstVisit[next.place] = next;
     const k = key(next.place, next.state);
     if (!seen.has(k)) {
       if (seen.size >= LIMIT) { truncated = true; continue; }
-      seen.add(k); queue.push(next);
+      seen.add(k); const l = await look(); (looks.has(l) ? later : queue).push(next); looks.add(l);
     }
   }
 }
-if (truncated) warnings.push(`exploration stopped at ${LIMIT} states; raise --limit or simplify state`);
+for (const s of [...unnamed].slice(0, 8)) warnings.push(`message without a name: ${s}. Put it in data-state="<name>" so that spec, plan and tests can cite it (P-<place>/<name>)`);
+if (truncated) warnings.push(`exploration stopped at ${LIMIT} states, ${neverSeen()} control(s) not pressed; reset keys a place does not need with "enter", mark a list of equal choices data-alike, or raise --limit`);
 for (const id of inFile) if (!firstVisit[id]) problems.push(`unreachable from ${startCfg.place}: ${id}`);
+for (const s of new Set(inFileStates)) if (!shown.has(s)) (truncated ? warnings : problems).push(`${s.replace(' ', ': state "')}" is drawn but no click reaches it (add a fw-sim button for it)`);
 const neverClicked = controls.list.filter(c => !clicked.has(c.id));
 for (const c of neverClicked) {
-  const msg = `${c.place}: "${c.label}"${c.go ? ' → ' + c.go : ''} is never visible in any reachable state`;
+  const msg = `${c.place}: "${c.label}"${c.go ? ' → ' + c.go : ''} can be pressed in no reachable state (never visible, always off, or always under something)`;
   if (truncated) warnings.push(msg); else problems.push(msg);
 }
 
@@ -229,6 +274,7 @@ const shots = [];
     for (const id of inFile) {
       if (!firstVisit[id]) continue;
       await page.evaluate(c => window.__fw.restore(c.place, c.state), shotCfg(id));
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); // painted, also when no picture is taken
       if (!args['no-shots']) {
         const p = join(args.out, `${id}-${width}.png`);
         await page.screenshot({ path: p, fullPage: true });
@@ -289,11 +335,12 @@ const uxResult = typeof args.ux === 'string' ? {
   review: ux.review,
 } : null;
 for (const e of consoleErrors) problems.push('console: ' + e);
+const titles = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.place')].map(p => [p.dataset.place, p.dataset.title])));
 await browser.close();
 
 const result = {
   file, places: inFile, expected, reachable: Object.keys(firstVisit), states: seen.size, clicks,
-  controls: controls.list.length, controlsClicked: clicked.size, shotPaths: Object.fromEntries(inFile.filter(i => firstVisit[i]).map(i => [i, shotCfg(i).path])), rules, ux: uxResult, problems, warnings, shots, pass: problems.length === 0,
+  controls: controls.list.length, controlsClicked: clicked.size, shotPaths: Object.fromEntries(inFile.filter(i => firstVisit[i]).map(i => [i, shotCfg(i).path])), rules, map: [...map.values()].sort((a, b) => inFile.indexOf(a.place) - inFile.indexOf(b.place) || a.id.localeCompare(b.id)).map(m => ({ ...m, title: titles[m.place] || m.place, rules: Object.keys(rules || {}).filter(r => rules[r].includes(m.place)) })), ux: uxResult, problems, warnings, shots, pass: problems.length === 0,
 };
 writeFileSync(join(args.out, 'proto-check.json'), JSON.stringify(result, null, 2));
 if (uxResult) console.log(`UX: ${uxResult.checked.filter(c => c.pass).length}/${uxResult.checked.length} rules pass, ${uxResult.notExercised.length} not exercised (${uxResult.notExercised.join(', ') || '-'}), ${uxResult.review.length} for the reviewer`);

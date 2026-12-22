@@ -23,15 +23,15 @@
 <text x="648" y="214.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint req: every rule has a source</text>
 <rect x="28" y="250" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
 <text x="42" y="281" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">concept/req.md</text>
-<text x="42" y="303" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">pack controls, screenshots</text>
+<text x="42" y="303" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">kit, or the default control set</text>
 <path d="M300 287L326 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="330" y="250" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="280.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Draw the storyboard</text>
-<text x="465" y="302.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">one place per screen</text>
+<text x="465" y="280.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Draft, then lay out</text>
+<text x="465" y="302.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">script drafts, agent lays out</text>
 <path d="M602 287L628 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="632" y="250" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="281.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">concept/storyboard.json</text>
-<text x="648" y="302.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ same places, links and rules</text>
+<text x="648" y="281.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">concept/storyboard.json, places/</text>
+<text x="648" y="302.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ every screen, link, rule, state</text>
 <rect x="28" y="338" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
 <text x="42" y="380" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">concept/storyboard.json</text>
 <path d="M300 375L326 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>

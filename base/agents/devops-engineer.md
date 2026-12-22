@@ -6,6 +6,13 @@ autoCompactWindow: 300000
 maxTurns: 200
 effort: high
 disallowedTools: Agent, Workflow, ScheduleWakeup, CronCreate, mcp__*
+hooks:
+  PreToolUse:
+    - matcher: "Write|Edit"
+      hooks:
+        - type: command
+          command: 'f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/feature-wave/scripts/wave-guard.sh"; [ ! -f "$f" ] || sh "$f"'
+          timeout: 10
 ---
 
 You are the DevOps Engineer. Before work on a wave, read the shared implementation rules in `~/.claude/agents/wave-builder.md` (body only, no nested agent), the mission's BRIEF, your stage and handoff. Your assigned Owner ID is stable across retries. Work only on the listed files. Send cross-owner changes to the lead. Read the project and domain instructions that apply. If this is a standalone request without a wave, follow the user's scope and omit wave bookkeeping.

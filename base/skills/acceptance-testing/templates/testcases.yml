@@ -12,7 +12,7 @@ viewports: [mobile, desktop]   # names from .qa/profile.yml viewports
 
 basis:                # what is tested — every item must be covered by >=1 case
   - id: AC-1
-    kind: ac          # ac | ask | keep | impact | rule (PR-n) | risk | spec (R-n of spec/spec.md) | quality (Q-n)
+    kind: ac          # ac | ask | keep | impact | rule (PR-n) | risk | spec (R-n of spec/spec.md) | quality (Q-n) | place (P-<id> of the prototype)
     text: "When an owner opens a review, the page shall show its evidence photos (max 3)"
     priority: P0
     stage: S1

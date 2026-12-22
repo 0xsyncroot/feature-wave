@@ -52,11 +52,11 @@ def _rel(p, start=os.curdir):
     """relpath with '/' — Windows gives backslashes, which break report links and path matching."""
     return os.path.relpath(p, start).replace(os.sep, '/')
 
-KINDS = ('ac', 'ask', 'keep', 'impact', 'rule', 'risk', 'spec', 'quality')
+KINDS = ('ac', 'ask', 'keep', 'impact', 'rule', 'risk', 'spec', 'quality', 'place')
 # rule = a project rule (CLAUDE.md, pack) as PR-n; spec = a business rule R-n of the wave's spec/spec.md (5.3).
 # Before 5.3 project rules were R-n: such ids still load, with a warning, so earlier results stay valid.
 KIND_ID = {'ac': r'AC-\d+', 'ask': r'A-?\d+', 'keep': r'K-?\d+', 'impact': r'IMP-\d+', 'rule': r'PR-\d+', 'risk': r'RISK-\d+',
-           'spec': r'R-\d+[a-z]?', 'quality': r'Q-\d+'}
+           'spec': r'R-\d+[a-z]?', 'quality': r'Q-\d+', 'place': r'P-[a-z0-9][a-z0-9-]*'}
 TYPES = ('functional', 'business-rule', 'ui', 'negative', 'security', 'data', 'regression', 'a11y', 'compat', 'exploratory')
 TECHNIQUES = ('EP', 'BVA', 'decision-table', 'state-transition', 'use-case', 'error-guessing', 'checklist', 'exploratory')
 PRIORITIES = ('P0', 'P1', 'P2')
@@ -68,7 +68,9 @@ SEVERITIES = ('S1', 'S2', 'S3', 'S4')
 TC_ID = re.compile(r'^TC-[A-Z0-9]+-\d{3}$')
 TC_IN_TEXT = re.compile(r'TC-[A-Z0-9]+-\d{3}')
 # Vague expected-result words; allowed only when the line also carries a quote or a number.
-VAGUE = re.compile(r'\b(đúng|bình thường|ok|works?|correctly|properly|as expected|đầy đủ|hợp lệ|fine)\b', re.I)
+VAGUE = re.compile(r'\b(đúng|bình thường|ok|works?|correctly|properly|as expected|đầy đủ|hợp lệ|fine|thành công|successfully|phù hợp|appropriate|tốt|nhanh|fast|quickly)\b', re.I)
+CHECK_STEP = re.compile(r'^\s*(check|verify|ensure|test|validate|confirm|kiểm tra|xác nhận|đảm bảo)\b', re.I)  # a step acts; the check goes in expected
+PLACEHOLDER_TC = re.compile(r'\bTBD\b|\?\?\?|\bTODO\b|<[a-z][^<>]*>|\.\.\.$')
 MAX_STEPS = 12  # a longer case has more than one objective — split it (test-design.md §6)
 ANSI = re.compile(r'\x1b\[[0-9;]*m')
 
@@ -365,6 +367,8 @@ def cmd_init(a):
     for sub in ('tests', 'runs', 'defects', 'reviews', 'handoff', 'baseline'):
         os.makedirs(os.path.join(run.dir, sub), exist_ok=True)
     base = a.base or git(root, 'rev-parse', 'HEAD') or '(no git)'
+    if not a.wave and os.path.isfile(os.path.join(root, '.wave', a.slug, 'task.md')):
+        a.wave = a.slug  # the wave of the same name: without the link its spec and prototype would go untested in silence
     mode = 'wave' if a.wave else 'standalone'
     if not os.path.exists(run.cases_path):
         tpl = open(os.path.join(TPL, 'testcases.yml'), encoding='utf-8').read()
@@ -457,6 +461,20 @@ def lint(run, spec=None, impl=False, ready=False):
         if c.get('status') == 'obsolete':
             continue
         steps = c.get('steps') or []
+        # clear and checkable (29119-3 / IEEE 829 test case fields; ISTQB: known input, expected result decided before the run)
+        if VAGUE.search(str(c.get('title', ''))) and not re.search(r'["“”\'«»]|\d', str(c.get('title', ''))):
+            errors.append(f'{cid}: vague title "{c.get("title")}" — name the one behaviour and its outcome')
+        for x in steps:
+            if CHECK_STEP.match(str(x)):
+                errors.append(f'{cid}: step "{x}" is a check, not an action — act in steps, assert in expected')
+        for field in ('title', 'steps', 'expected', 'preconditions'):
+            for x in (c.get(field) if isinstance(c.get(field), list) else [c.get(field)]):
+                if x and PLACEHOLDER_TC.search(str(x)):
+                    errors.append(f'{cid}: placeholder in {field}: "{x}" — give the real value')
+        if c.get('status') == 'ready' and c.get('priority') == 'P0' and not (c.get('preconditions') or c.get('data')):
+            errors.append(f'{cid}: ready P0 case needs preconditions or data (who, which records, which state) so anyone gets the same result')
+        if len(c.get('covers') or []) > 3:
+            warns.append(f'{cid}: covers {len(c["covers"])} items — one objective per case; split it')
         if len(steps) > MAX_STEPS:
             warns.append(f'{cid}: {len(steps)} steps > {MAX_STEPS} — split into cases with one objective each')
         kinds = set()
@@ -514,6 +532,8 @@ def lint(run, spec=None, impl=False, ready=False):
         if v not in used_vp:
             warns.append(f'viewport "{v}" is listed but no case runs on it')
 
+    if str(doc.get('wave') or 'null') == 'null' and os.path.isfile(os.path.join(run.root, '.wave', run.slug, 'concept', 'storyboard.json')):
+        errors.append(f'wave: the wave {run.slug} has an approved prototype and this run is not linked to it: set `mode: wave` and `wave: {run.slug}`')
     e2, w2 = wave_docs(run, doc, bids, live, ready, spec)
     errors += e2
     warns += w2
@@ -569,12 +589,20 @@ def wave_docs(run, doc, bids, live, ready, spec=None):
             m = AC_ROW.match(line)
             if m:
                 acs[m.group(1)] = m.group(2)
+        task = os.path.join(run.root, '.wave', str(doc.get('wave')), 'task.md')
+        if any(t.startswith('verify:') for t in acs.values()) and os.path.isfile(task):
+            said = {}  # 5.3 plans cite AC IDs only: the sentence lives in task.md
+            for line in open(task, encoding='utf-8'):
+                m = AC_ROW.match(line)
+                if m:
+                    said[m.group(1)] = m.group(2)
+            acs = {ac: (said.get(ac, '') if t.startswith('verify:') else t) for ac, t in acs.items()}
         norm = lambda x: re.sub(r'\W+', ' ', str(x)).strip().lower()
         for ac, text in acs.items():
             if ac not in bids:
                 errors.append(f'{ac} is in the plan but not in basis (plan changed?)')
-            elif norm(bids[ac].get('text')) != norm(text):
-                warns.append(f'{ac}: text differs from the plan — reworded? update basis + affected cases')
+            elif text and norm(bids[ac].get('text')) != norm(text):
+                warns.append(f'{ac}: text differs from task.md or the plan — reworded? update basis + affected cases')
         for bid, b in bids.items():
             if b.get('kind') == 'ac' and bid not in acs:
                 warns.append(f'{bid}: not in the plan any more — mark its cases obsolete?')
@@ -594,10 +622,74 @@ def wave_docs(run, doc, bids, live, ready, spec=None):
         for bid, b in bids.items():
             if b.get('kind') == 'spec' and bid not in rules:
                 errors.append(f'{bid}: kind spec but {rel} has no `### {bid}` section')
+        e, w = wave_places(run, doc, bids, live, ready)
+        errors += e
+        warns += w
     return errors, warns
 
 
-MAP_HEAD = '<!-- TỰ SINH bởi qa.py từ testcases.yml. KHÔNG SỬA TAY: sửa testcases.yml rồi chạy qa.py lint. body:{} -->'
+def proto_map(run, doc):
+    """Screens and states of the approved prototype, as proto-check found them."""
+    try:
+        return json.load(open(os.path.join(run.root, '.wave', str(doc.get('wave')), 'evidence', 'review', 'proto-check.json'), encoding='utf-8')).get('map') or []
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def wave_places(run, doc, bids, live, ready):
+    """The approved prototype is a test reference: every place of its storyboard is a `place` item P-<id> with a case, and
+    walks.json has a walk that compares it with the build (feature-wave scripts/proto-walk.mjs)."""
+    errors, warns = [], []
+    story = os.path.join(run.root, '.wave', str(doc.get('wave')), 'concept', 'storyboard.json')
+    if not os.path.isfile(story):
+        return errors, warns
+    try:
+        places = [p['id'] for p in json.load(open(story, encoding='utf-8'))['places']]
+    except (ValueError, KeyError, TypeError) as e:
+        return [f'{_rel(story, run.root)}: cannot read the places ({e})'], warns
+    path, walked, walks = os.path.join(run.dir, 'walks.json'), set(), []
+    if os.path.isfile(path):
+        try:
+            walks = json.load(open(path, encoding='utf-8')).get('walks') or []
+            walked = {w.get("place") for w in walks if not w.get("state")}
+        except (ValueError, AttributeError) as e:
+            errors.append(f'walks.json: {e}')
+    def field(w, k):
+        return str(w.get(k) or '')
+    if not proto_map(run, doc):
+        warns.append('evidence/review/proto-check.json has no `map`, so the states of the prototype are not checked here: run proto-check.mjs again')
+    states = [x for x in proto_map(run, doc) if x.get('state')]
+    todo = [w.get('id') for w in walks if 'TODO' in field(w, 'open') and not w.get('skip')]
+    if todo:  # known once the build runs; the exit criteria need it
+        warns.append(f'walks.json: `open` is still TODO in {", ".join(map(str, todo[:6]))}: the address that shows this screen in the build')
+    for x in states:  # each state the prototype draws, not only each screen
+        if str((bids.get(f'P-{x["place"]}') or {}).get('walk', '')).startswith('n/a:'):
+            continue
+        hit = [w for w in walks if w.get('place') == x['place'] and field(w, 'state') == x['state']]
+        if not hit:
+            errors.append(f'{x["id"]}: this state of the approved prototype has no walk (proto-walk.mjs --init adds a draft; `skip: "<why>"` when the build cannot be brought there)')
+        elif all(w.get('skip') for w in hit) and not any(len(field(w, 'skip')) > 8 for w in hit):
+            errors.append(f'{x["id"]}: skip needs its reason')
+    for p in places:
+        item = bids.get(f'P-{p}')
+        if not item:
+            errors.append(f'P-{p}: place "{p}" of the approved prototype is not a basis item (kind: place)')
+            continue
+        if str(item.get('walk', '')).startswith('n/a:') and len(str(item['walk'])) > 8:
+            continue  # a place the build cannot be opened at, with its reason
+        if p not in walked:
+            errors.append(f'P-{p}: no walk in walks.json compares this place with the build (or set walk: "n/a: <why>")')
+        if not any(f'P-{p}' in (c.get('covers') or []) and (c.get('status') == 'ready' or not ready) for c in live):
+            errors.append(f'P-{p}: no {"ready " if ready else ""}case covers it')
+    for bid, b in bids.items():
+        if b.get('kind') == 'place' and bid[2:] not in places:
+            errors.append(f'{bid}: the approved prototype has no place "{bid[2:]}"')
+    for w in sorted(x for x in walked if x not in places):
+        errors.append(f'walks.json: the approved prototype has no place "{w}"')
+    return errors, warns
+
+
+MAP_HEAD = '<!-- TỰ SINH bởi qa.py từ testcases.yml. KHÔNG SỬA TAY: sửa testcases.yml rồi chạy qa.py lint. body:{} source:{} -->'
 
 
 def write_map(run, doc=None, errors=None, warns=None):
@@ -617,7 +709,7 @@ def write_map(run, doc=None, errors=None, warns=None):
     except Exception:
         eff = {}
     kinds = {'ac': 'tiêu chí', 'ask': 'yêu cầu nguyên văn', 'keep': 'giữ nguyên', 'impact': 'vùng ảnh hưởng',
-             'rule': 'quy tắc dự án', 'risk': 'rủi ro', 'spec': 'luật (spec.md)', 'quality': 'chất lượng'}
+             'rule': 'quy tắc dự án', 'risk': 'rủi ro', 'spec': 'luật (spec.md)', 'quality': 'chất lượng', 'place': 'màn của prototype'}
     _, behaviour = wave_paths(run, doc)
     scen = spec_rules(behaviour) if behaviour else {}
     L = [f'# Ca test: {doc.get("feature") or run.slug}', '',
@@ -644,16 +736,33 @@ def write_map(run, doc=None, errors=None, warns=None):
     if errors or warns:
         L += ['## Lỗi và cảnh báo của lint', ''] + [f'- lỗi: {x}' for x in errors or []] + [f'- cảnh báo: {x}' for x in warns or []] + ['']
     L += ['## Chi tiết ca', '']
+    def items(v):
+        return v if isinstance(v, list) else [v] if v not in (None, '', {}) else []
     for c in cases:
         L.append(f'### {c.get("id")} — {c.get("title", "")}')
-        L.append(f'Bao phủ: {", ".join(c.get("covers") or [])} · tự động: {c.get("automation", "")}')
-        if c.get('preconditions'):
-            L.append(f'Tiền điều kiện: {c["preconditions"]}')
-        L += [f'{i}. {st}' for i, st in enumerate(c.get('steps') or [], 1)]
-        L += [f'- Mong đợi: {x}' for x in c.get('expected') or []]
+        L.append(f'Kiểm: {", ".join(c.get("covers") or [])} · {c.get("type", "")} · {c.get("priority", "")} · '
+                 f'giai đoạn {c.get("stage", "-")} · {c.get("surface", "")} · {c.get("status", "")}')
+        L.append('')
+        pre = items(c.get('preconditions'))
+        if pre:
+            L += ['**Trước khi chạy**', ''] + [f'- {x}' for x in pre] + ['']
+        data = c.get('data')
+        if data:
+            L += ['**Dữ liệu**', '']
+            rows = data if isinstance(data, list) else [data]
+            if all(isinstance(r, dict) for r in rows):
+                keys = list(dict.fromkeys(k for r in rows for k in r))
+                L += ['| ' + ' | '.join(keys) + ' |', '|' + '---|' * len(keys)]
+                L += ['| ' + ' | '.join(str(r.get(k, '')) for k in keys) + ' |' for r in rows]
+            else:
+                L += [f'- {x}' for x in rows]
+            L.append('')
+        L += ['**Các bước**', ''] + [f'{i}. {st}' for i, st in enumerate(c.get('steps') or [], 1)] + ['']
+        L += ['**Kết quả phải thấy**', ''] + [f'- {x}' for x in c.get('expected') or []] + ['']
+        L.append(f'Tự động: {c.get("automation", "-")}')
         L.append('')
     body = '\n'.join(L) + '\n'
-    open(out, 'w', encoding='utf-8').write(MAP_HEAD.format(hashlib.sha256(body.encode('utf-8')).hexdigest()[:12]) + '\n' + body)
+    open(out, 'w', encoding='utf-8').write(MAP_HEAD.format(hashlib.sha256(body.encode('utf-8')).hexdigest()[:12], design_fp(doc)[:12]) + '\n' + body)
 
 
 def cmd_lint(a):
@@ -672,6 +781,7 @@ def cmd_lint(a):
     print(f'coverage: {covered}/{len(rows)} basis items · errors: {len(errors)} · warnings: {len(warns)}')
     write_map(run, doc, errors, warns)
     print(f'map: {_rel(os.path.join(run.dir, "testcases.md"), run.root)} (generated; read it, edit testcases.yml)')
+    print(f'Cases: {design_fp(doc)[:12]}  (the test-reviewer cites this line; any later change to a case needs a new review round)')
     sys.exit(1 if errors else 0)
 
 
@@ -1012,7 +1122,53 @@ def evaluate(run, doc):
         ('Lần chạy cuối chứa toàn bộ test point ready (TC × viewport)', bool(last) and not missing_last,
          f'{last or "chưa chạy"}' + (f' thiếu {len(missing_last)}: ' + ', '.join(missing_last[:6]) if missing_last else '')),
     ]
+    kept = walk_state(run, doc)
+    if kept:
+        crit.append(('Bản build giữ điều đã duyệt trên prototype', *kept))
     return crit, eff, bugs, runs
+
+
+def walk_state(run, doc):
+    """Does the build keep what was approved on the prototype? (ok, what is left); None without walks.
+    A must difference is a defect; every other one needs a judgement (`accept` with its reason) before hand-over."""
+    try:
+        cfg = json.load(open(os.path.join(run.dir, 'walks.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    try:
+        res = {r.get('id'): r for r in json.load(open(os.path.join(run.dir, 'evidence', 'walks', 'walks.json'), encoding='utf-8')).get('results') or []}
+    except (OSError, ValueError):
+        res = {}
+    want = [w for w in cfg.get('walks') or [] if not w.get('skip')]
+    never = [w.get('id') for w in want if w.get('id') not in res]
+    off = [w.get('id') for w in want if not res.get(w.get('id'), {'same': True}).get('same')]
+    judge = {w.get('id'): len(res.get(w.get('id'), {}).get('review') or []) for w in want}
+    left = [f'chưa so {len(never)}: ' + ', '.join(map(str, never[:6]))] if never else []
+    left += [f'khác điều đã duyệt: ' + ', '.join(map(str, off[:6]))] if off else []
+    left += [f'{sum(judge.values())} chỗ khác chưa xét: ' + ', '.join(str(k) for k, n in judge.items() if n)] if any(judge.values()) else []
+    return not left, '; '.join(left) or f'{len(want)} màn/trạng thái'
+
+
+def design_fp(doc):
+    """What the cases test (basis + each case's content and status), not how they are automated or what the last run said:
+    the review cites it, testcases.md carries it, feature-wave's trace chain compares it."""
+    keep = ('id', 'title', 'covers', 'type', 'priority', 'surface', 'role', 'preconditions', 'data', 'steps', 'expected', 'stage', 'viewports')
+    design = dict(basis=doc.get('basis') or [], cases=[{**{k: c.get(k) for k in keep}, 'obsolete': c.get('status') == 'obsolete'}
+                                                        for c in doc['cases']])  # draft → ready after an APPROVE is not a change
+    return hashlib.sha256(json.dumps(design, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
+
+
+def map_state(run, fp):
+    """testcases.md is the map of this testcases.yml (its `source:` stamp) and nobody edited it by hand."""
+    out = os.path.join(run.dir, 'testcases.md')
+    if not os.path.isfile(out):
+        return 'missing'
+    text = open(out, encoding='utf-8').read()
+    head, body = (text.split('\n', 1) + [''])[:2]
+    m, src = re.search(r'body:([0-9a-f]{12})', head), re.search(r'source:([0-9a-f]{12})', head)
+    if not m or hashlib.sha256(body.encode('utf-8')).hexdigest()[:12] != m.group(1):
+        return 'edited by hand'
+    return 'current' if src and src.group(1) == fp[:12] else 'older than testcases.yml'
 
 
 def design_state(run, doc):
@@ -1024,8 +1180,12 @@ def design_state(run, doc):
         if os.path.isdir(rdir) else []
     last = open(os.path.join(rdir, revs[-1]), encoding='utf-8').read() if revs else ''
     verdict = (re.findall(r'^\W*Verdict:\W*(\w+)', last, re.M) or ['none'])[-1]
+    fp = design_fp(doc)
+    cited = re.findall(r'^\W*Cases:\W*([0-9a-f]{12})', last, re.M)
     return {'ready_cases': sum(1 for c in doc['cases'] if c.get('status') == 'ready'), 'lint_errors': len(errors),
-            'reviewed': verdict == 'APPROVE', 'review': revs[-1] if revs else None}
+            'approved': verdict == 'APPROVE', 'review_current': bool(cited) and cited[-1] == fp[:12],
+            'reviewed': verdict == 'APPROVE' and bool(cited) and cited[-1] == fp[:12], 'review': revs[-1] if revs else None,
+            'map': map_state(run, fp), 'fingerprint': fp}
 
 
 def stage_state(doc, eff):

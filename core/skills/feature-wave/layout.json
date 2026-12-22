@@ -5,6 +5,7 @@
     "raw": "raw.md",
     "discovery": "discovery.md",
     "discovery_web": "discovery-web.md",
+    "answers": "answers",
     "decisions": "decisions.md",
     "intent": "intent.md",
     "ref": "ref",
@@ -34,13 +35,15 @@
     "probes": "@root/.qa/{slug}/probes",
     "qa": "@root/.qa/{slug}",
     "testcases": "@root/.qa/{slug}/testcases.yml",
-    "testcases_md": "@root/.qa/{slug}/testcases.md"
+    "testcases_md": "@root/.qa/{slug}/testcases.md",
+    "trace": "trace.md"
   },
   "2": {
     "task": "task.md",
     "raw": "intent/raw.md",
     "discovery": "intent/discovery.md",
     "discovery_web": "intent/discovery-web.md",
+    "answers": "intent/answers",
     "decisions": "intent/decisions.md",
     "intent": "intent/intent.md",
     "ref": "intent/ref",
@@ -71,7 +74,9 @@
     "probes": "@root/.qa/{slug}/probes",
     "qa": "@root/.qa/{slug}",
     "testcases": "@root/.qa/{slug}/testcases.yml",
-    "testcases_md": "@root/.qa/{slug}/testcases.md"
+    "testcases_md": "@root/.qa/{slug}/testcases.md",
+    "trace": "evidence/trace.md",
+    "index": "evidence/INDEX.md"
   },
   "root_files": [
     "task.md",

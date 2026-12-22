@@ -24,6 +24,7 @@ Pick a pack by the product actually named in discovery (repo names, app URL), no
   ui/
     tokens.css     colors, fonts, spacing, radius extracted from the running product
     components.css component styles extracted from the running product
+    kit/           React products: the product's own components, built by scripts/proto-kit.mjs (prototype.md, "The kit"); kit.config.json is edited, the rest is generated
     components.md  catalog: component name → markup snippet → where it appears (screenshot)
     fonts.css      @font-face pointing at assets/ (optional)
     <widget>.css   CSS of an embedded widget scoped to its own shadow root, kept apart (optional)
@@ -48,6 +49,7 @@ How the product behaves today, one file per domain (after OpenSpec). It is produ
 - `python3 -I <skill>/scripts/phase-a.py lint pack <pack> --verify --repo <code root>` checks that every «quote» appears in its own source: the help page (fetched and cached), or the repo file within the cited lines. An agent cannot pass it with a made-up source. Run it after every pack edit; without network it reports what it could not check.
 - `python3 -I <skill>/scripts/phase-a.py lint pack <pack>` must pass: the help-sites line, and in every table whose last column is the source, a URL, repo path or `screens/` path, or the word `unverified`.
 
+- **On the default set** (the short way to a product's own controls when it is not React): `ui/theme.css` sets the `--ui-*` values measured on the running product and restyles only what differs; `ui/components.md` holds only the patterns the product draws its own way (shell, page head, grid, dialog), which win over default patterns of the same name. Everything else, with lists, dates, dialogs and checks, comes from [default-ui](default-ui/components.md). proto-gen picks this up from `theme.css`. Put a generated picture next to a real screenshot of the same screen before use.
 - Capture materials from the running product (DevTools CSS, DOM snippets, screenshots), with the capture date. A pack bootstrapped from an earlier capture or simulation is allowed: label it `captured simulation, not live` in README and CAPTURED.md, and replace it with live captures when access exists. Re-capture when the product changes visibly; old screenshots stay with their date.
 - `capabilities.md` is updated at the end of each wave that adds, changes or removes a capability. Remove lines only with evidence the capability is gone.
 - Domain lessons (for example how totals and line items must reconcile) go to `lessons.md` of that pack, never into the skill.

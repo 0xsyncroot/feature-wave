@@ -224,13 +224,14 @@ def main():
         (t / "settings.json").write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}))
         first = tree(t)
         run(SOLO, t)
-        shipped_hooks = [f for f in t.rglob("*") if f.is_file() and ("hooks" in f.relative_to(t).parts[:1]
-                         or (f.suffix == ".md" and f.parent.name == "agents" and re.search(r"^hooks\s*:", f.read_text(encoding="utf-8"), re.M)))]
-        check("5.x registers no hook: nothing can fail when a skill folder is gone",
-              not shipped_hooks and (t / "settings.json").read_bytes() == json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
-                  {"type": "command", "command": "echo mine"}]}]}}).encode(), [str(x) for x in shipped_hooks])
+        check("5.x writes no hook into settings.json", not (t / "hooks").exists() and (t / "settings.json").read_bytes() == json.dumps(
+            {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}).encode())
         shutil.rmtree(t / "skills/feature-wave")
         shutil.rmtree(t / "skills/task-brief")
+        cmds = [m for f in t.rglob("*.md") for m in re.findall(r"^\s+command: '(.+)'$", f.read_text(encoding="utf-8").split("\n---", 1)[0], re.M)]
+        left = [subprocess.run(["sh", "-c", c], input="{}", capture_output=True, text=True, env={**os.environ, "CLAUDE_CONFIG_DIR": str(t)}) for c in set(cmds)]
+        check("the hooks in the agent files pass in silence once the skill folder is gone",
+              len(cmds) >= 11 and all(r.returncode == 0 and not r.stdout + r.stderr for r in left), [str(r) for r in left])
         code, out = run(SOLO, t, "check")
         check("check fails and names the missing skill files", code == 1 and "missing" in out and "skills/" in out, out)
         code, out = run(SOLO, t, "uninstall")

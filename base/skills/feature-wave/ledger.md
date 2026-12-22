@@ -20,8 +20,11 @@ wave assign inbox-ui S1 frontend-inbox src/inbox.tsx tests/inbox.test.ts --role 
 wave plan inbox-ui S2 --ac AC-2 --screens detail-390 --after S1
 wave assign inbox-ui S2 lead src/detail.tsx
 wave check-spec inbox-ui                      # then the plan check when its condition holds
-qa.py init inbox-ui --wave inbox-ui           # test cases: design, qa.py lint, test-reviewer (acceptance-testing T0–T2)
-wave start inbox-ui S1                        # refuses until the cases are ready and reviewed
+wave start inbox-ui S1                        # the build starts; the first start is the trace baseline
+qa.py init inbox-ui --wave inbox-ui           # meanwhile the test cases: design, qa.py lint, test-reviewer (T0–T2)
+wave trace inbox-ui plan --reason "S2 keeps the old export; the review found a caller" --ids AC-2   # a change during the build
+wave trace inbox-ui tasks --reason "no task touches the export" --no-change                         # each file below, in order
+wave verify inbox-ui S1 …                     # refuses until S1's cases are reviewed and its P0 cases pass
 ```
 
 - Init runs final brief lint, wave-init and seed. Add --release at init for a release. The direct route runs outside the ledger. For pre-upgrade waves without wave.json use legacy STATUS, ASKS and handoffs through close. Never initialize over an existing active wave.
@@ -78,7 +81,9 @@ When the wave root is a plain folder that holds several git repos (for example `
 
 - `wave cost SLUG SESSION_ID ... --remaining 4` takes the complete session set and an optional new estimate for unfinished work in USD. Only use a relevant transcript, deduplicate sessions, disclose mixed-session estimates. API rates in policy.json are local estimates, not billing. Flag budgets at the policy warning fraction. If the user set a hard limit pause before exceeding it. At the limit the CLI blocks starts and dispatch. In-flight spend requires separate runner controls. Without transcript access report cost unavailable.
 - `wave miss SLUG layout --quote "$complaint" --test 'tests/long-copy.spec.ts'` works before and after close. For each complaint reproduce, add a project regression or a precise manual check and rerun. Append a privacy-safe case to evals/quality-misses.md and brief issues to task-brief/evals/retro.md. For recurring issues compare against prior cases and test the proposed rule against both positive and negative examples. Do not silently rewrite shared skills.
-- ASKS rows end in `· done · evidence-path` for each original ask. Additional out-of-scope items may use `· parked · reason` with explicit deferral. `wave report SLUG` previews the report. `wave close SLUG` writes W/report.md (Close checks below). Review recorded approval and return events (not every chat message), elapsed time, estimated cost per accepted ask, verified stages, actual first-pass accepts, user returns and misses across comparable scopes. Use wave policy to inspect slice size, repair rounds and local rates.
+- ASKS rows end in `· done · evidence-path` for each original ask. Additional out-of-scope items may use `· parked · reason` with explicit deferral. `wave report SLUG` previews the report. `wave close SLUG` writes W/report.md (Close checks below).
+- Reviews keep one file per round (`-r1`, `-r2`, …) and are never overwritten or deleted: the retro cites them. In layout 2 every wave command rewrites `W/evidence/INDEX.md` from them: rounds, the round that counts, whether it covers the files as they are now, and what each refused round asked to fix. Read it first and open only the round it names. It informs; start, verify and close still do the refusing.
+- Review recorded approval and return events (not every chat message), elapsed time, estimated cost per accepted ask, verified stages, actual first-pass accepts, user returns and misses across comparable scopes. Use wave policy to inspect slice size, repair rounds and local rates.
 
 ## Final QA and observed releases
 
@@ -101,7 +106,7 @@ wave close SLUG --qa .qa/QA_SLUG/report.html --demo "<how a person opens this bu
 
 ## Close checks
 
-- Keep working: each `K-n` of task.md is a row `K-n | behaviour | verify: …` in the technical spec, and a stage audit has a row `K-n | MET | evidence`.
+- Keep working: each `K-n` of task.md is a Verification row `K-n | verify: … | stage` in the plan (the behaviour stays in task.md), and a stage audit has a row `K-n | MET | evidence`.
 - Changed files: every file changed since BASE in each repo (diff and untracked) must be declared by a stage. If the wave depends on it, `wave reopen`, add it with `wave plan --inputs`, and verify again. If it is unrelated: `wave scope SLUG FILE… --reason "<why unrelated>"`. The reason is bound to the file's hash; if the file changes again, explain it again. Files dirty before init are ignored while unchanged. A file owned by another wave is named, not exempted. Without git the check is unavailable: a limit, not a block.
 {{enterprise:- Approved spec: init, start, verify and close refuse a technical spec that differs from the version the plan review cites (`Spec: <sha256>` from `wave check-spec`), unless new dated Change log lines were added.}}
 - `--demo "<how to open it>"` or `--uat-none "<why nothing to try>"`, not both.
@@ -110,7 +115,7 @@ wave close SLUG --qa .qa/QA_SLUG/report.html --demo "<how a person opens this bu
 
 An after-action review of the wave, before `wave close` (close refuses until it is done). It is how lessons reach the product's knowledge folder: drawn from events, never written from memory.
 
-1. `wave retro SLUG` writes `W/retro.md` with one row per event the ledger recorded: each repaired failure (a single infra or evidence retry is not one; a repeat is), each return, complaint (`wave miss`) and block, each Phase A review round after the first, each decision a person made. The rule fixes the events in advance; no event means nothing to learn and close passes.
+1. `wave retro SLUG` writes `W/retro.md` with one row per event the ledger recorded: each repaired failure (a single infra or evidence retry is not one; a repeat is), each return, complaint (`wave miss`) and block, each Phase A review round after the first, each later round of the design review, intent check or plan check that followed a refusal (layout 2), each decision a person made. The rule fixes the events in advance; no event means nothing to learn and close passes.
 2. Fill each event: expected, actual, why (the contributing cause, never a person or agent to blame) and evidence (a file).
 3. Draw lessons. A lesson passes three tests: significant (its event cost a repair, a block, a return or a correction), valid (its source file shows it) and applicable (a later wave on this product can act on it). Write it as one line `situation → what to do`, at most 200 characters, without this wave's IDs. Op: `ADD <group>` (a new group: `ADD <group>: <one-line summary>`), `EDIT lessons.md:<n>` when a lesson already says much the same, `CONFIRM lessons.md:<n>`, `OUTDATE lessons.md:<n>` with the evidence, `SKILL` for a defect of the skill itself (listed in report.md for the maintainer; the skill changes only when it reproduces on two products), or `NONE` with the reason (one-off, environment, already covered). Every event has at least one row.
 4. Name the product's knowledge folder on the `Pack:` line ([packs.md](packs.md); a product without one gets `~/.claude/packs/<product>`), then run `python3 -I ${CLAUDE_SKILL_DIR}/scripts/phase-a.py lessons apply W`. It applies the rows as small edits, never a rewrite; it also confirms the lessons discovery marked `applies`, archives those marked `outdated` and those unconfirmed for 180 days, refuses an ADD that repeats an existing lesson, and writes `Applied:` into retro.md.

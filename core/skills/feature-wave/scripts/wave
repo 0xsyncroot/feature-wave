@@ -197,6 +197,189 @@ def spec_guard(w, d=None):
     return g
 
 
+# The trace chain (5.3 waves): each file is built from the ones above it. From the first `wave start` on, a file that
+# changes, or whose source changed, needs a stamp with the reason (`wave trace`), so a fix during the build reaches
+# every file below it and the log says why. task.md has its own guard (rebrief), req.md and the prototype theirs (Gate 2).
+CHAIN = (("spec", ("req", "prototype")), ("plan", ("task", "spec")), ("tasks", ("plan",)), ("testcases", ("task", "plan", "spec")))
+
+
+def chained(w, d):
+    return layout(w) == "2" and not tiered(d) and d.get("rules", 1) >= 3
+
+
+def trace_name(w, n):
+    return f".qa/{n.split(':', 1)[1]}/testcases.yml" if n.startswith("testcases:") else L(w, n)
+
+
+def trace_now(w, d):
+    """{link: fingerprint} of the chain files that exist; linked test cases by what they test (qa.py design fingerprint)."""
+    out = {k: hash_file(P(w, k)) for k in ("task", "req", "prototype", "spec", "plan", "tasks") if P(w, k).is_file() and P(w, k).stat().st_size}
+    for q in qa_slugs(d["slug"]):
+        f = (qa_status(q).get("design") or {}).get("fingerprint")
+        if f:
+            out[f"testcases:{q}"] = f
+    return out
+
+
+def trace_links(cur):
+    """(link, its sources) for every chain file that exists."""
+    return [(n, [u for u in ups if u in cur]) for k, ups in CHAIN for n in sorted(cur) if n == k or n.startswith(k + ":")]
+
+
+def trace_problems(w, d, cur=None, only=None):
+    cur = cur if cur is not None else trace_now(w, d)
+    out = []
+    for n, ups in trace_links(cur):
+        if only and n not in only:
+            continue
+        st = (d.get("trace") or {}).get(n)
+        if not st:  # first version, stamped by the next start, verify or close (trace_new)
+            continue
+        if st["self"] != cur[n]:
+            out.append((n, f"{trace_name(w, n)} changed with no logged reason: wave trace {d['slug']} {n} --reason '<what changed and why>' --ids <IDs>"))
+        moved = [trace_name(w, u) for u in ups if st["from"].get(u) != cur[u]]
+        if moved:
+            out.append((n, f"{', '.join(moved)} changed after {trace_name(w, n)} was built from it: update {trace_name(w, n)} "
+                           f"(or confirm it needs no change), then wave trace {d['slug']} {n} --reason '<why>' [--no-change]"))
+    return out
+
+
+def trace_stamp(d, n, cur, ups):
+    d.setdefault("trace", {})[n] = {"self": cur[n], "from": {u: cur[u] for u in ups}, "time": now()}
+
+
+def trace_log(w, line):
+    p = P(w, "trace")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if not p.is_file():
+        p.write_text("# Trace log: what changed in the chain spec → plan → tasks → test cases, and why (wave trace)\n\n", encoding="utf-8")
+    with p.open("a", encoding="utf-8") as f:
+        f.write(line.rstrip() + "\n")
+
+
+def trace_baseline(w, d):
+    """At the first `wave start` what the build starts from is the baseline: stamp every chain file once."""
+    cur = trace_now(w, d)
+    for n, ups in trace_links(cur):
+        trace_stamp(d, n, cur, ups)
+    trace_log(w, f"- {now()} · baseline at the first wave start · " + ", ".join(trace_name(w, n) for n, _ in trace_links(cur)))
+
+
+def trace_new(w, d):
+    """A chain file that appeared after the baseline (the test cases, designed while the build runs): its first version."""
+    cur = trace_now(w, d)
+    for n, ups in trace_links(cur):
+        if n.startswith("testcases:") and not (qa_status(n.split(":", 1)[1]).get("design") or {}).get("reviewed"):
+            continue  # drafts change freely; the chain holds them from the first approved review
+        if n not in d["trace"]:  # built from the stamped versions above it: a later change there makes it stale
+            trace_stamp(d, n, {**cur, **{u: d["trace"][u]["self"] for u in ups if u in d["trace"]}}, ups)
+            trace_log(w, f"- {now()} · {trace_name(w, n)} · first version · from: {', '.join(trace_name(w, u) for u in ups) or '-'}")
+
+
+FIDELITY = ("task", "req", "prototype", "spec", "plan")  # what was approved, and what was written from it
+DRIFT = ("same", "narrowed", "widened", "changed", "missing", "invented")
+
+
+def fidelity_line(w):
+    """`Chain:` with the fingerprints the intent check reviewed: a later change to any of them needs a new round."""
+    return "Chain: " + " · ".join(f"{P(w, k).name} {hash_file(P(w, k))[:12]}" for k in FIDELITY
+                                  if P(w, k).is_file() and P(w, k).stat().st_size)
+
+
+def fidelity_items(w):
+    """The approved items the spec and plan must keep: each ask (A<n> of task.md) and each rule (R-n of concept/req.md)."""
+    asks = re.findall(r"^\s*\|\s*(A\d+)\s*\|", read(P(w, "task")), re.M)
+    rules = re.findall(r"^\s*[-*]\s*\**(R-\d+[a-z]?)\b", read(P(w, "req")), re.M) if P(w, "req").is_file() else []
+    return list(dict.fromkeys(asks + rules))
+
+
+def fidelity_problems(w, d):
+    """The newest intent check (intent-reviewer, mission fidelity) read the files as they are now, has a row per approved
+    item, and passes only with every row `same`, nothing invented and no blocker. Its gaps table is a hint for the test cases."""
+    if not chained(w, d):
+        return []
+    revs = sorted(P(w, "review").glob("fidelity-r*.md"), key=lambda f: int(re.sub(r"\D", "", f.stem) or 0))
+    if not revs:
+        return [f"no {L(w, 'review')}/fidelity-r<n>.md: an intent-reviewer (mission fidelity) checks spec.md and plan.md "
+                "against task.md and the approved req.md, citing the `Chain:` line of wave check-spec"]
+    t, name, out = read(revs[-1]), f"{L(w, 'review')}/{revs[-1].name}", []
+    cited = re.findall(r"^\W*(Chain\s*:.*)$", t, re.M)
+    cur = fidelity_line(w)
+    if not cited:
+        out.append(f"{name}: no `Chain:` line (copy the one wave check-spec prints)")
+    elif re.sub(r"\s+", " ", cited[-1]).strip() != cur:
+        old = dict(re.findall(r"(\S+\.(?:md|html)) ([0-9a-f]{12})", cited[-1]))
+        moved = [n for n, fp in re.findall(r"(\S+\.(?:md|html)) ([0-9a-f]{12})", cur) if old.get(n) != fp]
+        out.append(f"{name} reviewed another version of {', '.join(moved) or 'the chain'}: run an intent check round on the change")
+    rows = {m.group(1): m.group(2).lower() for m in re.finditer(
+        r"^\s*\|?\s*(A\d+|R-\d+[a-z]?|\+)\s*\|\s*(" + "|".join(DRIFT) + r")\b", t, re.M | re.I)}
+    gone = [i for i in fidelity_items(w) if i not in rows]
+    if gone:
+        out.append(f"{name}: no row for {', '.join(gone)} (`| ID | same / narrowed / widened / changed / missing | file:line | … |`)")
+    verdict = (re.findall(r"^\W*Verdict\s*:\s*(PASS|REVISE)\b", t, re.M) or ["none"])[-1]
+    drift = [f"{i} {v}" for i, v in rows.items() if v != "same"]
+    finds = [(m.group(1), m.group(2).lower()) for m in re.finditer(
+        r"^\s*\|\s*(\d+)\s*\|\s*\**\s*(blocker|major|minor)\b.*$", t, re.M | re.I)]
+    major = [f"#{n}" for n, s in finds if s == "major"]
+    heavy = [f"#{n} blocker" for n, s in finds if s == "blocker"]
+    if major:
+        out.append(f"{name}: finding {', '.join(major)} is major, which this check does not use: an item with no check aimed at it is a "
+                   "blocker, a check that lets a wrong build pass is a row of the gaps table, anything else is minor")
+    if verdict != "PASS":
+        hint = (": fix the spec or plan (or reopen Gate 2 for a changed rule), then a new round" if drift or heavy or verdict == "none" else
+                ": every row is `same` and no finding is a blocker, so the rule gives PASS (gaps are hints for the test cases and do "
+                "not change the verdict); ask the reviewer to correct the verdict")
+        out.append(f"{name}: Verdict {verdict}{hint}")
+    elif drift:
+        out.append(f"{name}: PASS with {', '.join(drift)}: a drift from the approved intent is a finding, not a pass")
+    elif heavy:
+        out.append(f"{name}: PASS with finding {', '.join(heavy)}: fix it in the spec or plan, then a new round")
+    return out
+
+
+def trace_guard(w, d):
+    if not chained(w, d) or not d.get("trace"):
+        return
+    probs = trace_problems(w, d)
+    check(not probs, "Trace chain out of date (spec → plan → tasks → test cases; spec-phase.md \"Changes during the build\"):\n"
+          + "\n".join("- " + x for _, x in probs))
+
+
+def trace_cmd(w, d, a):
+    check(chained(w, d), "The trace chain is for waves started with 5.3 (layout 2)")
+    cur = trace_now(w, d)
+    if not a.link:
+        print(f"Trace chain of {d['slug']} (log: {L(w, 'trace')})")
+        probs = dict(trace_problems(w, d, cur)) if d.get("trace") else {}
+        for n, ups in trace_links(cur):
+            print(f"  {trace_name(w, n):<34} from {', '.join(trace_name(w, u) for u in ups) or '-'}  "
+                  + ("not stamped: starts at the first wave start" if not d.get("trace") else
+                     "first version: stamped at the next start, verify or close once reviewed" if n not in d["trace"] else probs.get(n, "ok")))
+        return
+    check(d.get("trace"), "The chain starts at the first wave start; before it, edit the files freely")
+    trace_new(w, d)
+    n = a.link if a.link in cur else next((x for x in cur if x.startswith(a.link + ":")), None) if a.link == "testcases" else None
+    check(n in cur, f"Unknown or missing link {a.link}: one of " + ", ".join(x for x, _ in trace_links(cur)))
+    check(a.reason and len(a.reason.strip()) >= 10, "--reason: what changed and why, in a sentence")
+    ups = dict(trace_links(cur))[n]
+    above = [x for u in ups for x in trace_problems(w, d, cur, only={u, *(y for y in cur if y.startswith(u + ':'))})]
+    check(not above, "Stamp the files above first, in chain order:\n" + "\n".join("- " + x for _, x in above))
+    st = d["trace"].get(n)
+    changed = not st or st["self"] != cur[n]
+    moved = [u for u in ups if not st or st["from"].get(u) != cur[u]]
+    check(changed or moved, f"Nothing changed in {trace_name(w, n)} or its sources since its stamp")
+    check(not (changed and a.no_change), f"{trace_name(w, n)} did change: drop --no-change")
+    check(changed or a.no_change, f"{', '.join(trace_name(w, u) for u in moved)} changed but {trace_name(w, n)} did not: update it, "
+          "or pass --no-change with the reason it needs none")
+    trace_stamp(d, n, cur, ups)
+    what = "no change needed" if a.no_change else "updated"
+    after = ", ".join(trace_name(w, u) for u in moved) or "its own edit"
+    trace_log(w, f"- {now()} · {trace_name(w, n)} · {what} · after: {after} · why: {a.reason.strip()}"
+                 + (f" · IDs: {a.ids}" if a.ids else ""))
+    persist(w, d, f"trace {n} {what}")
+    print(f"Stamped {trace_name(w, n)} ({what}). Log: {L(w, 'trace')}")
+
+
 def ac_text(text):
     """What each criterion of task.md says: a rebrief reopens the stages whose criteria changed."""
     rows = {}
@@ -295,7 +478,7 @@ MOCK_DATA = re.compile(r"\b(?:mock(?:ed|s)?|stub(?:bed|s)?|fake[ds]?|fixtures?|d
 FAILURE_CLASSES = {
     "impl": "Implementation defect: back to the stage owner with the failing check and its output.",
     "harness": "Test or harness defect: fix the test, never weaken the AC or the oracle.",
-    "solution": "Approach does not work: change spec.md (Decisions, Change log) before the next attempt; reopen dependents if a contract changes.",
+    "solution": "Approach does not work: change the plan (Technical decisions, Change log) before the next attempt; reopen dependents if a contract changes.",
     "requirement": "Requirement wrong or missing: fix req.md (front.md \"Feedback at Gate 2\": storyboard, prototype, review, a new Gate 2 "
                    "approval) or, without Phase A, the user's decision; compile task.md again, then wave rebrief: it reopens the stages whose criteria changed.",
     "infra": "Environment failure (network, quota, port, service down): bounded retry, not a repair. Do not change product code for it.",
@@ -639,6 +822,53 @@ def risk_problems(d, sid, spec, rows):
 TASK = re.compile(r"^\s*-\s*\[[ xX]\]\s*(T\d+)\b(.*)$")
 
 
+def screen_map(w):
+    """Screens and states of the approved prototype (proto-check writes them); [] when the wave has none."""
+    try:
+        return json.loads(read(P(w, "review") / "proto-check.json")).get("map") or []
+    except (OSError, ValueError):
+        return []
+
+
+def plan_screens(w):
+    """{stage: [P-ids]} from the `Screens:` line of each `### Sn` section, and the ids the plan says stay as they are."""
+    plan, out = read(P(w, "plan")), {}
+    for sid, body in re.findall(r"^###\s+(S\d+)\b(.*?)(?=^##|\Z)", plan, re.M | re.S):
+        for line in re.findall(r"\bScreens:\s*(.*)", body):
+            out.setdefault(sid, []).extend(re.findall(r"\bP-[a-z0-9-]+(?:/[\w-]+)?", line))
+    kept = re.findall(r"^\s*[-*|]?\s*Unchanged:\s*(P-[a-z0-9-]+)\s*[·—-]+\s*\S", plan, re.M)
+    return out, kept
+
+
+def screen_problems(w):
+    """Every screen of the approved prototype is built by a stage, or the plan says why it stays as it is."""
+    ids, probs = [x["id"] for x in screen_map(w)], []
+    if not ids:
+        return probs
+    by_stage, kept = plan_screens(w)
+    named = {x for v in by_stage.values() for x in v}
+    for x in sorted(named | set(kept)):
+        if x not in ids:
+            probs.append(f"Screens: {x} is not a screen or state of the approved prototype")
+    for pid in [x for x in ids if "/" not in x]:
+        if pid not in named and pid not in kept:
+            probs.append(f"{pid} of the approved prototype is in no stage: add it to a stage's `Screens:` line, or `Unchanged: {pid} — <why>`")
+    return probs
+
+
+def mission_screens(w, sid):
+    """What the builder of a stage opens: its screens in every state, with the approved words."""
+    want = plan_screens(w)[0].get(sid, []) if P(w, "plan").is_file() else []
+    rows = [x for x in screen_map(w) if x["id"] in want or f"P-{x['place']}" in want]
+    if not rows:
+        return ""
+    proto = rel(ROOT, P(w, "prototype"))
+    said = lambda x: f' · "{x["text"][:120]}"' if x.get("text") and x["state"] != "many" else ""
+    return ("\nApproved screens of this stage. Open each one. The build keeps its steps, words and states, "
+            "drawn with the product's own controls; QA walks both side by side. Write a departure you need in the handoff as `Differs: P-<id> · what · why`; you do not approve it (prototype-use.md):\n"
+            + "\n".join(f'- {x["id"]}: {proto}{x["open"]}{said(x)}' + (f' · prepare: {x["needs"]}' if x.get("needs") else "") for x in rows))
+
+
 def tasks_problems(w, d, sids):
     """Layout 2 (Spec Kit tasks): plan/tasks.md lists `- [ ] T001 [P] [S1] <action> in `path``. Every stage has tasks, every task
     names files its stage owns, and a [P] task shares no file with another task of its stage, so [P] groups can run at once."""
@@ -710,10 +940,10 @@ def spec_check(w, d, sids=None):
             probs.append(f"{ac} of task.md is missing from spec.md and has no Change log line")
     for k in d.get("keep", []):  # keep-working items carry into the spec (spec-phase.md) and the audit
         krow = re.findall(rf"^\s*(?:[-*|]\s*)?{k}\s*\|(.*)$", spec, re.M)
-        if krow and not any(re.search(r"[^\s|].*\|.*verify:\s*[^\s|]", x) for x in krow):
-            probs.append(f"{k} row in spec.md needs a behaviour and a check: `{k} | <behaviour> | verify: <check>`")
+        if krow and not any(re.search(r"verify:\s*[^\s|]", x) for x in krow):  # 5.3 rows carry the ID only; older ones the behaviour too
+            probs.append(f"{k} row in spec.md needs a check: `{k} | verify: <check> | <stage>`")
         if not krow:  # a Change log line cannot drop it: dropping a keep-working item is a brief change
-            probs.append(f"{k} (keep working) of task.md is missing from spec.md: add a row `{k} | <behaviour> | verify: <check>`"
+            probs.append(f"{k} (keep working) of task.md is missing from spec.md: add a Verification row `{k} | verify: <check> | <stage>`"
                          " (to drop it, change the brief and record the decision)")
     for ac, rest in rows.items():
         if "verify:" not in rest:
@@ -721,7 +951,7 @@ def spec_check(w, d, sids=None):
         if not re.search(r"\bP[0-2]\b", rest):
             probs.append(f"{ac} has no priority P0/P1/P2")
     for ac, h in d.get("spec_stale", {}).items():
-        if ac in d["required"] and spec_rows(w, [ac]) == h:
+        if ac in d["required"] and spec_rows(w, [ac]) == h and not rows.get(ac, "").lstrip().startswith("verify:"):  # an ID-only row has no sentence to update
             probs.append(f"{ac} changed at the rebrief but its spec.md row did not: update it and log the change")
     for sid in sids if sids is not None else list(d["stages"]):
         acs = d["stages"][sid]["ac"]
@@ -736,6 +966,7 @@ def spec_check(w, d, sids=None):
             probs.append(f"{sid} has only manual checks; give at least one AC an automated verify")
     if layout(w) == "2" and d["stages"]:
         probs += tasks_problems(w, d, [s_ for s_ in (sids or d["stages"]) if s_ in d["stages"]])
+        probs += screen_problems(w)
     marks = [str(n) for n, line in enumerate(lines, 1) if PLACEHOLDER.search(line)]
     if marks:
         probs.append("placeholders (TBD, ???, [NEEDS CLARIFICATION]) at spec.md lines " + ", ".join(marks[:8]))
@@ -743,10 +974,11 @@ def spec_check(w, d, sids=None):
     if limit and len(lines) > limit:
         probs.append(f"spec.md has {len(lines)} lines; the budget is {limit}: split the wave or cut repetition")
     if team_checks(d) and (ROOT / "CLAUDE.md").is_file():
-        part = spec.split("## Project rules applied", 1)
+        head = "## Project rules check" if "## Project rules check" in spec else "## Project rules applied"  # 5.3 name, then the older one
+        part = spec.split(head, 1)
         body = part[1].split("\n", 1)[1].split("\n## ", 1)[0] if len(part) == 2 and "\n" in part[1] else ""
         if not re.search(r"^\s*\|?\s*[^|#\s-][^|]*\|", body, re.M):
-            probs.append("project CLAUDE.md exists but spec.md has no '## Project rules applied' rows")
+            probs.append("project CLAUDE.md exists but spec.md has no '## Project rules check' rows")
     if layout(w) != "2":
         return probs
     probs = [re.sub(r"\bspec\.md\b", "plan/plan.md", x) for x in probs]
@@ -890,9 +1122,7 @@ def ready(w, d, sid):
             d.get("consent") and d["consent"]["spec"] == digest(P(w, "plan")),
             "Need explicit destructive consent for current spec",
         )
-    if not tiered(d) and d.get("rules", 1) >= 3:  # 5.3: tests are designed and reviewed before any build
-        q, why = qa_design(d)
-        check(q, f"Design the test cases before the build: {why}")
+    if not tiered(d) and d.get("rules", 1) >= 3:  # 5.3: the test cases are designed alongside the build; verify needs them
         if EDITION != "enterprise":  # enterprise: the plan check is gate_check's, for every wave
             need = plan_check_needed(w, d)
             if need:
@@ -908,7 +1138,7 @@ def smoke_check(d, sid):
         return []
     q, why = qa_design(d)
     if not q:
-        return [why]
+        return [f"test cases not ready for the stage smoke: {why}"]
     sm = (qa_status(q).get("stages") or {}).get(sid) or {}
     if not sm.get("p0"):
         return [f"no ready P0 test case with `stage: {sid}` in .qa/{q}/testcases.yml: the stage smoke has nothing to run"]
@@ -1150,7 +1380,8 @@ def next_actions(w, d):
 
 
 def qa_design(d):
-    """The linked QA whose test cases are designed and reviewed (5.3: before the first `wave start`), else a reason."""
+    """The linked QA whose test cases are designed, lint clean, reviewed on this set of cases and mapped (testcases.md
+    from this testcases.yml), else a reason. 5.3: designed from the plan while the build runs; `wave verify` needs it."""
     try:
         qs = qa_slugs(d["slug"])
     except ValueError as e:
@@ -1164,10 +1395,13 @@ def qa_design(d):
             g = qa_status(q).get("design") or {}
         except ValueError as e:
             why.append(str(e)[:120]); continue
-        if g.get("ready_cases") and not g.get("lint_errors") and g.get("reviewed"):
+        if g.get("ready_cases") and not g.get("lint_errors") and g.get("reviewed") and g.get("map", "current") == "current":
             return q, None
-        why.append(f"{q}: {g.get('ready_cases', 0)} ready case(s), lint errors {g.get('lint_errors', '?')}, "
-                   f"review {'APPROVE' if g.get('reviewed') else 'missing (reviews/review-r<n>.md with Verdict: APPROVE)'}")
+        rv = ("APPROVE" if g.get("reviewed") else
+              "of an older set of cases: review again, citing the `Cases:` line qa.py lint prints" if g.get("approved") else
+              "missing (reviews/review-r<n>.md with `Cases: <qa.py lint line>` and Verdict: APPROVE)")
+        why.append(f"{q}: {g.get('ready_cases', 0)} ready case(s), lint errors {g.get('lint_errors', '?')}, review {rv}"
+                   + (f", testcases.md {g['map']} (qa.py lint {q} writes it)" if g.get("map", "current") != "current" else ""))
     return None, "test cases not ready: " + "; ".join(why)
 
 
@@ -1221,6 +1455,8 @@ def summary(w, d):
         m = re.search(r"^STATUS:\s*(WAITING|BLOCKED).*", read(p), re.M)
         if m:
             lines.append(f"{p.stem}: {m[0]}")
+    if layout(w) == "2" and P(w, "index").is_file():
+        lines.append(f"Reviews: {L(w, 'index')} names the round that counts for each check")
     if d.get("lead_last", 0) > 450000:
         lines.append("WARNING: hand over at next stage boundary")
     if "usd" in d:
@@ -1274,6 +1510,11 @@ def update_owners(w, d):
 
 
 def persist(w, d, event):
+    if event.split()[0] == "start" and chained(w, d) and not d.get("trace"):
+        trace_baseline(w, d)
+    elif event.split()[0] in ("start", "verify", "close") and chained(w, d) and d.get("trace"):
+        trace_new(w, d)
+    index_write(w, d)
     d["events"].append([now(), event])
     save(w / "wave.json", json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     if event.split()[0] in ("init", "plan", "assign", "start"):
@@ -1409,6 +1650,11 @@ def parser():
     sub("start", "check dependencies and open stage", True)
     sub("check-spec", "check task.md, spec.md and the plan agree; write review/analyze.md")
     sub("paths", "print where each file of this wave goes (layout.json) and any stray file")
+    p = sub("trace", "show the chain spec → plan → tasks → test cases, or stamp one file with the reason it changed")
+    p.add_argument("link", nargs="?", help="spec, plan, tasks or testcases")
+    p.add_argument("--reason", help="what changed and why")
+    p.add_argument("--ids", help="the IDs it touches, e.g. AC-2,R-3")
+    p.add_argument("--no-change", action="store_true", help="a source changed and this file needs no change: say why")
     sub("snapshot", "print input fingerprint before CI and audit", True).add_argument(
         "--env", required=True
     )
@@ -1603,6 +1849,119 @@ def rel(w, p):
         return str(p)
 
 
+# The review index (layout 2): every check keeps one file per round (fidelity-r1.md, -r2.md …). Generated, so an agent that
+# comes later opens the round that counts and sees why there was another one, instead of reading every round.
+ROUND_NAMES = {"intent": "Intent (Gate 1)", "design": "Prototype design (Gate 2)", "concept": "Requirement and prototype (Gate 2)",
+               "fidelity": "Intent check: spec and plan", "plan": "Plan check", "critic": "Plan critic", "review": "Test cases",
+               "code": "Code review", "security": "Security review", "perf": "Performance", "audit": "Audit"}
+PASSED = ("PASS", "APPROVE")
+
+
+def round_verdict(t):
+    found = re.findall(r"^\W*(?:Verdict|Result)\W*:\W*([A-Za-z]+)", t, re.M)
+    return found[-1].upper() if found else ""
+
+
+def round_reasons(t):
+    """What a round asked to fix, as its author wrote it: drifted rows, blocker rows, open criteria, or the items under
+    `## Blockers` / `## Gaps`. A P2 or minor item never blocks, so it is left out."""
+    out = [f"{i} {v.lower()}: {what}" for i, v, what in re.findall(
+        r"^\s*\|\s*(A\d+|R-\d+[a-z]?|\+)\s*\|\s*(narrowed|widened|changed|missing|invented)\s*\|[^|\n]*\|\s*([^|\n]*)", t, re.M | re.I)]
+    rows = re.findall(r"^\s*\|[^|\n]*\|\W*(blocker|major)\W*\|[^|\n]*\|\s*([^|\n]+)", t, re.M | re.I)
+    rows += re.findall(r"^\s*(?:[-*]\s*)?(?:\d+\.\s*)?\**(blocker|major)\**\s*·\s*(.+)$", t, re.M | re.I)
+    out += [x for s, x in rows if s.lower() == "blocker"] or ([] if out else [x for _, x in rows])
+    out += [f"{i} {s}: {x}" for i, s, x in re.findall(r"^\s*[-*|]?\s*((?:AC|K)-\d+)\s*[|·]\s*(PARTIAL|MISSING)\s*[|·]\s*([^|\n]+)", t, re.M)]
+    for title in () if out else (r"Blockers?|Gaps?|Chặn|Lỗi chặn", r"Findings?|Defects?|Issues?"):
+        for body in re.findall(rf"^#{{2,3}} (?:{title})\b[^\n]*\n(.*?)(?=^#{{1,2}} |\Z)", t, re.M | re.S | re.I):
+            for item in (r"^#{3,4} (.+)$", r"^\*\*(?=[A-Z]\d)(.+)$", r"^\d+\. (.+)$", r"^[-*] (.+)$"):  # the outermost list is the items
+                got = [x for x in re.findall(item, body, re.M) if not re.match(r"\W*(?:none\b|P2\b|minor\b|không có\b|(?:blockers?|majors?|critical|high|medium|low)\W*$)", x, re.I)]
+                if got:
+                    out += got
+                    break
+        if out:
+            break
+    return [re.sub(r"[*`|]", "", re.sub(r"\s+", " ", x)).strip(" .-") for x in out if x.strip(" *-.")]
+
+
+def review_rounds(w, d):
+    """[(kind, [(round, file, verdict, text)])] of every check that keeps rounds, in the order of the flow."""
+    I = intent_dir(w)
+    files = [("", f) for f in P(w, "review").glob("*.md")] + [("audit ", f) for f in audit_files(w) if f.suffix in (".md", "")]
+    files += [("", f) for f in P(w, "checks").glob("perf-*.md")]
+    if I != w:
+        files += [("", f) for k in ("intent", "design", "concept") for f in P(I, "review").glob(f"{k}-r*.md")]
+    files += [("", f) for q in qa_slugs(d["slug"]) for f in (ROOT / ".qa" / q / "reviews").glob("review-r*.md")]
+    kinds = {}
+    for lead, f in files:
+        name = f.relative_to(P(w, "audit")).with_suffix("").as_posix() if lead else f.stem
+        m = re.fullmatch(r"(.+?)(?:-r(\d+))?", name)
+        t = text(f)
+        kind, verdict = lead + m.group(1), round_verdict(t)
+        if kind.split("-")[0].split()[0] in ROUND_NAMES and (verdict or m.group(2)):  # notes have no verdict and no round
+            kinds.setdefault(kind, []).append((int(m.group(2) or 1), f, verdict or "NONE", t))
+    order = list(ROUND_NAMES)
+    return [(k, sorted(rs, key=lambda r: (r[0], r[1].name))) for k, rs in
+            sorted(kinds.items(), key=lambda x: (order.index(x[0].split("-")[0].split()[0]), x[0]))]
+
+
+def round_covers(w, d, kind, t):
+    """Did the newest round read what is there now? Only where the report cites a fingerprint; `wave start`, `verify`
+    and `close` stay the check that refuses."""
+    base = kind.split("-")[0]
+    if base == "fidelity":
+        cited = re.findall(r"^\W*(Chain\s*:.*)$", t, re.M)
+        return "yes" if cited and re.sub(r"\s+", " ", cited[-1]).strip() == fidelity_line(w) else "no: spec, plan or an approved file changed since"
+    if base == "review":
+        now_ = {((qa_status(q).get("design") or {}).get("fingerprint") or "")[:12] for q in qa_slugs(d["slug"])} - {""}
+        return "yes" if set(re.findall(r"^\W*Cases:\W*([0-9a-f]{12})", t, re.M)[-1:]) & now_ else "no: the cases changed since"
+    if base in ("code", "security", "perf") or kind.startswith("audit "):
+        cited = set(re.findall(r"^[^\w\n]*Snapshot:[^\w\n]*(.*?)[^\w\n]*$", t, re.M))
+        return "yes: the verified build" if cited & {v.get("snapshot") for v in d["verified"].values()} else "no verified stage has this build"
+    if base in ("plan", "critic"):
+        cited = re.findall(r"^\W*Spec:\W*([0-9a-f]{64})", t, re.M)
+        return ("yes" if cited[-1] == spec_state(w)["spec"] else "an earlier plan: see its Change log") if cited else "not recorded"
+    return "approved at its gate" if kind in ("intent", "design", "concept") else "not recorded"
+
+
+def index_write(w, d):
+    if layout(w) != "2" or not d.get("stages") and not P(w, "review").is_dir():
+        return
+    try:
+        rounds, rows = review_rounds(w, d), []
+        link = lambda f: f"[{f.name}]({Path(os.path.relpath(f, P(w, 'index').parent)).as_posix()})"
+        for kind, rs in rounds:
+            n, f, verdict, t = rs[-1]
+            why, again = [], []  # again: rounds that passed and still got a later one (the report does not say why)
+            for i, (rn, rf, rv, rt) in enumerate(rs):
+                last = i == len(rs) - 1
+                if rv in PASSED:
+                    if not last:
+                        again.append(f"r{rn}")
+                    continue
+                reasons = round_reasons(rt)
+                said = (reasons[0][:140] + ("…" if len(reasons[0]) > 140 else "") + (f" (+{len(reasons) - 1} more)" if len(reasons) > 1 else "")
+                        if reasons else "see the file")
+                why.append(f"{'open in ' if last else ''}r{rn}: {said}" + ("" if last else f" ({link(rf)})"))
+            if again:
+                why.append(f"{', '.join(again)} passed; checked again later")
+            head = kind.split("-")[0].split()[0]
+            label = ("Screen design" if head == "design" and kind != head else ROUND_NAMES[head]) + kind[len(head):].replace("-", " ", 1)
+            rows.append(f"| {re.sub(' +', ' ', label)} | {len(rs)} | {link(f)} | {verdict} | {round_covers(w, d, kind, t)} | {'<br>'.join(why) or '-'} |")
+    except (ValueError, OSError) as e:  # an index never stops the wave: the checks themselves report what is wrong
+        print(f"NOTE: {L(w, 'index')} not updated: {e}")
+        return
+    if not rows:
+        return
+    body = (f"# Reviews of {d['slug']}: which round counts\n\n"
+            "Generated by `wave` from the reports; do not edit. Open the file in \"Read this\" and skip the earlier rounds: they are "
+            "history, and the last column says what each one asked to fix.\n\n"
+            "| Check | Rounds | Read this | Verdict | Covers the files as they are now | Why there was another round |\n"
+            "|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
+    if text_of(P(w, "index")) != body:
+        P(w, "index").parent.mkdir(parents=True, exist_ok=True)
+        save(P(w, "index"), body)
+
+
 def evidence_for(w, sid, failure):
     """The report a failure ID names (audit-S1S2-r1-… → audit/S1S2-r1.md, code-S3-… → review/code-S3.md), else the newest for the stage."""
     folders = ["audit", "review"] if failure.startswith("audit") else ["review", "audit"]
@@ -1644,6 +2003,11 @@ def retro_triggers(w, d):
             m = re.search(r"-r(\d+)\.md$", f.name)
             if m and int(m.group(1)) >= 2:
                 out.append((f"Phase A {kind} review round {m.group(1)}", rel(w, f)))
+    if chained(w, d):  # 5.3: the other checks, when a round asked for a fix (a round after a pass follows a change trace.md explains)
+        for kind, rs in review_rounds(w, d):
+            if kind.split("-")[0] in ("design", "fidelity", "plan", "critic"):
+                out += [(f"{ROUND_NAMES[kind.split('-')[0]]}{kind[len(kind.split('-')[0]):].replace('-', ' ', 1)} round {b[0]} after a refusal", rel(w, a[1]))
+                        for a, b in zip(rs, rs[1:]) if a[2] not in (*PASSED, "NONE")]
     for line in text_of(P(I, "decisions")).splitlines():
         if re.search(r"\bUSER \(", line):
             out.append((f"person decided: {re.sub(r'[|`]', ' ', line).strip()[:80]}", rel(w, P(I, "decisions"))))
@@ -1878,6 +2242,8 @@ def operate(w, a):
         d = ledgerless(w)
     else:
         d = json.loads(read(w / "wave.json"))
+    if not d.get("closed"):
+        index_write(w, d)  # before the guards: a refused start still leaves a current index
     if c == "check-spec":
         probs = spec_check(w, d)
         if EDITION == "enterprise" and not d["stages"] and (w / "wave.json").exists():  # before init: the fast lane's one stage
@@ -1893,6 +2259,8 @@ def operate(w, a):
                 f.write(json.dumps(dict(time=now(), **cur)) + "\n")
         print(phases(w, d))
         print(f"Spec: {cur['spec']}  (the plan review cites this line)")
+        if layout(w) == "2" and P(w, "task").is_file():
+            print(fidelity_line(w) + "  (the intent check cites this line)")
         check(not probs, "Spec check failed:\n" + body)
         print("Spec check: PASS")
         return
@@ -1920,9 +2288,15 @@ def operate(w, a):
         digest(P(w, "task")) == d["task"],
         "Approved brief changed. A requirement repair: wave rebrief after a new approval; new scope: a new brief.",
     )
+    if c == "trace":
+        trace_cmd(w, d, a)
+        return
     if c in ("start", "verify", "close"):
         concept_guard(w)
         layout_guard(w)
+        trace_guard(w, d)
+        probs = fidelity_problems(w, d)
+        check(not probs, "Intent check (spec and plan against what was approved; spec-phase.md \"Intent check\"):\n- " + "\n- ".join(probs))
     sid = getattr(a, "stage", None)
     st = d["stages"].get(sid)
     if sid and c != "plan" and not (c == "accept" and sid == "all"):
@@ -2004,7 +2378,7 @@ def operate(w, a):
             "run_in_background": True,
             "description": ROLES[role]["title"] + " · " + sid + " · " + a.owner,
             "prompt": f"Wave {w}/BRIEF.md stage {sid}\nOwner: {a.owner}\nAssigned files: "
-            + json.dumps(st["owners"][a.owner], ensure_ascii=False),
+            + json.dumps(st["owners"][a.owner], ensure_ascii=False) + mission_screens(w, sid),
         }
         if dispatch["mode"] in ("team", "legacy"):
             call["name"] = a.owner

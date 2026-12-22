@@ -13,6 +13,7 @@ ISTQB static testing of testware. The reviewer did not write the cases. It reads
 
 **Coverage**
 - [ ] Every ask / AC / keep / rule item has ≥1 TC; every spec R-n has at least one TC per scenario, and the TCs test what each scenario says (lint counts, you judge); every P0 AC has a negative or security TC (or a stated `n/a`).
+- [ ] Every prototype screen and state has a walk or a `skip` whose reason holds; no `mask` hides a word, a limit or a computed result; an `accept` of a lost step, word or state cites the line that approved it, and any other `accept` says why the user is served as well (open the two pictures for a sample of 3).
 - [ ] Impact analysis is real: sample ≥3 IMP items and confirm the `reaches:` with `codegraph explore` / grep. Look for missing entry points — shared components, shared packages, DTOs, migrations used by other apps. A missed caller is a blocker.
 - [ ] Changed files in the diff that no IMP covers (lint warning) are explained or added.
 - [ ] Roles: guest / normal user / owner / admin / suspended — each that the feature touches has a TC.
@@ -31,12 +32,15 @@ ISTQB static testing of testware. The reviewer did not write the cases. It reads
 **Economy**
 - [ ] No duplicates; data-only variants merged into a data table.
 - [ ] `manual:` only with a real reason.
-- [ ] Nothing out of scope (task.md non-goals NG-n, the plan's "Out of scope") is tested as if required.
+- [ ] Nothing out of scope (task.md non-goals NG-n) is tested as if required.
+- [ ] Each case has one objective, steps that act, an expected result decided before the run, and data or preconditions; two executors would reach the same verdict.
+- [ ] The generated `testcases.md` reads clearly to a person who has not seen the yml: title, steps and expected say what happens in the product's words.
 
 ## Output file
 
 ```
 # Test case review <slug> round <n>
+Cases: <the 12-hex line qa.py lint printed for the set you reviewed>
 lint: <errors/warnings summary>
 ## Findings — F-n · severity · id · problem · evidence · change
 ## Coverage notes — basis items with thin coverage (non-blocking)

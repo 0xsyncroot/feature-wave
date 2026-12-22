@@ -72,7 +72,9 @@ There are two routes and no size tiers. Each step of a wave runs on its own cond
 | Design gate | `UI: yes` |
 | Researchers | The plan has an open question (an UNKNOWN row) |
 | Plan check by `wave-critic` | Enterprise: every wave. Solo: shared contracts, a data model or migration, a destructive step or more than one owner |
-| Test cases | Every wave: designed and reviewed before the first `wave start`; a stage's P0 cases are its smoke; the final run on the delivered build before close |
+| Test cases | Every wave: designed from the plan while the build runs; reviewed on the current set; a stage's P0 cases are its smoke before `wave verify`; the final run on the delivered build before close |
+| Intent check (`fidelity-r<n>.md`) | Every wave with layout 2: before the build and after any change to spec or plan; spec and plan say what was approved, nothing more |
+| Trace chain (`wave trace`) | From the first `wave start`: a change to `spec.md`, `plan.md`, `tasks.md` or the test cases is stamped with its reason, top down |
 | Code review and independent audit | Every stage that changes product code |
 | Security or performance review | The plan's Risks names the stage |
 
