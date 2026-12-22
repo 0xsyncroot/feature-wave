@@ -17,7 +17,7 @@
 <rect x="330" y="162" width="270" height="74" rx="6" fill="#1c1b18"/>
 <text x="465" y="181.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Find the lessons</text>
 <text x="465" y="203" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">that apply</text>
-<text x="465" y="225.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">start · phase-a.py lessons</text>
+<text x="465" y="225.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">start · phase-a.mjs lessons</text>
 <path d="M602 199L628 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="632" y="162" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
 <text x="648" y="193.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">intent/discovery.md  (Pack lessons)</text>
@@ -63,7 +63,7 @@
 <path d="M300 551L326 551" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="330" y="514" width="270" height="74" rx="6" fill="#1c1b18"/>
 <text x="465" y="544.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Write them to the pack</text>
-<text x="465" y="566.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">phase-a.py lessons apply</text>
+<text x="465" y="566.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">phase-a.mjs lessons apply</text>
 <path d="M602 551L628 551" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="632" y="514" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
 <text x="648" y="535" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">&lt;pack&gt;/lessons.md</text>
@@ -75,7 +75,7 @@
 <rect x="330" y="602" width="270" height="74" rx="6" fill="#1c1b18"/>
 <text x="465" y="621.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Update how the product</text>
 <text x="465" y="643" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">behaves</text>
-<text x="465" y="665.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">close · living-spec.py merge</text>
+<text x="465" y="665.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">close · living-spec.mjs merge</text>
 <path d="M602 639L628 639" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="632" y="602" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
 <text x="648" y="633.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">specs/&lt;domain&gt;/spec.md</text>

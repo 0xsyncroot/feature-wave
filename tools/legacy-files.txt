@@ -109,3 +109,5 @@ skills/task-brief/rubric.md
 skills/task-brief/scripts/brief.py
 skills/task-brief/templates/task.md
 skills/task-brief/windows.md
+skills/feature-wave/scripts/phase-a.py
+skills/feature-wave/scripts/living-spec.py

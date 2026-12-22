@@ -1,6 +1,6 @@
 {
   "name": "feature-wave",
-  "version": "5.5.0",
+  "version": "6.0.0",
   "description": "Claude Code skills for an AI-native SDLC, built on Anthropic's playbook: agree on intent and a clickable prototype, then plan, build and verify autonomously. Solo and enterprise editions. Unofficial.",
   "keywords": [
     "claude-code",
@@ -17,6 +17,7 @@
   },
   "bugs": "https://github.com/0xsyncroot/sdlc-native-wave/issues",
   "license": "(MIT AND OFL-1.1 AND ISC)",
+  "type": "module",
   "engines": {
     "node": ">=20"
   },
@@ -30,10 +31,20 @@
     "docs/images/"
   ],
   "scripts": {
-    "prepack": "python3 tools/build.py && python3 tools/lint.py dist/solo/.claude solo && python3 tools/lint.py dist/enterprise/.claude enterprise && python3 -I base/skills/feature-wave/evals/test_wave.py && python3 -I base/skills/feature-wave/evals/test_discovery.py && python3 -I base/skills/feature-wave/evals/test_living_spec.py && python3 -I base/skills/feature-wave/evals/test_guard.py && python3 -I base/skills/feature-wave/evals/test_prototype.py && python3 tools/test_install.py"
+    "build": "tsx tools/build.ts",
+    "lint": "tsc --noEmit && tsx tools/lint.ts dist/solo/.claude solo && tsx tools/lint.ts dist/enterprise/.claude enterprise",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "prepack": "npm run build && npm run lint && npm test"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "esbuild": "0.28.2",
+    "js-yaml": "4.3.3",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
   }
 }

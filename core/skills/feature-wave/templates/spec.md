@@ -1,7 +1,7 @@
 # Spec: <tiêu đề>
 <!-- Viết sau Cổng 2, trước plan.md (spec-phase.md "Behaviour spec"). req.md giữ nguyên như đã duyệt; file này nói cùng các quy tắc đó, đủ chi tiết để build tự động. Không thêm hành vi: quy tắc mới hoặc đổi quy tắc → sửa req.md, mở lại Cổng 2. -->
-Built from: req.md <12hex> · prototype.html <12hex>   <!-- dòng `spec.md:` của `phase-a.py stamp I` -->
-Domain: <mảng sản phẩm> · base: <12hex | new>   <!-- `living-spec.py show <domain>` in ra -->
+Built from: req.md <12hex> · prototype.html <12hex>   <!-- dòng `spec.md:` của `phase-a.mjs stamp I` -->
+Domain: <mảng sản phẩm> · base: <12hex | new>   <!-- `living-spec.mjs show <domain>` in ra -->
 
 ## Quy tắc
 
@@ -19,7 +19,7 @@ Domain: <mảng sản phẩm> · base: <12hex | new>   <!-- `living-spec.py show
 - Kiểm: AC-<n> · <…>
 
 ## Màn và trạng thái
-<!-- `phase-a.py map <W>` in sẵn từng dòng từ prototype đã duyệt. Giữ mã; câu trong ngoặc kép đúng như đã duyệt; thêm dữ liệu để bản build vào được trạng thái đó. -->
+<!-- `phase-a.mjs map <W>` in sẵn từng dòng từ prototype đã duyệt. Giữ mã; câu trong ngoặc kép đúng như đã duyệt; thêm dữ liệu để bản build vào được trạng thái đó. -->
 - P-<place> · <tiêu đề màn> · R-<n> · mở: <đường dẫn trong bản build>
 - P-<place>/error · "<câu chữ đã duyệt>" · R-<n> · dữ liệu: <cách đưa bản build vào trạng thái này>
 

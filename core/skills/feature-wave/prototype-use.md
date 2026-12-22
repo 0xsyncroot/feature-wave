@@ -20,11 +20,11 @@ The prototype approved at Gate 2 is the design intent, not a picture to copy. A 
 
 | Step | Uses the id for | Stops when |
 |---|---|---|
-| spec/spec.md, "Màn và trạng thái" | `phase-a.py map <W>` prints the lines; add how the build gets into the state | `lint spec`: a state has no line, or other words than approved |
+| spec/spec.md, "Màn và trạng thái" | `phase-a.mjs map <W>` prints the lines; add how the build gets into the state | `lint spec`: a state has no line, or other words than approved |
 | plan/plan.md, `Screens:` of each stage | which stage builds it; `Unchanged: P-x — <why>` for one that stays | `wave check-spec`: a screen is in no stage |
 | Build | `wave mission` gives the links that open each screen in each state | the stage smoke runs its walks |
-| Test design, `.qa/<slug>/walks.json` | `proto-walk.mjs --init <proto-check.json> --walks <file>` drafts one walk per id | `qa.py lint`: a state has no walk and no reason |
-| Test run | `proto-walk.mjs` takes the same steps on both and prints Must and Judge differences | a Must difference fails the case; `qa.py status` stays open until every Judge difference has its line |
+| Test design, `.qa/<slug>/walks.json` | `proto-walk.mjs --init <proto-check.json> --walks <file>` drafts one walk per id | `qa.mjs lint`: a state has no walk and no reason |
+| Test run | `proto-walk.mjs` takes the same steps on both and prints Must and Judge differences | a Must difference fails the case; `qa.mjs status` stays open until every Judge difference has its line |
 | Later change | the new wave's prototype draws the changed screens; older walks run as regression for the screens it touches | an older walk differs and the new spec does not name that change |
 
 ## After release

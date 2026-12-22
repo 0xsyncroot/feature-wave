@@ -1,0 +1,382 @@
+/**
+ * Scenarios for dist/<edition>/install.mjs (run `npm run build` first), or for the dist folder in FW_DIST.
+ * Each scenario uses a throwaway config folder and compares file trees (sha256) before and after.
+ * Runs on Linux, macOS and Windows (the symlink scenario is skipped where symlinks need admin rights).
+ */
+import * as assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { test } from "node:test";
+import { has, lacks, node, put, type Ran, read, REPO, tmp } from "./lib.js";
+
+const DIST = process.env.FW_DIST ?? path.join(REPO, "dist");
+const SOLO = path.join(DIST, "solo/install.mjs"), ENT = path.join(DIST, "enterprise/install.mjs");
+const USER_TEXT = "# My rules\r\n\r\nKeep answers short.\r\n";
+const MANIFEST = "feature-wave-version.json";
+
+interface State { version: string; edition: string; files: Record<string, string> }
+interface Settings { env?: Record<string, string>; hooks?: Record<string, { hooks: { command: string }[] }[]> }
+
+const TMP = tmp();
+/** A config folder of its own, below this file's temp folder. */
+const target = (name: string): string => { const t = path.join(TMP, name); fs.mkdirSync(t); return t; };
+/** Runs an installer. The target is always given and always below TMP: the real ~/.claude is never touched. */
+function fw(installer: string, t: string, args: string[] = [], env: NodeJS.ProcessEnv = {}): Ran {
+  assert.ok(t.startsWith(TMP + path.sep), `not a test folder: ${t}`);
+  return node(installer, [...args, "--target", t], { env: { ...process.env, ...env } });
+}
+/** Every file below `t`, by its path with "/". */
+const walk = (t: string): string[] => fs.readdirSync(t, { recursive: true, encoding: "utf8" })
+  .filter((r) => fs.statSync(path.join(t, r), { throwIfNoEntry: false })?.isFile()).map((r) => r.replaceAll("\\", "/")).sort();
+/** path → sha256, without the backups. */
+const tree = (t: string): Record<string, string> => Object.fromEntries(walk(t).filter((r) => !r.startsWith("backups/"))
+  .map((r) => [r, createHash("sha256").update(fs.readFileSync(path.join(t, r))).digest("hex")]));
+const state = (t: string): State => JSON.parse(read(path.join(t, MANIFEST))) as State;
+const commands = (s: Settings): string[] => Object.values(s.hooks ?? {}).flat().flatMap((g) => g.hooks.map((h) => h.command));
+const exited = (r: Ran, code: number): void => assert.equal(r.code, code, r.out);
+const there = (t: string, rel: string): boolean => fs.existsSync(path.join(t, rel));
+
+/** Runs a hook command as Claude Code does. It may end without reading its input: that EPIPE is no failure (lib's run throws on it). */
+function hookCommand(cmd: string, env: NodeJS.ProcessEnv): { code: number | null; stdout: string; stderr: string } {
+  const r = spawnSync("sh", ["-c", cmd], { encoding: "utf8", input: "{}", env, timeout: 120_000 });
+  if (r.error && (r.error as NodeJS.ErrnoException).code !== "EPIPE") throw r.error;
+  return { code: r.status, stdout: r.stdout, stderr: r.stderr };
+}
+
+function legacy4x(t: string): void {
+  const files: Record<string, string> = {
+    "skills/feature-wave/scripts/fwlive.py": "old",
+    "skills/feature-wave/scripts/fwgate.py": "old gate",
+    "skills/feature-wave/.qa/keep.txt": "local state",
+    "skills/feature-wave/.git/HEAD": "ref: refs/heads/main",
+    "skills/feature-wave/my-notes.md": "mine",
+    "skills/acceptance-testing/node_modules/x/i.js": "dep",
+    "hooks/wave-spawn-guard.py": "old hook",
+    "hooks/mine.py": "user hook",
+    "fw.cmd": "old",
+    "feature-wave-profiles/demo/profile.json": "{}",
+    "runtime/py/python.exe": "bin",
+    "packs/demo/README.md": "pack",
+    [MANIFEST]: '{"package": "feature-wave", "version": "4.2.4"}',
+    "settings.json": JSON.stringify({
+      env: { A: "1" }, hooks: {
+        UserPromptSubmit: [{ hooks: [{ type: "command", command: "C:/py/python.exe C:/Users/u/.claude/skills/feature-wave/scripts/fwgate.py" },
+          { type: "command", command: "echo mine" },
+          { type: "command", command: "npx tsc --noEmit fwhatever" }] }],
+        PreToolUse: [{ matcher: "Agent|Task", hooks: [{ type: "command", command: "python -I hooks/wave-spawn-guard.py" }] }],
+      },
+    }, null, 4),
+    "CLAUDE.md": "\ufeff" + USER_TEXT + "\r\n<!-- FEATURE_WAVE_WINDOWS_START -->\r\n## Feature Wave 4.2.4\r\n- dashboard\r\n"
+      + "<!-- FEATURE_WAVE_WINDOWS_END -->\r\n\r\n## After\r\nMore of mine.\r\n",
+  };
+  for (const [rel, text] of Object.entries(files)) put(path.join(t, rel), text);
+}
+
+test("fresh install, then the same version again", async (t) => {
+  const d = target("fresh");
+  let r = fw(SOLO, d);
+  await t.test("fresh install exits 0 and writes a manifest", () => {
+    exited(r, 0);
+    assert.ok(Object.keys(state(d).files).length > 50);
+  });
+  await t.test("fresh install creates CLAUDE.md with one managed block", () => {
+    const md = read(path.join(d, "CLAUDE.md"));
+    assert.equal(md.split("<!-- feature-wave:start").length - 1, 1, md);
+    assert.equal(md.split("<!-- feature-wave:end -->").length - 1, 1, md);
+  });
+  r = fw(SOLO, d, ["check"]);
+  await t.test("check is clean after install", () => {
+    exited(r, 0);
+    lacks(r.out, "FAIL");
+  });
+  await t.test("check has a row for Node, none for Python or PyYAML", () => { // new with the TypeScript scripts
+    has(r.out, `Node ${process.versions.node}`);
+    assert.doesNotMatch(r.out, /python|yaml/i);
+  });
+  const before = tree(d);
+  r = fw(SOLO, d);
+  await t.test("reinstall of the same version changes nothing and makes no backup", () => {
+    exited(r, 0);
+    has(r.out, "Already up to date");
+    assert.deepEqual(tree(d), before);
+    assert.equal(fs.readdirSync(path.join(d, "backups")).length, 1);
+  });
+});
+
+test("your own file at a shipped path", async (t) => {
+  const d = target("conflict"), own = path.join(d, "agents/code-reviewer.md");
+  put(own, "my own reviewer");
+  const pre = tree(d);
+  let r = fw(SOLO, d);
+  await t.test("refused, nothing written", () => {
+    exited(r, 2);
+    has(r.out, "agents/code-reviewer.md");
+    assert.deepEqual(tree(d), pre);
+  });
+  r = fw(SOLO, d, ["--adopt"]);
+  await t.test("--adopt replaces it", () => {
+    exited(r, 0);
+    assert.notEqual(read(own), "my own reviewer");
+  });
+  r = fw(SOLO, d, ["uninstall"]);
+  await t.test("uninstall puts your own file back", () => {
+    exited(r, 0);
+    assert.equal(read(own), "my own reviewer");
+    assert.deepEqual(tree(d), pre);
+  });
+});
+
+test("an existing CLAUDE.md with mixed newlines", async (t) => {
+  const d = target("user-md"), md = path.join(d, "CLAUDE.md");
+  const orig = Buffer.from("\ufeff" + USER_TEXT + "mixed LF line\nend");
+  put(md, orig);
+  fw(SOLO, d);
+  await t.test("keeps its BOM, every byte of user text, and its own newline style", () => {
+    const raw = fs.readFileSync(md);
+    assert.deepEqual(raw.subarray(0, orig.length), orig);
+    has(raw.toString(), "\r\n<!-- feature-wave:end -->\r\n");
+  });
+  fw(SOLO, d, ["uninstall"]);
+  await t.test("uninstall returns it byte for byte", () => assert.deepEqual(fs.readFileSync(md), orig));
+});
+
+test("upgrade from 4.x", async (t) => {
+  const d = target("legacy");
+  legacy4x(d);
+  const pre = tree(d);
+  let r = fw(SOLO, d, ["--dry-run"]);
+  await t.test("dry run changes nothing and lists what it would remove", () => {
+    exited(r, 0);
+    assert.deepEqual(tree(d), pre);
+    has(r.out, "remove skills/feature-wave/scripts/fwlive.py");
+    has(r.out, "move 4.x fw.cmd");
+  });
+  r = fw(SOLO, d);
+  await t.test("replaces the 4.x block in place and keeps user text", () => {
+    exited(r, 0);
+    const md = read(path.join(d, "CLAUDE.md")).replace(/^\ufeff/, "");
+    lacks(md, "FEATURE_WAVE_WINDOWS");
+    lacks(md, "dashboard");
+    assert.ok(md.startsWith(USER_TEXT), md);
+    has(md, "feature-wave:start");
+    has(md, "## After");
+    assert.ok(md.indexOf("feature-wave:start") < md.indexOf("## After"), md);
+  });
+  await t.test("4.x hooks removed; user hooks (even ones containing 'fw'), env and 4-space indent kept", () => {
+    const raw = read(path.join(d, "settings.json")), s = JSON.parse(raw) as Settings;
+    assert.deepEqual(commands(s), ["echo mine", "npx tsc --noEmit fwhatever"]);
+    assert.deepEqual(s.env, { A: "1" });
+    has(raw, '\n    "env"');
+  });
+  await t.test("4.x files moved; your notes, .git, .qa, node_modules, runtime and packs kept", () => {
+    for (const rel of ["skills/feature-wave/scripts/fwlive.py", "skills/feature-wave/scripts/fwgate.py", "hooks/wave-spawn-guard.py",
+      "fw.cmd", "feature-wave-profiles/demo/profile.json"]) assert.ok(!there(d, rel), `${rel} is still there\n${r.out}`);
+    for (const rel of ["skills/feature-wave/.qa/keep.txt", "skills/feature-wave/.git/HEAD", "skills/feature-wave/my-notes.md",
+      "skills/acceptance-testing/node_modules/x/i.js", "hooks/mine.py", "runtime/py/python.exe", "packs/demo/README.md"]) assert.ok(there(d, rel), `${rel} is gone\n${r.out}`);
+    has(r.out, "left in place, not from Feature Wave: skills/feature-wave/my-notes.md");
+  });
+  r = fw(SOLO, d, ["restore"]);
+  await t.test("restore after the upgrade returns the exact 4.x state", () => {
+    exited(r, 0);
+    assert.deepEqual(tree(d), pre);
+  });
+});
+
+test("--keep-legacy keeps 4.x hooks AND the scripts they call", () => {
+  const d = target("keep-legacy");
+  legacy4x(d);
+  const r = fw(SOLO, d, ["--keep-legacy"]);
+  exited(r, 0);
+  has(commands(JSON.parse(read(path.join(d, "settings.json"))) as Settings).join(" "), "fwgate.py");
+  assert.ok(there(d, "skills/feature-wave/scripts/fwgate.py"), r.out);
+  assert.ok(there(d, "hooks/wave-spawn-guard.py"), r.out);
+});
+
+test("upgrade within 5.x", async (t) => {
+  const d = target("edits"), manifest = path.join(d, MANIFEST), md = path.join(d, "CLAUDE.md");
+  fw(SOLO, d);
+  let st = state(d);
+  st.files["skills/feature-wave/obsolete.md"] = "0".repeat(64);
+  put(path.join(d, "skills/feature-wave/obsolete.md"), "from an older 5.x");
+  // the Python scripts of 5.5.0 and earlier
+  const python = ["feature-wave/scripts/wave.py", "feature-wave/scripts/phase-a.py", "feature-wave/scripts/living-spec.py", "task-brief/scripts/brief.py", "acceptance-testing/scripts/qa.py"].map((f) => `skills/${f}`);
+  for (const rel of python) {
+    st.files[rel] = "0".repeat(64);
+    put(path.join(d, rel), "print()\n");
+  }
+  put(manifest, JSON.stringify(st));
+  put(path.join(d, "skills/feature-wave/front.md"), "my edit");
+  let r = fw(SOLO, d);
+  await t.test("removes files the new version no longer ships", () => assert.ok(!there(d, "skills/feature-wave/obsolete.md"), r.out));
+  await t.test("removes the Python scripts of an older version", () => assert.deepEqual(python.filter((rel) => there(d, rel)), [], r.out)); // new with the TypeScript scripts
+  await t.test("reports a hand-edited skill file", () => has(r.out, "you edited skills/feature-wave/front.md"));
+
+  put(md, read(md).replaceAll("- Report in the conversation", "- My own line\n- Report in the conversation"));
+  let pre = tree(d);
+  r = fw(SOLO, d);
+  await t.test("hand-edited block: refused, nothing changed", () => {
+    exited(r, 2);
+    has(r.out, "edited by hand");
+    assert.deepEqual(tree(d), pre);
+  });
+  r = fw(SOLO, d, ["--force"]);
+  await t.test("--force replaces a hand-edited block", () => {
+    exited(r, 0);
+    lacks(read(md), "My own line");
+  });
+  st = state(d);
+  st.version = "9.0.0";
+  put(manifest, JSON.stringify(st));
+  pre = tree(d);
+  r = fw(SOLO, d);
+  await t.test("downgrade refused without --force", () => {
+    exited(r, 2);
+    has(r.out, "newer than this package");
+    assert.deepEqual(tree(d), pre);
+  });
+  st.files["../outside.txt"] = "0".repeat(64);
+  put(manifest, JSON.stringify(st));
+  r = fw(SOLO, d, ["--force"]);
+  await t.test("a manifest path outside the target is refused", () => {
+    exited(r, 2);
+    has(r.out, "unsafe path");
+  });
+});
+
+test("broken markers: refused, nothing written", () => {
+  const d = target("broken");
+  put(path.join(d, "CLAUDE.md"), "x\n<!-- feature-wave:start version=5 -->\nno end\n");
+  const pre = tree(d), r = fw(SOLO, d);
+  exited(r, 2);
+  has(r.out, "broken");
+  assert.deepEqual(tree(d), pre);
+});
+
+test("the other edition", async (t) => {
+  const d = target("edition");
+  fw(SOLO, d);
+  const pre = tree(d);
+  let r = fw(ENT, d);
+  await t.test("refused without --force", () => {
+    exited(r, 2);
+    assert.deepEqual(tree(d), pre);
+  });
+  r = fw(ENT, d, ["--force"]);
+  await t.test("--force switches edition and drops solo-only files", () => {
+    exited(r, 0);
+    const st = state(d);
+    assert.equal(st.edition, "enterprise");
+    assert.deepEqual(Object.keys(tree(d)).filter((f) => /^(skills|agents)\//.test(f) && !(f in st.files)), []);
+    assert.notDeepEqual(Object.keys(pre).filter((f) => f.startsWith("skills/") && !(f in st.files)), [], "solo ships no file of its own: this test proves nothing");
+    has(read(path.join(d, "CLAUDE.md")), "enterprise edition");
+  });
+  await t.test("enterprise prints the CLAUDE.md snippet text, not a cache path", () => {
+    has(r.out, "FEATURE_WAVE_ENTERPRISE_START");
+    has(r.out, "Roles: PO:");
+    has(r.out, "paste the block below");
+  });
+});
+
+test("uninstall and restore", async (t) => {
+  const d = target("uninstall");
+  put(path.join(d, "CLAUDE.md"), "mine\n");
+  put(path.join(d, "packs/p/a.md"), "pack");
+  const first = tree(d);
+  fw(SOLO, d);
+  const pre = tree(d);
+  let r = fw(SOLO, d, ["uninstall"]);
+  await t.test("uninstall leaves exactly what was there before install", () => {
+    exited(r, 0);
+    assert.deepEqual(tree(d), first);
+  });
+  r = fw(SOLO, d, ["restore"]);
+  await t.test("restore undoes uninstall exactly", () => {
+    exited(r, 0);
+    assert.deepEqual(tree(d), pre);
+  });
+});
+
+test("skills deleted by hand", async (t) => {
+  const d = target("deleted-by-hand");
+  const settings = '{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}';
+  put(path.join(d, "CLAUDE.md"), "mine\n");
+  put(path.join(d, "settings.json"), settings);
+  const first = tree(d);
+  fw(SOLO, d);
+  await t.test("5.x writes no hook into settings.json", () => {
+    assert.ok(!there(d, "hooks"));
+    assert.equal(read(path.join(d, "settings.json")), settings);
+  });
+  fs.rmSync(path.join(d, "skills/feature-wave"), { recursive: true });
+  fs.rmSync(path.join(d, "skills/task-brief"), { recursive: true });
+  await t.test("the hooks in the agent files pass in silence once the skill folder is gone", () => {
+    const cmds = walk(d).filter((f) => f.endsWith(".md"))
+      .flatMap((f) => [...read(path.join(d, f)).split("\n---")[0]!.matchAll(/^\s+command: '(.+)'$/gm)].map((m) => m[1]!));
+    assert.ok(cmds.length >= 11, `only ${cmds.length} hooks`);
+    for (const cmd of new Set(cmds)) {
+      const h = hookCommand(cmd, { ...process.env, CLAUDE_CONFIG_DIR: d });
+      assert.deepEqual([h.code, h.stdout + h.stderr], [0, ""], cmd);
+    }
+  });
+  let r = fw(SOLO, d, ["check"]);
+  await t.test("check fails and names the missing skill files", () => {
+    exited(r, 1);
+    has(r.out, "missing");
+    has(r.out, "skills/");
+  });
+  r = fw(SOLO, d, ["uninstall"]);
+  await t.test("uninstall still leaves exactly what was there before install", () => {
+    exited(r, 0);
+    assert.deepEqual(tree(d), first);
+  });
+});
+
+test("stale 4.x hooks to deleted files are removed; the user's hooks stay", () => {
+  const d = target("legacy-deleted");
+  legacy4x(d);
+  fs.rmSync(path.join(d, "skills/feature-wave"), { recursive: true });
+  fs.unlinkSync(path.join(d, "hooks/wave-spawn-guard.py"));
+  const r = fw(SOLO, d);
+  exited(r, 0);
+  const cmds = JSON.stringify((JSON.parse(read(path.join(d, "settings.json")).replace(/^\ufeff/, "")) as Settings).hooks ?? {});
+  lacks(cmds, "fwgate");
+  lacks(cmds, "wave-spawn-guard");
+  has(cmds, "echo mine");
+});
+
+test("a real failure inside the transaction", async (t) => {
+  const d = target("rollback");
+  legacy4x(d);
+  const pre = tree(d);
+  let r = fw(SOLO, d, [], { FW_TEST_FAIL_AFTER_WRITE: "1" });
+  await t.test("failure after every write rolls back to the exact tree, no temp files", () => {
+    exited(r, 1);
+    has(r.out, "Rolled back");
+    assert.deepEqual(tree(d), pre);
+    assert.deepEqual(fs.readdirSync(d, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".fw-tmp")), []);
+  });
+  r = fw(SOLO, d, ["restore"]);
+  await t.test("restore ignores the rolled-back run", () => {
+    exited(r, 2);
+    has(r.out, "No committed");
+    assert.deepEqual(tree(d), pre);
+  });
+});
+
+test("a symlinked CLAUDE.md (dotfiles)", async (t) => {
+  const d = target("symlink"), link = path.join(d, "CLAUDE.md"), dot = put(path.join(TMP, "dotfiles-CLAUDE.md"), "dotfiles\n");
+  try { fs.symlinkSync(dot, link); }
+  catch { return t.skip("symlinks need admin rights here"); }
+  fw(SOLO, d);
+  await t.test("stays a link; the block lands in the linked file", () => {
+    assert.ok(fs.lstatSync(link).isSymbolicLink());
+    has(read(dot), "feature-wave:start");
+  });
+  fw(SOLO, d, ["uninstall"]);
+  await t.test("uninstall through the link restores the linked file", () => {
+    assert.ok(fs.lstatSync(link).isSymbolicLink());
+    assert.equal(read(dot), "dotfiles\n");
+  });
+});

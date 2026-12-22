@@ -27,7 +27,7 @@ Take the first row that fits. Each row down costs more or binds more.
 | Mechanism | Its job here | Not for |
 |---|---|---|
 | Hook, a script (`wave-guard.sh`, in the frontmatter of the skills and the writing agents) | A rule a script can decide at the moment of the write: no scripts inside a wave folder | Judgement; anything `wave verify` already refuses in time |
-| `wave`, `phase-a.py`, `qa.py` | Every check between steps: approval, evidence, test cases, ownership | Work that needs a reader |
+| `wave`, `phase-a.mjs`, `qa.mjs` | Every check between steps: approval, evidence, test cases, ownership | Work that needs a reader |
 | Lead, this conversation | State, decisions, talking to the person, tightly coupled or one-writer work | Reading that floods the context |
 | Plain subagent, unnamed, in parallel | The default for independent work: questions to the sources, researchers, builders, reviewers, auditors. Reviewers start fresh; never a fork, which carries the lead's view | A second writer on the same files |
 | Dynamic workflow | Many similar items that need the same steps and a cross-check (`wave route --repeated`): a large audit, a migration over many files | A step where the person must answer: a run takes no input |

@@ -13,7 +13,7 @@ YAML_VERSION="2.9.1"
 
 root="${1:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 qa="$root/.qa"
-[[ -f "$qa/playwright.config.ts" ]] || { echo "run: qa.py init <slug> first ($qa/playwright.config.ts missing)" >&2; exit 2; }
+[[ -f "$qa/playwright.config.ts" ]] || { echo "run: qa.mjs init <slug> first ($qa/playwright.config.ts missing)" >&2; exit 2; }
 
 cd "$qa"
 # A package.json here makes .qa its own npm project, so the repo's pnpm workspace and .npmrc are not touched.

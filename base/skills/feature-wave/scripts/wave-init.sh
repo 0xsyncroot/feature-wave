@@ -10,7 +10,7 @@ root="${2:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 W="$root/.wave/$slug"
 now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-# Layout (layout.json): brief.py init writes LAYOUT 2 into a new wave; a wave without it (started before 5.3) keeps
+# Layout (layout.json): brief.mjs init writes LAYOUT 2 into a new wave; a wave without it (started before 5.3) keeps
 # its flat folders. Only a wave directory that does not exist yet, or is empty, gets LAYOUT 2 here.
 if [[ ! -d "$W" || -z "$(ls -A "$W" 2>/dev/null)" ]]; then
   mkdir -p "$W" && echo 2 > "$W/LAYOUT"
@@ -80,7 +80,7 @@ Commit policy: none unless explicitly authorized
 
 ## Open decisions / escalations
 
-## Cost (wave-cost.py at close)
+## Cost (wave-cost.mjs at close)
 EOF
 
 put "$W/ASKS.md" <<EOF

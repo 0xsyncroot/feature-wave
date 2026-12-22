@@ -1,6 +1,6 @@
 # Lead-only ledger
 
-Run from the repo root, or from the parent folder of a wave that spans several repos (see Multi-repo waves); the CLI also finds the wave from a child repo. Define `wave() { python3 -I "$HOME/.claude/skills/feature-wave/scripts/wave" "$@"; }` in the same shell as each example, or invoke the script by absolute path. Use `wave <command> --help`. W is .wave/<slug>. Wave paths follow `wave paths SLUG` (team-protocol.md "Durable state"): examples use the layout of waves started with 5.3, with the flat path of an older wave in parentheses. Use one writer. Only the CLI updates wave.json and the marked block of STATUS. Preserve narrative decisions and the baseline in STATUS, ownership rules in BRIEF, verbatim requests in ASKS and the AC text in the technical spec `plan/plan.md` (`spec.md`). No secrets in CLI arguments or evidence. The CLI checks structure, paths and hashes. It cannot attest a human decision, test truth or access to an agent.
+Run from the repo root, or from the parent folder of a wave that spans several repos (see Multi-repo waves); the CLI also finds the wave from a child repo. Define `wave() { node "$HOME/.claude/skills/feature-wave/scripts/wave.mjs" "$@"; }` in the same shell as each example, or invoke the script by absolute path. Use `wave <command> --help`. W is .wave/<slug>. Wave paths follow `wave paths SLUG` (team-protocol.md "Durable state"): examples use the layout of waves started with 5.3, with the flat path of an older wave in parentheses. Use one writer. Only the CLI updates wave.json and the marked block of STATUS. Preserve narrative decisions and the baseline in STATUS, ownership rules in BRIEF, verbatim requests in ASKS and the AC text in the technical spec `plan/plan.md` (`spec.md`). No secrets in CLI arguments or evidence. The CLI checks structure, paths and hashes. It cannot attest a human decision, test truth or access to an agent.
 
 ## Review policy and runtime
 
@@ -21,7 +21,7 @@ wave plan inbox-ui S2 --ac AC-2 --screens detail-390 --after S1
 wave assign inbox-ui S2 lead src/detail.tsx
 wave check-spec inbox-ui                      # then the plan check when its condition holds
 wave start inbox-ui S1                        # the build starts; the first start is the trace baseline
-qa.py init inbox-ui --wave inbox-ui           # meanwhile the test cases: design, qa.py lint, test-reviewer (T0–T2)
+qa.mjs init inbox-ui --wave inbox-ui           # meanwhile the test cases: design, qa.mjs lint, test-reviewer (T0–T2)
 wave trace inbox-ui plan --reason "S2 keeps the old export; the review found a caller" --ids AC-2   # a change during the build
 wave trace inbox-ui tasks --reason "no task touches the export" --no-change                         # each file below, in order
 wave verify inbox-ui S1 …                     # refuses until S1's cases are reviewed and its P0 cases pass
@@ -90,18 +90,18 @@ When the wave root is a plain folder that holds several git repos (for example `
 QA is bound to the build by registration. Every wave (before 5.3: tier L, release or hand-over). Each stage's P0 cases ran as its smoke before `wave verify`; the final run covers every ready case on the delivered build:
 
 ```sh
-qa.py init QA_SLUG --wave SLUG                       # links the QA dir to the wave
+qa.mjs init QA_SLUG --wave SLUG                       # links the QA dir to the wave
 bid=$(wave build-id SLUG)                            # after every stage verifies
-qa.py start QA_SLUG --run r05-final --build-id "$bid"  # register BEFORE running: order, build, case versions
+qa.mjs start QA_SLUG --run r05-final --build-id "$bid"  # register BEFORE running: order, build, case versions
 # run Playwright with QA_RUN=r05-final and/or write runs/r05-final/manual.yml
-qa.py collect QA_SLUG --run r05-final                # refuses results produced before registration
-qa.py report QA_SLUG
+qa.mjs collect QA_SLUG --run r05-final                # refuses results produced before registration
+qa.mjs report QA_SLUG
 wave close SLUG --qa .qa/QA_SLUG/report.html --demo "<how a person opens this build; no secrets>"
 ```
 
 - A failing registered run is a defect: `wave reopen` the stage that owns the fix, `wave start`, `wave retry SLUG Sn --failure "QA_SLUG RUN <case>" --class impl`, fix, verify, then a new run. `close` refuses a failing run no retry names, so repair limits and the retro see QA defects.
 - Run order is registration order, so a late collect of an older run cannot hide a newer failure. A new execution needs a new run ID. A changed build needs a new run.
-- `--qa` is recomputed with `qa.py status --json` for every wave, never read from the HTML. It must pass, its latest run must be registered and for this build (manual mode too), and report.html must be regenerated after that run (`<meta name="qa-run">`). Every QA dir linked to the wave (`qa.py init --wave`, or a registered run that names it) that has any run must have its last run for this build registered, collected and passing, with nothing pending, even without `--qa`. Later runs may only be passing runs for no build (a smoke); the verdict is taken as of the build's own run, so a smoke never fills a test point the build run missed. report.html must come from `qa.py report` of that QA dir and build (`qa-slug`, `wave-build` meta).
+- `--qa` is recomputed with `qa.mjs status --json` for every wave, never read from the HTML. It must pass, its latest run must be registered and for this build (manual mode too), and report.html must be regenerated after that run (`<meta name="qa-run">`). Every QA dir linked to the wave (`qa.mjs init --wave`, or a registered run that names it) that has any run must have its last run for this build registered, collected and passing, with nothing pending, even without `--qa`. Later runs may only be passing runs for no build (a smoke); the verdict is taken as of the build's own run, so a smoke never fills a test point the build run missed. report.html must come from `qa.mjs report` of that QA dir and build (`qa-slug`, `wave-build` meta).
 - The release flag requires QA only. After a separately authorized and observed successful deployment, save a single `Target: TARGET` line, revision, build ID, observed checks and a single `Result: PASS` line in W/evidence/checks/deploy.md (W/evidence/deploy.md). Record with `wave released SLUG --target TARGET --evidence evidence/checks/deploy.md --quote "$actual_authorization"`. This records evidence only and never deploys.
 
 ## Close checks
@@ -118,7 +118,7 @@ An after-action review of the wave, before `wave close` (close refuses until it 
 1. `wave retro SLUG` writes `W/retro.md` with one row per event the ledger recorded: each repaired failure (a single infra or evidence retry is not one; a repeat is), each return, complaint (`wave miss`) and block, each Phase A review round after the first, each later round of the design review, intent check or plan check that followed a refusal (layout 2), each decision a person made. The rule fixes the events in advance; no event means nothing to learn and close passes.
 2. Fill each event: expected, actual, why (the contributing cause, never a person or agent to blame) and evidence (a file).
 3. Draw lessons. A lesson passes three tests: significant (its event cost a repair, a block, a return or a correction), valid (its source file shows it) and applicable (a later wave on this product can act on it). Write it as one line `situation → what to do`, at most 200 characters, without this wave's IDs. Op: `ADD <group>` (a new group: `ADD <group>: <one-line summary>`), `EDIT lessons.md:<n>` when a lesson already says much the same, `CONFIRM lessons.md:<n>`, `OUTDATE lessons.md:<n>` with the evidence, `SKILL` for a defect of the skill itself (listed in report.md for the maintainer; the skill changes only when it reproduces on two products), or `NONE` with the reason (one-off, environment, already covered). Every event has at least one row.
-4. Name the product's knowledge folder on the `Pack:` line ([packs.md](packs.md); a product without one gets `~/.claude/packs/<product>`), then run `python3 -I ${CLAUDE_SKILL_DIR}/scripts/phase-a.py lessons apply W`. It applies the rows as small edits, never a rewrite; it also confirms the lessons discovery marked `applies`, archives those marked `outdated` and those unconfirmed for 180 days, refuses an ADD that repeats an existing lesson, and writes `Applied:` into retro.md.
+4. Name the product's knowledge folder on the `Pack:` line ([packs.md](packs.md); a product without one gets `~/.claude/packs/<product>`), then run `node ${CLAUDE_SKILL_DIR}/scripts/phase-a.mjs lessons apply W`. It applies the rows as small edits, never a rewrite; it also confirms the lessons discovery marked `applies`, archives those marked `outdated` and those unconfirmed for 180 days, refuses an ADD that repeats an existing lesson, and writes `Applied:` into retro.md.
 5. `wave retro SLUG` prints `Retro: done` when nothing is missing.
 
 ## UAT after close
@@ -133,5 +133,5 @@ The lead sends one invitation of at most 15 lines (gates.md says where): build I
 
 Only a person's reply is recorded, verbatim. No agent records acceptance itself. The CLI cannot tell who typed a quote: like every human decision in the ledger, this is a trust limit the lead keeps.
 - "Đạt": `wave accept SLUG all --quote "<verbatim>" [--build <12 chars>]`. A reply about another build is kept as history, not ACCEPTED. It refuses when the files changed after close: verify and close again, then invite again.
-- "Chưa đạt": `wave return SLUG Sn --quote "<verbatim>"` reopens the same wave and keeps the delivered round as history. Broken old behaviour also gets `wave miss`. Fix, verify, close, then invite a retest of the affected scenarios only (`qa.py select`).
+- "Chưa đạt": `wave return SLUG Sn --quote "<verbatim>"` reopens the same wave and keeps the delivered round as history. Broken old behaviour also gets `wave miss`. Fix, verify, close, then invite a retest of the affected scenarios only (`qa.mjs select`).
 - `wave list --awaiting-uat` prints the waves waiting for a person. The report shows `UAT <state> · UAT rounds · human acceptances · accepted on the first round`.

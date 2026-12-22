@@ -60,7 +60,7 @@ Before committing: replace personal data and secrets in raw.md with placeholders
 3. Gate 2 stays `waiting (policy)` while a concern is open; a concern closes with its owner's answer on the PR, copied verbatim. Reviewer findings still open after the last review round (front.md A7) are listed in the PR. An open blocker, or intent.md and req.md disagreeing, keeps Gate 2 `waiting (fix)` until fixed or waived by the PO in the PR with a reason. A merge alone never waives a blocker.
 3b. Changes requested by the PO or an owner follow front.md "Feedback at Gate 2" on the same branch: req.md first, then the storyboard, then the generated prototype and a review round; `lint concept` must pass before the PR asks for review again. A change of the approved goal is a follow-up request, not a change to intent.md.
 4. Without an `Intents repo`, steps 1–3 happen in the session: post req.md's summary, the prototype path and its screenshots, ask each concern owner's card, then the PO's approval card; an open blocker is shown with the card and needs the PO's reason to waive it.
-5. After the approval, compile `W/task.md` with `Front: yes`, the `Concept:` line of `phase-a.py stamp I` (every req.md rule an `AC-n ← R-n` or a non-goal) and `STATUS: APPROVED (<time>, PO <name> merge <PR link or sha>)`, or `STATUS: APPROVED (<time>, PO <name> in session: "<words>")` when approved in the session.
+5. After the approval, compile `W/task.md` with `Front: yes`, the `Concept:` line of `phase-a.mjs stamp I` (every req.md rule an `AC-n ← R-n` or a non-goal) and `STATUS: APPROVED (<time>, PO <name> merge <PR link or sha>)`, or `STATUS: APPROVED (<time>, PO <name> in session: "<words>")` when approved in the session.
 
 ## Intent check (automatic, no person)
 

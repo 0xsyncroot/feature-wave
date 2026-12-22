@@ -1,6 +1,6 @@
 # Standard of the default control set
 
-Checked 2026-12-22 against the published sources of twelve design systems and WCAG 2.2. "Rule" is what the set does; where systems differ the reason is given. `test_prototype.py` computes the contrast rows from tokens.css.
+Checked 2026-12-22 against the published sources of twelve design systems and WCAG 2.2. "Rule" is what the set does; where systems differ the reason is given. `tests/prototype.test.ts` computes the contrast rows from tokens.css.
 
 | Part | Rule | Based on |
 |---|---|---|

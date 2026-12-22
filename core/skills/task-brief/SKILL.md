@@ -13,17 +13,17 @@ You are the **intake lead**. You turn the user's words into a short, checkable c
 
 Why this exists (measured on this machine, 2026-11): 180 `/feature-wave` calls had a median prompt of 308 characters, often 3–6 asks in one paragraph, quality words without thresholds ("clean, bảo mật, hiệu năng tốt") and sometimes only "làm đi". All 27 first-round spec critics returned REVISE; several blockers were a misread premise. Single-file bugs also ran through the full agent team. The brief catches intent gaps when they are cheapest and routes small work away from the team.
 
-Reference files: [`rubric.md`](rubric.md) — the 10 judged dimensions (+ design source for UI work) and the gate · [`templates/task.md`](templates/task.md) — the brief format. CLI: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/brief.py <init|lint|seed|show> --help`. Judge: custom agent `brief-judge` (`~/.claude/agents/brief-judge.md`).
+Reference files: [`rubric.md`](rubric.md) — the 10 judged dimensions (+ design source for UI work) and the gate · [`templates/task.md`](templates/task.md) — the brief format. CLI: `node ${CLAUDE_SKILL_DIR}/scripts/brief.mjs <init|lint|seed|show> --help`. Judge: custom agent `brief-judge` (`~/.claude/agents/brief-judge.md`).
 
 ## Flow (internal checklist, summarize only decisions and blockers)
 
 ```
-I0 Init    slug · brief.py init → raw request (verbatim; the path it prints) + task.md
+I0 Init    slug · brief.mjs init → raw request (verbatim; the path it prints) + task.md
 I1 Capture asks A1..An as verbatim fragments of raw.md
 I1b Front?  Phase A test (below) → yes: dispatch feature-wave --front now, skip I2–I7
 I2 Ground  ≤3 cheap probes: paths exist, current state, project rules
 I3 Compile task.md (template) — route proposal (direct · feature-wave · acceptance-testing)
-I4 Lint    brief.py lint → 0 errors
+I4 Lint    brief.mjs lint → 0 errors
 I5 Judge   brief-judge (fresh context) → PASS / REVISE   [skip for route direct]
 I6 Gate    revise ≤2 rounds · ask the user ≤4 questions only where it changes the build
 I7 Record  LEAD auto: <route> for clear, authorized work. USER only for actual sign-off
@@ -34,7 +34,7 @@ Budget: I0–I4 ≤ ~10 lead tool calls (batch shell commands — init + capture
 
 ## I0 Init
 
-- Slug: kebab-case, 2–4 words from the goal (`login-google-magic-link`). `python3 -I ${CLAUDE_SKILL_DIR}/scripts/brief.py init <slug>` creates `.wave/<slug>/` (git-excluded, same dir feature-wave uses) with the raw request file (`intent/raw.md` in 5.3 waves; it prints the path) and a `task.md` template. It never overwrites.
+- Slug: kebab-case, 2–4 words from the goal (`login-google-magic-link`). `node ${CLAUDE_SKILL_DIR}/scripts/brief.mjs init <slug>` creates `.wave/<slug>/` (git-excluded, same dir feature-wave uses) with the raw request file (`intent/raw.md` in 5.3 waves; it prints the path) and a `task.md` template. It never overwrites.
 - Write the request into that raw file **verbatim** (without this skill's own flags such as `--dry-run`): the full argument text, pasted blocks, every URL, image references, and earlier messages in this conversation that the request depends on ("làm đi" → the message it refers to, quoted). Nothing paraphrased.
 - Your own notes go under a `## Lead notes` heading at the end of `raw.md` (the lint ignores that part): what each `[Image #n]` shows in one line — or "not visible to me" when you cannot see it (subagent, headless); then its content is an open decision, never guessed.
 - An existing `task.md` with `STATUS: APPROVED` for the same request → go straight to I8. `Front: yes` with `STATUS: DRAFT` → resume feature-wave `--front .wave/<slug>`.
@@ -77,7 +77,7 @@ Fill `task.md` from the template. Line budget (non-empty lines): direct ≤45 ·
 
 ## I4 Lint
 
-`python3 -I ${CLAUDE_SKILL_DIR}/scripts/brief.py lint <slug>` until 0 errors. Fix warnings unless you can state why they are wrong. The lint is free and deterministic, so run it before paying for a judge.
+`node ${CLAUDE_SKILL_DIR}/scripts/brief.mjs lint <slug>` until 0 errors. Fix warnings unless you can state why they are wrong. The lint is free and deterministic, so run it before paying for a judge.
 
 ## I5 Judge (fresh context — never grade your own brief)
 
@@ -92,7 +92,7 @@ The judge has read-only tools. Include repository maps from CodeGraph when index
 ## I6 Gate
 
 - **PASS** (no FAIL; every UNKNOWN is either answered or harmless) → I7.
-- **FAIL rows** → copy `task.md` → `task.r<n>.md`, revise in place, lint, `diff -u task.r<n>.md task.md > <judge dir>/delta-r<n+1>.diff`, and send the same judge (by agent ID): `Round <n+1>. Diff: <path>. Re-check only the FAIL/UNKNOWN rows and that the diff adds none. Return the report for <judge dir>/judge-r<n+1>.md.` (`<judge dir>` is the path `brief.py init` printed: `evidence/judge/` in 5.3 waves, `judge/` before.) Cap 2 rounds. Resolve harmless issues as LEAD. Keep substantive unresolved failures blocked.
+- **FAIL rows** → copy `task.md` → `task.r<n>.md`, revise in place, lint, `diff -u task.r<n>.md task.md > <judge dir>/delta-r<n+1>.diff`, and send the same judge (by agent ID): `Round <n+1>. Diff: <path>. Re-check only the FAIL/UNKNOWN rows and that the diff adds none. Return the report for <judge dir>/judge-r<n+1>.md.` (`<judge dir>` is the path `brief.mjs init` printed: `evidence/judge/` in 5.3 waves, `judge/` before.) Cap 2 rounds. Resolve harmless issues as LEAD. Keep substantive unresolved failures blocked.
 - **UNKNOWN or NEEDS CLARIFICATION that changes the build** → apply the ask test (the project or user CLAUDE.md rules when they define one, else: changes architecture/data/UX/real cost or is irreversible · nothing on hand answers it · a wrong guess costs more than one rework round). Failing it → the lead picks the safe option, records `LEAD` + reason under Assumptions, says it in one line. Passing it → ONE AskUserQuestion, ≤4 decision cards: plain question with its basis (1–2 sourced facts) · 2–3 options, label ≤5 words, one line "→ consequence · cost/risk" · recommended first, naming the deciding criterion. Record each answer verbatim under Decisions as `USER (<time>): "<words>"`. Unanswered material questions remain blocked. Continue independent work. Never infer permission. Never ask what the code or the conversation already answers.
 - Too many open questions (>4 that matter) is a signal: split the request into a first brief you can run now and a backlog line.
 
@@ -102,13 +102,13 @@ The judge has read-only tools. Include repository maps from CodeGraph when index
 - For a clear authorized request, resolve reversible defaults as LEAD, pass lint and the applicable judge, set `STATUS: APPROVED (<time>, LEAD auto: <route>)` with the exact route and continue immediately. (An old brief with a Tier field may keep `LEAD auto: <tier>`.) No approval dialog. Keep the existing task.md as durable intent. No separate intent.md needed.
 - On explicit `--manual` or a request for stage-by-stage approval add `Review: manual` and pass `--manual` through dispatch. For manual mode or destructive work show the readable scope, affected data, risks and rollback, obtain actual approval and use `STATUS: APPROVED (<time>, USER: "exact reply")`. A scope decision does not authorize unmentioned destructive or external actions. Reuse an explicit decision only for the identical authorized action.
 - Unresolved consequential choices, missing permission or a lead proposal outside delegated scope stay DRAFT. Work on separable authorized asks. Never approve on silence. If the user only requests planning, stop after returning the plan.
-- `brief.py lint <slug> --final` must pass before dispatch. In dry-run skip approval and execution entirely.
+- `brief.mjs lint <slug> --final` must pass before dispatch. In dry-run skip approval and execution entirely.
 
 ## I8 Dispatch
 
 - `--dry-run` → stop. Print the full `task.md` and the judge verdict. Ask the user nothing (neither I6 questions nor I7 approval): questions stay as `[NEEDS CLARIFICATION]` open decisions, `STATUS: DRAFT (dry run)`, and `lint --final` is expected to fail. A request with no content of its own ("làm đi" with nothing earlier to refer to) or a pure question: write no brief; say what is missing or that no brief is needed, and stop.
 - **direct** → do the work yourself with `task.md` as the checklist. Test first: for a bug, write a test that fails before the fix (or name the decisive check and run it before), fix, run it again; report the failing and passing runs ask by ask. Tests go in the product repo next to the code.
-- **feature-wave** → `Skill({ skill: "feature-wave", args: "--brief .wave/<slug>/task.md" })`. With `Run: throwaway` the wave builds in `.wave/<slug>/wt/trial` (detached worktree, no branch, no commit to the user's branches). The wave reuses the same `.wave/<slug>/` directory, seeds ASKS.md and the keep-working list from the brief (`brief.py seed <slug>`), and skips its own intent questions.
+- **feature-wave** → `Skill({ skill: "feature-wave", args: "--brief .wave/<slug>/task.md" })`. With `Run: throwaway` the wave builds in `.wave/<slug>/wt/trial` (detached worktree, no branch, no commit to the user's branches). The wave reuses the same `.wave/<slug>/` directory, seeds ASKS.md and the keep-working list from the brief (`brief.mjs seed <slug>`), and skips its own intent questions.
 - **acceptance-testing** → `Skill({ skill: "acceptance-testing", args: "<slug> --brief .wave/<slug>/task.md" })`.
 - A request the user aimed at one skill ("/feature-wave …") that the brief routes elsewhere: say which route and why in one line, then follow the brief unless the user objects.
 

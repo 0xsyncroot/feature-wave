@@ -18,7 +18,7 @@ Before anything else, Glob `.qa/*/` once (ignore `lib/`, `node_modules/` and fil
 
 You are the **test lead**. You set up the run, own `STATUS.md`, route defects, run the gates and verify claims yourself. Agents do the volume work. Nothing passes until it was observed in the real app.
 
-Reference files — read the one for the phase you are in: [`test-design.md`](test-design.md) (analysis, impact, techniques, case format) · [`test-review.md`](test-review.md) (review checklist, lint) · [`test-execution.md`](test-execution.md) (Playwright, evidence, defects, retest selection, mobile lane) · [`test-report.md`](test-report.md) (completion report). Templates in `templates/`. One CLI: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/qa.py <init|lint|select|start|collect|status|report> --help`.
+Reference files — read the one for the phase you are in: [`test-design.md`](test-design.md) (analysis, impact, techniques, case format) · [`test-review.md`](test-review.md) (review checklist, lint) · [`test-execution.md`](test-execution.md) (Playwright, evidence, defects, retest selection, mobile lane) · [`test-report.md`](test-report.md) (completion report). Templates in `templates/`. One CLI: `node ${CLAUDE_SKILL_DIR}/scripts/qa.mjs <init|lint|select|start|collect|status|report> --help`.
 
 Terms used everywhere (ISTQB): **test basis** (what tests are derived from: ACs, asks, keep-working list, impact items, risks) · **test case** (TC) · **confirmation test** (re-run of the TC that found a defect, after its fix) · **regression test** (re-run of TCs for behaviour the fix or the feature could have broken) · **defect report** (BUG-n) · **exit criteria** · **test completion report**.
 
@@ -52,13 +52,13 @@ The test basis starts from an approved task brief (`task.md`, task-brief skill):
 
 ## Two modes
 
-- **Inside a feature-wave** (`--wave <slug>`, every wave — 5.3 has no tiers): design the test cases as soon as the plan is final, while the build runs (`wave start` does not wait). `wave verify` refuses a stage until a linked QA has ready cases, a clean `qa.py lint --ready`, an independent `reviews/review-r<n>.md` citing the current `Cases:` line with `Verdict: APPROVE`, and a current `testcases.md`. Depth follows risk, not size: a one-rule fix may need three cases, a migration many. Before filing a defect, triage the failure: oracle, environment and harness failures go to the test owner or the lead, not to a builder (one wave's 14 QA failures were all of that kind). Test basis = `task.md` + `plan/plan.md` ACs + `spec/spec.md` scenarios + keep-working list + the stage plan's owned paths (`wave paths <slug>`). Each P0 case names its `stage:`. Automation for a stage starts when that stage's gate is `TREE CLEAN`; that stage's P0 cases are its smoke, and `wave verify` refuses the stage until they pass in a collected run. Defects go to the owner's inbox (`build/inbox/<owner>.md`; `inbox/` before 5.3) as a pointer to the BUG file. Run the final suite against the verified integrated build before close: `wave close` requires it for every wave. Use the binding procedure below.
+- **Inside a feature-wave** (`--wave <slug>`, every wave — 5.3 has no tiers): design the test cases as soon as the plan is final, while the build runs (`wave start` does not wait). `wave verify` refuses a stage until a linked QA has ready cases, a clean `qa.mjs lint --ready`, an independent `reviews/review-r<n>.md` citing the current `Cases:` line with `Verdict: APPROVE`, and a current `testcases.md`. Depth follows risk, not size: a one-rule fix may need three cases, a migration many. Before filing a defect, triage the failure: oracle, environment and harness failures go to the test owner or the lead, not to a builder (one wave's 14 QA failures were all of that kind). Test basis = `task.md` + `plan/plan.md` ACs + `spec/spec.md` scenarios + keep-working list + the stage plan's owned paths (`wave paths <slug>`). Each P0 case names its `stage:`. Automation for a stage starts when that stage's gate is `TREE CLEAN`; that stage's P0 cases are its smoke, and `wave verify` refuses the stage until they pass in a collected run. Defects go to the owner's inbox (`build/inbox/<owner>.md`; `inbox/` before 5.3) as a pointer to the BUG file. Run the final suite against the verified integrated build before close: `wave close` requires it for every wave. Use the binding procedure below.
 - **Standalone** (dev finished, no wave): test basis = the user's description/ticket + `git diff <BASE>..HEAD` + impact analysis. Ask the user once (AskUserQuestion) only for what the code cannot answer and that passes the ask test, as decision cards (the ask test in task-brief): BASE commit, which roles/accounts exist, out-of-scope areas. Defects go to `defects/` and the report's "Gửi team thi công" section; the user or dev fixes, then tells you.
 
 ## Automatic handoff to Feature Wave
 
 In an authorized build, send defects directly to the assigned owner via the Lead. Reproduce, fix and retest without a user handoff. Honor the wave retry limit first. Standalone testing never grants product write access. Never waive defects, lower expectations or invent acceptance.
-For new autonomous waves link `qa.py init QA_SLUG --wave WAVE_SLUG`. After all stages verify, capture `bid=$(python3 -I ~/.claude/skills/feature-wave/scripts/wave build-id WAVE_SLUG)`. Register the final run before it executes: `qa.py start QA_SLUG --run RUN_ID --build-id "$bid"`. Run the complete suite with `QA_RUN=RUN_ID`, collect with `qa.py collect QA_SLUG --run RUN_ID`, then `qa.py report QA_SLUG`. `wave close` recomputes the result with `qa.py status --json` and refuses a failing, unregistered or other-build run, or a report older than the run. On drift, reopen/reverify affected work, register a new run and rerun on the new build. Never relabel earlier results. Smoke, standalone and legacy runs may omit `--build-id`, but every run is registered with `qa.py start` first.
+For new autonomous waves link `qa.mjs init QA_SLUG --wave WAVE_SLUG`. After all stages verify, capture `bid=$(node ~/.claude/skills/feature-wave/scripts/wave.mjs build-id WAVE_SLUG)`. Register the final run before it executes: `qa.mjs start QA_SLUG --run RUN_ID --build-id "$bid"`. Run the complete suite with `QA_RUN=RUN_ID`, collect with `qa.mjs collect QA_SLUG --run RUN_ID`, then `qa.mjs report QA_SLUG`. `wave close` recomputes the result with `qa.mjs status --json` and refuses a failing, unregistered or other-build run, or a report older than the run. On drift, reopen/reverify affected work, register a new run and rerun on the new build. Never relabel earlier results. Smoke, standalone and legacy runs may omit `--build-id`, but every run is registered with `qa.mjs start` first.
 
 ## Wave levers (speed · accuracy · coverage) — mandatory
 
@@ -74,37 +74,37 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 - **Per-stage smoke = the stage's P0 TCs**, run right after its gate. Defects found there are fixed inside the stage, while the builder still has the context — the cheapest fix there is.
 - **Fail fast, file early:** smoke before full; `--max-failures`; each defect filed the moment it reproduces twice, so fixing starts while the run continues.
 - **Builders self-verify:** every BUG file carries the exact re-run command; a builder runs it before claiming fixed. This removes most reopen rounds.
-- **Selective re-runs:** `qa.py select` (confirmation + impact-based regression + P0) after each fix batch; the full suite runs once, on the hand-over build.
+- **Selective re-runs:** `qa.mjs select` (confirmation + impact-based regression + P0) after each fix batch; the full suite runs once, on the hand-over build.
 - **Accuracy gates:** independent reviewer for the cases; reproduce-twice for defects; the lead looks at P0 evidence; no healing of expected results.
-- **Coverage gate:** `qa.py lint` — every basis item covered, P0 ACs have negative/security cases, changed files without an impact item are flagged.
+- **Coverage gate:** `qa.mjs lint` — every basis item covered, P0 ACs have negative/security cases, changed files without an impact item are flagged.
 
 ## Workflow (copy into STATUS and tick)
 
 ```
-- [ ] T0 Init       qa.py init <slug> [--wave <slug>]; profile ok; exit criteria written; BASE recorded
-- [ ] T1 Design     test-designer: test-basis.md + testcases.yml (qa.py writes testcases.md); qa.py lint → 0 errors
+- [ ] T0 Init       qa.mjs init <slug> [--wave <slug>]; profile ok; exit criteria written; BASE recorded
+- [ ] T1 Design     test-designer: test-basis.md + testcases.yml (qa.mjs writes testcases.md); qa.mjs lint → 0 errors
 - [ ] T2 Review     test-reviewer → APPROVE (≤2 rounds; then the lead rules); cases status=ready
 - [ ] T3 Implement  test-executor: specs tagged @TC-id; dry run on what exists (per stage in wave mode)
-- [ ] T4 Execute    qa.py start → smoke (all P0) → qa.py start → full run → qa.py collect; failures → BUG-n (reproduced twice)
-- [ ] T5 Fix loop   fix lands → qa.py select → qa.py start → confirmation + regression run → collect; repeat
-- [ ] T6 Complete   exit criteria met (or user-accepted deviations) → qa.py report → stop all agents
+- [ ] T4 Execute    qa.mjs start → smoke (all P0) → qa.mjs start → full run → qa.mjs collect; failures → BUG-n (reproduced twice)
+- [ ] T5 Fix loop   fix lands → qa.mjs select → qa.mjs start → confirmation + regression run → collect; repeat
+- [ ] T6 Complete   exit criteria met (or user-accepted deviations) → qa.mjs report → stop all agents
 ```
 
-**T0 Init.** `qa.py init <slug>` creates `.qa/<slug>/` (git-excluded) and, once per repo, `.qa/profile.yml` + `.qa/playwright.config.ts`. Fill the profile from the project (CLAUDE.md, Makefile, `.env.example`): base URLs, start commands, health URLs, how to get a logged-in session per role, DB access, test-data prefix, cleanup. Then `bash ${CLAUDE_SKILL_DIR}/scripts/pw-setup.sh` (pinned Playwright into `.qa/node_modules`, never into the workspace or a scratchpad that disappears). Record in STATUS: mode, BASE, surfaces, roles, viewports, exit criteria (defaults below, edit only with reason).
+**T0 Init.** `qa.mjs init <slug>` creates `.qa/<slug>/` (git-excluded) and, once per repo, `.qa/profile.yml` + `.qa/playwright.config.ts`. Fill the profile from the project (CLAUDE.md, Makefile, `.env.example`): base URLs, start commands, health URLs, how to get a logged-in session per role, DB access, test-data prefix, cleanup. Then `bash ${CLAUDE_SKILL_DIR}/scripts/pw-setup.sh` (pinned Playwright into `.qa/node_modules`, never into the workspace or a scratchpad that disappears). Record in STATUS: mode, BASE, surfaces, roles, viewports, exit criteria (defaults below, edit only with reason).
 
-**T1 Design** — see `test-design.md`. Every basis item gets an ID (AC-n, A-n, Q-n, K-n, IMP-n, PR-n project rules, RISK-n, R-n rules of spec/spec.md). Impact analysis comes from the real code graph (`codegraph explore` callers of changed symbols → routes/screens/APIs), never from guessing. `qa.py lint` must report 0 errors before review.
+**T1 Design** — see `test-design.md`. Every basis item gets an ID (AC-n, A-n, Q-n, K-n, IMP-n, PR-n project rules, RISK-n, R-n rules of spec/spec.md). Impact analysis comes from the real code graph (`codegraph explore` callers of changed symbols → routes/screens/APIs), never from guessing. `qa.mjs lint` must report 0 errors before review.
 
-**T2 Review** — see `test-review.md`. The reviewer did not write the cases. REVISE findings → designer fixes in place → re-review only the delta. Cap 2 rounds. To let the user look at the plan before execution: `qa.py report <slug> --plan` (optional; the user did not ask to approve each case).
+**T2 Review** — see `test-review.md`. The reviewer did not write the cases. REVISE findings → designer fixes in place → re-review only the delta. Cap 2 rounds. To let the user look at the plan before execution: `qa.mjs report <slug> --plan` (optional; the user did not ask to approve each case).
 
 **T3–T5** — see `test-execution.md`. Smoke before sweep. A test that is green while the screen shows the defect is a FAIL. An executor may repair a locator or a wait ("healing"); it may never change an `expected` to make a test pass — that is a test-case change: designer edits, reviewer approves, change log line.
 
-**T5 fix loop.** For each fix: `qa.py select <slug> --since <fix-commit-or-BASE>` prints the TCs to re-run (the defect's TCs = confirmation; TCs whose impact items touch the changed files + all P0 = regression) and the `--grep` pattern. Register a new run (`qa.py start`), re-run, collect, update the BUG status. A defect reopened 3 times → stop routing it, tell the user with the evidence.
+**T5 fix loop.** For each fix: `qa.mjs select <slug> --since <fix-commit-or-BASE>` prints the TCs to re-run (the defect's TCs = confirmation; TCs whose impact items touch the changed files + all P0 = regression) and the `--grep` pattern. Register a new run (`qa.mjs start`), re-run, collect, update the BUG status. A defect reopened 3 times → stop routing it, tell the user with the evidence.
 
-**T6 Complete** — see `test-report.md`. `qa.py report <slug>` builds `report.html` (self-contained, evidence linked relatively). In wave mode the report includes the build summary from the wave's STATUS. Tell the user: verdict, counts, open defects, residual risks, report path.
+**T6 Complete** — see `test-report.md`. `qa.mjs report <slug>` builds `report.html` (self-contained, evidence linked relatively). In wave mode the report includes the build summary from the wave's STATUS. Tell the user: verdict, counts, open defects, residual risks, report path.
 
 ## Exit criteria (defaults — edit in STATUS only with a reason)
 
-1. Every test basis item is covered by ≥1 `ready` TC (`qa.py lint` coverage 100%).
+1. Every test basis item is covered by ≥1 `ready` TC (`qa.mjs lint` coverage 100%).
 2. 100% of P0 TCs PASS on every viewport they list (test point = TC × viewport), each in the latest registered run that covered it, on the final build; ≥95% of P1 PASS. A result for an older version of the case (steps, expected, viewports, data, role or surface changed) is stale: re-run it, never relabel it.
 3. 0 open defects of severity S1/S2. S3/S4 may stay open only as `deferred` with the user's verbatim OK in the defect's `user_ok:` field. A P0 ask or AC needs a `ready` negative or security case, and it must pass, whatever its own priority.
 4. No unexplained console errors or HTTP 5xx during P0 flows.
@@ -121,7 +121,7 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 - Never claim a PASS you did not observe in this run; flaky = run 3×, report the ratio, file it as a defect if it fails in product code.
 - `timeout` everything that can hang; own ports only; never `pkill -f` a pattern your own command contains; leave nothing running except what the user asked to keep.
 - macOS: ports → `lsof -nP -iTCP -sTCP:LISTEN`; `timeout` → `gtimeout` (`brew install coreutils`); no `setsid` → `nohup <cmd> > log 2>&1 &` + record `$!`.
-- Windows (Claude Code native runs commands in Git Bash): read [`windows.md`](windows.md) once per session — no `ss`/`pkill`/`setsid`, `python3` may be the Microsoft Store stub, `taskkill //F //T //PID` for process trees.
-- STATUS.md is the source of truth after compaction or a new session: read it first, reconcile with `ListAgents` and `qa.py status`, then continue.
+- Windows (Claude Code native runs commands in Git Bash): read [`windows.md`](windows.md) once per session — no `ss`/`pkill`/`setsid`, `taskkill //F //T //PID` for process trees.
+- STATUS.md is the source of truth after compaction or a new session: read it first, reconcile with `ListAgents` and `qa.mjs status`, then continue.
 - The project's CLAUDE.md rules are part of the test basis (e.g. audit-log row per self-mutation, owner-only gates, never-fabricate data) — they become TCs, not reviewer opinions.
 - Report in the user's language.

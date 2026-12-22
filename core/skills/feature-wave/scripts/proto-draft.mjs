@@ -6,7 +6,7 @@
 // The script does what needs no judgement: one place per breadboard row group, its links, rules and source line, one drawing per
 // state of the states table with a button that reaches it, and the happy path. The result generates and clicks at once.
 // The agent then lays out each place (places/<id>.html): real order and grouping, real wording, mock data, the product's
-// controls. Every drafted place starts with a `fw-draft` comment; phase-a.py lint concept refuses a place that still has it.
+// controls. Every drafted place starts with a `fw-draft` comment; phase-a.mjs lint concept refuses a place that still has it.
 // Run again after req.md changed: it adds what is missing and never touches a place that exists.
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';

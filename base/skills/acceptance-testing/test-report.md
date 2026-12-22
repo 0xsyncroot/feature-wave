@@ -1,6 +1,6 @@
 # Test completion report (T6) — for the test lead
 
-`qa.py report <slug>` → `.qa/<slug>/report.html` (self-contained page; evidence images linked relatively, `--embed` inlines evidence images — can reach tens of MB on a large suite (68 TCs ≈ 80 MB); share the folder instead). `--plan` renders the design only (basis, cases, coverage) before execution. Publish as an Artifact only when the user asks; otherwise give the local path.
+`qa.mjs report <slug>` → `.qa/<slug>/report.html` (self-contained page; evidence images linked relatively, `--embed` inlines evidence images — can reach tens of MB on a large suite (68 TCs ≈ 80 MB); share the folder instead). `--plan` renders the design only (basis, cases, coverage) before execution. Publish as an Artifact only when the user asks; otherwise give the local path.
 
 ## What the page contains (ISO/IEC/IEEE 29119-3 §7.4 mapping)
 

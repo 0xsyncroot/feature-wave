@@ -46,7 +46,7 @@
 <text x="842" y="206.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="244">Goal, scope and constraints</text>
 <path d="M842 226L842 293" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="714" y="295" width="256" height="80" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
-<text x="842" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="244">Run phase-a.py lint</text>
+<text x="842" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="244">Run phase-a.mjs lint</text>
 <text x="842" y="341.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">Check sources, gaps and</text>
 <text x="842" y="361.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">entry points</text>
 <path d="M842 376L842 428" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>

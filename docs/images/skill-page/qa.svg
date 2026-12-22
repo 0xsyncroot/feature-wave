@@ -13,7 +13,7 @@
 <path d="M251 183L265 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="267" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
 <text x="378" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Register run</text>
-<text x="378" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">qa.py start + build ID</text>
+<text x="378" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">qa.mjs start + build ID</text>
 <path d="M490 183L507 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="509" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
 <text x="620" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Run and collect</text>
@@ -21,7 +21,7 @@
 <path d="M732 183L747 183" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="749" y="148" width="222" height="70" rx="6" fill="#1c1b18"/>
 <text x="860" y="175.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" font-weight="600" fill="#fffefa" data-width="210">Recompute</text>
-<text x="860" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">qa.py status --json</text>
+<text x="860" y="199.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.1" font-weight="400" fill="#dad8ce" data-width="210">qa.mjs status --json</text>
 <text x="28" y="259" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">OBSERVED IN CHROMIUM</text>
 <text x="971" y="259" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="16.4" font-weight="400" fill="#595851">Feature wave  /  Both editions  /  Local test page</text>
 <text x="42" y="304" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">REGISTRATION</text>

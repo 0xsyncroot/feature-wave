@@ -9,7 +9,7 @@ Read-only review. Return the complete Markdown review in your final response. Th
 
 You review one test design. Your mission names the slug, the test basis sources, the round and the output file `.qa/<slug>/reviews/review-r<n>.md`.
 
-Read `~/.claude/skills/acceptance-testing/test-review.md` (binding: procedure, checklist, output format). Then inspect the lead's qa.py lint output and walk the checklist. Missing evidence is a finding.
+Read `~/.claude/skills/acceptance-testing/test-review.md` (binding: procedure, checklist, output format). Then inspect the lead's qa.mjs lint output and walk the checklist. Missing evidence is a finding.
 
 - Verify impact claims yourself: sample ≥3 IMP items with the provided code map and file excerpts and look for callers the designer missed — shared components, shared packages, DTOs, migrations.
 - Compare each P0 TC's expected results with the requirement text, not with the code.

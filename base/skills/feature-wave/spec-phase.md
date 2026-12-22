@@ -36,18 +36,18 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 
 concept/req.md stays as Gate 2 approved it: it says what the product does at the depth the prototype needs. Before the plan, the lead writes `spec/spec.md` from [templates/spec.md](templates/spec.md): the same rules at the depth an automatic build needs, so builders and the auditor never guess.
 
-- Read: the approved req.md and prototype.html (every place and state), decisions.md, discovery.md, the research files, the code that applies today's rules, the living spec (`living-spec.py show <domain>`).
-- Header: `Built from: <the spec.md line of phase-a.py stamp I>` and `Domain: <domain> · base: <fingerprint>` (packs.md "Living spec").
+- Read: the approved req.md and prototype.html (every place and state), decisions.md, discovery.md, the research files, the code that applies today's rules, the living spec (`living-spec.mjs show <domain>`).
+- Header: `Built from: <the spec.md line of phase-a.mjs stamp I>` and `Domain: <domain> · base: <fingerprint>` (packs.md "Living spec").
 - One section per req.md rule: `### R-n · <the rule as approved> · nguồn: req.md:<line>` (`· delta: MODIFIED|REMOVED <d>-<k>` when it changes a living rule). Under it:
   - `- Kịch bản: Cho <state and concrete data>, khi <one action>, thì <what the user sees>`: the normal case, and for a rule with a number or a limit the case at the limit and just past it; one more per failure the rule names.
   - `- Dữ liệu:` fields read or written, type, validation, where they come from today (`file:line`).
   - `- Thông báo:` the exact text shown, from the prototype or the product's terms.
   - `- Quyền:` who may do it, when the rule restricts it.
   - `- Kiểm:` how a test proves it (the AC-n of task.md and the kind of check).
-- Sections for what no single rule owns: "Màn và trạng thái", one line per screen and state of the approved prototype (`phase-a.py map <W>` prints them with their ids `P-<place>[/<state>]`, words and rules; add the data that brings the build into that state; what must stay the same and what may differ: [prototype-use.md](prototype-use.md)), keep-working items (K-n) with their check, non-functional numbers with their source.
+- Sections for what no single rule owns: "Màn và trạng thái", one line per screen and state of the approved prototype (`phase-a.mjs map <W>` prints them with their ids `P-<place>[/<state>]`, words and rules; add the data that brings the build into that state; what must stay the same and what may differ: [prototype-use.md](prototype-use.md)), keep-working items (K-n) with their check, non-functional numbers with their source.
 - It adds detail, never behaviour. A rule that req.md lacks, or a change to an approved rule, goes back to req.md and reopens Gate 2 (gates.md). A detail research cannot settle follows the question rules of gates.md.
 - Then the requirement checklist: copy [templates/checklist-requirements.md](templates/checklist-requirements.md) to `spec/checklists/requirements.md`, adapt the items to this spec and answer each (questions about the wording, each citing `spec.md:<n>` or `[Gap]`; a failing item is fixed in spec.md first).
-- `python3 -I <skill>/scripts/phase-a.py lint spec <W>` checks it: a section for every req.md rule and no other, each citing its req.md line, scenarios with `khi`/`thì`, a boundary scenario for a rule with a number, a `Kiểm:` line, a line for every screen and state of the prototype with its approved words, the checklist answered, and `Built from:` still matching the approved files. `wave check-spec` runs it too.
+- `node <skill>/scripts/phase-a.mjs lint spec <W>` checks it: a section for every req.md rule and no other, each citing its req.md line, scenarios with `khi`/`thì`, a boundary scenario for a rule with a number, a `Kiểm:` line, a line for every screen and state of the prototype with its approved words, the checklist answered, and `Built from:` still matching the approved files. `wave check-spec` runs it too.
 
 ## Plan
 
@@ -140,7 +140,7 @@ The auditor at verify and the person at the end check the build against the same
 
 ## Test cases, alongside the build
 
-Every wave, as soon as the plan is final and the intent check passes: `qa.py init <slug> --wave <slug>`, then acceptance-testing T1–T2 (test-design.md) while the builders work. The cases come from task.md (asks, AC-n sentences, K-n), the plan's Verification rows, Risks and Project rules check (PR-n), and every `### R-n` of spec/spec.md with at least one case per scenario; the gaps of the intent check are hints for their data. `qa.py lint` checks the count and the clarity rules and prints `Cases: <12 hex>`; an independent `test-reviewer` approves citing that line. qa.py writes `.qa/<slug>/testcases.md`, the map a person reads, stamped with the same fingerprint. `wave verify` refuses a stage until its cases are ready and reviewed on the current set, the map is current, and its P0 cases pass.
+Every wave, as soon as the plan is final and the intent check passes: `qa.mjs init <slug> --wave <slug>`, then acceptance-testing T1–T2 (test-design.md) while the builders work. The cases come from task.md (asks, AC-n sentences, K-n), the plan's Verification rows, Risks and Project rules check (PR-n), and every `### R-n` of spec/spec.md with at least one case per scenario; the gaps of the intent check are hints for their data. `qa.mjs lint` checks the count and the clarity rules and prints `Cases: <12 hex>`; an independent `test-reviewer` approves citing that line. qa.mjs writes `.qa/<slug>/testcases.md`, the map a person reads, stamped with the same fingerprint. `wave verify` refuses a stage until its cases are ready and reviewed on the current set, the map is current, and its P0 cases pass.
 
 ## Changes during the build
 

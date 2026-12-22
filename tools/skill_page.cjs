@@ -135,7 +135,7 @@ function route(){
  arr(413,220,413,272);text(431,252,'No',16,'muted',600,'start')
  box(28,274,221,78,'Existing behavior','Inspect the application|and project rules','paper',18,16)
  arr(251,313,280,313);box(282,274,262,78,'Write the brief','task.md · ACs, exclusions,|regression checks and risk','paper')
- box(643,274,326,78,'Validate the brief','brief.py lint + brief-judge where due','paper')
+ box(643,274,326,78,'Validate the brief','brief.mjs lint + brief-judge where due','paper')
  arr(545,313,641,313);arr(805,220,805,272)
  pathline('M805 353V372Q805 384 793 384H186Q174 384 174 396V419','ink',1.7,true)
  arr(500,384,500,419);pathline('M805 369V374Q805 384 815 384H816Q826 384 826 394V419','ink',1.7,true)
@@ -166,7 +166,7 @@ function intent(){
  pathline('M597 468H647Q659 468 659 456V203Q659 191 671 191H713','ink',1.7,true)
  node(842,156,256,69,'Write intent.md','Goal, scope and constraints','ink')
  arr(842,226,842,293)
- node(842,295,256,80,'Run phase-a.py lint','Check sources, gaps and|entry points','paper')
+ node(842,295,256,80,'Run phase-a.mjs lint','Check sources, gaps and|entry points','paper')
  arr(842,376,842,428)
  node(842,430,256,76,'Independent review','intent-reviewer checks|the facts and omissions','paper')
  pathline('M842 508V539Q842 550 831 550H260Q249 550 249 561V573','ink',1.7,true)
@@ -268,7 +268,7 @@ function qa(){
  open('qa','09','Desktop passed. Can the wave close?','Evidence  /  Acceptance testing','A controlled Chromium test passes desktop but fails on mobile in run 002. Run 001 is collected late and does not hide the failure. A new complete run passes both sizes.',716,
  'One critical test requires both viewports. Here the mobile list is deliberately shown in the wrong order.')
  const xp=[139,378,620,860]
- ;[['Design cases','testcases.yml'],['Register run','qa.py start + build ID'],['Run and collect','Browser or manual'],['Recompute','qa.py status --json']].forEach(([u,v],i)=>{node(xp[i],148,222,70,u,v,'ink',17.8,16.1);if(i<3)arr(xp[i]+112,183,xp[i+1]-113,183)})
+ ;[['Design cases','testcases.yml'],['Register run','qa.mjs start + build ID'],['Run and collect','Browser or manual'],['Recompute','qa.mjs status --json']].forEach(([u,v],i)=>{node(xp[i],148,222,70,u,v,'ink',17.8,16.1);if(i<3)arr(xp[i]+112,183,xp[i+1]-113,183)})
  label(28,259,'Observed in Chromium','burn');text(971,259,'Feature wave  /  Both editions  /  Local test page',16.4,'muted',400,'end')
  const widths=[195,146,143,245,215],left=[28,223,369,512,757]
  ;['Registration','Desktop','Mobile','Collection order','Can close?'].forEach((s,i)=>label(left[i]+14,304,s,'muted','start',13))
@@ -595,12 +595,12 @@ fileflows(false);fileflows(true)
 fileflow('files-4-lessons','W4','Lessons: what a wave learns and how the next one uses it','How a wave runs  /  Both editions',
  'At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.',
  'The pack is the product’s knowledge folder: ~/.claude/packs/<product>/ or the one named in discovery.md.',
- [['<pack>/lessons.md|intent/raw.md','Find the lessons|that apply','start · phase-a.py lessons','intent/discovery.md  (Pack lessons)','each marked applies or outdated'],
+ [['<pack>/lessons.md|intent/raw.md','Find the lessons|that apply','start · phase-a.mjs lessons','intent/discovery.md  (Pack lessons)','each marked applies or outdated'],
   ['capabilities.md, ux.md|glossary.md, living spec','Use the product knowledge','research, req.md, reviews','sources cited in|discovery.md, req.md, spec.md','lint: cited lines must exist'],
   ['the ledger: repairs, returns,|blocks, person’s decisions','List what happened','end · wave retro','retro.md  (events)','close refuses until it is done'],
   ['retro.md|the evidence files','Draw lessons','significant, valid, applicable','retro.md  (ADD, EDIT, CONFIRM,|OUTDATE, SKILL, NONE)','one line: situation → what to do'],
-  ['retro.md|discovery.md verdicts','Write them to the pack','phase-a.py lessons apply','<pack>/lessons.md|<pack>/lessons-archive.md','no duplicates; stale rows to the archive'],
-  ['spec/spec.md  (approved rules)','Update how the product|behaves','close · living-spec.py merge','specs/<domain>/spec.md','refuses an unknown or stale rule id']],
+  ['retro.md|discovery.md verdicts','Write them to the pack','phase-a.mjs lessons apply','<pack>/lessons.md|<pack>/lessons-archive.md','no duplicates; stale rows to the archive'],
+  ['spec/spec.md  (approved rules)','Update how the product|behaves','close · living-spec.mjs merge','specs/<domain>/spec.md','refuses an unknown or stale rule id']],
  null,
  ['Skill','A skill defect goes to report.md. The skill changes only when it shows on two products.'])
 

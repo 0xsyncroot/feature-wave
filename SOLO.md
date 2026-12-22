@@ -123,20 +123,20 @@ The table lists every step with what it reads and writes.
 
 | Step | Who | Writes | Checked by |
 |---|---|---|---|
-| Compile the brief | Lead | `task.md`: one acceptance criterion per rule, decisions, non-goals | `brief.py lint` |
-| Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.py lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
+| Compile the brief | Lead | `task.md`: one acceptance criterion per rule, decisions, non-goals | `brief.mjs lint` |
+| Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.mjs lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
 | Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves), on Spec Kit's plan: summary, technical context, reuse, contracts and data model, project rules check, stages with owners, Verification rows (IDs only), technical decisions, risks and rollback; `plan/research/` | `wave check-spec`: every criterion and K-n has a Verification row with a test command and a priority |
 | Intent check | `intent-reviewer` (mission fidelity) | `evidence/review/fidelity-r<n>.md`: each ask and rule `same`, `narrowed`, `widened`, `changed` or `missing` in spec and plan; each invented behaviour; gaps (a wrong build a planned check would let pass), hints for the test cases | start, verify and close refuse until the newest round cites the current files, every row is `same` and no finding is a blocker |
 | Tasks | Lead | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish | `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file |
 | Plan check | `wave-critic` | `evidence/review/plan-r<n>.md` or `critic-*.md` | when the plan has shared contracts, a data model or migration, a destructive step or more than one owner; `wave start` refuses without its APPROVE |
-| Test cases, while the build runs | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads | `qa.py lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set |
+| Test cases, while the build runs | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads | `qa.mjs lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set |
 | Changes during the build | Lead | The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs | `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp |
 | Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo |
 | Review and audit | `code-reviewer` and `wave-auditor` on every stage, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked; the stage's P0 test cases run as its smoke | `wave verify` refuses the stage until its smoke run passes |
 | Review index | `wave` (script) | `evidence/INDEX.md`, rewritten at every wave command: for each check the number of rounds (`-r1`, `-r2`, …), the round that counts, whether it covers the files as they are now, and what each refused round asked to fix | generated from the reports; `STATUS.md` and `report.md` point to it |
 | Repair | The owner of the failing part | — | `wave retry`: round limits, then the wave stops |
-| Final test run | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html` | `qa.py`; `wave close` needs a passing run registered for the final build, in every wave |
-| Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.py lessons apply` |
+| Final test run | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html` | `qa.mjs`; `wave close` needs a passing run registered for the final build, in every wave |
+| Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.mjs lessons apply` |
 | Close | Lead | `report.md`; the approved rules merged into the product's living spec | `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder |
 | Hand-off | A person | Their verbatim reply | `wave accept` or `wave return` |
 
@@ -148,17 +148,17 @@ Lessons live with the product, not in the skill: in its pack (`~/.claude/packs/<
 
 | File | Written when | Read when |
 |---|---|---|
-| `<pack>/lessons.md` | Close: `phase-a.py lessons apply` applies the retro rows as small edits (add, sharpen, confirm, mark outdated) | Start: `phase-a.py lessons <pack> --request raw.md` prints the groups and the lessons that share terms with the request; discovery.md marks each `applies` or `outdated` |
+| `<pack>/lessons.md` | Close: `phase-a.mjs lessons apply` applies the retro rows as small edits (add, sharpen, confirm, mark outdated) | Start: `phase-a.mjs lessons <pack> --request raw.md` prints the groups and the lessons that share terms with the request; discovery.md marks each `applies` or `outdated` |
 | `<pack>/lessons-archive.md` | Close: outdated lessons, and those unconfirmed for 180 days | Never by a wave; a row comes back with a fresh source |
 | `<pack>/capabilities.md`, `ux.md`, `glossary.md` | By hand or a maintenance wave, each line with its source | Research, req.md, the prototype check (`proto-check --ux`) and the reviews |
-| `specs/<domain>/spec.md` (living spec) | Close: `living-spec.py merge` adds, changes or removes rules from spec.md | Research before code (`living-spec.py show`) |
+| `specs/<domain>/spec.md` (living spec) | Close: `living-spec.mjs merge` adds, changes or removes rules from spec.md | Research before code (`living-spec.mjs show`) |
 | `W/retro.md` | End of the wave: `wave retro` lists the events (repairs, returns, blocks, extra review rounds, a person's decisions); the lead fills cause, evidence and the lesson | Close refuses until it is done |
 
 A lesson passes three tests: its event cost a repair, a block, a return or a correction; its source file shows it; a later wave on this product can act on it. A defect of the skill itself goes to report.md and changes the skill only when it shows on two products.
 
 ## Install
 
-Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+ and Python 3.9+. `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
+Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+. `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
 
 ```bash
 npx feature-wave --dry-run                  # show the plan first

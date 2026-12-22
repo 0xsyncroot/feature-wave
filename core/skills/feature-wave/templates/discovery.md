@@ -20,7 +20,7 @@ Where the change could live. C-1 is where that person is at that moment; then ev
 <!-- Only one place can host it? Keep C-1 and add the line `Only candidate: <reason>`. -->
 
 ## Pack lessons
-Every pack lesson that shares terms with the request (`phase-a.py lint discovery` lists them).
+Every pack lesson that shares terms with the request (`phase-a.mjs lint discovery` lists them).
 | Lesson | Verdict |
 |---|---|
 | lessons.md:<n> | applies: <how it shapes this wave> / does not apply: <reason> / outdated: <what changed, with a source> |

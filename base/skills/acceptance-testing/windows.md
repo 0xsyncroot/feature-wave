@@ -5,7 +5,7 @@ exist or behaves differently there — use the right column.
 
 | Linux / macOS | Windows (Git Bash) |
 |---|---|
-| `python3 -I <script.py>` | `python3` may be the Microsoft Store stub (exit 9009, prints nothing) → `py -3 -I <script.py>` or `python -I <script.py>`. `qa.py` re-runs itself under `~/.claude/skills/acceptance-testing/.venv` (PyYAML) by itself. |
+| `node <script.mjs>` | The same command. The skill scripts need Node 20 or later and nothing else; Python is not used. |
 | `ss -ltnp` / `lsof -nP -iTCP -sTCP:LISTEN` | `netstat -ano -p tcp \| grep LISTENING` (last column = PID) |
 | `… \| grep :<port>` | `netstat -ano -p tcp \| grep LISTENING \| grep ":<port> "` |
 | `ps -o pid,etime,cmd -u $USER` | `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" \| Select ProcessId,ParentProcessId,CommandLine \| Format-List"` |
@@ -29,5 +29,5 @@ Rules that have broken runs on Windows:
 - **Long paths.** `.qa/node_modules` (Playwright) can pass 260 characters; install.cmd checks
   `LongPathsEnabled` and `git config core.longpaths`.
 - **Encoding.** The skill scripts print UTF-8. Other tools that print Vietnamese: write to a file, then Read it.
-- **PowerShell 5.1** strips `"` inside arguments passed to native programs (`python -c "print(\"x\")"` arrives
-  as `print(x)`). Use single quotes inside `-c` code, or a script file.
+- **PowerShell 5.1** strips `"` inside arguments passed to native programs (`node -e "console.log(\"x\")"` arrives
+  as `console.log(x)`). Use single quotes inside `-e` code, or a script file.

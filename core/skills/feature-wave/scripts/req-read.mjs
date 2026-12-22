@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export const read = (p) => readFileSync(resolve(p), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-// The same words decide a column here and in phase-a.py (STATES).
+// The same words decide a column here and in phase-a.mjs (STATES).
 export const STATES = [['empty', /rỗng|trống|empty/i, 'Rỗng'], ['loading', /tải|loading/i, 'Đang tải'], ['error', /lỗi|error/i, 'Lỗi'], ['denied', /quyền|denied|permission/i, 'Không có quyền'], ['many', /nhiều|many|long/i, 'Nhiều / dài']];
 
 // One item of the affordance cell → a control. The words only choose the kind; the agent decides the rest.

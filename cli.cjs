@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict'
-// npx feature-wave: thin launcher. It finds Python 3.9+ and runs dist/<edition>/install.py, which owns every
-// change (manifest, CLAUDE.md block, backups, rollback). Windows 10/11, macOS, Linux.
+// npx feature-wave: thin launcher. It runs dist/<edition>/install.mjs, which owns every change (manifest, CLAUDE.md
+// block, backups, rollback). Windows 10/11, macOS, Linux. Needs Node 20 or later and nothing else.
 const { spawnSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -27,7 +27,7 @@ Options
 The installer only changes the files it installed (listed with sha256 in feature-wave-version.json) and the text
 between <!-- feature-wave:start --> and <!-- feature-wave:end --> in CLAUDE.md. Everything it overwrites or
 removes is saved in <target>/backups/feature-wave-<stamp>/ first; an error rolls the change back.
-Needs Python 3.9+ (python3, py -3 or python). Set FW_PYTHON to pick one.`
+Needs Node 20 or later.`
 
 const COMMANDS = ['install', 'upgrade', 'check', 'doctor', 'uninstall', 'restore']
 const FLAGS = ['--dry-run', '--force', '--adopt', '--keep-legacy', '--no-claude-md', '--clean-legacy']
@@ -72,32 +72,17 @@ function installedEdition(dir) {
   try { return JSON.parse(fs.readFileSync(path.join(dir, 'feature-wave-version.json'), 'utf8').replace(/^\uFEFF/, '')).edition } catch { return null }
 }
 
-function findPython(dir) {
-  const cands = []
-  if (process.env.FW_PYTHON) cands.push([process.env.FW_PYTHON])
-  if (process.platform === 'win32') {
-    cands.push(['py', '-3'], ['python'], ['python3'], [path.join(dir, 'runtime', 'py31411', 'python.exe')])
-  } else cands.push(['python3'], ['python'])
-  for (const [cmd, ...pre] of cands) {
-    if (path.isAbsolute(cmd) && !fs.existsSync(cmd)) continue
-    const r = spawnSync(cmd, [...pre, '-c', 'import sys;print(sys.version_info>=(3,9))'], { encoding: 'utf8', windowsHide: true })
-    if (r.status === 0 && r.stdout.trim() === 'True') return [cmd, ...pre]
-    if (cmd === process.env.FW_PYTHON) throw Error(`FW_PYTHON=${cmd} is not a working Python 3.9+.`)
-  }
-  throw Error('Python 3.9+ not found. Install Python (Windows: python.org or `winget install Python.Python.3.12`), or set FW_PYTHON.')
-}
-
 function main(argv) {
+  if (Number(process.versions.node.split('.')[0]) < 20) throw Error(`Feature Wave needs Node 20 or later; this is ${process.version}.`)
   if (argv.length === 1 && ['--version', '-v'].includes(argv[0])) { console.log(version); return 0 }
   if (argv.length === 1 && ['--help', '-h', 'help'].includes(argv[0])) { console.log(help); return 0 }
   const { edition, pass } = parse(argv)
   const dir = configDir(pass)
   const ed = edition || installedEdition(dir) || 'solo'
   if (!['solo', 'enterprise'].includes(ed)) throw Error(`Unknown installed edition "${ed}" in ${dir}; pass --edition`)
-  const installer = path.join(__dirname, 'dist', ed, 'install.py')
+  const installer = path.join(__dirname, 'dist', ed, 'install.mjs')
   if (!fs.existsSync(installer)) throw Error(`Missing ${installer}. Reinstall the package.`)
-  const [py, ...pre] = findPython(dir)
-  const r = spawnSync(py, [...pre, '-I', '-X', 'utf8', installer, ...pass], { stdio: 'inherit', windowsHide: true })
+  const r = spawnSync(process.execPath, [installer, ...pass], { stdio: 'inherit', windowsHide: true })
   if (r.error) throw r.error
   return r.status ?? 1
 }

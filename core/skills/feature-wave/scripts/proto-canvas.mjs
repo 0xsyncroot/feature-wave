@@ -9,7 +9,7 @@
 // import  turns the artboards, as read back from the canvas, into places/ and storyboard.json. proto-gen.mjs then makes prototype.html, so
 //         every later step (proto-check, reviews, spec, plan, tests) works as with any other prototype. It refuses an artboard that is
 //         missing, still empty, or that says other words than req.md: a change made by hand on the canvas goes to req.md first.
-// --check writes nothing and fails when places/ is not what the canvas copy gives (phase-a.py lint concept runs it).
+// --check writes nothing and fails when places/ is not what the canvas copy gives (phase-a.mjs lint concept runs it).
 //
 // Files:  Main.dc.html = the first screen · <place>.dc.html · <place>.<state>.dc.html, a state of req.md or one more named by the artist (info.phone-wrong) · assets/<id>.<ext> = an upload the canvas shows as /_blob/<id>
 // In an artboard:  <a href="done.dc.html"> goes to a screen and becomes a button; data-as="link" keeps it a link ·

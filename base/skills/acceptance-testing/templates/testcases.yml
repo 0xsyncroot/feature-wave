@@ -1,6 +1,6 @@
 # testcases.yml — source of truth for one test run (schema 1). Edited by test-designer only.
-# Lint: python3 -I <skill>/scripts/qa.py lint <slug> [--impl]   (a linked wave's plan ACs and spec.md scenarios are read automatically)
-# testcases.md next to this file is generated from it by qa.py (init, lint, collect, report): read that one, never edit it.
+# Lint: node <skill>/scripts/qa.mjs lint <slug> [--impl]   (a linked wave's plan ACs and spec.md scenarios are read automatically)
+# testcases.md next to this file is generated from it by qa.mjs (init, lint, collect, report): read that one, never edit it.
 schema: 1
 feature: "<feature title>"
 slug: <slug>

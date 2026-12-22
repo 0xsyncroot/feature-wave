@@ -125,20 +125,20 @@ The table lists every step with what it reads and writes.
 
 | Step | Who | Writes | Checked by |
 |---|---|---|---|
-| Compile the brief | Lead | `task.md`: one acceptance criterion per rule, decisions, non-goals | `brief.py lint` |
-| Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.py lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
+| Compile the brief | Lead | `task.md`: one acceptance criterion per rule, decisions, non-goals | `brief.mjs lint` |
+| Behaviour spec | Lead | `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md` | `phase-a.mjs lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype |
 | Plan | Lead, researchers | `plan/plan.md` (`spec.md` in older waves), on Spec Kit's plan: summary, technical context, reuse, contracts and data model, project rules check, stages with owners, Verification rows (IDs only), technical decisions, risks and rollback; `plan/research/` | `wave check-spec`: every criterion and K-n has a Verification row with a test command and a priority |
 | Intent check | `intent-reviewer` (mission fidelity) | `evidence/review/fidelity-r<n>.md`: each ask and rule `same`, `narrowed`, `widened`, `changed` or `missing` in spec and plan; each invented behaviour; gaps (a wrong build a planned check would let pass), hints for the test cases | start, verify and close refuse until the newest round cites the current files, every row is `same` and no finding is a blocker |
 | Tasks | Lead | `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish | `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file |
 | Plan check | `wave-critic` | `evidence/review/plan-r<n>.md` | every wave; recorded in `GATES.md`; a later plan change needs a dated Change log line |
-| Test cases, while the build runs | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads | `qa.py lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set |
+| Test cases, while the build runs | `test-designer`, `test-reviewer` (acceptance-testing) | `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads | `qa.mjs lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set |
 | Changes during the build | Lead | The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs | `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp |
 | Build in stages | One builder per `[P]` group, no fixed number; one writer per file | Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion | `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo |
 | Review and audit | `code-reviewer` and `wave-auditor` on every stage, security or performance when the plan names the risk | `evidence/review/`, `evidence/audit/`, each bound to the build it checked; the stage's P0 test cases run as its smoke | `wave verify` refuses the stage until its smoke run passes |
 | Review index | `wave` (script) | `evidence/INDEX.md`, rewritten at every wave command: for each check the number of rounds (`-r1`, `-r2`, …), the round that counts, whether it covers the files as they are now, and what each refused round asked to fix | generated from the reports; `STATUS.md` and `report.md` point to it |
 | Repair | The owner of the failing part | — | `wave retry`: round limits, then the wave stops |
-| Final test run | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html` | `qa.py`; `wave close` needs a passing run registered for the final build, in every wave |
-| Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.py lessons apply` |
+| Final test run | `acceptance-testing` | `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html` | `qa.mjs`; `wave close` needs a passing run registered for the final build, in every wave |
+| Retro | Lead | `retro.md`: events, causes, lessons | `wave retro`, `phase-a.mjs lessons apply` |
 | Close | Lead | `report.md`; the approved rules merged into the product's living spec | `wave close`: every criterion met, keep-working checks met, no undeclared file, no stray file in the wave folder |
 | Hand-off | A person | Their verbatim reply | `wave accept` or `wave return` |
 
@@ -150,10 +150,10 @@ Lessons live with the product, not in the skill: in its pack (`~/.claude/packs/<
 
 | File | Written when | Read when |
 |---|---|---|
-| `<pack>/lessons.md` | Close: `phase-a.py lessons apply` applies the retro rows as small edits (add, sharpen, confirm, mark outdated) | Start: `phase-a.py lessons <pack> --request raw.md` prints the groups and the lessons that share terms with the request; discovery.md marks each `applies` or `outdated` |
+| `<pack>/lessons.md` | Close: `phase-a.mjs lessons apply` applies the retro rows as small edits (add, sharpen, confirm, mark outdated) | Start: `phase-a.mjs lessons <pack> --request raw.md` prints the groups and the lessons that share terms with the request; discovery.md marks each `applies` or `outdated` |
 | `<pack>/lessons-archive.md` | Close: outdated lessons, and those unconfirmed for 180 days | Never by a wave; a row comes back with a fresh source |
 | `<pack>/capabilities.md`, `ux.md`, `glossary.md` | By hand or a maintenance wave, each line with its source | Research, req.md, the prototype check (`proto-check --ux`) and the reviews |
-| `specs/<domain>/spec.md` (living spec) | Close: `living-spec.py merge` adds, changes or removes rules from spec.md | Research before code (`living-spec.py show`) |
+| `specs/<domain>/spec.md` (living spec) | Close: `living-spec.mjs merge` adds, changes or removes rules from spec.md | Research before code (`living-spec.mjs show`) |
 | `W/retro.md` | End of the wave: `wave retro` lists the events (repairs, returns, blocks, extra review rounds, a person's decisions); the lead fills cause, evidence and the lesson | Close refuses until it is done |
 
 A lesson passes three tests: its event cost a repair, a block, a return or a correction; its source file shows it; a later wave on this product can act on it. A defect of the skill itself goes to report.md and changes the skill only when it shows on two products.
@@ -196,7 +196,7 @@ What each row means, in plain words:
 | Test first | A fix with no proof that the test could fail | Each P0 task records a `RED:` line, the failing check before the fix. The script checks that the line exists; the run itself is in the test transcript the auditor reads |
 | Works on real data | Code that passes tests but not the real flow | `wave verify` needs real-data evidence (E3) and one MET row per criterion; `wave-auditor` checks each one |
 | Review matches the build | A review of old code used for new code, or a later failing round ignored | Each review and audit cites `Snapshot: <sig>` from `wave snapshot`; `wave verify` counts only rounds for the current build, and all must pass |
-| Test result is current | An older passing run collected late over a newer failure; desktop passed but mobile never ran; a test case edited after its run | `qa.py start` fixes run order before the run; a test case passes only when every listed viewport (test point) passed; an edited case makes old results stale; `wave close` recomputes the result for this build |
+| Test result is current | An older passing run collected late over a newer failure; desktop passed but mobile never ran; a test case edited after its run | `qa.mjs start` fixes run order before the run; a test case passes only when every listed viewport (test point) passed; an edited case makes old results stale; `wave close` recomputes the result for this build |
 | Approved plan is the built plan | A spec changed after the plan review | Enterprise: the plan review cites `Spec: <sha256>`; init, start, verify and close refuse a later spec without a new Change log line |
 | No change outside the plan | A file changed that no stage declared and nobody checked | `wave close` lists every file changed since BASE; each must be declared or explained with `wave scope --reason`, bound to the file's hash |
 | Old behaviour still works | A fix that breaks a flow users already rely on | Each keep-working item (K-n) is a spec row with a check; close needs the auditor to mark it MET |
@@ -216,7 +216,7 @@ For security and performance, the script only decides **when** a review is requi
 
 Agents: `intent-reviewer`, `wave-critic`, `wave-auditor`, `wave-design-reviewer`, `test-designer`, `test-executor` and `test-reviewer`, plus builders (`wave-builder`, frontend, backend, database, mobile, DevOps, game), `wave-researcher`, `code-reviewer`, advisors (business analyst, solution architect, UI/UX, security, performance) and `brief-judge`.
 
-Scripts: `wave` (ledger CLI), `phase-a.py`, `proto-gen.mjs`, `proto-check.mjs`, `design-compare.mjs`, `brief.py`, `qa.py`.
+Scripts: `wave` (ledger CLI), `phase-a.mjs`, `proto-gen.mjs`, `proto-check.mjs`, `design-compare.mjs`, `brief.mjs`, `qa.mjs`.
 
 Agent sources live in two folders: `core/agents/` holds the Phase A reviewer, `base/agents/` the other 21 roles. The build merges both into `.claude/agents/`.
 
@@ -241,7 +241,7 @@ Agent sources live in two folders: `core/agents/` holds the Phase A reviewer, `b
 
 ## Install
 
-Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+ and Python 3.9+. Tested on Windows 10/11 (Git Bash), macOS and Linux (including WSL). `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
+Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+. Tested on Windows 10/11 (Git Bash), macOS and Linux (including WSL). `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
 
 ```bash
 npx feature-wave --dry-run                  # show the plan: files added, updated, removed; CLAUDE.md change
@@ -273,7 +273,8 @@ From source:
 ```bash
 git clone https://github.com/0xsyncroot/sdlc-native-wave.git
 cd sdlc-native-wave
-python3 tools/build.py                      # writes dist/solo, dist/enterprise and zips
+npm install                                 # TypeScript and esbuild, for building only
+npm run build                               # writes dist/solo, dist/enterprise and zips
 node cli.cjs --dry-run                      # same CLI as npx, run from the checkout
 ```
 
@@ -293,7 +294,7 @@ Or call a skill directly:
 /acceptance-testing <feature> --wave <slug>
 ```
 
-Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with sources) belongs in a per-product **pack**, never in the shared skill. `phase-a.py lint pack` checks that every fact cites a primary source or says `unverified`. How lessons are written and reused: part 4 of "How a wave runs" above, and `skills/feature-wave/packs.md`.
+Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with sources) belongs in a per-product **pack**, never in the shared skill. `phase-a.mjs lint pack` checks that every fact cites a primary source or says `unverified`. How lessons are written and reused: part 4 of "How a wave runs" above, and `skills/feature-wave/packs.md`.
 
 ## Design choices
 
@@ -307,7 +308,7 @@ Product knowledge (UI controls, CSS, settled UX patterns, help-site facts with s
 | Tasks derived from the plan, parallel marks | Spec Kit `tasks` | `plan/tasks.md` with `[P]`; one builder per group |
 | Living spec with deltas | OpenSpec | `specs/<domain>/spec.md`; ADDED, MODIFIED, REMOVED merged at close |
 | Open questions are answered or carried forward | Playbook stage 2 | Section in `req.md`, checked by the concept reviewer |
-| Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req --ux`, `wave check-spec`, `phase-a.py lint` |
+| Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req --ux`, `wave check-spec`, `phase-a.mjs lint` |
 | Fixed budgets, circuit breakers | Shape Up | Review, critic and repair round limits |
 | A result per test case and configuration | Azure Test Plans (test points) | A test case passes only when every listed viewport passed |
 | An approval is void when the approved content changes | GitHub protected branches (dismiss stale reviews) | `Snapshot:` on reviews, `Spec:` on the plan review |
@@ -335,19 +336,16 @@ Measured on a real customer request (not published) with two independent runs to
 
 ## Development
 
-`base/` holds the build machinery carried from 3.x, `core/` the shared Phase A overlay and the `wave` CLI, and `editions/` the per-edition files. A file lives in base or core, never both: the build fails on a duplicate. Editions may override.
+`src/` holds the command-line scripts in TypeScript. The build bundles each into one `.mjs` for Node 20, so an installed machine needs neither TypeScript nor any package. `base/` holds the build machinery carried from 3.x, `core/` the shared Phase A overlay, and `editions/` the per-edition files. A file lives in base or core, never both: the build fails on a duplicate. Editions may override.
 
 ```bash
-python3 tools/build.py
-python3 tools/lint.py dist/solo/.claude solo
-python3 tools/lint.py dist/enterprise/.claude enterprise
-node tools/test_prototype_shell.mjs core/skills/feature-wave/templates/prototype-shell.html
-python3 -I base/skills/feature-wave/evals/test_wave.py   # wave CLI, run against the built solo payload
-python3 tools/test_install.py               # installer scenarios: upgrade from 4.x, rollback, restore, CLAUDE.md block
+npm run build                               # bundles src/ and assembles dist/solo and dist/enterprise
+npm run lint                                # types, then both built editions
+npm test                                    # everything in tests/, run against the built solo payload
 node tools/skill_page.cjs                   # regenerates the 29 diagrams in docs/images/skill-page/ (README, SOLO, REFERENCE)
 ```
 
-`README.md` is the enterprise page, `SOLO.md` the solo page and `REFERENCE.md` the workflow reference for both. A change to a stage updates all three and the diagrams. The editions share all code. The build sets an edition constant in `brief.py` and `wave` and filters the package; the files that differ are `skills/feature-wave/gates.md`, plus `CLAUDE-snippet.md` and `managed-settings.example.json` in the enterprise edition.
+`README.md` is the enterprise page, `SOLO.md` the solo page and `REFERENCE.md` the workflow reference for both. A change to a stage updates all three and the diagrams. The editions share all code. The build sets the edition in the bundled scripts and filters the package; the files that differ are `skills/feature-wave/gates.md`, plus `CLAUDE-snippet.md` and `managed-settings.example.json` in the enterprise edition.
 
 Put private product or project names that must never appear in the shared skill in `tools/private-terms.txt`, one per line. The file is git-ignored; lint fails when any name appears.
 

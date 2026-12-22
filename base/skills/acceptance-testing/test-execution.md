@@ -14,7 +14,7 @@
 
 ## 1 Setup once per repo
 
-- `qa.py init <slug>` wrote `.qa/profile.yml`, `.qa/playwright.config.ts`, `.qa/lib/evidence.ts`. `bash <skill>/scripts/pw-setup.sh` installs the pinned `@playwright/test` + `yaml` into `.qa/node_modules` and the Chromium build it needs (already cached → no download).
+- `qa.mjs init <slug>` wrote `.qa/profile.yml`, `.qa/playwright.config.ts`, `.qa/lib/evidence.ts`. `bash <skill>/scripts/pw-setup.sh` installs the pinned `@playwright/test` + `yaml` into `.qa/node_modules` and the Chromium build it needs (already cached → no download).
 - Project helpers live in `.qa/lib/` and are reused by every run: `auth.ts` (session per role → `storageState` files), `db.ts` (query helper from `profile.db`), `data.ts` (seed + cleanup with `profile.test_data.prefix`). Write them once from the profile; extend, never fork per feature.
 - Auth: a `setup` step logs in / mints a session once per role and saves `.qa/.auth/<role>.json`; tests use `test.use({ storageState })`. Never log in through the UI in every test unless login is what the TC tests.
 
@@ -42,11 +42,11 @@ test('TC-W-003 owner sees report evidence thumbnails', { tag: ['@TC-W-003', '@P0
 });
 ```
 
-- One `test()` per TC; title starts with the TC id; tags `@<TC-id>`, `@<priority>`, `@<basis ids>`. `qa.py lint --impl` checks every `ready` TC has its tag in `tests/`.
+- One `test()` per TC; title starts with the TC id; tags `@<TC-id>`, `@<priority>`, `@<basis ids>`. `qa.mjs lint --impl` checks every `ready` TC has its tag in `tests/`.
 - Locators: `getByRole` / `getByLabel` / `getByText` with the exact UI text from the TC. CSS/XPath only for things without a role (a map canvas) — comment why.
 - Web-first assertions (`await expect(locator).toBeVisible()`); `expect.soft` so one run reports every failing expected line. No `waitForTimeout` except a commented, measured reason.
 - Every `ui:`/`visual:` expected gets a `shot()` at that moment; `db:`/`net:`/`audit:` expected are asserted in code, and the value is attached (`info.attach('db', { body })`).
-- A case that covers a prototype place (`P-<id>`) runs its walks: `execFileSync('node', ['<feature-wave skill>/scripts/proto-walk.mjs', '--walks', '.qa/<slug>/walks.json', '--only', 'W-<id>', '--build', baseURL, '--out', '.qa/<slug>/evidence/walks/'])` inside its `test()`; exit 1 (a `MUST` difference) fails the case. `review` differences do not fail it: look at the picture, then write one `accept` line `{"has", "why"}` in walks.json or file a defect; `qa.py status` stays open until none is left. A `MUST` is accepted only with a `why` citing the line that approved it (`spec.md:<n>`), which the lead writes, not the executor. Attach the side-by-side `W-<id>.png`. `prototype: step … (the walk itself is wrong)` is a walk to fix, not a defect. Never add an `accept` line to get green.
+- A case that covers a prototype place (`P-<id>`) runs its walks: `execFileSync('node', ['<feature-wave skill>/scripts/proto-walk.mjs', '--walks', '.qa/<slug>/walks.json', '--only', 'W-<id>', '--build', baseURL, '--out', '.qa/<slug>/evidence/walks/'])` inside its `test()`; exit 1 (a `MUST` difference) fails the case. `review` differences do not fail it: look at the picture, then write one `accept` line `{"has", "why"}` in walks.json or file a defect; `qa.mjs status` stays open until none is left. A `MUST` is accepted only with a `why` citing the line that approved it (`spec.md:<n>`), which the lead writes, not the executor. Attach the side-by-side `W-<id>.png`. `prototype: step … (the walk itself is wrong)` is a walk to fix, not a defect. Never add an `accept` line to get green.
 - Data: seed in `beforeAll`/`beforeEach` with the prefix, clean in `afterAll` even on failure. Tests must not depend on each other's data or order. Use production-length text in fixtures (long court names, long notes): short fixture text hid a real layout overflow for a whole release.
 - An environment that cannot reach a branch (e.g. a routing service not running locally) → record that row `blocked` in `manual.yml` with the reason; never fake it. It shows as a residual risk in the report.
 - Data-driven TC: loop over `data` rows inside the spec, `test.step('<row>')` per row.
@@ -58,11 +58,11 @@ Allowed without asking: a locator that changed name/role while the user-visible 
 ## 5 Run sequence and speed
 
 ```
-python3 -I <skill>/scripts/qa.py start <slug> --run <run-id> [--build-id "$bid"]   # BEFORE the run
+node <skill>/scripts/qa.mjs start <slug> --run <run-id> [--build-id "$bid"]   # BEFORE the run
 cd .qa && QA_SLUG=<slug> QA_RUN=<run-id> timeout <budget> npx playwright test <filters>
-python3 -I <skill>/scripts/qa.py collect <slug> --run <run-id>
+node <skill>/scripts/qa.mjs collect <slug> --run <run-id>
 ```
-Run ids: `r01-dry`, `r02-smoke`, `r03-full`, `r04-retest-BUG-002`… (unique). `qa.py start` registers the run: its order, the build (`--build-id`, wave final run) and the version of each case. Runs are ordered by registration, not by name or collect time. `collect` refuses results produced before registration and a build that changed since. A new execution needs a new run id; `collect` refuses to re-write a run from changed result files. A registered run keeps QA not ready until it is collected. A run that produced no result files at all (setup broke) is closed with `qa.py abort <slug> --run <id> --reason "<why>"`; a run with results is collected, failures included. The one exception: raw results of a run whose wave build has since changed (the CLI checks it) may be aborted instead of collected. In a wave-linked QA every run is registered; `collect` refuses an unregistered one. The wave closes on the verdict as of the build's own last run (`qa.py status --json --upto <run>`): a later smoke for no build may fail it, never complete it.
+Run ids: `r01-dry`, `r02-smoke`, `r03-full`, `r04-retest-BUG-002`… (unique). `qa.mjs start` registers the run: its order, the build (`--build-id`, wave final run) and the version of each case. Runs are ordered by registration, not by name or collect time. `collect` refuses results produced before registration and a build that changed since. A new execution needs a new run id; `collect` refuses to re-write a run from changed result files. A registered run keeps QA not ready until it is collected. A run that produced no result files at all (setup broke) is closed with `qa.mjs abort <slug> --run <id> --reason "<why>"`; a run with results is collected, failures included. The one exception: raw results of a run whose wave build has since changed (the CLI checks it) may be aborted instead of collected. In a wave-linked QA every run is registered; `collect` refuses an unregistered one. The wave closes on the verdict as of the build's own last run (`qa.mjs status --json --upto <run>`): a later smoke for no build may fail it, never complete it.
 File filters are regexes over the whole path: `npx playwright test report` also matches `.qa/<slug>/…` if the slug contains "report". Filter with `report.spec` or `--grep`.
 
 **Parallel executors on one DB:** give each its own data scope (e.g. `QA_SCOPE=web` / `QA_SCOPE=adm`, prefix `e2e-qa-<scope>-`) and make the project teardown clean only that scope — otherwise one executor's teardown deletes the other's data mid-run. Manual cleanup without tests: `QA_SCOPE=<s> QA_SLUG=<slug> QA_RUN=cleanup npx playwright test --grep @__none__ --pass-with-no-tests` (global teardown still runs).
@@ -70,7 +70,7 @@ File filters are regexes over the whole path: `npx playwright test report` also 
 **Final run = one run id with every ready TC** (all specs, one scope) plus a `manual.yml` that carries the manual/blocked rows (gates, mobile lane, branches the environment cannot reach) — that is the run the exit criteria read.
 
 1. **Dry**: `--list` — every ready TC has a test; tests compile.
-2. **Smoke**: `--grep @P0 --max-failures=<n>` — the whole P0 set, fail fast on environment breakage. In wave mode: per stage, right after its gate, `--grep "@P0.*@S<n>|@S<n>.*@P0"` or the TC list from `qa.py select <slug> --stage S<n>`.
+2. **Smoke**: `--grep @P0 --max-failures=<n>` — the whole P0 set, fail fast on environment breakage. In wave mode: per stage, right after its gate, `--grep "@P0.*@S<n>|@S<n>.*@P0"` or the TC list from `qa.mjs select <slug> --stage S<n>`.
 3. **Full**: all ready TCs, only after the smoke is clean (or its failures are filed).
 4. **Flaky check**: a failure you cannot explain → `--repeat-each 3 --grep @<TC>`; report the ratio.
 
@@ -78,12 +78,12 @@ Speed levers (use them; record which in STATUS):
 - File each defect **as soon as it reproduces twice** — do not wait for the run to finish; builders start fixing while you continue.
 - `workers` from `profile.run.workers` (default 1). Raise it only when every test seeds its own data and no test asserts global counts.
 - Reuse `storageState`; reuse the running dev stack; one browser (Chromium) unless the profile lists more.
-- Re-runs use `qa.py select` (confirmation + regression), not the full suite; the full suite runs once at the end on the hand-over build.
+- Re-runs use `qa.mjs select` (confirmation + regression), not the full suite; the full suite runs once at the end on the hand-over build.
 - Long run (> 30 min) → tell the lead the ETA first and run it in the background with a completion line to wait on.
 
 ## 6 Collect results; manual and mobile lane
 
-- `qa.py collect` reads `runs/<id>/pw.json` (+ `manual.yml`), maps tests to TC ids by tag, and writes `runs/<id>/results.json` (status per TC per viewport, error excerpt, evidence paths). The report reads only `results.json`. `qa.py status --json` prints the verdict for scripts (`wave close`).
+- `qa.mjs collect` reads `runs/<id>/pw.json` (+ `manual.yml`), maps tests to TC ids by tag, and writes `runs/<id>/results.json` (status per TC per viewport, error excerpt, evidence paths). The report reads only `results.json`. `qa.mjs status --json` prints the verdict for scripts (`wave close`).
 - A TC that lists `viewports` passes only when each listed viewport passed in the latest run that covered it. A manual row must then name one of them as `viewport:`; `collect` refuses a row without one. A failure the latest run saw on any other viewport still counts. Editing a case's steps, expected results, viewports, data, role, surface, `covers`, `type` or `priority` makes its earlier results stale: run it again.
 - `manual.yml` (TCs marked `manual:`, the mobile lane, and API, job or CLI cases that cannot run in Playwright; prefer a spec in `tests/` tagged `@api` that uses `request` or child_process, so it runs in project `api` and pw.json reports it; omit viewports):
   ```yaml
@@ -104,19 +104,19 @@ Template `templates/defect.md` → `.qa/<slug>/defects/BUG-<nnn>.md`. Fields fol
 - Severity (impact): **S1** blocker — data loss, security hole, P0 flow impossible · **S2** major — a P0/P1 rule wrong, no workaround · **S3** minor — workaround exists / cosmetic on a key screen · **S4** trivial.
 - Priority (fix order): P0 now · P1 this round · P2 may defer (user OK).
 - Reproduce twice before filing. One defect per file. Neutral wording, facts only; a root-cause hint (`file:line`) is welcome, a fix is not.
-- Owner: wave mode → the owner of the path from BRIEF §2; append to `W/build/inbox/<owner>.md` (`W/inbox/` before 5.3): `## <ISO> FROM tx-<surface> — BUG-nnn <title>` + the BUG path + the exact re-run command (from `qa.py select <slug> --bug BUG-nnn`). Standalone → `owner: dev`, listed in the report's hand-off section.
-- Lifecycle: `new → open → fixed → retest → closed` · `retest → reopened → fixed…` · `deferred` (S3/S4 only, with the user's verbatim OK as a quoted string in `user_ok:`; without it the defect counts as open). A defect file whose front matter has no valid `severity` (S1–S4) and `status` stops `qa.py status` · `rejected` (works as specified — lead decision with reason). Append a `history:` line on every change.
+- Owner: wave mode → the owner of the path from BRIEF §2; append to `W/build/inbox/<owner>.md` (`W/inbox/` before 5.3): `## <ISO> FROM tx-<surface> — BUG-nnn <title>` + the BUG path + the exact re-run command (from `qa.mjs select <slug> --bug BUG-nnn`). Standalone → `owner: dev`, listed in the report's hand-off section.
+- Lifecycle: `new → open → fixed → retest → closed` · `retest → reopened → fixed…` · `deferred` (S3/S4 only, with the user's verbatim OK as a quoted string in `user_ok:`; without it the defect counts as open). A defect file whose front matter has no valid `severity` (S1–S4) and `status` stops `qa.mjs status` · `rejected` (works as specified — lead decision with reason). Append a `history:` line on every change.
 
 ## 8 Fix loop: confirmation + regression
 
 1. A builder/dev marks the fix (wave: inbox `RESOLVED by …: <commit or files>`; the builder already re-ran the TC command from the BUG file — required before claiming fixed).
-2. Lead/executor: `qa.py select <slug> --since <BASE-or-last-retest-commit>` → TC list + reasons + `--grep` pattern:
+2. Lead/executor: `qa.mjs select <slug> --since <BASE-or-last-retest-commit>` → TC list + reasons + `--grep` pattern:
    - **confirmation**: TCs of every `fixed`/`reopened` BUG;
    - **regression**: TCs covering IMP items whose `changed:` match files changed since the given revision, TCs sharing a basis item with the confirmation TCs, and all P0;
    - **warning**: changed files no IMP covers → the designer adds IMP items before the run.
-3. Register a new run (`qa.py start`), run, collect, set each BUG `closed` (pass, evidence) or `reopened` (fail, new evidence, `reopen_count+1`). `reopen_count` 3 → escalate to the lead/user.
+3. Register a new run (`qa.mjs start`), run, collect, set each BUG `closed` (pass, evidence) or `reopened` (fail, new evidence, `reopen_count+1`). `reopen_count` 3 → escalate to the lead/user.
 4. Batch: one retest run per fix batch, not per bug, unless a P0 blocks everything.
-5. Final: when no S1/S2 is open → one full run of all ready TCs on the hand-over build → `qa.py report`.
+5. Final: when no S1/S2 is open → one full run of all ready TCs on the hand-over build → `qa.mjs report`.
 
 ## 9 Visual comparison
 

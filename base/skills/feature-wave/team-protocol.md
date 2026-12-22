@@ -132,5 +132,5 @@ Messaging discipline:
 - **Fix rounds:** within policy.json fix_rounds, resume the builder or replace a stopped builder using its handoff. At the cap, split or escalate unresolved gaps.
 - **Slice by volume:** no research/audit slice over ~1.5k lines of dense code (an oversized audit once burned 961k tokens and stalled 50 min). Auditors read the diff from BASE.
 - `maxTurns` caps stop runaways; a capped agent returns partial work you can continue.
-- **Measure:** `scripts/wave-cost.py <session-id>` prints agents, turns, peak context and cache tokens per role; put it in STATUS at close and compare waves. `--line` prints one line (API-equivalent USD so far, agents, agents over 320k, a warning when the lead passes 450k) for each stage update.
+- **Measure:** `scripts/wave-cost.mjs <session-id>` prints agents, turns, peak context and cache tokens per role; put it in STATUS at close and compare waves. `--line` prints one line (API-equivalent USD so far, agents, agents over 320k, a warning when the lead passes 450k) for each stage update.
 - **No image hoarding:** an image Read stays in context for every later turn. Lead: no screenshots. Test executors: DOM first, a viewport peek only for failures, `visual:` TCs or canvas/video (acceptance-testing `test-execution.md` §6).

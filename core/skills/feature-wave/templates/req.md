@@ -1,6 +1,6 @@
 # Concept & requirement: <tên ngắn>
 Status: draft, from intent v<n> | approved at Gate 2 (<time>, <who>: "<verbatim reply>"{{enterprise: | merge <sha>}})
-Built from: intent.md <fingerprint from `phase-a.py stamp I`>
+Built from: intent.md <fingerprint from `phase-a.mjs stamp I`>
 
 ## Phương án
 | # | Cách làm (≤3 dòng) | Ưu | Nhược | Nguồn |

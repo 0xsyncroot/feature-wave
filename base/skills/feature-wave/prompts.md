@@ -77,7 +77,7 @@ Agent({ subagent_type: "wave-auditor", run_in_background: true,
   prompt: `Verify wave "<slug>" stage <Sn>. TREE CLEAN at <time>.
 Diff: git diff <BASE> -- <stage paths> (BASE in <W>/STATUS.md; multi-repo wave: one `git -C <repo> diff <BASE>` per repo from `wave status`). ACs: <AC-ids>: what each says in <W>/task.md (and spec/spec.md scenarios), how each is checked in the Verification rows of <W>/plan/plan.md.
 P0 flows to run on representative data (nothing mocked): <AC-id: flow in one line, data/account to use>.
-Stage smoke: the stage's P0 test cases in .qa/<qa>/tests (qa.py select <qa> --stage <Sn>; register with qa.py start, run, qa.py collect); `wave verify` refuses the stage until they pass. A throwaway probe only for a P0 flow no case covers.
+Stage smoke: the stage's P0 test cases in .qa/<qa>/tests (qa.mjs select <qa> --stage <Sn>; register with qa.mjs start, run, qa.mjs collect); `wave verify` refuses the stage until they pass. A throwaway probe only for a P0 flow no case covers.
 UI screens × viewports: <screen>-<w> → ref <W>/build/design/ref/<screen>-<w>.png · url <url> · real-data state in <W>/build/design/screens/<screen>.md.
 Approved screens of the stage (Phase A wave): <P-ids>. Read each `Differs:` line of the handoffs: a departure without a line under `## Khác bản đã duyệt` of spec/spec.md is a gap for the lead to decide.
 Builders' evidence: <W>/build/handoff/<names>.md and task lists <W>/build/tasks/<Sn>-*.md (a P0 AC with an automated verify and no `RED:` line in the handoff is a gap; so is an unticked task without `skipped: <reason>`). Ownership for routing gaps: <W>/BRIEF.md §2.

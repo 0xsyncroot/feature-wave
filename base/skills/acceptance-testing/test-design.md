@@ -1,6 +1,6 @@
 # Test analysis & design (T1) — for test-designer
 
-ISTQB: *analysis* decides **what** to test (test basis → basis items), *design* decides **how** (test cases). Output: `.qa/<slug>/test-basis.md` (human notes + impact evidence) and `.qa/<slug>/testcases.yml` (source of truth, schema in `templates/testcases.yml`). `qa.py` writes `.qa/<slug>/testcases.md` from it, the map people read; never edit that file. Run `qa.py lint <slug>` after every edit batch.
+ISTQB: *analysis* decides **what** to test (test basis → basis items), *design* decides **how** (test cases). Output: `.qa/<slug>/test-basis.md` (human notes + impact evidence) and `.qa/<slug>/testcases.yml` (source of truth, schema in `templates/testcases.yml`). `qa.mjs` writes `.qa/<slug>/testcases.md` from it, the map people read; never edit that file. Run `qa.mjs lint <slug>` after every edit batch.
 
 ## Contents
 - 1 Test basis by mode
@@ -32,7 +32,7 @@ Every item gets one row in `basis:` with `id`, `kind`, `text` (verbatim where th
 | `ask` | `A-n` | ASKS.md items / the user's own scenarios, verbatim |
 | `keep` | `K-n` | keep-working list: existing behaviour that must not break |
 | `impact` | `IMP-n` | impact analysis (§3), with `changed:` paths and `reaches:` entry points |
-| `spec` | `R-n` (same number as spec/spec.md) | each rule of the behaviour spec; at least one case per `- Kịch bản:` line of its section (the limit, just past it, the messages and permissions it names); `qa.py lint` counts them |
+| `spec` | `R-n` (same number as spec/spec.md) | each rule of the behaviour spec; at least one case per `- Kịch bản:` line of its section (the limit, just past it, the messages and permissions it names); `qa.mjs lint` counts them |
 | `rule` | `PR-n` | project rules that apply to this feature (CLAUDE.md: audit-log row per self-mutation, owner-only gates, identity from session, never-fabricate, UI style guide…). `R-n` before 5.3: it now names the spec's rules |
 | `quality` | `Q-n` | the brief's quality bar, as the measurable check it names |
 | `place` | `P-<id>` (the place id in `concept/storyboard.json`) | each place of the approved prototype; at least one case and one walk (below); `walk: "n/a: <why>"` when the build has no way to open it |
@@ -65,7 +65,7 @@ Goal: list every existing user-facing entry point the change can alter, with evi
    ```
    No evidence → `evidence: ASSUMPTION — <why>`; the reviewer will challenge it.
 5. **Screens approved in earlier waves.** For each screen the change touches, run the earlier wave's `.qa/<old slug>/walks.json` against the new build. A Must difference the new spec names → `"skip": "replaced by <wave> P-x"` on that walk; any other is a regression.
-6. `changed:` entries are path prefixes or globs; `qa.py select` uses them to pick regression TCs after each fix, and warns about changed files no IMP covers — so keep them accurate.
+6. `changed:` entries are path prefixes or globs; `qa.mjs select` uses them to pick regression TCs after each fix, and warns about changed files no IMP covers — so keep them accurate.
 
 ## 4 What to test — category checklist
 
@@ -97,7 +97,7 @@ Record the technique in each TC (`technique:`); the reviewer checks the choice.
 
 ## 6 Writing a test case
 
-Fields follow the test case specification of ISO/IEC/IEEE 29119-3 (formerly IEEE 829) as the usual written format names them: an ID, the objective (`title`), traceability (`covers`), priority, preconditions, test data, steps and the expected result, decided before the run. A case is clear when two people running it get the same verdict without asking anything. `qa.py lint` refuses what makes a case unclear:
+Fields follow the test case specification of ISO/IEC/IEEE 29119-3 (formerly IEEE 829) as the usual written format names them: an ID, the objective (`title`), traceability (`covers`), priority, preconditions, test data, steps and the expected result, decided before the run. A case is clear when two people running it get the same verdict without asking anything. `qa.mjs lint` refuses what makes a case unclear:
 - a vague `title` or `expected` (works, correctly, properly, as expected, thành công, phù hợp, nhanh … without a quoted text or a number);
 - a step that checks instead of acting (`Check …`, `Verify …`, `Kiểm tra …`): act in `steps`, assert in `expected`;
 - a placeholder (`TBD`, `???`, `TODO`, `<value>`) in title, steps, expected or preconditions; `{name}` defined in `data:` is fine;
@@ -127,8 +127,8 @@ The reviewer judges what lint cannot: that the case tests what the requirement s
 - Order your work by stage: S1's cases first, so they are `ready` when S1's gate turns `TREE CLEAN`.
 - Regression TCs for existing screens (IMP/K) can be handed to the executor early: they can be automated and run **before** the stage touching them lands — that run is the baseline for later comparison.
 - A testability gap (control with no accessible name, no way to seed a state) → `build/inbox/lead.md` (`inbox/lead.md` before 5.3); never ask builders directly and never design around it silently.
-- After each plan or spec change: `qa.py lint <slug>` (it reads the linked wave's task.md, plan and spec/spec.md) lists ACs added/removed/reworded and rules short of cases; update basis + cases, add a `changes:` line to each touched TC, then the lead stamps the test cases in the trace chain (`wave trace <slug> testcases --reason …`, or `--no-change`).
+- After each plan or spec change: `qa.mjs lint <slug>` (it reads the linked wave's task.md, plan and spec/spec.md) lists ACs added/removed/reworded and rules short of cases; update basis + cases, add a `changes:` line to each touched TC, then the lead stamps the test cases in the trace chain (`wave trace <slug> testcases --reason …`, or `--no-change`).
 
 ## 9 Changing cases after review
 
-Edit in place, append to the TC's `changes:` list `"<ISO> <who>: <what> — <why>"`, set `status: draft` again if `expected` changed, and send only the changed IDs to the reviewer. Any change to what a case tests changes the `Cases:` line, so the old APPROVE no longer counts: the reviewer writes a new round citing the new line. `testcases.md` is regenerated by every `qa.py lint`; `wave verify` refuses a map older than the yml or edited by hand.
+Edit in place, append to the TC's `changes:` list `"<ISO> <who>: <what> — <why>"`, set `status: draft` again if `expected` changed, and send only the changed IDs to the reviewer. Any change to what a case tests changes the `Cases:` line, so the old APPROVE no longer counts: the reviewer writes a new round citing the new line. `testcases.md` is regenerated by every `qa.mjs lint`; `wave verify` refuses a map older than the yml or edited by hand.

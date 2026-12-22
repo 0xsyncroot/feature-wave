@@ -4,7 +4,7 @@ ISTQB static testing of testware. The reviewer did not write the cases. It reads
 
 ## Procedure
 
-1. Inspect the current lead-provided output of `qa.py lint <slug>` (in wave mode it already checks the plan's ACs and the spec's scenarios). Every lint error is a finding; do not re-check what lint already proves.
+1. Inspect the current lead-provided output of `qa.mjs lint <slug>` (in wave mode it already checks the plan's ACs and the spec's scenarios). Every lint error is a finding; do not re-check what lint already proves.
 2. Walk the checklist below. Each finding: `F-n · blocker|major|minor · TC/basis id · problem · evidence (file:line or spec line) · what the designer should change`.
 3. Return the complete review for the lead to save in `.qa/<slug>/reviews/review-r<n>.md`; verdict APPROVE when no blocker or major remains.
 4. Re-review (round 2): only the findings listed + TCs whose `changes:` grew. Cap 2 rounds; the lead rules on what remains.
@@ -40,7 +40,7 @@ ISTQB static testing of testware. The reviewer did not write the cases. It reads
 
 ```
 # Test case review <slug> round <n>
-Cases: <the 12-hex line qa.py lint printed for the set you reviewed>
+Cases: <the 12-hex line qa.mjs lint printed for the set you reviewed>
 lint: <errors/warnings summary>
 ## Findings — F-n · severity · id · problem · evidence · change
 ## Coverage notes — basis items with thin coverage (non-blocking)
