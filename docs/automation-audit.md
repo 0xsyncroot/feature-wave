@@ -19,11 +19,11 @@ Date: 2026-12-19. Scope: the build part of Feature Wave (spec → build → veri
 
 ## How the flow runs
 
-![Build flow](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-build.svg)
+![Build flow](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/flow-build.svg)
 
-![Repair flow](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-repair.svg)
+![Repair flow](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/flow-repair.svg)
 
-![Orchestration](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/flow-orchestration.svg)
+![Orchestration](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/flow-orchestration.svg)
 
 ## Each loop: evidence and decision
 
@@ -92,7 +92,7 @@ All are needed. Each covers a separate role, and none overlaps another's tools o
 
 ## Lessons
 
-See [MAINTENANCE.md](https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md#lessons-from-50--51): the tests ran against a copy that was not shipped; the enterprise edition could not start a build; the test suite called a removed hook; a passing mock counted as proof.
+See [MAINTENANCE.md](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/MAINTENANCE.md#lessons-from-50--51): the tests ran against a copy that was not shipped; the enterprise edition could not start a build; the test suite called a removed hook; a passing mock counted as proof.
 
 ## Fact, assumption, unknown
 

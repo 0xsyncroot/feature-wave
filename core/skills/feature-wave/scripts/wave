@@ -533,7 +533,7 @@ def maintenance_notice():
         print(
             f"NOTE: Feature Wave was checked against Claude Code {m['claude_code_checked']} on {m.get('checked_on', '?')};"
             f" this is {'.'.join(map(str, have))}. Update with `npx feature-wave@latest`; if already latest,"
-            " run the maintenance check: https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md"
+            " run the maintenance check: https://github.com/0xsyncroot/sdlc-native-wave/blob/main/MAINTENANCE.md"
         )
 
 

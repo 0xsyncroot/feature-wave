@@ -2,7 +2,7 @@
 
 **Claude Code skills for an AI-native SDLC, for one developer.** You give the goal and look at the result. The agent agrees on intent and a clickable prototype with itself first, then plans, builds and verifies.
 
-| [Enterprise](https://github.com/0xsyncroot/feature-wave/blob/main/README.md) | **Solo** (this page) | [Workflow reference](https://github.com/0xsyncroot/feature-wave/blob/main/REFERENCE.md) |
+| [Enterprise](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) | **Solo** (this page) | [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md) |
 |---|---|---|
 
 > Unofficial community project. Not affiliated with or endorsed by Anthropic.
@@ -13,7 +13,7 @@
 
 That request creates two checks. A new cart at the threshold must qualify. An invoice issued yesterday must still show the fee the customer paid.
 
-[Evidence, failures and exceptions in depth](https://github.com/0xsyncroot/feature-wave/blob/main/REFERENCE.md) · [View the other edition](https://github.com/0xsyncroot/feature-wave/blob/main/README.md)
+[Evidence, failures and exceptions in depth](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md) · [View the other edition](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md)
 
 Feature Wave is an independent community project. The stages follow [Anthropic’s AI-native SDLC playbook](https://assets.claude.com/5f640b0ae71b855ddd9989d43952da707f62866f.pdf#page=9).
 
@@ -21,7 +21,7 @@ Feature Wave is an independent community project. The stages follow [Anthropic�
 
 A wave goes through four parts. Before any code: settle the problem (intent), then what the product will do (requirement and clickable prototype). After that, the build runs on its own, and the wave ends by writing its lessons back to the product. Each step reads named sources, writes one file and passes a check before the next step starts. The examples use the free-shipping request above.
 
-![Before code: request, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-0-overview-solo.svg)
+![Before code: request, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-0-overview-solo.svg)
 
 Nobody waits at the gates: independent agents and scripts pass them, and the agent reports in the conversation. The agent asks you only business decisions that research could not settle, one at a time.
 
@@ -33,7 +33,7 @@ Nobody waits at the gates: independent agents and scripts pass them, and the age
 .wave/<slug>/
   task.md  wave.json  STATUS.md  ASKS.md  BRIEF.md  report.md  LAYOUT
   intent/     raw.md  answers/  discovery.md  decisions.md  intent.md  ref/
-  concept/    req.md  storyboard.json  places/  prototype.html      Phase A, approved at Gate 2
+  concept/    req.md  canvas/  storyboard.json  places/  prototype.html   Phase A, approved at Gate 2
   spec/       spec.md  checklists/                                  after Gate 2: each rule in build detail
   plan/       plan.md  tasks.md  research/  contracts/  history/
   build/      handoff/  inbox/  tasks/  design/ref/  design/screens/
@@ -50,7 +50,7 @@ The wave folder keeps documents and evidence only. `wave paths <slug>` prints wh
 
 ### 1. Intent: did we understand the problem?
 
-![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
+![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
 
 The table lists every step with what it reads and writes.
 
@@ -75,7 +75,7 @@ A script checks the form of both files: the person and moment, the entry point, 
 
 ### 2. Requirement and prototype: is this what the product should do?
 
-![Requirement and prototype: req.md, storyboard.json, a generated prototype.html, two independent reviews, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-2-concept-solo.svg)
+![Requirement and prototype: req.md, storyboard.json, a generated prototype.html, two independent reviews, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-2-concept-solo.svg)
 
 The table lists every step with what it reads and writes.
 
@@ -85,10 +85,10 @@ The table lists every step with what it reads and writes.
 | Look up missing facts | Code, help pages, running product | New facts at the end of `discovery.md` |
 | Study the screen today | Its code (CodeGraph) or wiki and help pages, screenshots | More facts in `discovery.md` |
 | Collect the real controls, once per product | The product's own component source | A kit in the product pack: the real components, fonts and styles in one file, and a catalog with two real usages of each (React; other products: markup and styles captured from the running product) |
-| No controls yet (a new product) | The product's colours and font, if any | The built-in control set, on a written [standard](https://github.com/0xsyncroot/feature-wave/blob/main/core/skills/feature-wave/default-ui/STANDARD.md) for type, sizes, spacing and contrast. A product with its own look sets its measured values on top and redraws only what differs |
-| Draft the storyboard, by script | `req.md`, `intent.md` | `storyboard.json` and one file per screen in `places/`: every screen, link, rule and state of the requirement, clickable at once |
-| Lay out each screen | The draft, the catalog of controls | The same files with the real order, wording and mock data, the source of each screen, an optional calculation |
-| Generate the prototype | `storyboard.json` | `prototype.html` (by script, never by hand) drawn with the real controls, a click-through report and screenshots |
+| No controls yet (a new product) | The product's colours and font, if any | The built-in control set, on a written [standard](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/core/skills/feature-wave/default-ui/STANDARD.md) for type, sizes, spacing and contrast. A product with its own look sets its measured values on top and redraws only what differs |
+| Draw the screens with Claude Design, when the account has it | A drawing brief a script writes from `req.md` and `intent.md`; the product's design system | One private canvas with an artboard per screen and state. You can change it by hand. A script reads it back into `canvas/`, `places/` and `storyboard.json`, and stops when a screen is missing or a word differs from the requirement |
+| Without Claude Design: draft by script, then lay out | `req.md`, `intent.md`, the catalog of controls | `storyboard.json` and one file per screen in `places/`: every screen, link, rule and state of the requirement, clickable at once, then with the real order, wording and mock data |
+| Generate the prototype | `storyboard.json` | `prototype.html` (by script, never by hand), a click-through report and screenshots |
 | Review, then Gate 2 | All of the above | `evidence/review/design-r<n>.md`, `evidence/review/concept-r<n>.md`, the gate record |
 
 The intent says what problem; the requirement says what the product will do and how it is used, never how it is built. Rules are one testable sentence each:
@@ -100,7 +100,7 @@ A rule with a formula gets a small calculation in the storyboard, so the prototy
 
 Scripts check that every option, rule and state names a source, and that cited lines of the wave's own files, decisions and UX patterns exist (code paths and URLs are checked by form); that a rule the agent decided alone sets no number; that the storyboard has the requirement's screens, links and rules per screen; that the prototype is exactly the generator's output; and that every rule appears on a reachable screen. Two independent agents review design and content; each review carries fingerprints of `req.md` and `prototype.html`, so a later change needs a new round.
 
-Feedback on the prototype goes down the chain from the highest file it touches: `req.md` first, then the storyboard, then a generated prototype and a new review round. Fixing the prototype alone fails the checks.
+Feedback on the prototype goes down the chain from the highest file it touches: `req.md` first, then the canvas or the storyboard, then a generated prototype and a new review round. Fixing the prototype alone fails the checks.
 
 <details>
 <summary><strong>The prompts the agent answers (shortened)</strong></summary>
@@ -117,7 +117,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 
 ### 3. Automatic build
 
-![Build: spec.md details every approved rule, then plan.md, tasks.md, the build, review and audit on the real build, retro and close.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-3-build-solo.svg)
+![Build: spec.md details every approved rule, then plan.md, tasks.md, the build, review and audit on the real build, retro and close.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-3-build-solo.svg)
 
 The table lists every step with what it reads and writes.
 
@@ -142,7 +142,7 @@ The table lists every step with what it reads and writes.
 
 ### 4. Lessons: what a wave learns and how the next one uses it
 
-![At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.](https://raw.githubusercontent.com/0xsyncroot/feature-wave/main/docs/images/skill-page/files-4-lessons.svg)
+![At the start a wave reads the product pack lessons that apply. At the end the retro turns the events of the wave into lessons and writes them back to the pack.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-4-lessons.svg)
 
 Lessons live with the product, not in the skill: in its pack (`~/.claude/packs/<product>/`, or the pack discovery.md names). They are drawn from what happened in the wave, never written from memory.
 
@@ -170,7 +170,7 @@ npx feature-wave uninstall                  # remove everything it installed: sk
 
 Deleting a skill folder by hand breaks nothing: Feature Wave 5.x writes no hook into `settings.json`. Its one hook, in the skill and agent files, refuses a script written into a wave folder and passes when its script is gone. `check` then lists the missing files, and `uninstall` removes the rest and returns your folder to how it was before the install.
 
-It installs into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) for all your projects. Restart Claude Code after installing. What the installer changes and how to undo it: [Install](https://github.com/0xsyncroot/feature-wave/blob/main/README.md#install).
+It installs into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) for all your projects. Restart Claude Code after installing. What the installer changes and how to undo it: [Install](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md#install).
 
 ## Use
 
@@ -182,8 +182,8 @@ It installs into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) for all your projects. Re
 
 Files go to `.wave/<slug>/` in your project, in the folders `intent/`, `concept/`, `spec/`, `plan/`, `build/`, `evidence/` and `work/` (`wave paths <slug>` prints each path), plus `task.md` and `wave.json` (the build ledger). Test cases and test runs go to `.qa/<slug>/`: `testcases.yml`, the generated map `testcases.md`, `tests/`, `runs/` and `report.html`.
 
-What's inside, design choices, known limits and development: see the [main page](https://github.com/0xsyncroot/feature-wave/blob/main/README.md#whats-inside).
+What's inside, design choices, known limits and development: see the [main page](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md#whats-inside).
 
 ## License
 
-MIT, see [LICENSE](https://github.com/0xsyncroot/feature-wave/blob/main/LICENSE).
+MIT, see [LICENSE](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/LICENSE).

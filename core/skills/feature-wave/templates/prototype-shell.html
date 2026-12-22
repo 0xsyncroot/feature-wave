@@ -140,7 +140,7 @@ Markup contract (see prototype.md):
       var bad = holds(el.dataset.invalidIf), sel = 'input,textarea,[aria-haspopup]', inp = el.matches(sel) ? el : el.querySelector(sel); el.classList.toggle('is-invalid', bad);
       if (inp) { if (bad) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }
     });
-    if (!window.FwKit) document.querySelectorAll('input[data-capture],textarea[data-capture]').forEach(function (el) { var v = state[el.dataset.capture]; if (v !== undefined && el.value !== v && el !== document.activeElement) el.value = v; });
+    if (!window.FwKit) document.querySelectorAll('input[data-capture],textarea[data-capture],select[data-capture]').forEach(function (el) { var v = state[el.dataset.capture]; if (v !== undefined && (el.localName !== 'select' || [].some.call(el.options, function (o) { return o.value === v; })) && el.value !== v && el !== document.activeElement) el.value = v; });
     document.querySelectorAll('[data-filter]').forEach(function (el) {
       var want = plain(state[el.dataset.filter] || ''), left = 0, none = el.querySelector('[data-none]');
       el.querySelectorAll('[role=option],[data-item],tbody>tr').forEach(function (x) { var ok = shows(x) && plain(x.textContent).indexOf(want) >= 0; x.classList.toggle('fw-hidden', !ok); if (ok) left++; });
@@ -179,7 +179,7 @@ Markup contract (see prototype.md):
     if (e.target.closest('.fw-bar')) return;
     var t = e.target.closest('[data-go],[data-set]'), left = !e.target.closest('.fw-sims') && closePops(e.target, t); if (!t) { if (left) apply(); return; }
     e.preventDefault();
-    document.querySelectorAll('.place.fw-on [data-capture]').forEach(function (inp) { state[inp.dataset.capture] = inp.value; });
+    document.querySelectorAll('.place.fw-on [data-capture]').forEach(function (inp) { if (!inp.closest('.fw-hidden') || state[inp.dataset.capture] === undefined) state[inp.dataset.capture] = inp.value; }); // a hidden copy of a field never overwrites the one in use
     var set = parse(t.dataset.set, ';'); Object.keys(set).forEach(function (k) { state[k] = set[k] === '!' ? (state[k] ? '' : '1') : set[k]; });
     if (t.dataset.go) show(t.dataset.go, true); else apply();
   });

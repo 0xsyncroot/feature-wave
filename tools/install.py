@@ -609,7 +609,7 @@ def cmd_install(target: Path, a) -> int:
     snippet = HERE / "CLAUDE-snippet.md"
     if snippet.exists():  # print the text: under npx, HERE is a cache folder that npm may clear
         print("\nEnterprise: paste the block below into the product (or organisation) CLAUDE.md and fill in every <...>.")
-        print("Same text: https://github.com/0xsyncroot/feature-wave/blob/main/editions/enterprise/CLAUDE-snippet.md\n")
+        print("Same text: https://github.com/0xsyncroot/sdlc-native-wave/blob/main/editions/enterprise/CLAUDE-snippet.md\n")
         print(snippet.read_text(encoding="utf8").strip("\n") + "\n")
     print("Done. Restart Claude Code to load the skills. Undo: npx feature-wave restore. Check: npx feature-wave check")
     return 0
@@ -800,7 +800,7 @@ def claude_code_row(target: Path):
     h, c = tuple(map(int, have.groups())), tuple(map(int, checked.groups()))
     text = f"Claude Code {have.group(0)} (package checked against {checked.group(0)} on {m.get('checked_on', '?')})"
     if h > c and (h[:2] != c[:2] or h[2] - c[2] >= m.get("recheck_after_releases", 25)):
-        return ("warn", text + ": update Feature Wave; if already latest, run the maintenance check: https://github.com/0xsyncroot/feature-wave/blob/main/MAINTENANCE.md")
+        return ("warn", text + ": update Feature Wave; if already latest, run the maintenance check: https://github.com/0xsyncroot/sdlc-native-wave/blob/main/MAINTENANCE.md")
     return ("ok", text)
 
 

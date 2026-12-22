@@ -123,7 +123,7 @@ It is the lightest document that is sufficient to design: WHAT and HOW IT IS USE
 
 ## A6 Prototype
 
-Follow [prototype.md](prototype.md): study the attach point as it is today (its code via CodeGraph, else its wiki or help pages, and the screenshots), then let `proto-draft.mjs` draft the storyboard from req.md and lay out each place as the answer to its prompt; the generator builds the page. The prototype is a clickable HTML walk-through of the breadboard built from the product's own controls with mock data; a rule with a formula computes in it (`logic`). It demonstrates the journey; it is not production proof.
+Follow [prototype.md](prototype.md): study the attach point as it is today (its code via CodeGraph, else its wiki or help pages, and the screenshots), then draw the screens: on a Claude Design canvas from the brief `proto-canvas.mjs` writes ([prototype-canvas.md](prototype-canvas.md)), or, without it, on the draft of `proto-draft.mjs`; the generator builds the page from either. The prototype is a clickable HTML walk-through of the breadboard built from the product's own controls with mock data; a rule with a formula computes in it (`logic`). It demonstrates the journey; it is not production proof.
 
 ## A7 Self-review, Gate 2, hand-off to build
 

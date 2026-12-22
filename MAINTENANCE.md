@@ -11,7 +11,7 @@ Feature Wave depends on Claude Code features that change often: subagent frontma
 | A human intervention that the flow should have avoided | The close report's Autonomy section counts user decisions and blocked events. | Find the step that stopped. Add a rule or a test only when the same stop happened before. |
 | A new default model | Release notes. | Run the task-brief behavioral evals (below). |
 | A failing check before publish | `npm pack` runs `prepack`: build, lint of both editions, CLI tests, installer tests. | Do not publish. Fix the cause. |
-| A GitHub issue | https://github.com/0xsyncroot/feature-wave/issues | Reproduce it first, then fix. |
+| A GitHub issue | https://github.com/0xsyncroot/sdlc-native-wave/issues | Reproduce it first, then fix. |
 
 ## The maintenance pass
 
@@ -120,4 +120,12 @@ The docs leave these open. They were tested by running Claude Code against a scr
 - **A product's own set on the default one.** `theme.css` in a pack sets measured values and restyles what differs. One real product was measured on 11 live screenshots: one theme file and 21 patterns.
 - **Three kinds of app, one agent each, guide only (2026-12-22).** A product with its own set, a web admin and a public form all passed proto-check. They found faults the tests had missed: search brought back rows another filter hid, a simulated step closed its own dialog, a date list could not cross a month. Each has a test or a catalog entry now.
 - **A link that fails in silence is a broken link.** A test run created without `--wave` never saw the prototype. `qa.py init` now links the wave of the same name and lint refuses an unlinked one. The trial wave with one screen dropped is stopped by lint spec, by the plan check and by qa lint.
-- **Decided, not built:** a design tool of the account (Claude Design) comes first when it is available, and this mechanism is the fallback. The gate still accepts only a generated `prototype.html`; the design-tool route waits for a trial.
+
+## The prototype drawn with Claude Design (2026-12-22)
+
+- **Decision.** Claude Design comes first when the account has it; the script draft and the control sets are the fallback. The gate still accepts only a generated `prototype.html`, so spec, plan, walks and QA did not change.
+- **Why a script and not a picture.** A canvas keeps each artboard as an HTML file that can be read back. `proto-canvas.mjs` maps one artboard to one screen or state and a link between artboards to a click. Redrawing from a screenshot would let the approved thing and the checked thing drift.
+- **Static artboards only.** Holes, loops, conditions and mounted components need the canvas's own runtime, and its scripts are untrusted. One artboard per state does their work; the import refuses the rest, and pictures or styles loaded from the web.
+- **Hand edits are expected.** The import prints which words changed and refuses a word that differs from req.md. `lint concept` compares the places with the saved copy; it has no network, so the agent compares the canvas's version (`design.version`).
+- **Trial.** A stock-count feature, 4 screens and 10 artboards, on a real private canvas: created, read back and imported. The artboards opened as plain pages and the prototype were equal pixel for pixel at 1280 and 390 px. A word changed on the canvas, a lost artboard and an edited place were each stopped. The trial found that a field's value was missing from the calculation until the first click; the import now sets it. A second feature was drawn by an agent that had only the guide (local files, no canvas): 7 artboards, no pixel lost, and two faults the first trial missed. A list box took its old value back from a hidden copy of itself (the shell now skips hidden copies), and a link that also set data lost its state. It also asked for an artboard for a wrong input the states table does not name; `<screen>.<name>.dc.html` is that. Not tried: the look inside the canvas editor, an edit made with its mouse tools, a project design system, an uploaded picture on a real canvas.
+- **`req-read.mjs`** reads req.md for both routes. Its words for the states table are those of `phase-a.py` (STATES).

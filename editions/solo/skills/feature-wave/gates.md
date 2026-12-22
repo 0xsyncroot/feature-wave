@@ -29,6 +29,7 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 ## Design tooling
 
+- The prototype is drawn with Claude Design when the account has it: [prototype-canvas.md](prototype-canvas.md). One private canvas per wave; its creation needs no question. Without it, or when the page copies the interface or brand of an organisation the user does not work for, `proto-draft.mjs` and the project's own controls.
 - Load the `frontend-design` skill when an element has no matching control in the pack or design system.
 - Publish the prototype as a private Artifact through the artifacts server (read its `guide` first) and republish the same artifact after fixes. When the artifacts tools are not available, or the page reproduces a real organisation's product UI or branding, keep the local file, open it in the browser pane if possible, and tell the user they can ask to publish it.
 

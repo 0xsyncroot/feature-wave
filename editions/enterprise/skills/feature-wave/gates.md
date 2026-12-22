@@ -77,8 +77,9 @@ Not a gate: no person approves it. Applies to every feature-wave, with or withou
 
 ## Design tooling
 
-Mostly run from the CLI. The prototype is always `I/prototype.html` (prototype.md), never a claude.ai Artifact or an external design tool, so it lives in the intents repo and is reviewed in the PR with its screenshots.
-- Build it only from the project's own controls: the organisation's design system or the product pack, with their real markup and CSS. Do not restyle them. A project with no controls yet uses the default control set with its colours, font and corner as `theme`; say so at Gate 2.
+Mostly run from the CLI. What is reviewed is always `I/prototype.html` (prototype.md): it lives in the intents repo and is in the PR with its screenshots.
+- First check for Claude Design (an artifacts tool whose types include Design) on an account of the organisation, and that the project does not forbid it. Available: draw there and import ([prototype-canvas.md](prototype-canvas.md)); the canvas copy `I/canvas/` is part of the PR and the canvas link is in its description. Not available: the script's draft and the project's own controls, below.
+- Without Claude Design, build it only from the project's own controls: the organisation's design system or the product pack, with their real markup and CSS. Do not restyle them. A project with no controls yet uses the default control set with its colours, font and corner as `theme`; say so at Gate 2.
 - An element with no matching control: use the `frontend-design` skill within the project's tokens, mark it `fw-new` + `fw-approx`, and list it at Gate 2 as a design-system gap.
 
 ## Build and delivery

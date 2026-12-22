@@ -567,14 +567,14 @@ function fileflows(solo){
       :['Gate 1   /   the product owner merges the intent PR','The intent is then frozen: a new goal is a new request.','human'],
   ['Next','req.md and the prototype are built from the approved intent.md.'])
  fileflow('files-2-concept-'+ed,'W2'+S,'Requirement and prototype: what the product will do','How a wave runs  /  '+E,
-  'Write req.md, draw the storyboard on real controls, generate prototype.html, review both and pass Gate 2.',
+  'Write req.md, draw the screens with Claude Design or on real controls, generate prototype.html, review both and pass Gate 2.',
   'req.md says what the product does, at the depth a prototype needs. Never how it is built.',
   [['intent.md, discovery.md|decisions.md, UX patterns','Write the requirement','options, screens, rules, states','concept/req.md','lint req: every rule has a source'],
-   ['concept/req.md|kit, or the default control set','Draft, then lay out','script drafts, agent lays out','concept/storyboard.json, places/','every screen, link, rule, state'],
+   ['concept/req.md|design system, or controls','Draw with Claude Design','else on the draft of a script','canvas/, places/, storyboard.json','every screen, link, rule, state'],
    ['concept/storyboard.json','Generate the prototype','proto-gen, never by hand','concept/prototype.html','proto-check clicks every state'],
    ['req.md, prototype.html|discovery.md','Two independent reviews','design · content','evidence/review/*.md','lint concept: reviews match the files']],
-  solo?['Gate 2   /   reviewers pass req.md and the prototype','Feedback changes req.md first, then the storyboard, then a new prototype.','green']
-      :['Gate 2   /   the product owner tries the prototype and merges','Feedback changes req.md first, then the storyboard, then a new prototype.','human'],
+  solo?['Gate 2   /   reviewers pass req.md and the prototype','Feedback changes req.md first, then the canvas or storyboard, then a new prototype.','green']
+      :['Gate 2   /   the product owner tries the prototype and merges','Feedback changes req.md first, then the canvas or storyboard, then a new prototype.','human'],
   ['Next','The build starts from the approved req.md and prototype.html.'])
  fileflow('files-3-build-'+ed,'W3'+S,'Build: from the approved concept to a verified build','How a wave runs  /  '+E,
   'Detail every approved rule in spec.md, plan, split into tasks, check them against the intent, design the test cases, build in parallel groups, verify on the real build, then close.',

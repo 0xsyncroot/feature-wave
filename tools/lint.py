@@ -18,12 +18,12 @@ DOMAIN = re.compile(
 # Optional local list of private product/project names (one per line, git-ignored): tools/private-terms.txt
 _TERMS = Path(__file__).with_name("private-terms.txt")
 PRIVATE_TERMS = [t.strip() for t in _TERMS.read_text(encoding="utf8").splitlines() if t.strip() and not t.startswith("#")] if _TERMS.exists() else []
-BUDGET = {"SKILL.md": 90, "front.md": 130, "prototype.md": 45, "prototype-use.md": 40, "packs.md": 50, "gates.md": 80}
+BUDGET = {"SKILL.md": 90, "front.md": 130, "prototype.md": 45, "prototype-use.md": 40, "prototype-canvas.md": 30, "packs.md": 50, "gates.md": 80}
 # Files carried from the 3.x base keep their own history; only the files written for Phase A must be domain-free.
 PHASE_A = ["SKILL.md", "front.md", "prototype.md", "prototype-use.md", "packs.md", "gates.md", "design-gate.md", "ask-sources.md",
            "templates/intent.md", "templates/req.md", "templates/decisions.md",
            "templates/prototype-shell.html", "templates/kit-runtime.js", "scripts/proto-check.mjs",
-           "scripts/proto-kit.mjs", "scripts/proto-walk.mjs", "scripts/proto-draft.mjs",
+           "scripts/proto-kit.mjs", "scripts/proto-walk.mjs", "scripts/proto-draft.mjs", "scripts/proto-canvas.mjs", "scripts/req-read.mjs", "prototype-canvas.md",
            "default-ui/tokens.css", "default-ui/components.css", "default-ui/components.md", "default-ui/STANDARD.md", "default-ui/fonts.css", "default-ui/fonts/OFL.txt",
            "default-ui/icons/icons.json", "default-ui/icons/LICENSE.txt", "scripts/default-ui.mjs", "scripts/wave-guard.sh"]
 

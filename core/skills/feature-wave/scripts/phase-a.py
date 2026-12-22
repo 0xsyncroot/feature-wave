@@ -1124,6 +1124,10 @@ def lint_concept(I):
     node = shutil.which("node")
     if not node:
         return probs + ["node not found: lint concept regenerates the prototype to compare"]
+    if P(I, "canvas").is_dir() and '"design"' in text(story):  # drawn on a Claude Design canvas: the places are its artboards, read back
+        r = subprocess.run([node, str(Path(__file__).with_name("proto-canvas.mjs")), "import", "--check", "--req", str(P(I, "req")),
+                            "--canvas", str(P(I, "canvas")), "--out", str(story)], capture_output=True, text=True, encoding="utf-8")
+        probs += ["canvas: " + x[2:] for x in r.stderr.splitlines() if x.startswith("- ")] or (["proto-canvas: " + r.stderr.strip()[-200:]] if r.returncode else [])
     tmp = proto.parent / ".prototype.regen.html"  # same folder: relative paths in the output stay the same
     try:
         cmd = [node, str(Path(__file__).with_name("proto-gen.mjs")), "--story", str(story), "--out", str(tmp)]

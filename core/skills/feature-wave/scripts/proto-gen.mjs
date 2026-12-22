@@ -29,6 +29,7 @@
 //                                                        // State only: no DOM, network, storage, time or randomness.
 //   "frames": { "app": "…{{content}}…" | "@frame.html" }, // shared chrome, e.g. top bar + side nav around the content
 //   "entry": { "candidate": "C-1", "place": "start" },   // the attach candidate intent.md chose; must be the first place
+//   "design": {…},                                      // written by proto-canvas.mjs: the canvas the places were read from
 //   "main": ["start", "upload", "result"],                // happy path; starts at the entry; printed for proto-check --main
 //   "places": [
 //     { "id": "start", "title": "Điểm vào", "rules": ["R-1"], "enter": "k=", "frame": "app",
@@ -50,7 +51,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SHELL = resolve(HERE, '../templates/prototype-shell.html');
 const RUNTIME = resolve(HERE, '../templates/kit-runtime.js');
 const DEFAULT_UI = resolve(HERE, '../default-ui');
-const TOP = new Set(['title', 'pack', 'theme', 'kit', 'css', 'assets', 'protoCss', 'init', 'logic', 'frames', 'entry', 'main', 'places']);
+const TOP = new Set(['title', 'pack', 'theme', 'kit', 'css', 'assets', 'protoCss', 'init', 'logic', 'frames', 'entry', 'main', 'places', 'design']);
 const PLACE = new Set(['id', 'title', 'rules', 'enter', 'frame', 'html', 'source', 'note']);
 const MIME = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp' };

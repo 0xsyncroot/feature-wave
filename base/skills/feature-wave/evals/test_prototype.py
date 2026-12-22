@@ -119,9 +119,8 @@ Status: draft, from intent v1
 """
 
 
-@unittest.skipUnless(NODE, "needs node")
-class OwnPrototype(unittest.TestCase):
-    """No design tool and no product controls: req.md → draft → default control set → prototype."""
+class Concept(unittest.TestCase):
+    """A wave with a req.md; the helpers of the two ways to draw it."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -149,6 +148,11 @@ class OwnPrototype(unittest.TestCase):
 
     def lint(self):
         return subprocess.run([sys.executable, "-I", str(SKILL / "scripts/phase-a.py"), "lint", "concept", str(self.W)], capture_output=True, text=True, encoding="utf-8").stdout
+
+
+@unittest.skipUnless(NODE, "needs node")
+class OwnPrototype(Concept):
+    """No design tool and no product controls: req.md → draft → default control set → prototype."""
 
     def test_draft_follows_the_requirement(self):
         self.assertIn("drafted 3 place(s): items order sent", self.draft())
@@ -397,6 +401,141 @@ console.log(JSON.stringify(out));await b.close()})()""", encoding="utf-8")
 
 PAGE = """<!doctype html><meta charset="utf-8"><body><button onclick="s.textContent='Giao lúc '+t">Đặt giao</button>
 <div role="status" id="s"></div><script>var t='%s'</script>%s</body>"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class Canvas(Concept):
+    """Claude Design: req.md → brief and empty artboards → drawn artboards, read back → storyboard → prototype."""
+
+    def brief(self, *more):
+        r = run("proto-canvas.mjs", "brief", "--req", self.c / "req.md", "--out", self.c / "canvas", *more)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r.stdout
+
+    def board(self, name, body=None, css=""):
+        f = self.c / "canvas/project" / f"{name}.dc.html"
+        if body is not None:
+            f.write_text(f'<!doctype html>\n<html><head><script src="./support.js"></script></head><body>\n<x-dc>\n<helmet><style>body{{margin:0}}{css}</style></helmet>\n{body}\n</x-dc>\n<script type="text/x-dc" data-dc-script>class Component extends DCLogic {{}}</script></body></html>', encoding="utf-8")
+        return f
+
+    def draw(self):
+        self.brief()
+        items = '<div class="app"><h1 id="t">Chọn món</h1>%s<label for="n">Ghi chú</label><input id="n" value="hộp móp" data-capture="ghichu"><button>Nhận email</button><a class="b" href="sent.dc.html">Tiếp tục</a><a data-as="link" href="order.dc.html">Quay lại</a></div>'
+        css = ".b{color:red} a:hover{color:blue} @media (max-width:600px){.b{color:green}} @keyframes k{from{opacity:0}to{opacity:1}}"
+        self.board("Main", items % "", css)
+        self.board("items.empty", items % '<p data-state="empty">Đơn này không có món trả được.</p>', css)
+        self.board("items.error", items % "<p><b>Chưa gửi được</b></p>", css)  # no data-state: the quoted words say where it goes
+        self.board("order", '<div><a href="Main.dc.html">Trả hàng</a><a href="sent.dc.html">Xem yêu cầu</a></div>')
+        self.board("sent", "<div><p>Đã nhận</p></div>")
+
+    def imp(self, *more, ok=True):
+        r = run("proto-canvas.mjs", "import", "--req", self.c / "req.md", "--canvas", self.c / "canvas", "--out", self.c / "storyboard.json", *more)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def test_the_brief_asks_for_every_screen_and_state(self):
+        out = self.brief("--system", "https://example.test/ds")
+        self.assertIn("5 artboard(s), 5 new: Main.dc.html items.empty.dc.html items.error.dc.html order.dc.html sent.dc.html", out)
+        text = (self.c / "canvas/brief.md").read_text(encoding="utf-8")
+        for part in ("P-items/error", 'Báo "Chưa gửi được"', '<a href="order.dc.html">', "https://example.test/ds", "- R-1 · When khách gửi"):
+            self.assertIn(part, text)
+        self.assertNotIn("nguồn:", text)
+        index = json.loads((self.c / "canvas/project/canvas.json").read_text(encoding="utf-8"))
+        self.assertEqual(index["order"], list(index["boards"]))
+        boxes = [(b["x"], b["y"], b["w"], b["h"]) for b in index["boards"].values()]
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1:]:
+                self.assertFalse(a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3], "artboards overlap")
+        self.assertIn("still the empty artboard", self.imp(ok=False))
+        self.board("Main", "<p>Của tôi</p>")
+        (self.c / "req.md").write_text(REQ.replace("| items | Không có món nào trả được | n/a |", "| items | Không có món nào trả được | Khung xám |"), encoding="utf-8")
+        self.assertIn("1 new: items.loading.dc.html", self.brief())  # what is drawn stays
+        self.assertIn("Của tôi", self.board("Main").read_text(encoding="utf-8"))
+
+    def test_artboards_become_the_prototype(self):
+        self.draw()
+        self.assertIn("imported 5 artboard(s) into 3 place(s)", self.imp("--url", "https://example.test/c", "--version", "7"))
+        story = json.loads((self.c / "storyboard.json").read_text(encoding="utf-8"))
+        self.assertEqual((story["main"], story["init"], story["design"]["version"]), (["items", "sent"], "ghichu=hộp móp", "7"))
+        items = (self.c / "places/items.html").read_text(encoding="utf-8")
+        self.assertRegex(items, r'<button type="button" data-a class="b" data-go="sent" data-set="view=">Tiếp tục</button>')
+        self.assertRegex(items, r'<a href="#" data-go="order" data-set="view=">Quay lại</a>')
+        self.assertIn('<b data-state="error">Chưa gửi được</b>', items)
+        self.assertIn('<label for="items-empty-n">', items)  # five artboards on one page: no id twice
+        self.assertIn("<button data-static>Nhận email</button>", items)
+        css = (self.c / "places/canvas.css").read_text(encoding="utf-8")
+        self.assertIn('@scope ([data-dc="items"],[data-dc="items.empty"],[data-dc="items.error"]) {', css)  # one copy for the same styles
+        self.assertLess(css.index("@keyframes k"), css.index("@scope"))
+        self.assertIn(":where(a,[data-a]):hover{color:blue}", css)
+        self.gen()
+        out = self.lint()
+        for bad in ("canvas:", "leads to", "does not draw it", "still the draft"):
+            self.assertNotIn(bad, out)
+        if PW:
+            r = run("proto-check.mjs", "--file", self.c / "prototype.html", "--places", "items,order,sent", "--req", self.c / "req.md", "--out", self.c / "review", "--no-shots")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            names = {m["id"] for m in json.loads((self.c / "review/proto-check.json").read_text(encoding="utf-8"))["map"]}
+            self.assertLessEqual({"P-items", "P-items/empty", "P-items/error", "P-order", "P-sent"}, names)
+
+    def test_what_an_independent_artist_ran_into(self):
+        self.draw()
+        body = """<div><select data-capture="khoa"><option>Tim</option><option>Da</option></select><p data-bind="khoa"></p>%s
+<a href="items.phone-wrong.dc.html" data-set="ngay=2">Tiếp tục</a><a href="sent.dc.html">Gửi</a><a href="order.dc.html">Quay lại</a>
+<p data-show-if="ngay=2" style="color: red; display: none">Ngày 2</p><button class="fw-sim" style="color:red" data-set="ngay=3">[Giả lập] Điền mẫu</button></div>"""
+        for name, more in (("Main", ""), ("items.empty", '<p data-state="empty">Trống</p>'), ("items.error", '<p data-state="error">Chưa gửi được</p>'), ("items.phone-wrong", '<p data-state="phone-wrong">Số chưa đủ</p>')):
+            self.board(name, body % more)
+        self.assertIn("imported 6 artboard(s)", self.imp())
+        items = (self.c / "places/items.html").read_text(encoding="utf-8")
+        self.assertEqual(items.count('data-set="ngay=2;view=phone-wrong"'), 4)  # both survive, in one attribute
+        self.assertEqual(items.count("[Giả lập] Điền mẫu"), 1)
+        self.assertLess(items.index("Điền mẫu"), items.index("data-dc="))
+        self.assertNotIn("display: none", items)
+        f = self.c / "storyboard.json"
+        story = json.loads(f.read_text(encoding="utf-8"))
+        self.assertEqual(story["init"], "khoa=Tim")
+        story["places"][0]["enter"] = "ngay="
+        f.write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+        self.imp()
+        self.assertEqual(json.loads(f.read_text(encoding="utf-8"))["places"][0]["enter"], "ngay=")
+        self.gen()
+        if PW:
+            js = """const {chromium}=require(process.argv[1]);(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('file://'+process.argv[2]);
+const v=(n)=>p.locator(`[data-dc="${n}"] `+'select').inputValue();await p.locator('[data-dc="items"] select').selectOption('Da');await p.locator('[data-dc="items"] >> text=Tiếp tục').click();
+console.log(await v('items.phone-wrong'),(await p.evaluate(()=>window.__fw.state())).khoa,await p.locator('[data-dc="items.phone-wrong"] >> text=Ngày 2').isVisible());await b.close()})()"""
+            r = subprocess.run([NODE, "-e", js, PW, str(self.c / "prototype.html")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r.stdout.strip(), "Da Da true", r.stderr)  # the hidden copies of the list do not win
+
+    def test_drift_between_canvas_requirement_and_places_is_stopped(self):
+        self.draw()
+        self.imp()
+        self.gen()
+        f = self.c / "places/sent.html"
+        was = f.read_text(encoding="utf-8")
+        f.write_text(was.replace("Đã nhận", "Xong"), encoding="utf-8")
+        self.assertIn("canvas: places/sent.html is not what the canvas copy gives", self.lint())
+        f.write_text(was, encoding="utf-8")
+        self.board("sent", "<div><p>Đã nhận yêu cầu</p></div>")
+        self.assertIn("canvas:", self.lint())  # read back, not imported yet
+        self.assertIn('changed places/sent.html: -"Đã nhận" +"Đã nhận yêu cầu"', self.imp())
+        self.board("items.error", self.board("items.error").read_text(encoding="utf-8").split("<x-dc>")[1].split("</helmet>")[1].split("</x-dc>")[0].replace("Chưa gửi được", "Lỗi rồi"))
+        self.assertIn('req.md says "Chưa gửi được" for P-items/error', self.imp(ok=False))
+        self.board("order", '<a href="Main.dc.html">Trả hàng</a>')
+        self.assertIn('P-order: the button "Xem yêu cầu" of req.md is on none', self.imp(ok=False))
+        self.board("order").unlink()
+        self.assertIn("order.dc.html: missing; P-order of req.md is not drawn", self.imp(ok=False))
+
+    def test_only_plain_markup_comes_back(self):
+        self.draw()
+        for body, why in (('<p>{{ten}}</p>', "a {{hole}}"), ('<sc-for list="x"><p>a</p></sc-for>', "a repeat"), ("<script>1</script>", "a script"), ('<img src="x"onerror="a()">', "a handler"),
+                          ('<a href="javascript:a()">x</a>', "a script address"), ('<img src="https://example.test/a.png">', "a picture from the web"), ('<iframe src="a"></iframe>', "a script, a form or an embed"),
+                          ('<img src="../../../../etc/hostname">', "file not found"), ('<img src="/_blob/ab1">', "save it as ab1.<ext>"), ('<a href="khac.dc.html">x</a>', "no screen or state")):
+            self.board("sent", f"<p>Đã nhận</p>{body}")
+            self.assertIn(why, self.imp(ok=False), body)
+        self.board("sent", '<p>Đã nhận</p><img alt="" src="/_blob/ab1">')
+        (self.c / "canvas/assets").mkdir()
+        (self.c / "canvas/assets/ab1.png").write_bytes(b"\x89PNG")
+        self.imp()
+        self.assertIn("data:image/png;base64,iVBORw==", (self.c / "places/sent.html").read_text(encoding="utf-8"))
 
 
 @unittest.skipUnless(NODE and PW, "needs node and PW_PATH")

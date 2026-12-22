@@ -1,6 +1,6 @@
 {
   "name": "feature-wave",
-  "version": "5.4.0",
+  "version": "5.5.0",
   "description": "Claude Code skills for an AI-native SDLC, built on Anthropic's playbook: agree on intent and a clickable prototype, then plan, build and verify autonomously. Solo and enterprise editions. Unofficial.",
   "keywords": [
     "claude-code",
@@ -10,12 +10,12 @@
     "spec-driven-development",
     "prototyping"
   ],
-  "homepage": "https://github.com/0xsyncroot/feature-wave#readme",
+  "homepage": "https://github.com/0xsyncroot/sdlc-native-wave#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/0xsyncroot/feature-wave.git"
+    "url": "git+https://github.com/0xsyncroot/sdlc-native-wave.git"
   },
-  "bugs": "https://github.com/0xsyncroot/feature-wave/issues",
+  "bugs": "https://github.com/0xsyncroot/sdlc-native-wave/issues",
   "license": "(MIT AND OFL-1.1 AND ISC)",
   "engines": {
     "node": ">=20"
