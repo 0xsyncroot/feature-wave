@@ -429,3 +429,19 @@ Red text was tried on GitHub's own renderer (`POST /markdown`): the colour is re
 `lint intent` warns, and never refuses, when nothing is bold, too much is, a 🔴 has no words, there are more than two, the opening line is missing or miscounts the questions, or colour tags are used. The header check now allows the opening line.
 
 **READMEs.** The section that compared Claude Code's own features with this package is gone. The READMEs are there to make the flow understood: who does the work, how a wave runs, each flow. The one line about the flow in it, that a small fix needs no wave, already stands under Start.
+
+## The overview picture runs (2026-12-23)
+
+In `files-0-overview-*.svg` the lines run the way the work goes. Only lines move: steps, agents and files stay in full view, because a first version that lit one step after another was harder to follow than the still picture. The main way runs on a pale track; the way back to Build and the way to the next wave have no track.
+
+| Between agents | How the line runs | Because |
+|---|---|---|
+| Lead and subagents | out, then back | a subagent gets one job and returns the answer to the lead |
+| Build team | round the ring, one way | team members write to each other |
+| Stage check | from the script to the checkers, then to the second look | a workflow follows its script |
+
+Each line has the colour of the agent it belongs to.
+
+- It is CSS inside the SVG (`run()` in `tools/skill_page.cjs`), not a GIF: letters stay sharp, the file is 38 KB, and the Vietnamese copy comes from the same drawing. GitHub shows the SVG in an `<img>` and serves it with `style-src 'unsafe-inline'`, so CSS runs and a script would not.
+- With reduced motion set in the system, the lines stand still and the main way is a plain line.
+- The step before Gate 2 is called Requirement here, as in the README text, no longer Concept.

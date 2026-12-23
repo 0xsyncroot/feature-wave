@@ -70,6 +70,14 @@ function pathline(d,c='ink',sw=1.7,head=false,dash=false){
  add('<path d="'+d+'" fill="none" stroke="'+C[c]+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"'+(head?' marker-end="url(#ar-'+c+')"':'')+(dash?' stroke-dasharray="5 6"':'')+'/>')
 }
 function arr(x,y,X,Y,c='ink',dash=false){pathline('M'+x+' '+y+'L'+X+' '+Y,c,1.8,true,dash)}
+/** A line that runs the way the work goes. The main way lies on a pale track, a side way (back, or on to the next wave) has none.
+ *  CSS inside the SVG, because GitHub shows the file in an <img>, where no script runs. With reduced motion the main way is a plain line. */
+const RUN='<style>.run{stroke-dasharray:7 5;animation:run .8s linear infinite}@keyframes run{from{stroke-dashoffset:12}to{stroke-dashoffset:0}}.say,.ask{stroke-dasharray:4 4}.say{animation:say .64s linear infinite}@keyframes say{from{stroke-dashoffset:8}to{stroke-dashoffset:0}}.ask{animation:ask 1.6s ease-in-out infinite alternate}@keyframes ask{to{stroke-dashoffset:-32}}@media (prefers-reduced-motion:reduce){.run,.say,.ask{animation:none}.main,.say,.ask{stroke-dasharray:none}}</style>'
+function run(d,c='ink',side=false){
+ const line=(cls,col,w,end)=>add('<path'+(cls&&' class="'+cls+'"')+' d="'+d+'" fill="none" stroke="'+C[col]+'" stroke-width="'+w+'" stroke-linejoin="round"'+(end?' marker-end="url(#ar-'+c+')"':'')+'/>')
+ if(!side)line('',c==='green'?'sg':'stroke',2.4)
+ line(side?'run':'run main',c,side?1.8:2.4,true)
+}
 function rule(x,y,X,Y,c='stroke',sw=1.25){pathline('M'+x+' '+y+'L'+X+' '+Y,c,sw)}
 function box(x,y,w,h,title,sub='',tone='ink',size=18,ss=16){
  const [bg,fg,subc,edge]=({ink:['ink','white','#dad8ce',null],human:['terra','ink','ink',null],paper:['white','ink','muted','stroke'],green:['green','white','#eaf4f1',null],mint:['mint','green','green','sg'],soft:['panel','ink','muted',null],hold:['peach','burn','ink',null],line:['p','ink','muted','stroke']})[tone]
@@ -834,34 +842,47 @@ fileflow('files-4-lessons','W4','Lessons: what a wave learns and how the next on
  ['Skill','A skill defect goes to report.md. The skill changes only when it shows on two products.'])
 
 // How a wave runs, overview: the steps in order, the two gates, and the main file each step leaves.
-// Who works in each step, without a word: the way the badges stand is the way the work runs.
-// Alone: the lead. Spokes: subagents answer to the lead. Ring: a team, everyone talks to everyone. Fan: a workflow.
-const at=(cx,cy,r,i,k,from=-90)=>[cx+r*Math.cos((from+360*i/k)*Math.PI/180),cy+r*Math.sin((from+360*i/k)*Math.PI/180)]
+// Who works in each step, without a word: the way the badges stand is the way the work runs, and so do the lines between them.
+// Under the lead: subagents, the line runs out with the job and back with the answer. Ring: a team, messages go round. Under the script: a workflow, one way only.
 const SMALL=9.5
-function spokes(cx,cy,jobs,r=30){
- const from=jobs.length===2?180:-90
- jobs.forEach((_,i)=>{const [x,y]=at(cx,cy,r,i,jobs.length,from),[u,v]=at(cx,cy,13,i,jobs.length,from);rule(u,v,x,y,'stroke',1.2)})
- mark('lead',cx,cy+1,'light',.8)
- jobs.forEach((j,i)=>{const [x,y]=at(cx,cy,r,i,jobs.length,from);badge(j,x,y,SMALL)})
+/** A line between two who work together, in the colour of the one it belongs to. `kind`: ask (out and back) or say (one way). */
+function link(d,job,kind){
+ add('<path d="'+d+'" fill="none" stroke="'+pale(HUE[job])+'" stroke-width="1.8"/><path class="'+kind+'" d="'+d+'" fill="none" stroke="'+HUE[job]+'" stroke-width="1.8"/>')
 }
-function ring(cx,cy,jobs,r=33){
- add('<circle cx="'+n(cx)+'" cy="'+n(cy)+'" r="'+r+'" fill="none" stroke="'+C.light+'" stroke-width="1.1" stroke-dasharray="3 3"/>')
- mark('team',cx,cy,'light',.85)
- jobs.forEach((j,i)=>{const [x,y]=at(cx,cy,r,i,jobs.length);badge(j,x,y,SMALL)})
+/** The line from one point to another, short of both by `a` and `b`. */
+const span=(x,y,X,Y,a,b)=>{const l=Math.hypot(X-x,Y-y),u=(X-x)/l,v=(Y-y)/l;return 'M'+n(x+u*a)+' '+n(y+v*a)+'L'+n(X-u*b)+' '+n(Y-v*b)}
+/** One or two subagents beside the lead. */
+function beside(cx,cy,jobs){
+ const one=jobs.length===1,L=one?cx-27:cx,to=one?[cx+27]:[cx-52,cx+52]
+ jobs.forEach((j,i)=>link(span(L,cy,to[i],cy,14,12),j,'ask'))
+ mark('lead',L,cy+1,'light',.85);jobs.forEach((j,i)=>badge(j,to[i],cy,SMALL))
+}
+/** More subagents, in a row under the lead. */
+function under(cx,cy,jobs){
+ const x=i=>cx+(i-(jobs.length-1)/2)*32,Y=cy+27
+ jobs.forEach((j,i)=>link(span(cx,cy-27,x(i),Y,17,13),j,'ask'))
+ mark('lead',cx,cy-31,'light',.9);jobs.forEach((j,i)=>badge(j,x(i),Y,SMALL))
+}
+function ring(cx,cy,jobs,rx=56,ry=33){
+ const at=i=>{const q=(-90+360*i/jobs.length)*Math.PI/180;return [cx+rx*Math.cos(q),cy+ry*Math.sin(q)]}
+ jobs.forEach((j,i)=>{const [x,y]=at(i),[X,Y]=at(i+1);link('M'+n(x)+' '+n(y)+'A'+rx+' '+ry+' 0 0 1 '+n(X)+' '+n(Y),j,'say')})
+ mark('team',cx,cy+1,'light',.95)
+ jobs.forEach((j,i)=>{const [x,y]=at(i);badge(j,x,y,SMALL)})
 }
 function fan(cx,cy){
- mark('flow',cx,cy-32,'light',.85)
- ;[-30,0,30].forEach(d=>{rule(cx+d*.3,cy-26,cx+d,cy-12,'stroke',1.2);rule(cx+d,cy+8,cx+d*.3,cy+22,'stroke',1.2)})
- badge('Code Reviewer',cx-30,cy-2,SMALL);badge('QA Engineer',cx,cy-2,SMALL);badge('Security Engineer',cx+30,cy-2,SMALL);badge('Code Reviewer',cx,cy+31,SMALL)
+ const all=[['Code Reviewer',-46],['QA Engineer',0],['Security Engineer',46]]
+ all.forEach(([j,d])=>{link(span(cx,cy-39,cx+d,cy-2,d?16:9,13),j,'say');link(span(cx+d,cy-2,cx,cy+37,13,d?15:12),j,'say')})
+ mark('flow',cx,cy-39,'light',.85);all.forEach(([j,d])=>badge(j,cx+d,cy-2,SMALL));badge('Code Reviewer',cx,cy+37,SMALL)
 }
 function waveOverview(solo){
  const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise',R='Business Analyst',U='UX Designer'
  open('files-0-overview-'+ed,'W0'+(solo?' S':' E'),'How a wave runs, and who works in each step','How a wave runs  /  '+E,
-  'Before code: intent, then requirement and prototype, each passing a gate. After Gate 2: behaviour spec, plan, tasks and test cases, build, verify and close run automatically. Small badges under each step show who works in it: the lead alone, subagents as spokes around the lead, the build team of five engineers as a ring, the stage check as a script that starts three checkers and then a second look.',908,
+  'Before code: intent, then requirement and prototype, each passing a gate. After Gate 2: behaviour spec, plan, tasks and test cases, build, verify and close run automatically. Small badges under each step show who works in it: the lead alone, subagents beside or under the lead, the build team of five engineers as a ring, the stage check as a script that starts three checkers and then a second look. The lines run the way the work goes: from step to step, out from the lead to the subagents and back, round the build team, and from the script through its checkers.',908,
   solo?'Independent reviewers pass both gates. You answer only business questions research cannot settle.'
       :'The product owner approves both gates. Everything after Gate 2 is automatic.')
  shift(-152)
- const X=[113,306.5,500,693.5,887],W=170,g=solo?'green':'human'
+ add(RUN)
+ const X=[113,306.5,500,693.5,887],W=162,g=solo?'green':'human'
  const step=(cx,y,t,u,tone,ph,who,file)=>{
   const l=cx-W/2,human=tone==='human'
   rect(l,y,W,54,human?'terra':tone,6);text(cx,y+23,t,18,human?'ink':'white',600);text(cx,y+43,u,14.2,human?'ink':'#dad8ce',400,'middle','sans',0,W-10)
@@ -870,29 +891,29 @@ function waveOverview(solo){
  }
  const person=(x,y)=>mark('person',x,y,'light',.85),lead=(x,y)=>mark('lead',x,y+1,'light',.85)
  const pass=(...jobs)=>(x,y)=>jobs.forEach((j,i)=>badge(j,x+(i-(jobs.length-1)/2)*28,y,SMALL))
- const one=job=>(x,y)=>{rule(x-4,y,x+8,y,'stroke',1.2);mark('lead',x-17,y+1,'light',.8);badge(job,x+17,y,SMALL)}
+ const helped=(...jobs)=>(x,y)=>beside(x,y,jobs)
  label(28,298,'Before code','muted')
  ;[['Request','your words','ink',person,'intent/raw.md'],
-   ['Intent','research, then ask','ink',solo?one('Researcher'):(x,y)=>spokes(x,y,['Researcher',R]),'discovery.md|intent.md'],
+   ['Intent','research, then ask','ink',solo?helped('Researcher'):helped('Researcher',R),'discovery.md|intent.md'],
    ['Gate 1',solo?'reviewer passes':'PO merges',g,solo?pass(R):person,null],
-   ['Concept','rules, screens, flow','ink',solo?lead:(x,y)=>spokes(x,y,[R,U]),'req.md|prototype.html'],
+   ['Requirement','rules, screens, flow','ink',solo?lead:helped(R,U),'req.md|prototype.html'],
    ['Gate 2',solo?'reviewers pass':'PO tries and merges',g,solo?pass(R,U):person,null]]
- .forEach(([t,u,tone,who,file],i)=>{step(X[i],308,t,u,tone,36,who,file);if(i<4)arr(X[i]+W/2+2,335,X[i+1]-W/2-3,335)})
- pathline('M887 402V442Q887 454 875 454H125Q113 454 113 466V470','green',1.9,true)
+ .forEach(([t,u,tone,who,file],i)=>{step(X[i],308,t,u,tone,36,who,file);if(i<4)run('M'+(X[i]+W/2+1)+' 335H'+(X[i+1]-W/2-2))})
+ run('M887 402V442Q887 454 875 454H125Q113 454 113 466V471','green')
  rect(16,474,968,264,'mint',10)
  label(28,500,'Auto   /   after Gate 2','green')
  ;[['Spec','each rule in detail','ink',lead,'spec/spec.md'],
-   ['Plan','approach, tasks, tests','ink',(x,y)=>spokes(x,y+2,['Solution Architect',R,'Test Engineer','QA Engineer','Researcher']),'plan.md|testcases.yml'],
-   ['Build','each owns their files','ink',(x,y)=>ring(x,y,BUILDERS),'product code'],
+   ['Plan','approach, tasks, tests','ink',(x,y)=>under(x,y,['Solution Architect',R,'Test Engineer','QA Engineer','Researcher']),'plan.md|testcases.yml'],
+   ['Build','each owns their files','ink',(x,y)=>ring(x,y+2,BUILDERS),'product code'],
    ['Verify','on the running build','ink',fan,'evidence/'],
-   ['Close','final test, lessons','green',one('Test Engineer'),'retro.md|report.md']]
- .forEach(([t,u,tone,who,file],i)=>{step(X[i],516,t,u,tone,100,who,file);if(i<4)arr(X[i]+W/2+2,543,X[i+1]-W/2-3,543,'green')})
+   ['Close','final test, lessons','green',helped('Test Engineer'),'retro.md|report.md']]
+ .forEach(([t,u,tone,who,file],i)=>{step(X[i],516,t,u,tone,100,who,file);if(i<4)run('M'+(X[i]+W/2+1)+' 543H'+(X[i+1]-W/2-2),'green')})
  // repair loop Verify -> Build, drawn above the row
- pathline('M693.5 516V498Q693.5 490 685 490H508Q500 490 500 498V514','burn',1.6,true,true)
+ run('M693.5 516V498Q693.5 490 685 490H508Q500 490 500 498V514','burn',true)
  rect(526,479,142,20,'mint',0);text(597,494,'failed check → repair',13.5,'burn',600)
- arr(887,716,887,754)
+ run('M887 716V754')
  box(408,756,564,54,'A person tries the build','Only their own words accept or return it.','human',18,15);mark('person',440,783,'ink',.95)
- pathline('M850 716V737Q850 744 843 744H225Q218 744 218 750V753','green',1.6,true,true)
+ run('M850 716V737Q850 744 843 744H225Q218 744 218 750V754','green',true)
  box(28,756,360,54,'Product knowledge (pack)','lessons.md, living spec: read by the next wave','mint',17,14)
  foot(834,'When needed',solo?'Solution Architect and Security Engineer join when the plan carries a risk.':'Researcher for an open question about the code; Security Engineer when the plan names a risk.')
  close()

@@ -331,3 +331,4 @@ only checks = chỉ kiểm
 Whoever reviews is a fresh agent: it did not write or propose what it reads. = Reviewer luôn là agent mới, không phải agent đã viết hay đề xuất.
 Analysts and testers = Phân tích và test
 Researcher for an open question about the code; Security Engineer when the plan names a risk. = Researcher khi còn câu hỏi về code; Security Engineer khi plan nêu rủi ro.
+Requirement = Requirement
