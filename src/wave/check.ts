@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fullmatch, print, search, strip } from "../lib/py.js";
 import { check, HERE, L, layout, mkdirs, P, ROOT } from "./base.js";
+import { ruleLines } from "./rules.js";
 import { auditVerdict, bound, missionScreens, risks, stageFiles, stageAudits } from "./stages.js";
 import { Dict, dict, dumps, isFile, loads, nameOf, parent, read, Refusal, rel, truthy } from "./values.js";
 
@@ -32,6 +33,7 @@ export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: st
     patch !== null ? `Change: ${root} (the whole wave since its start). Judge the files of this stage; the rest is context.` : "No git baseline: read the files of the stage.",
     `Files of the stage: ${files.join(", ")}`,
     `What it must do: ${acs} in ${P(w, "task")}` + (spec && isFile(spec) ? `, the scenarios in ${spec}` : "") + `; the stage in ${P(w, "plan")}.`,
+    ...ruleLines(w, d, sid, read(P(w, "plan"))),
   ];
   const before = (kind: string): string[] => {
     const old = earlier(w, kind, sid);

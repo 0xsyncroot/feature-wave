@@ -182,7 +182,7 @@ README.md had grown to 6,500 words with table cells of up to 570 characters, and
 - **Nothing is lost:** `wave verify` refuses the stage when its checks did not run, whatever the mission said.
 - **For each new check:** block only when the script is certain and no later step catches it in time. A guess warns. A check that blocks often and finds little becomes a warning or goes.
 - The warning reaches the lead beside the result, after the mission went out. So it says what to send now, not to send again. Seen in real Claude Code 2.1.354 with a scripted local model: the agent started, the lead read the warning, "Never skip tests" gave none.
-- Kept as they are: a builder role in a workflow gets a hint, no refusal (teams build by default), and code review runs on every stage. No old wave had both a review and an audit for one stage, so there is no number yet for what review adds. Compare them after a few waves.
+- Kept as they are: a builder role in a workflow gets a hint, no refusal (teams build by default), and code review runs on every stage. No old wave had both a review and an audit for one stage, so there is no number yet for what a review adds beside the audit. What was measured since is when to review, not whether ("One check for one piece of work" below).
 
 ## Python left in the texts (6.3.0, 2026-12-22)
 
@@ -302,3 +302,97 @@ Twelve runs: three tasks (a refund endpoint, a due-date migration, an orders pag
 - No difference in quality was seen, so a specialist file adds little on work of this size. The gap comes from the orders page alone (75,900 against 89,800 tokens, 315 s against 530 s); on the other two tasks the tokens are within about 3% and the specialists were faster.
 - Hence the Database Engineer and the Game Developer went into broader roles. The other titles stay because they tell a reader who holds which part, not because they build better.
 - Limits: small projects, one model, two runs per cell, and both arms reached the top score, so the tasks could not have shown a small difference. Mobile, DevOps and game work were not measured.
+
+## Written rules stay, one check for one piece of work, and what the numbers carry (6.7.0, 2026-12-23)
+
+An independent agent (Fable 5.2) read the raw material of the trials below and the proposals made from them. It agreed with all of them, asked for changes and named most of the limits listed here. One change was not taken over: a plan check for every plan that edits a cited document (see "Not built").
+
+### A rule the project has written down
+
+- **What happened.** Eight leads planned two tasks. In the harder one (refunds) three of four found that a line of the client contract, "the same key gives the first answer again", did not fit the agreed table. Each recorded an exception as its own `LEAD` decision and planned to rewrite the contract. After such a build code and document agree, so nothing looks wrong.
+- **What already caught it.** The plan check, unchanged, given those three plans: REVISE three times, each time for this line.
+- **What was open.** In the solo edition the plan check has a condition; the guide let the lead decide when a review limit is spent; and a reviewer who sees contract and code agree may call it a small matter.
+
+| Part | Does | Certain? |
+|---|---|---|
+| Rule in autonomous.md and spec-phase.md | A written rule stays, or a person allows the looser one | the lead's judgement |
+| `CHANGED:` row, `ruleProblems` in `wave check-spec` | Refuses a changed rule that names no ask, criterion, approved rule or quoted words; brings the plan check in solo | yes: blocks |
+| `ruleNote` in `wave check-spec` | Says that the plan writes in a document it cites as a source of rules | a hint |
+| `ruleLines` in `wave stage-check` | Gives the reviewers each line of those documents, and of `CLAUDE.md`, that is gone, reworded or new | the lines are; what they mean is the reviewer's judgement |
+
+- **Not built:** a refusal for every changed line of a document. It would stop a corrected typo and the ordinary description of a new endpoint. A plan check for every plan that edits a cited document was left out too: README files are cited and edited all the time, and the stage check shows the lines anyway.
+- **Measured, after.** The same task again, six leads with the rule in their guide: 6 of 6 kept the contract and planned a second table, before 1 of 4. Five of the six settled one thing the contract does not name (a request answered 400 does not use up its key) as their own decision; both graders called that mild. Two reviewers with the list called the rewritten contract a P1, which holds the stage; two without it saw it as well and called it a P2, which lets it through. Same cost (about 92,000 tokens each).
+- **Limits.** One task, one rule. The example in the guide ("the table has no room for it") comes from this very task, so its effect on another one is not shown. The list also tells the reviewer how to grade the finding.
+
+### One check for one piece of work
+
+A stage is what is built and checked together. The guide now says: plan one stage, split when a later part builds on an earlier one, when the riskiest path or a sample has to be seen first, or when the work is large. No script changed: every stage still needs its review, its audit and its P0 run.
+
+| Sample | Planted faults | A review after every stage | One review at the end |
+|---|---|---|---|
+| 3 stages, 268 lines | 9 | 9 of 9 (twice), 269,000 tokens | 9 of 9 (three times), 98,000 tokens |
+| 5 stages, 833 lines | 13 | 13 of 13, 457,000 tokens | 13 of 13 (twice), 137,000 tokens |
+
+- One small fault nobody had planted (a key forgotten after a 502) was seen by 2 of 2 stage reviews and 1 of 5 end reviews. So one check may see less of the small things.
+- **800 lines is the largest size tried, not a limit found.** Nothing in the scripts uses it. `evidence/review/diff-<stage>-r<n>.patch` keeps the size of every check beside its findings, so real waves can correct the number.
+- Not measured: what a fault costs that is found after other parts were built on it. That is why a part others build on still gets its own check. Both ways found every planted fault, so the samples could not show a small difference; the reviewer was one general agent, the package runs two to four.
+
+### Shorter guides
+
+Four guides (SKILL.md, autonomous.md, spec-phase.md, ledger.md) were cut from 13,300 to 2,400 words and tried on the planning step, scored blind against twelve points written beforehand (24 is the maximum).
+
+| Task | Long guides | Short guides |
+|---|---|---|
+| Due-date migration, 2 runs each | 24, 24 | 24, 23 |
+| Refunds, 2 runs each, before the rule about written rules | 24, 23 | 22, 22 |
+| Refunds, 3 runs each, with the rule | 24, 24, 24 | 24, 24, 24 |
+
+- In the last round two graders scored the plans apart from each other and gave the same marks. Asked which plan they would hand to a builder, both put the same short-guide plan first (one of them level with a long-guide plan) and a long-guide plan last of the six. Tokens 153,500 against 187,200 on average (18% less); time 355 against 327 seconds, because one short run was slow.
+- **The guides were not replaced.** Only the planning step was tried, in the solo edition, without a screen, a team or a second repo. The same files also lead the build, the checks, the hand-off and a resumed session, and there nobody has tried the short text. Next step before a swap: whole waves, from the plan to the close, with both versions.
+- The marks reached the top in both arms, so these twelve points can no longer show a difference. A next trial needs a harder task or finer points; the graders found their differences outside the twelve (a refused host with several addresses, a counter that never goes down, a body field left out of the comparison).
+
+## The intent a person can approve, robots for agents, and which files stay (6.7.0, 2026-12-23)
+
+### intent.md has two readers
+
+**What was wrong.** The person who approves got a page of our bookkeeping (F-, D-, C-, U-, X, Y, LEAD, `raw.md:4`) with solution details between the facts. The agent of the next step does need the classes and the sources.
+
+**What it is now.** One file. The page keeps its six sections (problem, outcome, journey, affected users and systems, constraints, open questions) in plain words. Small raised numbers tie a sentence to a row of `## Ghi chú cho agent`, which holds the class, the IDs and the source. A choice about the solution goes to decisions.md as D-n, from there into req.md, and the person decides on it at Gate 2 with the prototype.
+
+- `src/intent-page.ts` finds codes on the page, a missing section, and numbers without a note. Long sentences, unusual words and signs such as `→` are warnings, because only a reader can judge them.
+- `phase-a.mjs page I` prints the page for test readers. `phase-a.mjs card I` prints the same words for the approver, never a summary. In the enterprise edition it stops until `review/reader-r<n>.md` carries the print of this wording; after two rounds it goes on.
+- `lint req` warns about a D-n that neither intent.md nor req.md cites. Without this, moving solutions off the page would lose them.
+- An intent approved in the older form stays valid as it is.
+
+**How the reasoning changed.** Problem and means apart, the counterexample, and research before questions stay as they were. Two things are new: A2 looks for the last time the problem really happened (Shape Up asks "when", not "why"), and A4 puts every sentence through one test: would it still be true with a completely different solution? The idea is old (NASA: "state the problem not the solution"); the wording of the test is ours. Left out on purpose: five whys, goal models, job stories, press releases. They repeat the XY step or invite the solution back.
+
+**What was tried.** Two invented cases (moving a clinic appointment, matching a ledger with a bank statement). Writers got the same request, research and decisions, and the old or the new guide.
+
+| Question | Old form | First new form | Form with the sentence test |
+|---|---|---|---|
+| Sentences two labellers both call a solution, not knowing the form | 27 of 77 | 32 of 88 | 0 of 82 |
+| Content questions answered right, two readers a page | 9 of 9 each | 9 of 9 each | 9 of 9 each |
+| Ease, 1 to 5 | 3, 3, 3, 3 | 3, 4 | 3, 4, 3, 4 |
+| Next step: points present in req.md, blind | 53 of 54 | not tried | 54 of 54 |
+
+- **Nothing is lost for the next agent.** Every solution detail moved to decisions.md came back in req.md. Asked which req.md to hand to a designer, the grader took the old form's in one case and the new form's in the other.
+- **Understanding did not measurably rise.** AI readers answered everything right with the old form too, codes included. What changed is what they stumbled on: codes and class names before, ordinary words after. A person has not been tried.
+- The first new form was plain but still told the solution. Plain words alone do not keep it out; the sentence test does.
+- The two labellers agreed on 80% of the sentences (kappa 0.55), so the test guides a writer and a reviewer and is no rule for a script. They parted over failure cases and over lines on what changes for a person; the guide now says both stay.
+- The readers' findings changed the form after that: who asked for what stands in the problem, limits are split into settled, assumed and left out, options are sentences without arrows, "hiện nay" instead of "hôm nay". One page written with it: 9 of 9 for both readers, ease 3 and 4. The last wording fixes were not read again.
+
+### Pictures: an agent looks like an agent
+
+The job signs stood alone, so a reader could not tell that a magnifier or a flask was an agent. Every agent is now the same small robot: its sign and colour on the chest give the job, a crown marks the lead, three together a team. A person stays a plain figure and a script a terminal, so the three never mix. This replaces the signs on a pale disc of 6.6.0. `names()`, `bot()` and `way()` in `tools/skill_page.cjs` draw them; a box whose title is a job brings its own robot, so no second one stands beside it.
+
+"How the lead divides the work" moved from flow 3 to the top of the three READMEs, right after the key: a reader has to know who works before the flow makes sense. Its words changed with it (`wave route` and the ledger mean nothing that early), and flow 3 links back to it.
+
+### Which files stay
+
+The READMEs said what each gate writes, but not what is worth keeping. `layout.json` now has `kept`, `phase-a.mjs kept I` prints those that exist, and the enterprise Gate 1 and Gate 2 commit only them.
+
+| Stays | Does not stay | Why |
+|---|---|---|
+| raw, intent, decisions, req, prototype, canvas, `ref/`, GATES.md | discovery, answers, storyboard, places, reviews | Approved words and pictures are read again. Research describes the product on one day; the notes of intent.md name the original source, so nothing that stays points at a file that is gone |
+
+`wave close` deletes only `work/scratch/` and `.qa/<slug>/probes/`. Nobody deletes `.wave/`; the READMEs say when a person can.

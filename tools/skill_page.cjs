@@ -30,11 +30,16 @@ const BUILDERS=['Backend','Frontend','Mobile','DevOps','Software'].map(j=>j+' En
 const HUE={'Researcher':'#a87400','Business Analyst':'#2f6fd0','Solution Architect':'#7b4fc0','UX Designer':'#cf3f86','Test Engineer':'#0f8683',
  'Code Reviewer':'#2f6fd0','QA Engineer':'#3b8a35','Security Engineer':'#c2332d',
  'Backend Engineer':'#2f6fd0','Frontend Engineer':'#cc5a1b','Mobile Engineer':'#7b4fc0','DevOps Engineer':'#5c6f82','Software Engineer':'#3b8a35'}
-/** The badge of a job: its icon in its colour on a pale disc. Pale on purpose: the steps and files are what the reader follows. */
+/** The badge of a job: a small robot, so that it reads as an agent, with the sign of the job on its chest. Pale on purpose: the steps and files are what the reader follows. */
 const pale=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.17+255*.83).toString(16).padStart(2,'0')).join('')
+/** The head of a robot with holes for eyes, `w` wide, as a path; the background shows through the eyes. */
+const head=(cx,cy,w)=>{const h=w*.6,r=w*.2,e=w*.095,x=cx-w/2,y=cy-h/2,eye=X=>'M'+n(X-e)+' '+n(cy)+'a'+n(e)+' '+n(e)+' 0 1 0 '+n(2*e)+' 0a'+n(e)+' '+n(e)+' 0 1 0 '+n(-2*e)+' 0Z'
+ return 'M'+n(x+r)+' '+n(y)+'H'+n(x+w-r)+'q'+n(r)+' 0 '+n(r)+' '+n(r)+'V'+n(y+h-r)+'q0 '+n(r)+' '+n(-r)+' '+n(r)+'H'+n(x+r)+'q'+n(-r)+' 0 '+n(-r)+' '+n(-r)+'V'+n(y+r)+'q0 '+n(-r)+' '+n(r)+' '+n(-r)+'Z'+eye(cx-w*.2)+eye(cx+w*.2)}
 function badge(job,cx,cy,r){
- const k=r*1.3/24,c=HUE[job]
- add('<g><circle cx="'+n(cx)+'" cy="'+n(cy)+'" r="'+n(r)+'" fill="'+pale(c)+'"/><g transform="translate('+n(cx-12*k)+' '+n(cy-12*k)+') scale('+Math.round(k*1000)/1000+')" fill="none" stroke="'+c+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'+JOBS[job].replaceAll('*//>','fill="'+c+'"/>')+'</g></g>')
+ const u=r/12,k=u*10.8/24,c=HUE[job]
+ add('<g><path d="M'+n(cx)+' '+n(cy-10*u)+'V'+n(cy-11.6*u)+'" stroke="'+c+'" stroke-width="'+n(1.5*u)+'" stroke-linecap="round"/><path fill-rule="evenodd" fill="'+c+'" d="'+head(cx,cy-6.4*u,12.4*u)+'"/>'
+  +'<rect x="'+n(cx-9.4*u)+'" y="'+n(cy-1.6*u)+'" width="'+n(18.8*u)+'" height="'+n(13.4*u)+'" rx="'+n(3.4*u)+'" fill="'+pale(c)+'" stroke="'+c+'" stroke-width="'+n(1.3*u)+'"/>'
+  +'<g transform="translate('+n(cx-12*k)+' '+n(cy+5.1*u-12*k)+') scale('+Math.round(k*1000)/1000+')" fill="none" stroke="'+c+'" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">'+JOBS[job].replaceAll('*//>','fill="'+c+'"/>')+'</g></g>')
 }
 // Width of a line of Arial, near enough to place an icon before centred words.
 const wide=(s,size,bold)=>[...s].reduce((w,ch)=>w+(/[ilj.,'|]/.test(ch)?.23:/[ftrI ·]/.test(ch)?.29:/[mM]/.test(ch)?.84:/[wA-HJ-LN-Z]/.test(ch)?.7:.55),0)*size*(bold?1.05:1)
@@ -48,7 +53,7 @@ function titled(s,align){
 function text(x,y,s,size=18,col='ink',weight=400,align='middle',font='sans',track=0,max=0,plain=false){
  const jobs=!plain&&font==='sans'&&titled(s,align)
  if(jobs){
-  const ic=size*1.34,step=ic+size*.36,w=jobs.map(([,q])=>step+wide(q,size,weight>=600)),gap=size*1.1
+  const ic=size*1.46,step=ic+size*.3,w=jobs.map(([,q])=>step+wide(q,size,weight>=600)),gap=size*1.1
   let X=align==='middle'?x-(w.reduce((p,q)=>p+q)+gap*(jobs.length-1))/2:x
   jobs.forEach(([job,q],i)=>{badge(job,X+ic/2,y-size*.36,ic/2);text(X+step,y,q,size,col,weight,'start',font,track,max&&jobs.length===1?max-step:0,true);X+=w[i]+gap})
   return
@@ -83,11 +88,14 @@ function mark(kind,cx,cy,col='white',s=1){
  const ring=(x,y,r)=>g.push('<circle cx="'+n(cx+x*s)+'" cy="'+n(cy+y*s)+'" r="'+n(r*s)+'" fill="none" stroke="'+c+'" stroke-width="'+n(1.8*s)+'"/>')
  const ln=d=>g.push('<path d="'+d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>n(cx+x*s)+' '+n(cy+y*s))+'" fill="none" stroke="'+c+'" stroke-width="'+n(1.8*s)+'" stroke-linecap="round" stroke-linejoin="round"/>')
  const sq=(x,y,w)=>g.push('<rect x="'+n(cx+(x-w/2)*s)+'" y="'+n(cy+(y-w/2)*s)+'" width="'+n(w*s)+'" height="'+n(w*s)+'" rx="'+n(1.4*s)+'" fill="none" stroke="'+c+'" stroke-width="'+n(1.8*s)+'"/>')
- // an agent is the head of a robot: alone, with a crown, or three of them
- const bot=(x,y,k)=>{const q=(X,Y)=>(x+X*k)+' '+(y+Y*k);g.push('<rect x="'+n(cx+(x-7.5*k)*s)+'" y="'+n(cy+(y-4.5*k)*s)+'" width="'+n(15*k*s)+'" height="'+n(11.5*k*s)+'" rx="'+n(3*k*s)+'" fill="none" stroke="'+c+'" stroke-width="'+n(1.8*s)+'"/>');dot(x-3*k,y+1*k,1.5*k);dot(x+3*k,y+1*k,1.5*k);return q}
- if(kind==='lead'){bot(0,2,1);g.push('<path d="'+'M-6 -4.6L-7 -11L-3.2 -8L0 -12L3.2 -8L7 -11L6 -4.6Z'.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>n(cx+x*s)+' '+n(cy+y*s))+'" fill="'+c+'"/>')}
- if(kind==='sub'){const q=bot(0,1.5,1.05);ln('M'+q(0,-4.5)+'L'+q(0,-7.5));dot(0,-7.6,1.7)}
- if(kind==='team'){bot(0,-5.4,.76);bot(-7.6,6,.76);bot(7.6,6,.76)}
+ // an agent is a robot, as in the badges: alone, with a crown, or three of them
+ const bot=(x,y,k,crown)=>{
+  g.push('<path fill-rule="evenodd" fill="'+c+'" d="'+head(cx+x*s,cy+(y-3.6*k)*s,13.6*k*s)+'"/><path fill="'+c+'" d="M'+n(cx+(x-9.4*k)*s)+' '+n(cy+(y+10.6*k)*s)+'v'+n(-4.6*k*s)+'q0 '+n(-3.8*k*s)+' '+n(3.8*k*s)+' '+n(-3.8*k*s)+'h'+n(11.2*k*s)+'q'+n(3.8*k*s)+' 0 '+n(3.8*k*s)+' '+n(3.8*k*s)+'v'+n(4.6*k*s)+'Z"/>')
+  if(crown)g.push('<path d="'+'M-6 -9.2L-7 -14.4L-3.2 -11.8L0 -15.4L3.2 -11.8L7 -14.4L6 -9.2Z'.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,X,Y)=>n(cx+(x+X*k)*s)+' '+n(cy+(y+Y*k)*s))+'" fill="'+c+'"/>')
+  else{ln('M'+x+' '+(y-8*k)+'L'+x+' '+(y-10*k));dot(x,y-11*k,1.5*k)}}
+ if(kind==='lead')bot(0,2,.95,true)
+ if(kind==='sub')bot(0,.6,1)
+ if(kind==='team'){bot(0,-5.8,.54);bot(-8.2,7,.54);bot(8.2,7,.54)}
  if(kind==='flow'){sq(-10.4,0,6);sq(0,0,6);sq(10.4,0,6);ln('M-6.4 0L-4 0');ln('M4 0L6.4 0')}
  if(kind==='script'){g.push('<rect x="'+n(cx-10.5*s)+'" y="'+n(cy-8*s)+'" width="'+n(21*s)+'" height="'+n(16*s)+'" rx="'+n(2.4*s)+'" fill="none" stroke="'+c+'" stroke-width="'+n(1.8*s)+'"/>');ln('M-6 -3.4L-2.4 0L-6 3.4');ln('M.6 3.6L5.8 3.6')}
  if(kind==='person'){dot(0,-5,4.4);g.push('<path d="M'+n(cx-8*s)+' '+n(cy+10*s)+'a'+n(8*s)+' '+n(8*s)+' 0 0 1 '+n(16*s)+' 0Z" fill="'+c+'"/>')}
@@ -98,7 +106,7 @@ function key(){
  const h=122
  f={id:'key',no:'',title:'What the icons in the pictures mean',h};a=[];figs.push(f)
  add('<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 '+h+'" width="1000" height="'+h+'">')
- add('<title id="title">'+f.title+'</title>\n<desc id="description">A robot with a crown is the lead. One robot is a subagent, three robots are an agent team, boxes in a row are a workflow. A command window is a script, a figure is a person, a dashed line marks what the plan decides. Every job has a coloured badge.</desc>')
+ add('<title id="title">'+f.title+'</title>\n<desc id="description">A robot with a crown is the lead. One robot is a subagent, three robots are an agent team, boxes in a row are a workflow. A command window is a script, a figure is a person, a dashed line marks what the plan decides. Every job is a small robot with its own coloured sign on the chest.</desc>')
  rect(0,0,1000,h,'p',12)
  const way=(x,y,k,t,m,w)=>{if(k)mark(k,x+13,y,'muted',.85);else rect(x+3,y-7,20,14,'none',3,'light',1.3,true);text(x+33,y+4.5,t,13,'muted',600,'start');text(x+33+wide(t,13,true)+9,y+4.5,m,12.4,'light',400,'start','sans',0,w)}
  way(14,24,'lead','Lead','plans, decides',100);way(14,50,'person','Person','approves',90);way(14,76,'script','Script','only checks',90);way(14,102,null,'Dashed','the plan picks',80)
@@ -453,9 +461,9 @@ function trace(){
 }
 trace()
 function collaboration(){
- open('orchestration','13','How the lead divides the work','Inside AUTO   /   Orchestration','The lead chooses how to execute each group of tasks. Coupled work stays together, two or more builders form an agent team, and one workflow checks each built stage.',836,
- 'One lead updates the ledger. The choice of workers depends on the task, the risk and the available runtime.')
- node(500,143,457,65,'wave route   /   Choose a work group','Count independent items, then check dependencies.','ink',18,16.5)
+ open('orchestration','13','How the lead divides the work','How a wave runs   /   Who works','The lead chooses how to execute each group of tasks. Coupled work stays together, two or more builders form an agent team, and one workflow checks each built stage.',836,
+ 'You talk to the lead. For each piece of work it picks one of four ways to get it done.')
+ node(500,143,457,65,'The lead looks at the work','Which parts can go on at once? Which must wait?','ink',18,16.5)
  const xs=[141,380,620,859]
  pathline('M141 263V242Q141 231 152 231H848Q859 231 859 242V263','ink')
  rule(500,209,500,231,'ink',1.7)
@@ -465,14 +473,14 @@ function collaboration(){
   text(xs[i],328,t,18,'white',600);lines(xs[i],351,s,14.6,'#dad8ce',19,400,'middle','sans',212);arr(xs[i],394,xs[i],416)
  })
  ;[['writes the documents','plans, decides, asks|the person, commits'],['Analysts and testers','Researcher|Business Analyst|Solution Architect|UX Designer|Test Engineer'],['Build team','Backend Engineer|Frontend Engineer|Mobile Engineer|DevOps Engineer|Software Engineer'],['Stage check','Code Reviewer|QA Engineer|Security Engineer|(if the plan names|a security risk)']].forEach(([t,s],i)=>{
-  rect(xs[i]-112,418,224,160,'white',6,i===2?'muted':'stroke',1.35,i===2)
+  rect(xs[i]-112,418,224,178,'white',6,i===2?'muted':'stroke',1.35,i===2)
   text(xs[i],444,t,15.6,'ink',600)
-  s.split('|').forEach((w,k)=>JOBS[w]?text(xs[i]-80,467+k*20,w,14.2,'ink',400,'start','sans',0,210):text(xs[i],467+k*20,w,14.6,'muted',400,'middle','sans',0,212))
+  s.split('|').forEach((w,k)=>JOBS[w]?text(xs[i]-80,470+k*23.5,w,14.2,'ink',400,'start','sans',0,210):text(xs[i],470+k*23.5,w,14.6,'muted',400,'middle','sans',0,212))
  })
- text(xs[2],568,'picked by the plan',13.6,'burn',600)
- pathline('M141 579V593Q141 605 153 605H847Q859 605 859 593V579','ink');rule(380,579,380,605,'ink',1.7);rule(620,579,620,605,'ink',1.7)
- arr(500,606,500,632)
- node(500,634,624,72,'The wave folder keeps who does what','A closed session ends the team. wave resume shows who stopped where.','green',18.3,16.5)
+ text(xs[2],587,'picked by the plan',13.6,'burn',600)
+ pathline('M141 597V607Q141 617 153 617H847Q859 617 859 607V597','ink');rule(380,597,380,617,'ink',1.7);rule(620,597,620,617,'ink',1.7)
+ arr(500,618,500,638)
+ node(500,640,624,72,'Progress is written to files','Close the session, and the next one goes on from there.','green',18.3,16.5)
  text(28,750,'Whoever reviews is a fresh agent: it did not write or propose what it reads.',16.4,'muted',400,'start','sans',0,944)
  foot(780,'Fallback','Without agent teams or workflows the same agents run as plain subagents.')
  close()
@@ -522,14 +530,14 @@ function contest(id,no,title,cat,desc,lead,c){
  ;[['Writes',28],['Script refuses',360],['Independent agent challenges',692]].forEach(([s,x])=>label(x,190,s,'muted','start',13))
  box(28,top,270,hh,c.author[0],c.author[1],'ink',18,15.5)
  box(360,top,270,hh,c.script[0],c.script[1],'paper',18,15.5)
- mark(c.by??'lead',49,top+19,'white',.85);mark('script',375,top+14,'ink',.7)
+ if(!titled(c.author[0]))mark(c.by??'lead',49,top+19,'white',.85);mark('script',375,top+14,'ink',.7)
  const k=c.who.length,g=6,bh=(hh-g*(k-1))/k
  c.who.forEach(([a,b],i)=>box(692,top+i*(bh+g),280,bh,a,b,'hold',k>1?15.5:17,k>1?13.5:15.5))
- c.who.forEach((_,i)=>mark('sub',714,top+i*(bh+g)+17,'burn',.8))
+ c.who.forEach(([q],i)=>{if(!titled(q))mark('sub',714,top+i*(bh+g)+17,'burn',.8)}) // a job title brings its own robot
  arr(300,top+hh/2,356,top+hh/2);arr(632,top+hh/2,688,top+hh/2)
  const ly=top+hh+28
  pathline('M832 '+(top+hh+2)+'V'+(ly-8)+'Q832 '+ly+' 824 '+ly+'H171Q163 '+ly+' 163 '+(ly-8)+'V'+(top+hh+4),'burn',1.8,true,true)
- rect(498-c.back.length*4.15,ly-14,c.back.length*8.3,28,'p',0);text(498,ly+6,c.back,16.5,'burn',600)
+ const bw=wide(c.back,16.5,true)+44;rect(498-bw/2,ly-14,bw,28,'p',0);text(498,ly+6,c.back,16.5,'burn',600)
  label(28,ry-12,'What it tries to prove wrong','muted','start',13);label(512,ry-12,'Sent back when','muted','start',13)
  c.rows.forEach(([a,b],i)=>{const y=ry+i*rp;rect(28,y,460,rp-7,'fade',5);text(42,y+25,a,16.2,'ink',400,'start','sans',0,436);arr(490,y+19,508,y+19,'burn');rect(512,y,460,rp-7,'peach',5);text(526,y+25,b,16.2,'ink',400,'start','sans',0,436)})
  const gy=ry+c.rows.length*rp+26
@@ -547,8 +555,8 @@ function contests(solo){
   'The reviewer starts with a fresh context. It gets the files, not the conversation.',
   {author:['Lead','researches, then writes|intent.md'],script:['lint discovery, lint intent','sources, ten areas,|search behind each question'],who:[['Business Analyst','opens the sources and searches|for answers of its own']],
    back:'Blocker: fix the file, check the change. At most 2 more rounds.',
-   rows:[['Is every point of the request in it?','A point was dropped'],['Is the problem only the solution in other words?','The real problem is missing'],['Does the cited line really say this?','The source is missing or says otherwise'],['Can I answer the open question myself?','The answer was there to be found'],['Is there a better place for this change?','The person is somewhere else at that moment']],
-   gate:solo?['Gate 1   /   passed when the script and the reviewer pass','Recorded in decisions.md. The intent is then frozen.','green']:['Gate 1   /   the product owner merges the pull request','The review is attached. The intent is then frozen.','human'],foot:['Limit',stop]})
+   rows:[['Is every point of the request in it?','A point was dropped'],['Is the problem only the solution in other words?','The real problem is missing'],['Would this still be true with another solution?','It describes a solution: that is for req.md'],['Does the cited line really say this?','The source is missing or says otherwise'],['Can I answer the open question myself?','The answer was there to be found'],['Is there a better place for this change?','The person is somewhere else at that moment']],
+   gate:solo?['Gate 1   /   passed when the script and the reviewer pass','Recorded in decisions.md. The intent is then frozen.','green']:['Gate 1   /   the product owner merges the pull request','Two fresh agents have read it first, to see if it is clear. Then it is frozen.','human'],foot:['Limit',stop]})
  contest('challenge-2-req-'+ed,'C2'+S,'How req.md is challenged','Flow 2  /  '+E,
   'The lead writes req.md from the frozen intent, a script checks sources, an independent reviewer tries to prove each rule wrong, blockers go back.',
   'The requirement is challenged together with the prototype, before anyone approves it.',
@@ -569,7 +577,7 @@ function contests(solo){
  shift(-44)
  const row=(y,h,l,a,s,w,v,k,j,slot)=>{label(28,y-11,l,'burn','start',13);box(28,y,214,h,a[0],a[1],'ink',17,14.5);arr(244,y+h/2,270,y+h/2);box(274,y,214,h,s[0],s[1],'paper',16.5,14.5);arr(490,y+h/2,516,y+h/2);box(520,y,452,h,w[0],w[1],'hold',17,15);text(972,y+h+22,v,15.5,'muted',400,'end','sans',0,944)
   if(slot)rect(33,y+5,204,h-10,'none',5,'sg',1.4,true)
-  mark(k,49+(slot?4:0),y+19+(slot?4:0),'white',.85);mark('script',293,y+17,'ink',.8);mark(j,542,y+18,'burn',.85)}
+  mark(k,49+(slot?4:0),y+19+(slot?4:0),'white',.85);mark('script',293,y+17,'ink',.8);if(j!=='sub')mark(j,542,y+18,'burn',.85)}
  row(206,88,solo?'1  Is the plan sound?  When it carries risk':'1  Is the plan sound?  Every wave',['Lead','plan.md, tasks.md'],['wave check-spec','every criterion has a check'],['Solution Architect','Reads it as the engineer who must build it without asking.|At most 5 blockers, each with evidence and the smallest fix.'],'2 rounds, then a last check that answers only: fixed or not fixed.','lead','sub')
  row(352,88,'2  Is it still what was approved?  Every wave',['Lead','spec.md, plan.md'],['lint spec','every rule is there, none new'],['Business Analyst','Marks every rule: same, narrowed, widened, changed or missing.|Looks for behaviour that nobody approved.'],'Anything but “same” is corrected in the plan, or the build may not start.','lead','sub')
  row(498,88,'3  Does the stage work?  Every stage',['Build team','code, and for a key rule|a check that failed first'],['Automatic tests','types, lint, unit tests'],['Code Reviewer  ·  QA Engineer','One script starts both; the QA Engineer runs the real app.|Security Engineer joins when the plan names the risk.'],'Each report names the exact build it looked at.','team','flow',true)
@@ -756,17 +764,18 @@ function fileflow(id,no,title,cat,desc,lead,rows,gate,after){
   rect(278,y,342,rh,'ink',6)
   if(slot)rect(340,y+6,274,rh-12,'none',5,'sg',1.4,true)
   mark(kind,306,m,'white',1.12);if(!slot)pathline('M334 '+(y+12)+'V'+(y+rh-12),'muted',1)
-  const wl=who.split('|'),sy=m-(slot?2:wl.length)*9.5+4
+  const wl=who.split('|'),bots=wl.filter(w=>titled(w,'start')).length,lead=bots>1?23:19,sy=m-(slot?2:wl.length)*lead/2+(bots>1?6:4)
   text(350,sy,step,16.6,'white',600,'start','sans',0,258)
   if(slot)BUILDERS.forEach((j,k)=>{const x=350+(k%3)*88,Y=sy+22+Math.floor(k/3)*19;badge(j,x+7,Y-4.6,8.6);text(x+20,Y,j.split(' ')[0],13,'#dad8ce',400,'start','sans',0,67)})
-  else wl.forEach((w,k)=>text(350,sy+21+k*19,w,14,'#dad8ce',400,'start','sans',0,258))
+  else wl.forEach((w,k)=>text(350,sy+21+k*lead,w,14,'#dad8ce',400,'start','sans',0,258))
   arr(622,m,648,m)
   rect(652,y,320,rh,'white',6,'stroke',1.3,true)
   const ol=writes.split('|'),cy=m-ol.length*10.5+5
   ol.forEach((w,j)=>text(666,cy+j*21,w,mono(w)?13.6:14.6,'ink',600,'start',mono(w)?'mono':'sans',0,296))
   const ky=cy+ol.length*21
-  if(by)mark(by,674,ky-5,'green',.62);else text(668,ky,'✓',13.8,'green',600,'start')
-  text(690,ky,chk,13.8,'green',600,'start','sans',0,280)
+  const job=by==='sub'&&titled(chk,'start')
+  if(job);else if(by)mark(by,674,ky-5,'green',.62);else text(668,ky,'✓',13.8,'green',600,'start')
+  text(job?664:690,ky,chk,13.8,'green',600,'start','sans',0,280)
  })
  let y=top+rows.length*pitch+extra+2
  if(gate){box(28,y,944,62,gate[0],gate[1],gate[2],18,15.5);mark(gate[2]==='human'?'person':'sub',62,y+31,gate[2]==='human'?'ink':'white',1.15);y+=84}

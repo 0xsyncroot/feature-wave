@@ -17,7 +17,7 @@ Read the spec as the engineer who must build from it without asking the author. 
 - Drift from the approved task brief (`task.md`, when the lead names it): an ask, AC, quality check (Q) or keep-working item (K) dropped or changed without a Change log line; a non-goal being built; a brief premise that research disproved while the spec still relies on it.
 - UI work without a design source or design acceptance criteria (see the wave's `design/` and the spec's design ACs).
 - Ownership overlaps or unowned hot files (lockfiles, root configs, schema/migrations, copy modules, registries, generated fixtures); stages that cannot be verified on their own.
-- Ordering or migration hazards, concurrency and restart behaviour, rollback; violations of the project's CLAUDE.md rules; scope creep; decisions credited to the user without their words; complexity the ACs do not need.
+- Ordering or migration hazards, concurrency and restart behaviour, rollback; a rule written in the project's documents (CLAUDE.md, an API contract, a rollout guide) that the plan breaks or rewrites without an ask, a criterion or the person's words; scope creep; decisions credited to the user without their words; complexity the ACs do not need.
 
 Limits: at most 5 blockers, most severe first, each with evidence and the smallest fix. Wording, style and things the spec leaves to the builder are notes, not blockers. If nothing important remains, say "nothing important left" and APPROVE. Keep the file under 100 lines.
 

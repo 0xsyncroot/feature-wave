@@ -96,6 +96,15 @@
     ".wave-lock",
     ".gdignore"
   ],
+  "kept": [
+    "raw",
+    "intent",
+    "decisions",
+    "req",
+    "prototype",
+    "canvas",
+    "ref"
+  ],
   "folders": [
     "intent",
     "concept",

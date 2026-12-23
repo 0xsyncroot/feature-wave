@@ -62,8 +62,15 @@ Sections (template created by `wave-init.sh`):
 - **Technical context** — only what the change touches: language and framework, storage, the test runner, constraints, scale, each with `file:line`.
 - **Reuse** — what already exists, before anything new: `capability | REUSE / EXTEND / CREATE / UNKNOWN | source file:line`, and the same for tests (existing tests → extend → new tests on the real handler → mocks only for local logic). Phase A's discovery fills this when it ran; otherwise the lead fills it from CodeGraph or grep. An UNKNOWN is a research question, not a guess.
 - **Contracts and data model** — interfaces, signatures, API shapes, schema; migrations expand → contract. Large ones go to `plan/contracts/` and `plan/data-model.md`.
-- **Project rules check** (Spec Kit's constitution check; whenever the project has a CLAUDE.md or a pack): `rule | source file:line | how the plan honors it` (or `n/a: <reason>`). The solution architect blocks on a cited rule the plan breaks.
-- **Stages** — vertical slices, each verifiable on its own. `--after S1` waits for all of S1: built, reviewed, audited and verified. So:
+- **Project rules check** (Spec Kit's constitution check; whenever the project has a CLAUDE.md, a pack, or documents with rules such as an API contract or a rollout guide): `rule | source file:line | how the plan honors it` (or `n/a: <reason>`). The solution architect blocks on a cited rule the plan breaks.
+  - **A written rule stays as it is unless somebody who may change it said so.** "The table has no room for it" is a reason to build more, not to rewrite the contract. When an ask, a criterion, an approved rule or the person's own words do change it, the third column says `CHANGED: <new rule> · A2` (or `AC-3`, `R-4`, `USER "<words>"`).
+  - `wave check-spec` refuses a CHANGED row that names nobody, and says when a stage is going to write in a document the plan cites. The stage check shows the reviewers each line of those documents that is gone, reworded or new. (2026-12-23: three of four plans for one task rewrote the client contract as a LEAD decision; the plan check stopped all three.)
+- **Stages** — a stage is what is built, reviewed, audited and verified together, by one owner or several. **Plan one stage.** Split off another only when
+  - a later part builds on a data model or an interface that has to be right first;
+  - the riskiest real path, or a sample the person chooses from, has to be seen before the rest is built; or
+  - the whole goes well past about 800 changed lines, the largest size one check was tried on.
+
+  Each stage gets its own check; one check of the finished work found the same planted faults as a check after every stage, 13 of 13, for a third of the tokens (2026-12-23, five stages, 833 lines; larger work was not tried). A stage is verifiable on its own. `--after S1` waits for all of S1: built, reviewed, audited and verified. So:
   - **Several repos or layers (backend, frontend, AI) are owners of one stage, not one stage each.** Lock the interface between them in `plan/contracts/` first; then one builder per repo works at the same time, each against the contract (a stub where the other side is not there yet), and the stage is verified with all of them together.
   - A stage that shares no file with another starts together with it. `wave check-spec` refuses `--after` between such stages without `--because "<reason>"`. A good reason: the riskiest real path is tried first, a migration has to land. "The API comes first" is none: that is what the contract is for.
   - `wave start` names the other stages that can start now; start them in the same turn.
@@ -96,7 +103,7 @@ Run `wave check-spec SLUG` first: it checks by script what can be checked (every
 [ ] UI work: design source and design ACs present; every UI slice names its screens × viewports, plan the handoff paths for design/ref/<screen>-<w>.png and design/screens/<screen>.md (incl. the real-data state) — design-gate.md §2
 [ ] Every AC row has a verify command or manual steps, a stage and a priority; a P0 that cannot reach E3 names its level and limit (the EARS sentence itself is checked in task.md)
 [ ] Reuse table filled: nothing marked CREATE that the code already has; every UNKNOWN is a research question
-[ ] Every stage has ≥1 automated AC; every slice passes the size test (policy.json slice limits, size written on its line)
+[ ] Every stage has ≥1 automated AC; the part of each owner passes the size test (policy.json slice limits, size written on its line)
 [ ] A stage blocked by contracts waits only for the contracts, not for the whole earlier stage
 [ ] Route and conditions match the change: the fast lane only when its conditions hold; the plan check when its condition holds; test cases always (designed from the plan while the build runs)
 [ ] Every owned path has exactly one owner; hot shared files named and owned
@@ -120,13 +127,13 @@ Spec Kit's `tasks` step, done by the lead after the plan and before the plan che
 
 `wave check-spec` refuses: no tasks.md, a stage without tasks, a task without a registered `[Sn]` or a file path, a file no owner of that stage owns, and a `[P]` task that shares a file with another task of its stage.
 
-## Plan review loop (the plan check: {{enterprise:every wave}}{{solo:when the plan has a shared contract, a data model or migration, a destructive step or more than one owner}})
+## Plan review loop (the plan check: {{enterprise:every wave}}{{solo:when the plan has a shared contract, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner}})
 
 - One `solution-architect`, spawned unnamed. Choose the lens from the biggest risk: correctness & contracts (default) · runtime/ops & failure modes · safety & product rules · simplicity & scope. A second solution architect with a different lens only for destructive, migration or safety-critical work.
 - The lead supplies relevant CodeGraph excerpts for indexed repositories and saves the read-only response unchanged at W/review/critic-<lens>-r<n>.md. The solution architect answers as the engineer who must build from this spec without asking the author: ≤5 blockers, each with evidence (`spec line` / `file:line`) and what a wrong guess would change in the build. Non-blocking points go under Notes and do not block. "Nothing important left" → APPROVE.
 - Revise **in place**. Before editing, copy `spec.md` → `spec.r<n>.md` (layout 2: `plan/plan.md` → `plan/history/plan.r<n>.md`). After editing, `diff -u spec.r<n>.md spec.md > review/spec-delta-r<n+1>.diff` (layout 2: into `evidence/review/`) and send the same solution architect (by agent ID) the diff path. Appending fixes at the end of the spec confused critics in past runs (they re-read the old section and flagged it unchanged).
 - At most policy.json `critic_rounds` rounds look for blockers; round 2 reviews only the delta diff. `wave start` still needs `Verdict: APPROVE`, so blockers left open end in a **closing check**, not in a question to the person:
-  1. The lead settles each open blocker in the plan: fix it, or take the simpler way the code already uses, and records it as `LEAD` in Decisions.
+  1. The lead settles each open blocker in the plan: fix it, or take the simpler way the code already uses, and records it as `LEAD` in Decisions. A blocker about a written rule of the project is settled by keeping the rule.
   2. The same solution architect gets the list of those blockers and the diff: `fixed` or `not fixed` for each. It looks for nothing new; something else it notices goes under Notes, unless the fix itself breaks an approved rule or puts data at risk. All `fixed` → APPROVE, saved as the next `-r<n>.md`.
   3. `not fixed` → the lead changes the approach and runs one more closing check. Still open → that part becomes a later stage with its own plan check, and the rest is built. Only when an approved rule cannot be kept does it reach the person.
   Evidence from 70 past waves: round 2 only confirmed fixes in about half the waves, its real blockers came from the round-1 fix text, and rounds 3+ (21 of 54 waves) found leftovers, while the QA engineer caught what the reviews of the plan missed. On 2026-12-22 a wave stopped to ask how to go on after round 2, with the fix already made: the old rule allowed no third round and `wave start` no build without approval.

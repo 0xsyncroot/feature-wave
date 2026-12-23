@@ -56,7 +56,7 @@ function brief() {
 Draw the ${screens.length} artboards below, one file each, in \`project/\`. They become the prototype that a product owner tries, a team builds and a tester compares with the build. So what is drawn is what will be approved: nothing extra, nothing missing.
 
 ## For whom and why
-${[part(/^## +(Vấn đề|Problem)/i), part(/^## +(Kết quả|Outcome|Expected)/i)].filter(Boolean).join('\n\n') || 'No intent.md was given: the screens and rules below say what it is for.'}
+${[part(/^## +(Vấn đề|Problem)/i), part(/^## +(Kết quả|Outcome|Expected)/i)].filter(Boolean).join('\n\n').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, '') || 'No intent.md was given: the screens and rules below say what it is for.'}
 
 ## The look
 ${[typeof args.system === 'string' ? `Design system of this project: ${args.system}. Read its README and tokens first and install it as the canvas's own instructions say. Its colours, type, spacing and controls win over everything here. Draw its components as plain markup with its exact values, for a mounted component (\`x-import\`) cannot be read back.` : '', look].filter(Boolean).join('\n\n') || `No design system was given. Choose one look for this subject and keep it on every artboard. A tool people work in all day is quiet: one accent colour, for the main action and what is chosen.`}
@@ -282,7 +282,7 @@ function importCanvas() {
   }
   story.init = [...init.values()].join(';');
   if (typeof args.intent === 'string' && !story.entry) {
-    const c = (read(args.intent).split('\n').find((l) => /^\|\s*(Điểm vào|Entry)\b/i.test(l)) || '').match(/\bC-\d+\b/)?.[0];
+    const c = (read(args.intent).split('\n').find((l) => /^\|\s*(?:\d+\s*\|\s*)?(Điểm vào|Entry)\b/i.test(l)) || '').match(/\bC-\d+\b/)?.[0];
     if (c) story.entry = { candidate: c, place: order[0] };
   }
   story.places = order.map((id) => { const { frame, enter, html, ...rest } = old.get(id) || {}, keep = { ...rest, ...(story.design && enter ? { enter } : {}) }; return { source: `req.md:${places.get(id).line}`, ...keep, id, title: places.get(id).title, rules: [...places.get(id).rules], html: `@places/${id}.html` }; });

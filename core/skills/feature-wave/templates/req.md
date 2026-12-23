@@ -15,7 +15,7 @@ Chọn: P<n> — vì <lý do gắn với X và ràng buộc>.
 | <id> · <tên> | <…> | <place id> | R-n |
 
 ## Quy tắc (EARS)
-Mỗi quy tắc kết thúc bằng nguồn của nó: `· nguồn: intent.md:<n> | discovery.md:<n> | decisions.md:<n> | D-n | UX-n | <file code:dòng> | <URL trợ giúp>`.
+Mỗi quy tắc kết thúc bằng nguồn của nó: `· nguồn: intent.md:<n> | discovery.md:<n> (<nguồn gốc: file code:dòng, URL>) | decisions.md:<n> | D-n | UX-n | <file code:dòng> | <URL trợ giúp>`.
 Lựa chọn thiết kế đảo ngược được: `· LEAD: <lý do>`. Không dùng LEAD cho số, ngưỡng, câu chữ của sản phẩm, quyền, tiền hay dữ liệu được ghi: tìm nguồn, hoặc đưa thành câu hỏi / giả định.
 - R-1 · When <trigger>, the system shall <observable response>. · nguồn: <…>
 - R-2 · If <unwanted condition>, then the system shall <response>. · nguồn: <…>

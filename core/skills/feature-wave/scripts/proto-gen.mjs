@@ -221,7 +221,7 @@ if (story.entry !== undefined) {
     if ((story.places ?? [])[0]?.id !== e.place) fail(`entry: place "${e.place}" must be the first place`);
     if (Array.isArray(story.main) && story.main[0] !== e.place) fail(`entry: main must start at "${e.place}"`);
     if (args.intent) {
-      const row = read(resolve(args.intent)).split(/\r?\n/).find((l) => /^\|\s*(Điểm vào|Entry)\b/i.test(l)) || '';
+      const row = read(resolve(args.intent)).split(/\r?\n/).find((l) => /^\|\s*(?:\d+\s*\|\s*)?(Điểm vào|Entry)\b/i.test(l)) || '';
       if (!new RegExp(`\\b${e.candidate}\\b`).test(row)) fail(`entry: intent.md's entry row does not cite ${e.candidate}`);
     }
   }

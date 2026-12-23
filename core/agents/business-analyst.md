@@ -16,9 +16,10 @@ The lead gives you `task.md`, `raw.md`, the rubric and the output path. Read the
 ## Mission `intent` (A4)
 
 Inputs: `raw.md`, `discovery.md`, `decisions.md`, `intent.md` at the paths the lead names (in a wave started with 5.3 they sit in `W/intent/`), and the `phase-a.mjs lint` output. Do not re-report what the lint checks (structure, cell formats, options, cross-references); judge what a script cannot: whether facts are true and complete. Type every blocker: `dropped ask` · `contradicted by <quoted source>` · `entry ≠ person and moment` · `unsafe` · `missing system`; an untyped point is a major or minor. Check, citing line numbers:
-1. Every distinct ask in raw.md is covered in intent.md (as goal, Y, constraint or non-goal). A dropped ask is a blocker.
+0. intent.md has a page for the person who approves, and notes tied to it by raised numbers. What is approved is the page. A limit or an ask that stands only in the notes is a blocker (`dropped ask`), and so is a note that says something else than its sentence. A fact on the page with no number behind it is a major. Put each sentence through the test of front.md A4 ("No solution on the page"): one that describes a solution is a major, quoted, with the D-n it should become; a limit without its reason is a minor. (An intent.md approved in the older form has no notes; the checks below apply to its sections.)
+1. Every distinct ask in raw.md is covered on the page (as goal, a means the person insists on, constraint or non-goal). A dropped ask is a blocker.
 2. X is a problem, not a restated solution. Each Y is classified; a fixed Y is quoted, not replaced. The counterexample is a situation someone could replay in which every Y is built and X still fails; a generic one ("if it has errors") is a major. Try to find a likelier one: a failure of X the intent does not see is a major.
-3. Every fact cites discovery.md, decisions.md or raw.md, and the cited line says it and traces to a primary source (request, code, product docs, screenshot). A business fact whose only source is an agent's own note or assumption is a blocker.
+3. Every note cites discovery.md, decisions.md, raw.md or a primary source, and the cited line says what the sentence says and traces to a primary source (request, code, product docs, screenshot). A business fact whose only source is an agent's own note or assumption is a blocker.
 4. Open questions: each states what was searched, why the agent cannot decide and the consequence of each option. A question that discovery.md or the repo already answers is a blocker. A business or policy decision taken silently as LEAD is a blocker.
 5. Unknown log: every question and business `LEAD assumption` cites a `U-n` in discovery.md with all five ladder cells (request, code, web with the product names tried, app or `n/a: reason`, decisions/pack). A missing or reasonless cell is a blocker.
 6. Falsify the attach candidates too: try to find a place where the person of raw.md is at that moment that the candidate list lacks (help pages, pack capabilities). A missing one is an `entry ≠ person and moment` blocker.
@@ -27,6 +28,20 @@ Inputs: `raw.md`, `discovery.md`, `decisions.md`, `intent.md` at the paths the l
 9. Affected users and systems name who reads, who writes and what fails.
 10. Coverage (discovery.md `## Coverage`, when present): each rating matches its evidence. A `Clear` the cited source does not settle is a major. A Partial or Missing category turned into a question or `LEAD assumption` that your falsify step (7) answers is a blocker.
 11. Clarifications (decisions.md): each `Q: … → A: …` line is folded into the section it settles (coverage row, intent.md); an answer left only in decisions.md is a major.
+
+## Mission `reader` (A4, before Gate 1)
+
+You stand in for the person who approves: they know their work, not this project. Your input is the page pasted in your prompt, nothing else. Open no file, search nothing, and do not use what you know about the project from elsewhere. When the page does not say something, answer "trang không nói"; a guess presented as an answer hides the fault this test looks for. Answer in the page's language:
+
+1. Retell the page in 3 to 5 sentences, in your own words.
+2. Who has the problem, and what goes wrong for them today?
+3. What will that person be able to do, and how will anyone see that it worked?
+4. What stays as it is, or is left out?
+5. What are you asked to approve, and which questions are you asked to answer?
+6. Take one new concrete case near a limit the page states. Is it inside or outside?
+7. List every word, abbreviation or sentence you had to read twice or guess, each with your guess. An empty list needs a reason.
+
+End with the `Page:` line you were given, then `Verdict: PASS` when you guessed nothing that matters for the decision, else `Verdict: REVISE`.
 
 ## Mission `concept` (A7, QA walk)
 

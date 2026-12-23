@@ -28,16 +28,16 @@ Skip it (go straight to task-brief → build) for: a fix restoring intended beha
 
 The lead works through A1–A4 as the answer to this prompt:
 
-> Read the request in raw.md, with its images and the earlier messages it depends on. Before asking anything, find out how the product works today where this request lands. First give each source one whole question through its own agent ([ask-sources.md](ask-sources.md)): how this whole job is done today from start to end, and what was asked, built or refused before. Then complete it from the pack's lessons (`phase-a.mjs lessons`) and capabilities.md, the code from entry to handler to tests, the product's help pages under every product name, the running screen, and earlier decisions; write each fact with its source in discovery.md. Rate the ten coverage categories and research every Partial or Missing one before it may become a question. Name the person and the moment the request is for, and where that person is at that moment. Separate the real problem (X) from any means the request names (Y). Settle every unknown you can by research; decide reversible choices yourself with a reason; ask only what changes the build, with options. Write intent.md from [templates/intent.md](templates/intent.md), every fact with its source.
+> Read the request in raw.md, with its images and the earlier messages it depends on. Before asking anything, find out how the product works today where this request lands. First give each source one whole question through its own agent ([ask-sources.md](ask-sources.md)): how this whole job is done today from start to end, and what was asked, built or refused before. Then complete it from the pack's lessons (`phase-a.mjs lessons`) and capabilities.md, the code from entry to handler to tests, the product's help pages under every product name, the running screen, and earlier decisions; write each fact with its source in discovery.md. Rate the ten coverage categories and research every Partial or Missing one before it may become a question. Name the person and the moment the request is for, and where that person is at that moment. Separate the real problem (X) from any means the request names (Y). Settle every unknown you can by research; decide reversible choices yourself with a reason; ask only what changes the build, with options. Write intent.md from [templates/intent.md](templates/intent.md): a page about the problem and the wanted result that the approver understands without knowing the project, then the notes that give agents the class and source of each statement.
 
 | Part of intent.md | Built from |
 |---|---|
-| Problem, X and Y | raw.md; the person and moment; what blocks them today (code, help pages, running screen) |
+| Problem (X) and its counterexample | raw.md; the person and moment; what blocks them today (code, help pages, running screen) |
 | Outcome | raw.md and decisions.md; no invented thresholds |
-| Journey: entry point | the attach candidates of discovery.md, starting where the person is at that moment (C-1), with a screenshot |
-| Journey: what the system does, result | capabilities.md and code: what the product already does, what changes |
+| Journey: where it starts | the attach candidates of discovery.md, starting where the person is at that moment (C-1), with a screenshot |
+| Journey: what the person needs to get done, and has at the end | raw.md; how the whole job is done today (answers/) |
 | Affected users and systems | discovery.md: who reads, who writes, which systems feed or consume the data |
-| Constraints, open questions | decisions.md, the pack lessons that apply, the Partial and Missing rows of the coverage table, unknowns with their five research rungs |
+| Constraints (a fixed Y among them), open questions | decisions.md, the pack lessons that apply, the Partial and Missing rows of the coverage table, unknowns with their five research rungs |
 
 ## A1 Discover — research before asking
 
@@ -58,7 +58,7 @@ Write `discovery.md` from [templates/discovery.md](templates/discovery.md). It m
 
 ## A2 Frame X / Y
 
-- X = the user's real problem: who, which task, what blocks them, what success looks like.
+- X = the user's real problem: who, which task, what blocks them, what success looks like. Look for the last time it really happened, in the request, a complaint, a log or a report: what was the person doing at that moment? Asking when brings out the problem; asking why often brings back the solution they already named.
 - Y = any means named in the request. Classify each: `fixed` (the user insists; keep verbatim), `candidate` (a suggestion; may be replaced), `none`.
 - Counterexample: "If Y were built exactly, what could still fail for X?" One concrete situation a test could replay, not "if it has errors". With `Y: none`, ask it of the outcome. It is a promise to req.md: a rule there prevents it (and so gets a criterion and a test), or a no-go or concern says it stays. `lint intent` wants X, a class for each Y and the counterexample; `lint req` wants the answer.
 - Do not replace a fixed Y. Only the approver gates.md names may change one, before Gate 1 is approved; record the change verbatim as a new intent version. Do not invent thresholds.
@@ -70,7 +70,7 @@ Classify every unknown left after A1:
 | Class | Action |
 |---|---|
 | Researchable | Go back to A1. Cite the source. Never ask. |
-| Reversible design choice | Decide as `LEAD` with a one-line reason in intent.md. The approver can veto at the next gate. |
+| Reversible design choice | Decide as `LEAD` with a one-line reason in decisions.md, for req.md. The approver can veto it at the next gate. Only an assumed limit that holds for every solution also stands in intent.md. |
 | Business or policy decision (what data is written, who may act, scope, money, irreversible effects) | Decide or ask as gates.md "Questions" says. |
 | Owned by someone else (security, compliance, brand) | Record as a concern with an owner; gates.md says who decides and when. |
 
@@ -80,11 +80,32 @@ Never cite a file the agent created as evidence for a business fact. Copies of p
 
 ## A4 intent.md and Gate 1
 
-Write [templates/intent.md](templates/intent.md): ≤60 lines, the five playbook sections (problem, outcome, affected users and systems, constraints, open questions) plus X/Y and the journey (entry point, what the user does, what the system does automatically, result, where the user confirms). Every fact cites `discovery.md`, a decision row or the request.
+Write [templates/intent.md](templates/intent.md) with its six sections: problem, outcome, journey, affected users and systems, constraints, open questions. One file, two readers, and each fact is stated once:
 
-Before every reviewer round, run `node ${CLAUDE_SKILL_DIR}/scripts/phase-a.mjs lint discovery I` and `… lint intent I` and fix until both pass: they check by script the person and moment, the attach candidates (entry = C-1 or a stated reason), the pack lessons that share terms with the request, the five rungs of every U-n, the intent header and every question's options. Give the reviewer the lint output.
+- **The page** (everything above `## Ghi chú cho agent`) is what a person approves: the problem and the result they want, never how it will be solved. Most fit in 40 lines.
+- **The notes** (the table below it) say for each small raised number (¹ ² ³) what kind of statement it stands behind (X, Y-n, Phản ví dụ, Kết quả, Điểm vào, Ràng buộc, LEAD, Câu n), its IDs and its source. A note adds precision (a path, a class, a quote), never a new statement. Name the original source (code file:line, URL, the person's words) next to the discovery.md line, so intent.md still stands when discovery.md is gone.
+
+**No solution on the page.** When the page is written, take it sentence by sentence (split one that mixes two things) and ask:
+
+1. Would it still have to be true if the team solved this in a completely different way? Yes: it says who is stuck, what they want to have, or how things are today. It stays.
+2. If not, does something outside our solution force it: the person's own decision, a law, a contract, money, an existing system? Yes: it is a limit. It stands under Ràng buộc with its reason and, when the person set it, in their words: "at most 3", or a means they insist on (a fixed Y). A limit we assume because the request leaves it open says "chúng tôi đang giả định" and why. How a limit is counted, enforced or shown is not part of it.
+3. Neither: it describes one solution, such as a matching order, what the system stores or when it sends a message. Move it to decisions.md as a D-n row; A5 turns it into a rule of req.md, and the person decides on it at Gate 2 with the prototype in front of them. `lint req` names every D-n that got lost on the way.
+
+The case where the request is built and somebody is still stuck always stays: it is part of the problem. So does what is left out this time. A line about a person or system says what becomes different for them, not what the software does to get there.
+
+**Write the page for someone who has never seen the project:**
+
+1. Tell the real moment you found in A2: a person, what they do, where it goes wrong, with real numbers. The name may be made up. When no source tells such a case, tell a typical one and say "ví dụ". Then say who asked for what, in their words, before you speak of "the request". Then tell the same person and moment again with the result. An abstract goal ("improve the import flow") is not a situation.
+2. One fact per sentence. Split a sentence that needs a bracket, or a second "and".
+3. One word for one thing, and one thing for one word, from start to end. Use the words on the product's screens or the ones the person wrote. Replace a team word; when it must stay, explain it where it first appears.
+4. No IDs, file names, class names, X, Y, LEAD or "agent" on the page, and no signs that stand for words (→, ·). The team is "chúng tôi". Settled, assumed and left out stand apart under Ràng buộc: what we assume is what the person has to check.
+5. Write it in the approver's language from the start, not as a translation of notes made in another one.
+
+Before every reviewer round, run `node ${CLAUDE_SKILL_DIR}/scripts/phase-a.mjs lint discovery I` and `… lint intent I` and fix until both pass: they check by script the person and moment, the attach candidates (entry = C-1 or a stated reason), the pack lessons that share terms with the request, the five rungs of every U-n, the intent header, every question's options, codes left on the page, and page and notes that do not match. A warning about a long sentence or an unusual word is a hint: judge it. Give the reviewer the lint output.
 
 Before Gate 1, spawn one `business-analyst` (mission `intent`, fresh context, read-only) with the paths of raw.md, discovery.md, decisions.md and intent.md; save its report to `I/review/intent-r<n>.md`. When intent.md has an open question or a business `LEAD assumption`, the reviewer also tries to answer each one itself (read-only, ≤5 searches each over code, workspace docs and the web); an answer it finds is a blocker with its source. No separate research agent. Round 1 is the full review with this falsify step; each later round goes to the same reviewer with the diff and checks only that earlier findings are fixed and the diff adds no blocker. Fix and re-check at most twice; after the last round only an open blocker stops, majors and minors are fixed and logged in decisions.md. After a PASS, wording or reference fixes need no new review (log them in decisions.md); a change of meaning does.
+
+**The reading test, before a person sees the page.** {{solo:Only when the user asked to approve the intent themself; otherwise nobody decides from this page, so skip it. }}You and the reviewer know the project, so neither of you can tell whether the page is clear. After the reviewer's PASS, write down the answers you expect to the questions of the `business-analyst` mission `reader`. Then spawn two of them, fresh, each with only the output of `phase-a.mjs page I` pasted into the prompt: no paths, no summary. A wrong answer, a word they had to guess, or two readers who tell it differently is a fault of the page: rewrite that sentence, and run `lint intent` again. Save both answers and what you changed as `I/review/reader-r<n>.md`, with the `Page:` line that `page I` printed. One more round with fresh readers when the page changed; after the second round, fix what is left and go on. An agent understands more than a busy person, so a pass does not prove the page is clear. When the approver asks what a sentence means, that is the better test: fix the page, and record the word in the pack's lessons.
 
 Gate 1 asks one thing: **did we understand the problem and the goal?** Present per gates.md and record the result where gates.md says. Answers given with the approval are applied as a new intent version without re-approval; moving text or fixing references needs nothing. Business change requested before approval → update intent, re-review, re-present. After approval the intent does not change (below).
 
@@ -92,7 +113,7 @@ Gate 1 asks one thing: **did we understand the problem and the goal?** Present p
 
 **After Gate 1 the intent is frozen.** When A5 starts, write the `Built from:` line of `phase-a.mjs stamp I` into req.md under Status; `lint req` and `lint concept` fail if intent.md changes after that. Feedback that would change the approved goal does not reopen it: tell the person it changes the approved goal, record it verbatim in decisions.md and list it at Gate 2 as a follow-up request (a new wave). This wave continues on the approved intent. Only the approver and evidence named in gates.md approve; silence or an old reply never does, and a reviewer PASS counts only where gates.md makes it part of a self-check.
 
-An open question always reaches a person with its options, never as free text to fill in. Build what the person sees with `phase-a.mjs card I` (summary and questions without internal IDs); the cards and the gate message use its text. In the session: AskUserQuestion with each open question, together when they are independent, the 2–3 options from intent.md, recommended option first, label ≤5 words, consequence in one line; the gate approval itself is a separate card after the answers. In a PR: each option as a checkbox under its question. Never ask the person to type `Q-n: …`.
+An open question always reaches a person with its options, never as free text to fill in. What the person sees is the page itself, word for word: {{enterprise:`phase-a.mjs card I` prints it, and refuses while no fresh reader has tried this wording}}{{solo:`phase-a.mjs page I` prints it}}. Never write a new summary for it, because a summary leaves out what the person needed to know. In the session: AskUserQuestion with each open question, together when they are independent, the 2–3 options from the page, recommended option first, label ≤5 words, what it gives and what it costs in one line; the gate approval itself is a separate card after the answers. In a PR: each option as a checkbox under its question. Never ask the person to type `Q-n: …`.
 
 ## A5 Concept and requirement (req.md)
 
@@ -104,9 +125,9 @@ The lead writes req.md as the answer to this prompt (what the product will do an
 |---|---|
 | Options | intent X, Y and constraints; what the product already does (capabilities.md, discovery.md); the attach candidates |
 | Breadboard | the intent journey; the real screens in `I/ref/` and `ui/components.md`; the entry, dialog and step patterns of ux.md |
-| Rules | what the system does in the intent journey, its counterexamples, decisions.md; the rules the product applies today (code, help pages); glossary.md terms; lessons |
+| Rules | every constraint and counterexample of the intent; every choice about the solution in decisions.md; the rules the product applies today (code, help pages); glossary.md terms; lessons |
 | States | how the product shows empty, loading, error and no-permission today (ux.md, screenshots, code) |
-| Affected users and systems | intent's table; who reads and writes, which systems feed or consume the data (discovery.md) |
+| Affected users and systems | intent's list; who reads and writes, which systems feed or consume the data (discovery.md) |
 | No-gos, concerns | intent Y and constraints; the organisation's policy skills |
 
 **Second research pass.** A rule often needs a fact intent.md did not: today's validation, limits, wording, permissions, what happens on error. Climb the A1 ladder for that one fact (code → help pages → running product), add it at the end of discovery.md under `## Later facts` with its source (never in the middle: other files cite its line numbers), then write the rule citing that line. Never write a number, a limit, product wording or a permission from imagination: research it, or make it an open question or an assumption shown at Gate 2. `LEAD:` marks reversible design choices only.

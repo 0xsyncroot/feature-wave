@@ -16,6 +16,7 @@ import {
   cut, dumps, escape, exists, finditer, findall, fullmatch, isDir, isFile, len, match, mkdirs, node, partition, print, re, relTo,
   resolve, resplit, rstrip, run, search, sh, sha256, sorted, splitlines, stem, str, strftime, strip, sub, walk, words, writeText,
 } from "./lib/py.js";
+import { entryOf, framingOf, isVietnamese, pageHints, pageOf, pageProblems, printOf, shown } from "./intent-page.js";
 
 const USAGE = `Phase A checks by script (A1-A4 and the pack). Generic: knows nothing about any product.
 
@@ -28,7 +29,9 @@ const USAGE = `Phase A checks by script (A1-A4 and the pack). Generic: knows not
   node phase-a.mjs lint spec <I>          # LAYOUT 2, after Gate 2: spec/spec.md details every approved rule of
                                                # concept/req.md (scenarios, check), plus spec/checklists/requirements.md
   node phase-a.mjs lint pack <pack dir> [--verify --repo <dir> ... [--offline]]
-  node phase-a.mjs card <I>            # the gate card a person reads: summary + questions with options
+  node phase-a.mjs page <I>            # A4: the page of intent.md without its notes, for the test readers
+  node phase-a.mjs card <I>            # Gate 1: the same page for the person who approves, once readers have tried it
+  node phase-a.mjs kept <I>            # the files of Phase A that outlive the wave, one per line; the rest is working material
   node phase-a.mjs lessons <pack dir> --request <I>/raw.md   # A1: group summaries + lessons sharing terms
   node phase-a.mjs lessons apply <wave dir> [--pack <dir>] [--wave <slug>]  # close: discovery verdicts + retro.md ops, archive stale
 
@@ -45,7 +48,7 @@ written \`situation → what to do\`, more than 40 lessons, near-duplicate pairs
 `;
 
 const HERE = path.dirname(resolve(fileURLToPath(import.meta.url)));
-const LAYOUT = JSON.parse(text(path.join(path.dirname(HERE), "layout.json"))) as Record<string, Record<string, string>>;
+const LAYOUT = JSON.parse(text(path.join(path.dirname(HERE), "layout.json"))) as Record<"1" | "2", Record<string, string>> & { kept: string[] };
 
 /** JSON objects a wave holds: storyboard.json, proto-check.json. */
 type Json = Record<string, unknown>;
@@ -288,9 +291,9 @@ function coverageProblems(doc: string, units: Set<string>): string[] {
 
 interface Question { id: string; line: string; options: string[] }
 function questions(doc: string): Question[] {
-  const body = section(doc, "Câu hỏi mở", "Open questions") ?? "";
-  return finditer(String.raw`^- (Q-\d+) · (.*)\n((?:[ \t]+-.*\n?)*)`, body, "m").map((m) => ({
-    id: m[1]!, line: m[2]!,
+  const body = section(doc, "Câu hỏi", "Open questions", "Questions") ?? "";
+  return finditer(String.raw`^- \**(?:Q-|Câu |Question )(\d+)\**[ .:·]+(.*)\n((?:[ \t]+-.*\n?)*)`, body, "m").map((m) => ({
+    id: `Q-${m[1]}`, line: m[2]!,
     options: splitlines(m[3]!).filter((l) => strip(l).startsWith("-") && !match(String.raw`\s*-\s*(Trạng thái|Status)\s*:`, l)),
   }));
 }
@@ -298,6 +301,8 @@ const entryRow = (journey: string): string[] | undefined => rows(journey).find((
 
 /** The framing of the request in intent.md: the problem X, each means Y the request names, and how X could still fail with Y built. */
 function framing(doc: string): { x: string; ys: string[]; counters: { label: string; text: string }[] } {
+  const page = pageOf(doc);
+  if (page) return framingOf(page);
   const items: string[] = [];
   for (const l of splitlines(section(doc, "Vấn đề", "Problem") ?? "")) {
     if (match(String.raw`\s*[-*]\s`, l)) items.push(strip(sub(String.raw`^\s*[-*]\s+|\*\*`, "", l)));
@@ -313,11 +318,12 @@ function framing(doc: string): { x: string; ys: string[]; counters: { label: str
 }
 /** Front.md A2: X, every Y with its class, and at least one counterexample. */
 function framingProblems(doc: string): string[] {
-  const { x, ys, counters } = framing(doc), probs: string[] = [];
-  if (!x) probs.push("Problem: no `- X (vấn đề gốc): …` line: what blocks the person, without the means the request names");
-  if (!ys.length) probs.push("Problem: no `- Y (cách làm được nêu): …` line; the request names no means: `- Y: none`");
+  const { x, ys, counters } = framing(doc), probs: string[] = [], notes = pageOf(doc) !== null;
+  const how = (note: string, line: string): string => (notes ? `note \`${note}\` behind the sentence that says it` : `\`- ${line}\` line`);
+  if (!x) probs.push(`Problem: no ${how("X", "X (vấn đề gốc): …")}: what blocks the person, without the means the request names`);
+  if (!ys.length) probs.push(`Problem: no ${how("Y-1 · fixed | candidate", "Y (cách làm được nêu): …")}; the request names no means: \`Y · none\``);
   for (const y of ys) if (!search(String.raw`\b(?:fixed|candidate|none)\b`, y) || search(String.raw`fixed\s*\|\s*candidate`, y)) probs.push(`Problem: \`${cut(y, 0, 50)}\` has no class: fixed, candidate or none`);
-  if (!counters.length) probs.push("Problem: no `- Phản ví dụ: …` line: one situation in which Y is built exactly and X still fails");
+  if (!counters.length) probs.push(`Problem: no ${how("Phản ví dụ", "Phản ví dụ: …")}: one situation in which Y is built exactly and X still fails`);
   return probs;
 }
 /** Each counterexample of the intent is answered in req.md: a rule that prevents it, or a no-go or concern that says it stays. */
@@ -340,19 +346,30 @@ function lintIntent(I: string): string[] {
   if (head.length !== 2 || !head[0]!.startsWith("# ") || !head[1]!.startsWith("Status:"))
     probs.push("Header: only the title line and one `Status:` line before the first section (templates/intent.md)");
   if (layout2(I)) probs.push(...framingProblems(doc));
-  if (lines.length > 60) probs.push(`intent.md has ${lines.length} lines; the limit is 60`);
+  const page = pageOf(doc), approved = search(String.raw`^Status:\s*approved`, doc, "mi") !== null;
+  if (page) {
+    probs.push(...pageProblems(page));
+    WARNINGS.push(...pageHints(page).map((h) => `the page, ${h}`));
+    for (const n of page.notes) {
+      if (/^LEAD/i.test(n.kind) ? !n.detail && !n.source : !n.source) probs.push(`Notes: note ${n.n} (${n.kind}) has no source`);
+      else if (n.source && !(/^(?:LEAD|Y\b.*none)/i.test(n.kind))) probs.push(...sourceProblems(I, n.source, packOf(disc), `Note ${n.n}`));
+    }
+  } else {
+    if (lines.length > 60) probs.push(`intent.md has ${lines.length} lines; the limit is 60`);
+    if (layout2(I) && !approved) probs.push("intent.md has the form of an older version, which a person cannot read at Gate 1. Write the page and its notes as in templates/intent.md; an intent approved before keeps its form");
+  }
   const qs = questions(doc), known = new Set(findall(String.raw`^- (U-\d+) ·`, disc, "m"));
   for (const { id: q, line, options } of qs) {
     if (options.length < 2 || options.length > 3) probs.push(`${q}: needs 2–3 options, has ${options.length}`);
     if (options.filter((o) => match(RECOMMENDED, o)).length !== 1) probs.push(`${q}: exactly one option marked (Đề xuất)/(Recommended)`);
     if (options.length && !match(RECOMMENDED, options[0]!)) probs.push(`${q}: the recommended option comes first`);
-    for (const o of options) if (!o.includes("→")) probs.push(`${q}: option without \`→ consequence\`: ${cut(strip(o), 0, 50)}`);
-    const us = findall(String.raw`\bU-\d+\b`, line);
+    for (const o of options) if (!/→|:\s*\S/.test(o)) probs.push(`${q}: option without what follows from it (\`<option>: <what it gives>, but <what it costs>\`): ${cut(strip(o), 0, 50)}`);
+    const us = findall(String.raw`\bU-\d+\b`, page ? page.notes.filter((n) => match(String.raw`(?:Q-|Câu |Question )${q.slice(2)}(?!\d)`, n.kind, "i")).map((n) => `${n.detail} ${n.source}`).join(" ") : line);
     if (!us.length) probs.push(`${q}: cites no U-n`);
     for (const u of us) if (!known.has(u)) probs.push(`${q}: ${u} is not in discovery.md's Unknown log`);
   }
-  const entry = entryRow(section(doc, "Hành trình", "Journey") ?? "");
-  if (!entry) probs.push("Journey: no `Điểm vào` / `Entry` row");
+  const entry = page ? entryOf(page) : entryRow(section(doc, "Hành trình", "Journey") ?? "");
+  if (!entry) probs.push(page ? "Notes: no note `Điểm vào` / `Entry` with its C-n, behind the sentence that says where the person starts" : "Journey: no `Điểm vào` / `Entry` row");
   else if (search(String.raw`^\|\s*(C-\d+)\s*\|`, section(disc, "Attach candidates") ?? "", "m")) {
     const row = entry.join(" | "), cited = findall(String.raw`\bC-\d+\b`, row);
     if (!cited.length) probs.push("Journey: the entry row cites no attach candidate C-n from discovery.md");
@@ -1089,6 +1106,11 @@ export function lintReq(I: string): string[] {
   const rules = rulesOf(doc);
   if (!rules.length) probs.push("Rules: no `- R-n · …` line");
   if (layout2(I)) probs.push(...counterProblems(I, doc));
+  const intent = text(P(I, "intent"));
+  if (pageOf(intent)) { // the page leaves solutions out, so a decision about one must arrive here
+    const lost = [...new Set(findall(String.raw`^\s*[-*|]?\s*\**(D-\d+)\b`, text(P(I, "decisions")), "m"))].filter((d) => !search(String.raw`\b${d}\b`, intent + doc));
+    if (lost.length) WARNINGS.push(`${lost.join(", ")} in decisions.md: neither intent.md nor req.md cites ${lost.length > 1 ? "them" : "it"}. Cite each in the rule it settles; one that needs no rule may stay out`);
+  }
   for (const [rid, body] of rules) {
     const m = search(SOURCE, body);
     if (m) probs.push(...sourceProblems(I, m[1]!, pack, rid));
@@ -1362,9 +1384,26 @@ function lintConcept(I: string): string[] {
   return probs;
 }
 
+/** What Gate 1 asks, so that the page itself need not say it. */
+const GATE1 = {
+  vi: "Trang dưới đây gọi là intent: vấn đề cần giải quyết và kết quả mong muốn. Nhờ bạn xem ba điều: hai phần đó đã đúng ý bạn chưa, chúng tôi (nhóm làm phần mềm) có giả định gì sai không, và chọn câu trả lời nếu cuối trang có câu hỏi. Cách làm chưa bàn ở đây, trừ điều người yêu cầu đã chốt. Lần duyệt sau bạn xem cách làm trên một bản mẫu bấm thử được.",
+  en: "The page below is called the intent: the problem to solve and the result you want. Please look at three things: are these two right, did we (the team that builds it) assume anything wrong, and which answer do you choose if there is a question at the end? The solution is not discussed here, except for what the requester has already settled. At the next approval you see the solution in a prototype you can click through.",
+};
+
+/** Why the page may not go to a person yet: nobody without the project's knowledge has read this wording. "" when it may. */
+function unread(I: string, print: string): string {
+  const dir = P(I, "review"), names = isDir(dir) ? fs.readdirSync(dir).filter((n) => /^reader-r\d+\.md$/.test(n)) : [];
+  const read = names.map((n) => search(String.raw`^\W*Page\s*:\s*([0-9a-f]{12})\b`, text(at(dir, n)), "m")?.[1]);
+  if (read.includes(print)) return "";
+  // after two rounds a last correction of the words needs no third
+  return names.length > 1 ? "" : `Not ready for a person: ${names.length ? "the words changed since the readers read them" : "no fresh reader has tried this page"}. ` +
+    `Run the reading test (front.md A4) and save the answers as ${nameOf(dir)}/reader-r${names.length + 1}.md with the line \`Page: ${print}\``;
+}
+
 /** What a person reads at Gate 1: no internal IDs, each question with its options. */
 function card(I: string): string {
-  const doc = text(P(I, "intent"));
+  const doc = text(P(I, "intent")), page = pageOf(doc);
+  if (page) return `${GATE1[isVietnamese(page) ? "vi" : "en"]}\n\n${shown(page)}`;
   const clean = (s: string): string => strip(sub(String.raw`\s{2,}`, " ", sub(INTERNAL, "", s)), " ·");
   const first = (name: string): string => clean(strip(section(doc, name) ?? "").split("\n")[0]!);
   const out = [`**${search(String.raw`^# (?:Intent:\s*)?(.*)$`, doc, "m")?.[1] ?? "?"}**`, `Vấn đề: ${first("Vấn đề")}`, `Kết quả mong muốn: ${first("Kết quả mong muốn")}`];
@@ -1410,11 +1449,21 @@ async function main(argv: string[]): Promise<number> {
     print(stamp(kind));
     return 0;
   }
-  if (cmd === "card" && kind !== undefined) {
-    print(card(kind));
+  if (cmd === "page" && kind !== undefined) {
+    const page = pageOf(text(P(kind, "intent")));
+    print(page ? `${card(kind)}\n\nPage: ${printOf(page)}` : card(kind));
     return 0;
   }
+  if (cmd === "card" && kind !== undefined) {
+    const page = pageOf(text(P(kind, "intent"))), not = page ? unread(kind, printOf(page)) : "";
+    print(not || card(kind));
+    return not ? 1 : 0;
+  }
   if (cmd === "map" && kind !== undefined) return printMap(kind);
+  if (cmd === "kept" && kind !== undefined) {
+    for (const p of [...LAYOUT.kept.map((k) => P(kind, k)), at(kind, "GATES.md")]) if (exists(p)) print(p);
+    return 0;
+  }
   const day = opt(argv, "--today") || null, today = day && isoDate(day);
   if (day && !today) throw new Error(`--today: not a date: ${day}`);
   if (cmd === "lessons" && kind === "apply" && folder !== undefined) {

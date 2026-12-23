@@ -63,7 +63,7 @@ function draft(p) {
   return { html: html.replace(/ class=""/g, ''), enter: alt.length ? 'view=' : undefined };
 }
 
-const entryRow = typeof args.intent === 'string' ? read(args.intent).split('\n').find((l) => /^\|\s*(Điểm vào|Entry)\b/i.test(l)) || '' : '';
+const entryRow = typeof args.intent === 'string' ? read(args.intent).split('\n').find((l) => /^\|\s*(?:\d+\s*\|\s*)?(Điểm vào|Entry)\b/i.test(l)) || '' : '';
 const candidate = entryRow.match(/\bC-\d+\b/)?.[0];
 
 const out = resolve(args.out), dir = dirname(out);

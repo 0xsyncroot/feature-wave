@@ -14,6 +14,7 @@ import { stageCheck, stageCheckSave } from "./check.js";
 import { learned, retroProblems, retroWrite, unexplained } from "./retro.js";
 import { seats, takeOver } from "./resume.js";
 import { indexWrite } from "./rounds.js";
+import { ruleNote } from "./rules.js";
 import { copyHome } from "./trees.js";
 import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, othersFiles, ownChanges, repoOf, scopeProblem, sharedFiles, undeclared } from "./scope.js";
 import {
@@ -158,6 +159,8 @@ function checkSpec(w: string, d: Dict): void {
   check(!probs.length, "Spec check failed:\n" + body);
   const lines = splitlines(textOf(P(w, "plan"))).length, most: number = POL().at("plan").at("spec_lines");
   if (!tiered(d) && lines > most) print(`Note: ${nameOf(P(w, "plan"))} has ${lines} lines, more than the usual ${most}: cut repetition, or split the wave.`);
+  const note = ruleNote(d, read(P(w, "plan")));
+  if (note) print(note);
   print("Spec check: PASS");
 }
 

@@ -58,12 +58,12 @@ What each step reads, what it writes and who checks it. The examples use one req
 **7. Write the intent**
 
 - Reads: The template and the files above
-- Writes: `intent.md`, at most 60 lines, every fact with its source; the problem, the solutions the request names, and a case where they are built and the problem stays. `req.md` must answer that case
+- Writes: `intent.md`: a page in plain words for the person who approves (problem, outcome, journey, affected users and systems, constraints, open questions), with no solution on it, and a table of notes for the agents: the real problem, the means the request names, a case where they are built and the problem stays, each with its source. `req.md` must answer that case. An idea for a solution goes to `decisions.md` and waits there for `req.md`
 
 **8. Check, then Gate 1**
 
-- Reads: `intent.md` and its sources
-- Writes: `evidence/review/intent-r<n>.md`, the gate record
+- Reads: `intent.md` and its sources; two fresh agents read only the page (enterprise)
+- Writes: `evidence/review/intent-r<n>.md`, `evidence/review/reader-r<n>.md`, the gate record
 
 **9. Freeze**
 
@@ -180,8 +180,8 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 
 **3. Plan** · Lead; a Researcher per open question about the code
 
-- Writes: `plan/plan.md` (`spec.md` in older waves), on Spec Kit's plan: summary, technical context, reuse, contracts and data model, project rules check, stages with owners, Verification rows (IDs only), technical decisions, risks and rollback; `plan/research/`
-- Checked by: `wave check-spec`: every criterion and K-n has a Verification row with a test command and a priority
+- Writes: `plan/plan.md` (`spec.md` in older waves), on Spec Kit's plan: summary, technical context, reuse, contracts and data model, project rules check (a row that changes a written rule names who allowed it), stages with owners, Verification rows (IDs only), technical decisions, risks and rollback; `plan/research/`
+- Checked by: `wave check-spec`: every criterion and K-n has a Verification row with a test command and a priority; a `CHANGED:` row without an ask, criterion, approved rule or quoted words is refused; a note names the rule documents this wave is going to edit
 
 **4. Intent check** · Business Analyst (mission fidelity)
 
@@ -197,7 +197,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 
 - Writes: `evidence/review/plan-r<n>.md`
 - Checked by: every wave; recorded in `GATES.md`; a later plan change needs a dated Change log line
-- Solo: runs when the plan has shared contracts, a data model or migration, a destructive step or more than one owner; `wave start` then refuses without its APPROVE
+- Solo: runs when the plan has shared contracts, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner; `wave start` then refuses without its APPROVE
 
 **7. Test cases, while the build runs** · Test Engineer, QA Engineer (acceptance-testing)
 
@@ -209,7 +209,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Writes: The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs
 - Checked by: `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp
 
-**9. Build in stages** · The build team: one builder per `[P]` group, no fixed number; one writer per file. Two or more at work are an agent team and settle interfaces with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
+**9. Build** (one stage; more when a later part rests on an earlier one, or the work is large) · The build team: one builder per `[P]` group, no fixed number; one writer per file. Two or more at work are an agent team and settle interfaces with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
 
 - Writes: Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion
 - Checked by: `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo
@@ -306,14 +306,13 @@ A lesson passes three tests: its event cost a repair, a block, a return or a cor
 
 The wave folder keeps documents and evidence only. `wave paths <slug>` prints where each file goes and lists stray files; start, verify and close refuse a stray file, and any script or tool output (`.mjs`, `.py`, a Playwright test, `node_modules`, `test-results`) inside the wave. Waves started before 5.3 keep their flat files.
 
-Enterprise keeps the approved documents in an intents repo as well:
+Enterprise keeps the documents that outlive the wave in an intents repo as well. `phase-a.mjs kept I` prints them (the list is `kept` in layout.json); research notes, the storyboard and reviews stay on the machine:
 
 ```
 <intents repo>/<slug>/          reviewed on PRs (flat files)
-  raw.md, discovery.md, decisions.md
-  intent.md                     Gate 1 PR
-  req.md, prototype.html        Gate 2 PR
-  ref/, review/, GATES.md       PR links and merge commits
+  raw.md, decisions.md, intent.md   Gate 1 PR
+  req.md, prototype.html, canvas/   Gate 2 PR
+  ref/, GATES.md                    pictures; PR links and merge commits
 .wave/<slug>/                   build ledger, git-excluded (folders: see "The wave folder")
   task.md, wave.json, GATES.md
   spec/spec.md                  each approved rule in build detail (after Gate 2)

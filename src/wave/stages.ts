@@ -5,6 +5,7 @@ import {
   after, auto, before, check, child, digest, EDITION, finished, firstBytes, hashFile, HERE, L, layout, LAYOUT, P, PNG, POL, ROOT, RULES, scoped, teamChecks,
   tiered, TRACE, v2,
 } from "./base.js";
+import { changesRule, ruleProblems } from "./rules.js";
 import { screenName } from "./scope.js";
 import { qaPhase } from "./qa.js";
 import {
@@ -346,7 +347,7 @@ function tasksProblems(w: string, d: Dict, sids: string[]): string[] {
 export const SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
 /** Spec Kit analyze's four levels, for the reader's order only: every problem still blocks the build. */
 export function severity(msg: string): string {
-  if (search("security:|performance:|security risk|performance risk|missing from|changed at the rebrief|no longer has|does not define|not a rule of the approved req|has no `### |changed after spec\\.md", msg)) return "CRITICAL";
+  if (search("the written rule|security:|performance:|security risk|performance risk|missing from|changed at the rebrief|no longer has|does not define|not a rule of the approved req|has no `### |changed after spec\\.md", msg)) return "CRITICAL";
   if (search(String.raw`manual checks|verify|tasks\.md|no task|owns|\[P\]|stage plan`, msg)) return "HIGH";
   return msg.includes("budget is") ? "LOW" : "MEDIUM";
 }
@@ -404,6 +405,7 @@ export function specCheck(w: string, d: Dict, sids: string[] | null = null): str
     const body = before(after(part ?? "", "\n") ?? "", "\n## ");
     if (!search(String.raw`^\s*\|?\s*[^|#\s-][^|]*\|`, body, "m")) probs.push("project CLAUDE.md exists but spec.md has no '## Project rules check' rows");
   }
+  probs.push(...ruleProblems(w, spec));
   if (!two) return probs;
   probs = probs.map((x) => sub(String.raw`\bspec\.md\b`, "plan/plan.md", x));
   if (isFile(P(w, "req"))) { // Phase A ran: the behaviour spec details every approved rule (spec-phase.md "Behaviour spec")
@@ -549,6 +551,8 @@ function planCheckNeeded(w: string, d: Dict): string | null {
   const plan = sub("<!--.*?-->", "", isFile(P(w, "plan")) ? read(P(w, "plan")) : "", 0, "s");
   const contracts = finditer(String.raw`^## Contracts[^\n]*\n(.*?)(?=^## |\Z)`, plan, "ms").map((m) => m[1]).join("\n");
   if (truthy(d.get("destructive"))) return "destructive";
+  const looser = changesRule(plan);
+  if (looser) return `a written rule changes: ${looser.source}`;
   if (owners.size > 1) return `${owners.size} owners`;
   const mig = files.find((f) => search(String.raw`migrat|schema|\.sql$`, f, "i"));
   if (mig) return `data model change: ${mig}`;

@@ -30,13 +30,25 @@ export function childRepos(root: string): Dict {
 const ofWave = (f: string): boolean => [".wave/", ".qa/", ".claude/worktrees/"].some((x) => f.startsWith(x));
 export const repoOf = (name: string): string => (name === "." ? ROOT : under(ROOT, name));
 
+/** The commit each repo of the wave stood at when it began. */
+function basesOf(d: Dict): [string, string | null][] {
+  const repos = [...d.get("repos", new Dict()) as Dict].map(([k, v]): [string, string | null] => [k, v.get("base")]);
+  return repos.length || !truthy(d.get("base")) ? repos : [[".", d.at("base")]];
+}
+/** The text a file had when the wave began; null when it was not there, or without a git base. */
+export function atBase(d: Dict, file: string): string | null {
+  const [name, base] = basesOf(d).find(([n]) => n === "." || file.startsWith(n + "/")) ?? [];
+  if (!name || !isCommit(base)) return null;
+  try { return run("git", "-C", repoOf(name), "show", `${base}:./${name === "." ? file : file.slice(name.length + 1)}`); }
+  catch (e) { if (isChildError(e)) return null; throw e; }
+}
+
 /**
  * ROOT-relative files changed since BASE in each repo (committed, staged, unstaged, untracked, not ignored).
  * null when the wave recorded no git base (plain folder); a git error with a recorded base is an error, not a pass.
  */
 export function changedFiles(d: Dict): Set<string> | null {
-  let bases: [string, string | null][] = [...d.get("repos", new Dict()) as Dict].map(([k, v]) => [k, v.get("base")]);
-  if (!bases.length && truthy(d.get("base"))) bases = [[".", d.at("base")]];
+  const bases = basesOf(d);
   if (!bases.length) return null;
   const out = new Set<string>();
   for (const [name, base] of bases) {

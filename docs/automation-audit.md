@@ -54,11 +54,11 @@ The round limits stay at 2 critic rounds, 2 repair rounds (4 with measured progr
 
 | Group | Agents | Tools |
 | --- | --- | --- |
-| Writers | backend, frontend, database, devops, mobile engineers, game developer, software-engineer, test-analyst, test-automation-engineer | Every built-in tool except `Agent`, `Workflow`, `ScheduleWakeup`, `CronCreate`, and no MCP tools (`mcp__*`), so no email, payment or other side-effect connectors. `maxTurns` 150–250. |
-| Verifier | qa-engineer | As writers, and no `Edit`. It writes only its audit file, the P0 evidence and throwaway scripts. `maxTurns` 250. |
-| Researcher | codebase-analyst | No `Edit`, no MCP tools. `maxTurns` 40. Runs without CLAUDE.md, so its mission restates the rules that matter. |
-| Reviewers and advisors | architecture-reviewer, code-reviewer, security-engineer, business-analyst, solution-architect, performance-engineer, ui-ux-designer, ux-reviewer, test-reviewer, requirements-analyst | `Read, Glob, Grep` only. The lead saves their reports and runs the commands they need. |
-| Phase A reviewer | requirements-reviewer | `Read, Glob, Grep, WebSearch, WebFetch` |
+| Writers | backend, frontend, database, devops, mobile engineers, game developer, wave-builder, test-designer, test-executor | Every built-in tool except `Agent`, `Workflow`, `ScheduleWakeup`, `CronCreate`, and no MCP tools (`mcp__*`), so no email, payment or other side-effect connectors. `maxTurns` 150–250. |
+| Verifier | wave-auditor | As writers, and no `Edit`. It writes only its audit file, the P0 evidence and throwaway scripts. `maxTurns` 250. |
+| Researcher | wave-researcher | No `Edit`, no MCP tools. `maxTurns` 40. Runs without CLAUDE.md, so its mission restates the rules that matter. |
+| Reviewers and advisors | wave-critic, code-reviewer, security-engineer, business-analyst, solution-architect, performance-engineer, ui-ux-designer, wave-design-reviewer, test-reviewer, brief-judge | `Read, Glob, Grep` only. The lead saves their reports and runs the commands they need. |
+| Phase A reviewer | intent-reviewer | `Read, Glob, Grep, WebSearch, WebFetch` |
 
 All are needed. Each covers a separate role, and none overlaps another's tools or ownership. Every one has a documented failure it prevents, as the table above shows. To give a writer one MCP server, a project copies that agent into its own `.claude/agents/` and adds `mcp__<server>__*` to an explicit `tools` list.
 

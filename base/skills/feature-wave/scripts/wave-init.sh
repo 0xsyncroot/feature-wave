@@ -161,8 +161,8 @@ put "$plan" <<'EOF'
 ## Technical context — only what this change touches: language/framework, storage, test runner, constraints, scale (file:line)
 ## Reuse — capability | REUSE/EXTEND/CREATE/UNKNOWN | source file:line · tests: existing → extend → new on the real handler
 ## Contracts and data model — interfaces, signatures, API shapes, schema, migrations (expand → contract); large ones in plan/contracts/, plan/data-model.md
-## Project rules check — rule | source file:line | how this plan honors it (whenever the project has a CLAUDE.md or a pack)
-## Stages — per stage "### Sn: <behaviour>" · Blocked by · Owns: paths → owner (with docs of a changed contract) · ACs: IDs · Screens: P-ids of the approved prototype · fits one fresh context
+## Project rules check — rule | source file:line | how this plan honors it, or CHANGED: <new rule> · A-n/AC-n/R-n/USER "words" (CLAUDE.md, pack, contracts and guides of the project)
+## Stages — per stage "### Sn: <behaviour>", one unless spec-phase.md "Stages" gives a reason for more · Blocked by · Owns: paths → owner (with docs of a changed contract) · ACs: IDs · Screens: P-ids of the approved prototype · fits one fresh context
 ## Verification — AC-n or K-n | verify: command / manual steps | stage | P0/P1 (IDs only: the sentence stays in task.md)
 ## Technical decisions — D-n | decision | why, rejected | source: LEAD / USER (time, verbatim) / REVIEW r<n>
 ## Risks and rollback — `security: S1 — why` · `performance: S2 — budget (p95 < 300 ms on 10k rows)` · or `security: none — reason`; how to roll back

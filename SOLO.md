@@ -28,7 +28,22 @@ Keep the original fee on every finalized invoice.
 
 ### Icons
 
-![Icons: a robot with a crown is the lead, one robot is a subagent, three robots are an agent team, boxes in a row are a workflow, a command window is a script, a figure is a person, a dashed line marks what the plan decides. Every job title has a coloured badge.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/key.svg)
+**Every robot in the pictures is an agent.** The sign on its chest tells the job.
+
+![Icons: a robot with a crown is the lead, one robot is a subagent, three robots are an agent team, boxes in a row are a workflow, a command window is a script, a figure is a person, a dashed line marks what the plan decides. Every job title is a small robot with its own coloured sign on the chest.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/key.svg)
+
+## Who does the work
+
+![You talk to the lead. For each piece of work it picks one of four ways: alone, a subagent, an agent team or a workflow. Under each way stand the job titles that work in it. Progress is written to files, so a new session goes on from there.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/orchestration.svg)
+
+The agent you talk to is the **lead**. It plans, settles technical questions itself, and picks one of four ways for each piece of work:
+
+- **Alone,** when the files hang together.
+- **A subagent,** for one job: research, code by one builder, or a review. It hands back a result.
+- **An agent team,** when two or more builders work at once. Each owns their files, and they settle with each other how the parts fit.
+- **A workflow,** to check each finished part, called a **stage**. A script starts the reviewers, then another agent tries to refute what they found.
+
+Whoever checks never wrote the work they judge. A script, not an agent, decides whether a stage may pass.
 
 ## How a wave runs
 
@@ -38,7 +53,7 @@ Keep the original fee on every finalized invoice.
 |---|---|---|---|
 | **1. Intent** | The agent finds out how the product works today and what the real problem is | `intent.md` | A reviewer agent |
 | **2. Requirement and prototype** | It writes the rules and builds a clickable prototype from your product's own controls | `req.md`, `prototype.html` | Two reviewer agents |
-| **3. Build** | It plans, builds in stages and checks each stage on the running product | the working build | Scripts and checker agents |
+| **3. Build** | It plans, builds and checks the result on the running product, in more than one stage when the work is large | the working build | Scripts and checker agents |
 | **4. Test** | It designs test cases while the build runs, then runs them and repairs what fails | `testcases.md`, `report.html` | A script, from the results |
 | **5. Lessons** | It writes what it learned into the product's notes for the next wave | `lessons.md` | A script |
 
@@ -46,10 +61,25 @@ Keep the original fee on every finalized invoice.
 
 For the shipping example, the wave ends with two checked facts: a new cart at the threshold ships free, and an invoice issued yesterday still shows the fee the customer paid.
 
+## What Claude Code has, and what this adds
+
+Claude Code can already do almost every step of software work. What it leaves to you is the order of the steps and the proof that none was skipped. That is the part this package adds.
+
+| Step | Already in Claude Code | Added here |
+|---|---|---|
+| Agree on the change | [Plan mode](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode): Claude reads the code and proposes a plan before it edits | The goal and a clickable prototype are settled and checked before there is a plan. Every point of your request gets a number, and the plan, the tests and the report may leave none out |
+| Build | [Subagents](https://code.claude.com/docs/en/sub-agents), [agent teams](https://code.claude.com/docs/en/agent-teams), [workflows](https://code.claude.com/docs/en/workflows) | Job titles, one owner per file, and tasks tied to the points of your request |
+| Check | [`/code-review`, `/security-review`, `/verify`](https://code.claude.com/docs/en/commands), when you or Claude call them | New code passes only after a review and a run of the real app; change it, and both are due again. A test this computer cannot run is listed as not run |
+| Go on until it is done | [`/goal`](https://code.claude.com/docs/en/goal): a second model reads the conversation and judges whether the goal is met | A script decides, from the files, the reviews and the test results |
+| Keep the project's rules | `CLAUDE.md`, which Claude reads as [context, not as enforcement](https://code.claude.com/docs/en/memory), and [hooks](https://code.claude.com/docs/en/hooks-guide) you write yourself | To loosen a written rule the agent needs a person's word, and the plan says whose. The reviewers get a list of every changed line |
+| Learn | [Auto memory](https://code.claude.com/docs/en/memory) | Lessons per product, drawn at the end of a wave and read at the start of the next |
+
+For a small fix with a known cause, Claude Code alone is enough. `/task-brief` sees that too and fixes it without opening a wave.
+
 ## What you decide
 
 - **Business questions research could not settle:** who qualifies, amounts, limits, permissions. They come on a card with options, the recommended one first.
-- **During the build,** only what a person must decide, such as access, cost or a step that cannot be undone.
+- **During the build,** only what a person must decide, such as access, cost, a step that cannot be undone, or a looser version of a rule your documents state.
 - **At the end,** you try the result. Only your own words accept or return it.
 
 Nobody waits at the two gates: independent agents and scripts pass them. The agent does not commit, push or release unless you say so.
@@ -61,6 +91,22 @@ Nobody waits at the two gates: independent agents and scripts pass them. The age
 The agent may not work from memory. Everything it claims sits in a file, and each file rests on the one above.
 
 A **fingerprint** is a short code computed from a file's content. `req.md` carries the fingerprint of the approved `intent.md`. If someone changes the intent later, the codes differ and the script stops the work.
+
+## Which files stay, and which do not
+
+A wave writes many files, and not all of them are worth keeping. A file stays when somebody will read it later. A file that only helps the agents while they work can go when the work is done.
+
+| After | Stays | Used during the wave only |
+|---|---|---|
+| **Gate 1** | `intent.md`: the problem to solve<br>`raw.md`: the request as it was given<br>`decisions.md`: who decided what, and why | `discovery.md`, `answers/`: research notes<br>`review/`: the reviews |
+| **Gate 2** | `req.md`: what the product must do<br>`prototype.html`: the version you can click through<br>`ref/`: the pictures these files point to | `storyboard.json`, `places/`: what the script builds the prototype from |
+| **Build** | Code and unit tests, in the product repo | `spec.md`, `plan.md`, `tasks.md`, hand-over notes, evidence of the checks |
+| **Test** | Test cases and automated tests in `.qa/`, for later waves to run again | Screenshots and results of each run |
+| **Close** | `specs/`: the rules the product follows now<br>`lessons.md`: lessons for the next wave<br>The next wave reads both before it starts | `report.md`, `retro.md`. Drafts and one-off scripts are deleted at once |
+
+**Why does `discovery.md` not stay?** It describes the product on the day of the research, and the next code change makes it old. What still matters is in `intent.md` and `decisions.md`. The notes at the end of `intent.md` name the code line, the page or the words themselves, so a fact can be checked without it.
+
+**Where they are.** Everything is in `.wave/<name>/` on your machine, and git ignores that folder. To keep the files that stay, copy them to a place of your own. Nothing deletes `.wave/` for you: once you have accepted the result, the files in the right column can go.
 
 ## How work is challenged
 
@@ -89,7 +135,7 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 | `answers/` | How the job is done today, from the team's wiki, help pages and earlier requests | One whole question per agent, each answer with sources |
 | `discovery.md` | Facts about today's product, ten areas rated clear, partial or missing, and what is still unknown | Every fact names a source, such as `checkout/fees.ts:22` |
 | `decisions.md` | Every answer and every choice, with who made it | Rows are added, never changed |
-| `intent.md` | The conclusion, at most 60 lines | Only cites the files above |
+| `intent.md` | The problem and the wanted result, on one page | Plain words, no solution; the notes at its end cite the files above |
 
 ### How the agent gets there
 
@@ -97,18 +143,34 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 2. **Separate the problem from the means.** "Free shipping from ₫500,000" is a means. The problem behind it may be that buyers leave when they see the fee.
 3. **Send every unknown to the right place.** A fact goes back to research. A choice that is easy to undo is made by the agent, with a reason. A business decision becomes a question.
 4. **Ask only what is left.** You get the business questions on a card with options; questions that do not depend on each other come together. Each shows what was searched and offers options with their consequences, the recommended one first. Your answer is saved word for word.
-5. **Write `intent.md`.** A shortened, invented example:
+5. **Write `intent.md`.** You must be able to read this file and say "yes, that is it". So it states the problem and the wanted result in plain words, and no solution. Ideas for a solution that come up on the way go into `decisions.md` and wait there for `req.md`. A shortened, invented example:
 
-```text
-Problem (X)      Buyers with large carts leave when the fee appears.      D-1
-Means named (Y)  Free shipping from ₫500,000 · fixed by the requester     raw.md:5
-Could still fail An old invoice recalculated with the new fee             discovery.md:9
-Entry point      The cart, before checkout                                discovery.md:14
-Result           The buyer sees a shipping fee of ₫0                      D-2
-Open question    Does the limit count before or after a discount?         U-1 · asked to you
-                 (recommended) before → simple to explain · costs more
-                 after → protects margin · harder to explain
-```
+> **Problem**<br>
+> Lan puts goods for ₫520,000 in her cart. At checkout she sees a shipping fee of ₫15,000 on top, and leaves.¹<br>
+> Nam, who leads sales, asks for "free shipping on orders from ₫500,000".²<br>
+> Built exactly like that, a buyer who opens last month's invoice could find the amount changed.³
+>
+> **Outcome**<br>
+> With the same cart, Lan places the order without a shipping fee. Old invoices keep what the buyer paid.
+>
+> **Constraints**<br>
+> Settled: shipping is free on orders from ₫500,000.²<br>
+> We assume, and you can change: only for orders within the country, because the shop does not sell abroad today.⁴
+>
+> **Open question**<br>
+> An order that falls to ₫480,000 after a discount: is its shipping free?⁵
+> - (Recommended) Yes: buyers with a code do not leave over the fee, but the shop pays for some orders below ₫500,000.
+> - No: the shop pays only from ₫500,000, but buyers with a code may leave.
+
+The small numbers point to a table of notes at the end of the file. You can skip it; the agents of the next steps work from it:
+
+| No. | What the sentence is | Where it comes from |
+|---|---|---|
+| 1 | The real problem (X) | `raw.md:1`, `checkout/fees.ts:22` |
+| 2 | The means the request names and wants kept (Y) | `raw.md:1` |
+| 3 | A case where the request is built and still fails | `checkout/invoice.ts:40` |
+| 4 | A choice of the agent that the approver can change | `D-2` in `decisions.md` |
+| 5 | A question only the approver can answer | Code and help pages searched, no rule found |
 
 ### The method behind it
 
@@ -118,6 +180,8 @@ The order of thinking is: **person and moment → problem → what exists today 
 |---|---|---|
 | Intent before specification | The goal is agreed on its own, before any solution | [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) |
 | Problem and means apart | The request often names a solution. The agent looks for the problem behind it, and names a case where the solution is built and the problem is still there. The requirement must answer that case | [XY problem](https://xyproblem.info/) |
+| When, not why | To find the problem, the agent looks for the last time it really happened: what was the person doing at that moment? | [Shape Up](https://basecamp.com/shapeup/1.2-chapter-03) |
+| No solution in the intent | Every sentence is asked: would it still be true with a completely different solution? If not, it moves to `req.md`, unless the person settled it or a law or contract forces it | [NASA](https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/): "state the problem not the solution"; the question is ours |
 | Coverage scan | Ten areas are rated, so a gap shows before the build and not after | [Spec Kit](https://github.com/github/spec-kit), `clarify` |
 | Try to refute | The reviewer searches for an answer to each open question itself | Our own rule |
 
@@ -225,7 +289,7 @@ Fixing only the prototype fails the check, because the requirement would then sa
 
 ![Build: spec.md details every approved rule, then plan.md, tasks.md, the build, review and audit on the real build, retro and close.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-3-build-solo.svg)
 
-1. **Plan.** `plan.md` and `tasks.md` split the work into stages and give every file one owner.
+1. **Plan.** `plan.md` and `tasks.md` split the work into tasks and give every file one owner. What is built and checked together is a stage. Most waves need one; a second is split off when a later part rests on an earlier one, or when the work is large.
 2. **Compare with what was approved.** Nothing may be lost, added or changed.
 3. **Build each stage,** with a check that fails first for the most important criteria.
 4. **Check the stage** on the running product. A failure goes back to the owner of that part. A test this computer cannot run does not stop the wave: it is listed as not run, with what it needs.
@@ -252,15 +316,7 @@ The order of thinking is: **approved rule → criterion → task → failing che
 
 The plan is challenged when it carries risk: a shared interface, a data change, a step that cannot be undone or more than one builder. The comparison with what was approved and the check of every stage always run.
 
-### Who does the work
-
-![The lead chooses how to run each group of tasks: alone for coupled files, an agent team for two or more builders, a subagent for one builder or a review, a workflow for the check of a stage. Under each way stand the job titles that work in it.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/orchestration.svg)
-
-- **The lead** is the agent you talk to. It plans, assigns the work and settles technical questions itself.
-- **Builders** each own their files. Two or more at work form the build team and settle interfaces with each other.
-- **Whoever checks** never wrote the code they judge. A script, not the agent, decides whether a stage may pass.
-
-In Claude Code the agents carry the same names in small letters, such as `backend-engineer`. The Researcher is Claude Code's own `general-purpose` agent.
+Which builders join is up to the plan: see [who does the work](#who-does-the-work). In Claude Code the agents carry the same names in small letters, such as `backend-engineer`. The Researcher is Claude Code's own `general-purpose` agent.
 
 [Every check and what it catches](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md)
 
