@@ -16,7 +16,7 @@ import {
   cut, dumps, escape, exists, finditer, findall, fullmatch, isDir, isFile, len, match, mkdirs, node, partition, print, re, relTo,
   resolve, resplit, rstrip, run, search, sh, sha256, sorted, splitlines, stem, str, strftime, strip, sub, walk, words, writeText,
 } from "./lib/py.js";
-import { entryOf, framingOf, isVietnamese, pageHints, pageOf, pageProblems, printOf, shown } from "./intent-page.js";
+import { ASK_LINE, entryOf, framingOf, isVietnamese, pageHints, pageOf, pageProblems, printOf, shown } from "./intent-page.js";
 
 const USAGE = `Phase A checks by script (A1-A4 and the pack). Generic: knows nothing about any product.
 
@@ -343,8 +343,8 @@ function lintIntent(I: string): string[] {
   if (!doc) return ["intent.md is missing"];
   const lines = splitlines(doc), first = lines.findIndex((l) => l.startsWith("## "));
   const head = lines.slice(0, first < 0 ? lines.length : first).filter((l) => strip(l));
-  if (head.length !== 2 || !head[0]!.startsWith("# ") || !head[1]!.startsWith("Status:"))
-    probs.push("Header: only the title line and one `Status:` line before the first section (templates/intent.md)");
+  if (head.length < 2 || !head[0]!.startsWith("# ") || !head[1]!.startsWith("Status:") || head.length > 3 || (head[2] && !ASK_LINE.test(head[2])))
+    probs.push("Header: before the first section only the title, one `Status:` line and one line `**Cần bạn:** …` (templates/intent.md)");
   if (layout2(I)) probs.push(...framingProblems(doc));
   const page = pageOf(doc), approved = search(String.raw`^Status:\s*approved`, doc, "mi") !== null;
   if (page) {
@@ -1386,8 +1386,8 @@ function lintConcept(I: string): string[] {
 
 /** What Gate 1 asks, so that the page itself need not say it. */
 const GATE1 = {
-  vi: "Trang dưới đây gọi là intent: vấn đề cần giải quyết và kết quả mong muốn. Nhờ bạn xem ba điều: hai phần đó đã đúng ý bạn chưa, chúng tôi (nhóm làm phần mềm) có giả định gì sai không, và chọn câu trả lời nếu cuối trang có câu hỏi. Cách làm chưa bàn ở đây, trừ điều người yêu cầu đã chốt. Lần duyệt sau bạn xem cách làm trên một bản mẫu bấm thử được.",
-  en: "The page below is called the intent: the problem to solve and the result you want. Please look at three things: are these two right, did we (the team that builds it) assume anything wrong, and which answer do you choose if there is a question at the end? The solution is not discussed here, except for what the requester has already settled. At the next approval you see the solution in a prototype you can click through.",
+  vi: "Trang dưới đây gọi là intent: vấn đề cần giải quyết và kết quả mong muốn. Nhờ bạn xem chúng tôi (nhóm làm phần mềm) đã hiểu đúng chưa. Cách làm chưa bàn ở đây, trừ điều người yêu cầu đã chốt. Lần duyệt sau bạn xem cách làm trên một bản mẫu bấm thử được.",
+  en: "The page below is called the intent: the problem to solve and the result you want. Please check that we (the team that builds it) understood it. The solution is not discussed here, except for what the requester has already settled. At the next approval you see the solution in a prototype you can click through.",
 };
 
 /** Why the page may not go to a person yet: nobody without the project's knowledge has read this wording. "" when it may. */

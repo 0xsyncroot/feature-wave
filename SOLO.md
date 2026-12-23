@@ -61,21 +61,6 @@ Whoever checks never wrote the work they judge. A script, not an agent, decides 
 
 For the shipping example, the wave ends with two checked facts: a new cart at the threshold ships free, and an invoice issued yesterday still shows the fee the customer paid.
 
-## What Claude Code has, and what this adds
-
-Claude Code can already do almost every step of software work. What it leaves to you is the order of the steps and the proof that none was skipped. That is the part this package adds.
-
-| Step | Already in Claude Code | Added here |
-|---|---|---|
-| Agree on the change | [Plan mode](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode): Claude reads the code and proposes a plan before it edits | The goal and a clickable prototype are settled and checked before there is a plan. Every point of your request gets a number, and the plan, the tests and the report may leave none out |
-| Build | [Subagents](https://code.claude.com/docs/en/sub-agents), [agent teams](https://code.claude.com/docs/en/agent-teams), [workflows](https://code.claude.com/docs/en/workflows) | Job titles, one owner per file, and tasks tied to the points of your request |
-| Check | [`/code-review`, `/security-review`, `/verify`](https://code.claude.com/docs/en/commands), when you or Claude call them | New code passes only after a review and a run of the real app; change it, and both are due again. A test this computer cannot run is listed as not run |
-| Go on until it is done | [`/goal`](https://code.claude.com/docs/en/goal): a second model reads the conversation and judges whether the goal is met | A script decides, from the files, the reviews and the test results |
-| Keep the project's rules | `CLAUDE.md`, which Claude reads as [context, not as enforcement](https://code.claude.com/docs/en/memory), and [hooks](https://code.claude.com/docs/en/hooks-guide) you write yourself | To loosen a written rule the agent needs a person's word, and the plan says whose. The reviewers get a list of every changed line |
-| Learn | [Auto memory](https://code.claude.com/docs/en/memory) | Lessons per product, drawn at the end of a wave and read at the start of the next |
-
-For a small fix with a known cause, Claude Code alone is enough. `/task-brief` sees that too and fixes it without opening a wave.
-
 ## What you decide
 
 - **Business questions research could not settle:** who qualifies, amounts, limits, permissions. They come on a card with options, the recommended one first.
@@ -143,24 +128,38 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 2. **Separate the problem from the means.** "Free shipping from ₫500,000" is a means. The problem behind it may be that buyers leave when they see the fee.
 3. **Send every unknown to the right place.** A fact goes back to research. A choice that is easy to undo is made by the agent, with a reason. A business decision becomes a question.
 4. **Ask only what is left.** You get the business questions on a card with options; questions that do not depend on each other come together. Each shows what was searched and offers options with their consequences, the recommended one first. Your answer is saved word for word.
-5. **Write `intent.md`.** You must be able to read this file and say "yes, that is it". So it states the problem and the wanted result in plain words, and no solution. Ideas for a solution that come up on the way go into `decisions.md` and wait there for `req.md`. A shortened, invented example:
+5. **Write `intent.md`.** You must be able to read this file and say "yes, that is it". So it states the problem and the wanted result in plain words, and no solution. Ideas for a solution that come up on the way go into `decisions.md` and wait there for `req.md`.
 
-> **Problem**<br>
-> Lan puts goods for ₫520,000 in her cart. At checkout she sees a shipping fee of ₫15,000 on top, and leaves.¹<br>
-> Nam, who leads sales, asks for "free shipping on orders from ₫500,000".²<br>
-> Built exactly like that, a buyer who opens last month's invoice could find the amount changed.³
+   The lead writes the page as the answer to a [fixed prompt](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md). It asks five things: what does it cost whom today, what will they be able to do, where does the request still fail when it is built as asked, what did we assume, what must be decided. What explains none of the five answers is cut. A shortened, invented example:
+
+> **We need you to** answer 1 question and check 1 assumption.
 >
-> **Outcome**<br>
-> With the same cart, Lan places the order without a shipping fee. Old invoices keep what the buyer paid.
+> #### Problem
+> Lan puts goods for ₫520,000 in her cart. At checkout **she sees ₫15,000 for shipping on top, and leaves**.¹<br>
+> Nam, who leads sales, asks for *"free shipping on orders from ₫500,000"*.²<br>
+> Built exactly like that, old invoices are calculated again too. **A buyer who opens last month's invoice finds another amount.**³
 >
-> **Constraints**<br>
+> #### Outcome
+> With the same cart, Lan **places the order without a shipping fee**. Old invoices keep what the buyer paid.
+>
+> #### Constraints
 > Settled: shipping is free on orders from ₫500,000.²<br>
-> We assume, and you can change: only for orders within the country, because the shop does not sell abroad today.⁴
+> We assume, and you can change: **shipping is free only within the country**, because the shop does not sell abroad today.⁴
 >
-> **Open question**<br>
-> An order that falls to ₫480,000 after a discount: is its shipping free?⁵
+> #### Open question
+> **An order that falls to ₫480,000 after a discount: is its shipping free?**⁵
 > - (Recommended) Yes: buyers with a code do not leave over the fee, but the shop pays for some orders below ₫500,000.
 > - No: the shop pays only from ₫500,000, but buyers with a code may leave.
+
+Each mark on the page has one meaning, and there are few of them, because the more is marked, the less stands out:
+
+| Mark | Means |
+|---|---|
+| **bold** | One of the five answers, in words that make sense alone. Whoever reads only the bold words knows what the page wants |
+| *"italic in quotes"* | Somebody's own words |
+| 🔴 | If this line is wrong, somebody loses money, data or a right, or it cannot be undone. The words right after it say what is lost and whether that is prevented. At most two a page, often none, as here |
+
+There is no red text: Markdown has none, GitHub removes it, and a mark with words can be read without seeing the colour.
 
 The small numbers point to a table of notes at the end of the file. You can skip it; the agents of the next steps work from it:
 

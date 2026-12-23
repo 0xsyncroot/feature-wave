@@ -61,6 +61,7 @@ UI controls, CSS, settled UX patterns and help-site facts with sources belong in
 | Tasks derived from the plan, parallel marks | Spec Kit `tasks` | `plan/tasks.md` with `[P]`; one builder per group |
 | Ask when it happened, not why it is wanted | [Shape Up](https://basecamp.com/shapeup/1.2-chapter-03) | The real moment told in `intent.md` |
 | The problem, not the solution | [NASA, how to write a good requirement](https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/) | Each sentence of `intent.md` is asked whether it would hold with another solution |
+| Mark little, and mark what matters | [Digital.gov, plain language](https://digital.gov/guides/plain-language/design), [WCAG 1.4.1, use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) | Bold, italic and 🔴 on `intent.md` have one meaning each, and the words say what the colour says |
 | Requirement written as testable sentences | [EARS](https://alistairmavin.com/ears/), Alistair Mavin | Rules `R-n` of `req.md` |
 | Several solutions compared before one is chosen | [Opportunity solution trees](https://www.producttalk.org/opportunity-solution-trees/), Teresa Torres | Options in `req.md` |
 | Flow in words before layout, explicit no-gos | [Shape Up](https://basecamp.com/shapeup/1.3-chapter-04) | Breadboard and no-gos in `req.md` |

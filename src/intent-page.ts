@@ -35,7 +35,7 @@ export function pageOf(doc: string): Page | null {
     // each mark covers the words since the mark before it; a mark at the start of a rest belongs to the whole line
     let from = 0;
     for (const m of line.matchAll(MARK)) {
-      const words = strip(sub(String.raw`^\s*(?:[-*]|\d+\.)\s+|\*\*`, "", withoutMarks(line.slice(from, m.index))), " .;,");
+      const words = strip(sub(String.raw`^\s*(?:[-*]|\d+\.)\s+|\*+|🔴\s*`, "", withoutMarks(line.slice(from, m.index))), " .;,");
       const whole = words || strip(withoutMarks(line));
       for (const k of m[0].match(ONE)!) said.set(plain(k), said.has(plain(k)) ? `${said.get(plain(k))} ${whole}` : whole);
       from = m.index + m[0].length;
@@ -63,7 +63,7 @@ const SECTIONS: [name: string, heads: string][] = [
   ["Câu hỏi mở / Open questions", "Câu hỏi|Open questions|Questions"]];
 /** Marks of the team's own bookkeeping. They say nothing to the person who approves. */
 const CODES = re(String.raw`(?<![\w-])(?:(?:[QUCRDKFWGNSTPA]|AC|NG|UX)-?\d+[a-z]?|[XY](?:-\d+)?(?=\s*[(:·])|LEAD|Gate \d|[\w./-]+\.(?:md|tsx?|jsx?|py|go|java|cs|sql|json|ya?ml|html|css|vue|kt|swift|rb|php)(?::\d+(?:-\d+)?)?|\w+(?:/\w[\w.-]*)+:\d+)(?![\w-])`);
-const LINES_MAX = 40, WORDS_MAX = 25;
+const PAGE_MAX = { vi: 650, en: 500 }, WORDS_MAX = 25, BOLD_MAX = 14, RED_MAX = 2;
 
 /** What the person reads, as it goes to a reader, into a pull request or onto a card; its print tells one wording from another. */
 export const shown = (p: Page): string => withoutMarks(p.text);
@@ -97,8 +97,8 @@ const SYLLABLE = /^(?:b|ch?|d|gh?|gi|h|kh?|l|m|nh?|ngh?|ph?|qu|r|s|th?|tr|v|x)?(
 export const isVietnamese = (p: Page): boolean => /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(p.text);
 /** What only a reader can judge, so the script asks: long sentences, and words the person may not know. */
 export function pageHints(p: Page): string[] {
-  const hints: string[] = [], vi = isVietnamese(p), odd = new Set<string>(), signs = new Set<string>(), size = splitlines(p.text).length;
-  if (size > LINES_MAX) hints.push(`${size} lines; most intents fit in ${LINES_MAX}. What describes a solution goes to decisions.md, and from there into req.md`);
+  const hints: string[] = [], vi = isVietnamese(p), odd = new Set<string>(), signs = new Set<string>(), size = words(shown(p)), max = PAGE_MAX[vi ? "vi" : "en"];
+  if (size > max) hints.push(`${size} words; about ${max - 50} are enough. Cut what is said twice, the reason of a settled limit, and what describes a solution (it goes to decisions.md, and from there into req.md)`);
   for (const l of splitlines(p.text)) {
     if (l.startsWith("#")) continue;
     const bare = withoutMarks(sub(String.raw`https?://\S+|[*\x60]`, "", l));
@@ -111,6 +111,30 @@ export function pageHints(p: Page): string[] {
       if (/^[A-Z]{2,}\d*$/.test(w) || /_|[a-z][A-Z]/.test(w) || (vi && /^[a-z]+$/i.test(w) && w.length > 1 && !SYLLABLE.test(w))) odd.add(w);
   }
   if (odd.size) hints.push(`words a reader may not know: ${[...odd].slice(0, 20).join(", ")}. Keep one only when the product shows it on screen or the person used it`);
+  hints.push(...markHints(p));
   if (signs.size) hints.push(`signs a reader has to guess: ${[...signs].join(" ")}. Write the words: "được …, nhưng …"`);
+  return hints;
+}
+
+/** The line that opens the page with what the person has to do. */
+export const ASK_LINE = /^\W*(?:Cần bạn|We need you to|What we need from you)/iu;
+const words = (s: string): number => strip(s).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+/** Bold, italic and 🔴 each have one meaning (front.md A4). When everything is marked, nothing stands out. */
+function markHints(p: Page): string[] {
+  const hints: string[] = [], lines = splitlines(shown(p)).filter((l) => !l.startsWith("#"));
+  const bold = lines.map((l) => [...l.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]!));
+  if (!bold.some((b) => b.length)) hints.push("nothing is bold: someone who skims finds neither what it costs today, nor what will be possible, nor what you assume, nor what to decide");
+  const ask = lines.find((l) => ASK_LINE.test(l)), asked = lines.filter((l) => match(String.raw`- \**(?:Q-|Câu |Question )\d`, l)).length;
+  if (!ask) hints.push('the page does not open with what you need from the person: "**Cần bạn:** trả lời 1 câu hỏi và xem lại 3 điều chúng tôi đang giả định"');
+  else if (asked && !search(String.raw`(?<!\d)${asked}(?!\d)`, ask)) hints.push(`the opening line "${cut(strip(ask), 0, 50)}…" does not say that there ${asked > 1 ? `are ${asked} questions` : "is 1 question"} to answer`);
+  for (const [i, b] of bold.entries()) {
+    if (b.length > 1) hints.push(`${b.length} bold parts in one paragraph: "${cut(strip(lines[i]!), 0, 50)}…". Keep the one that carries the answer`);
+    for (const x of b) if (words(x) > BOLD_MAX && !strip(x).endsWith("?") && !lines[i]!.includes("🔴")) hints.push(`${words(x)} words in bold: "${cut(x, 0, 50)}…". Mark only the words that matter`);
+  }
+  const red = lines.filter((l) => l.includes("🔴"));
+  for (const l of red) if (!match(String.raw`\W*🔴\s*\*\*`, l)) hints.push(`"${cut(strip(l), 0, 50)}…": after 🔴 say in bold what is lost and whether we prevent it. The mark alone makes the reader guess`);
+  if (red.length > RED_MAX) hints.push(`${red.length} lines with 🔴; keep the ${RED_MAX} worst, or none of them stands out`);
+  const other = [...new Set(findall(String.raw`\[!\w+\]|</?(?:span|font|u|mark)\b`, lines.join("\n"), "i"))];
+  if (other.length) hints.push(`${other.join(", ")} does not show everywhere: GitHub drops colours, a terminal and a chat print the signs. Use **bold**, *"italic in quotes"* or 🔴`);
   return hints;
 }

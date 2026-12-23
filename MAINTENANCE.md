@@ -396,3 +396,36 @@ The READMEs said what each gate writes, but not what is worth keeping. `layout.j
 | raw, intent, decisions, req, prototype, canvas, `ref/`, GATES.md | discovery, answers, storyboard, places, reviews | Approved words and pictures are read again. Research describes the product on one day; the notes of intent.md name the original source, so nothing that stays points at a file that is gone |
 
 `wave close` deletes only `work/scratch/` and `.qa/<slug>/probes/`. Nobody deletes `.wave/`; the READMEs say when a person can.
+
+## The prompt that writes the page, and what bold, italic and red mean (6.8.0, 2026-12-23)
+
+**What was missing.** The page of 6.7.0 was plain but had no emphasis at all, and no rule for any. It also told the same story up to four times: problem, outcome, journey, affected users. A4 had rules for sentences and no prompt for the page as a whole.
+
+**What it is now.** front.md A4 holds one prompt for whoever writes the page. The writer first answers five questions (what does it cost whom today, what will they be able to do, where does the request still fail when built as asked, what do we assume, what must be decided), opens with what the person has to do, says each thing once, cuts repetition but no meaning, and marks last.
+
+| Mark | One meaning | Why so |
+|---|---|---|
+| **bold** | one of the five answers, in words that make sense alone | [Digital.gov](https://digital.gov/guides/plain-language/design): "Only emphasize important information, otherwise you'll dilute its impact"; GOV.UK goes further and keeps bold for interface elements |
+| *"italic in quotes"* | somebody's own words | GOV.UK advises against italics for readers with difficulties, so the quotation marks always stand with them |
+| 🔴 with bold words | a loss that is real or cannot be undone, and whether it is prevented; at most two | [WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html): colour is never the only sign |
+
+Red text was tried on GitHub's own renderer (`POST /markdown`): the colour is removed. `> [!CAUTION]` becomes a red box there, but a terminal and a chat print the characters, it cannot stand inside a list, and GitHub itself advises one or two per article.
+
+**What was tried.** The two invented cases of the section above; every writer and reader was a fresh agent.
+
+| | 6.7.0 | First draft of the prompt | With "never cut meaning", no length |
+|---|---|---|---|
+| Words, clinic / ledger | 738 / 752 | 592 / 564 | 668 / 726 |
+| Sentences that repeat another, by one comparer each | 8 / 8 | 3 / 3 | not counted |
+| Content questions right (readers) | 9 of 9 (2) | 9 of 9 (4) | 9 of 9 (2) |
+| Ease, 1 to 5 | 4, 4 | 4, 4, 4, 4 | 4, 4 |
+
+- Both comparers would hand over the new page. They also found what the first draft had lost: that nobody had said how far the calls must fall, what a wrong reminder leads to, and an assumption told in passing. Hence "what always stays".
+- That list made the pages long again, so the prompt names a length: 600 words in Vietnamese. It comes from the pages of 564 and 592 words that all four readers got right, and it is a warning from 650, never a refusal. A fresh writer with the length in the prompt then wrote the ledger page in 676 words by the same count (the script leaves out the header and list signs, so it stayed under the warning), and the points the comparers had missed are all on it. That page was checked by the lead only, not by a reader.
+- Readers corrected the marks: 🔴 alone was guessed at (4 of 4), the case where the request still fails deserved bold (4 of 4), "less than 4 hours" in bold said nothing alone (2 of 2), and nobody found the assumptions when skimming until they had a heading of their own.
+- Shown only headings and marks, two readers named the topic, the question and the worst risk, but not the assumptions. After the fix one reader named all three assumptions too.
+- **Not shown:** that a person understands faster. AI readers gave 4 of 5 to the old page as well. The last change of the 🔴 wording was not read again.
+
+`lint intent` warns, and never refuses, when nothing is bold, too much is, a 🔴 has no words, there are more than two, the opening line is missing or miscounts the questions, or colour tags are used. The header check now allows the opening line.
+
+**READMEs.** The section that compared Claude Code's own features with this package is gone. The READMEs are there to make the flow understood: who does the work, how a wave runs, each flow. The one line about the flow in it, that a small fix needs no wave, already stands under Start.

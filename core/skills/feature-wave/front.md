@@ -82,7 +82,7 @@ Never cite a file the agent created as evidence for a business fact. Copies of p
 
 Write [templates/intent.md](templates/intent.md) with its six sections: problem, outcome, journey, affected users and systems, constraints, open questions. One file, two readers, and each fact is stated once:
 
-- **The page** (everything above `## Ghi chú cho agent`) is what a person approves: the problem and the result they want, never how it will be solved. Most fit in 40 lines.
+- **The page** (everything above `## Ghi chú cho agent`) is what a person approves: the problem and the result they want, never how it will be solved.
 - **The notes** (the table below it) say for each small raised number (¹ ² ³) what kind of statement it stands behind (X, Y-n, Phản ví dụ, Kết quả, Điểm vào, Ràng buộc, LEAD, Câu n), its IDs and its source. A note adds precision (a path, a class, a quote), never a new statement. Name the original source (code file:line, URL, the person's words) next to the discovery.md line, so intent.md still stands when discovery.md is gone.
 
 **No solution on the page.** When the page is written, take it sentence by sentence (split one that mixes two things) and ask:
@@ -93,13 +93,32 @@ Write [templates/intent.md](templates/intent.md) with its six sections: problem,
 
 The case where the request is built and somebody is still stuck always stays: it is part of the problem. So does what is left out this time. A line about a person or system says what becomes different for them, not what the software does to get there.
 
-**Write the page for someone who has never seen the project:**
+**The prompt for the page.** Whoever writes it, you or an agent you hand raw.md, discovery.md and decisions.md, writes it as the answer to this:
 
-1. Tell the real moment you found in A2: a person, what they do, where it goes wrong, with real numbers. The name may be made up. When no source tells such a case, tell a typical one and say "ví dụ". Then say who asked for what, in their words, before you speak of "the request". Then tell the same person and moment again with the result. An abstract goal ("improve the import flow") is not a situation.
+> You have done the research. The person who decides has not: they know their work, not this project, and they have a few minutes: about 600 words in Vietnamese, 450 in English. Write what they need to say "yes, that is it" or "no, this line is wrong".
+>
+> First answer five questions for yourself, one sentence each. What does it cost whom today? What will they be able to do? Where does it still go wrong if we build exactly what was asked? What did we assume that only this person can confirm? What must they decide? The page exists for these five answers. Everything else on it explains one of them, or it goes.
+>
+> Open with what you need from them: how many questions to answer, how many assumptions to check. Then tell it as you would across a table: the moment it went wrong, what will be different, what is settled and what is not. Say each thing once, in the section it belongs to; a later section adds only what is new, and a step of the journey is one short line. A settled limit needs no reason, an assumption needs one. Give only the numbers that matter for the decision.
+>
+> Then read it as that person and take out what they would not miss when deciding. Cut repetition, never meaning. What always stays: a limit, an assumption (as an assumption, not in passing), what is left out, how one will see that it is done and what nobody has said about that yet, the case where the request is built and what it then costs somebody, and what each option costs. Write whole sentences: one the reader has to guess at takes longer than the words it saved.
+>
+> Mark last, when the words are final, with the three marks below and nothing else.
+
+| Mark | Means | How much |
+|---|---|---|
+| **bold** | one of the five answers: read alone, the bold words tell the whole page | a few words that make sense alone ("không cho đổi khi còn dưới 4 giờ", not "dưới 4 giờ"), at most once in a paragraph or bullet; only a question to decide is bold as a whole |
+| *"italic in quotes"* | somebody's own words, copied | the part that matters |
+| 🔴 at the start of a line | if this line is wrong, somebody loses money, data, health or a right, or it cannot be undone. The bold words say both what is lost and whether we prevent it: "🔴 **Chỉ đổi được sang ngày giấy chuyển tuyến còn hạn, nếu không bệnh nhân mất tiền bảo hiểm.**", "🔴 **Chưa sửa lần này: …**" | the one or two worst, also among what is left out; none when there is none |
+
+No coloured text, `[!CAUTION]` boxes, underlining or capitals: Markdown has no red, the boxes show only on GitHub, and the page is also read in a terminal and a chat. The more is marked, the less stands out.
+
+**Rules for the sentences:**
+
+1. Tell the real moment you found in A2: a person, what they do, where it goes wrong, with real numbers. The name may be made up; when no source tells such a case, tell a typical one and say "ví dụ". An abstract goal ("improve the import flow") is not a situation. Then say who asked for what, in their words, before you speak of "the request".
 2. One fact per sentence. Split a sentence that needs a bracket, or a second "and".
-3. One word for one thing, and one thing for one word, from start to end. Use the words on the product's screens or the ones the person wrote. Replace a team word; when it must stay, explain it where it first appears.
+3. One word for one thing, and one thing for one word, from start to end. Use the words on the product's screens or the ones the person wrote. Replace a team word; when it must stay, explain it where it first appears. Write in the approver's language from the start, not as a translation of notes made in another one.
 4. No IDs, file names, class names, X, Y, LEAD or "agent" on the page, and no signs that stand for words (→, ·). The team is "chúng tôi". Settled, assumed and left out stand apart under Ràng buộc: what we assume is what the person has to check.
-5. Write it in the approver's language from the start, not as a translation of notes made in another one.
 
 Before every reviewer round, run `node ${CLAUDE_SKILL_DIR}/scripts/phase-a.mjs lint discovery I` and `… lint intent I` and fix until both pass: they check by script the person and moment, the attach candidates (entry = C-1 or a stated reason), the pack lessons that share terms with the request, the five rungs of every U-n, the intent header, every question's options, codes left on the page, and page and notes that do not match. A warning about a long sentence or an unusual word is a hint: judge it. Give the reviewer the lint output.
 

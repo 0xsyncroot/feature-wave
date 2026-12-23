@@ -96,6 +96,26 @@ test("a long sentence and an unknown word are hints, not refusals", () => {
   has(out, "PASS");
 });
 
+test("bold, italic and the red mark each mean one thing; too many of them are a hint, not a refusal", () => {
+  const cost = "Lúc thanh toán, chị thấy cộng thêm 15.000đ phí ship rồi thoát ra.¹", good = swap(cost, "Lúc thanh toán, **chị thấy cộng thêm 15.000đ phí ship** rồi thoát ra.¹");
+  has(wave().lint(), "nothing is bold");
+  has(wave().lint(), "does not open with what you need from the person");
+  const marked = wave(good.replace("- Miễn phí ship từ", "- 🔴 **Hóa đơn cũ không được tính lại, nếu không khách mở hóa đơn tháng trước sẽ thấy số tiền khác.** Miễn phí ship từ").replace("## Vấn đề", "**Cần bạn:** trả lời 1 câu hỏi.\n\n## Vấn đề")
+    .replace("- Câu 1 · Đơn dùng mã giảm giá còn 480.000đ có được miễn phí ship không?⁶", "- Câu 1 · **Đơn dùng mã giảm giá, sau khi trừ mã chỉ còn 480.000đ, thì có được miễn phí ship không?**⁶")).lint();
+  matches(marked, /lint intent: PASS/);
+  for (const h of ["nothing is bold", "words in bold", "bold parts", "lines with 🔴", "does not show everywhere", "does not open with", "the opening line", "after 🔴 say in bold"]) lacks(marked, h);
+  const loud = wave(good.replace("**chị thấy", "**Lúc thanh toán chị Lan nhìn lại giỏ hàng của mình một lần nữa và** **chị thấy").replace("- Bắt đầu:", "- 🔴 Bắt đầu:").replace("## Vấn đề", "**Cần bạn:** trả lời 2 câu hỏi.\n\n## Vấn đề")
+    .replace("- Kế toán:", "- 🔴 Kế toán:").replace("- Không làm", "- 🔴 Không làm").replace("Vẫn giỏ hàng đó", 'Vẫn <span style="color:red">giỏ hàng</span> đó')).lint();
+  matches(loud, /lint intent: PASS/);
+  for (const h of ["2 bold parts in one paragraph", "15 words in bold", "3 lines with 🔴; keep the 2 worst", "<span, </span does not show everywhere", "does not say that there is 1 question to answer", "after 🔴 say in bold what is lost"]) has(loud, h);
+});
+
+test("marks do not get into what the next step quotes", () => {
+  const w = wave(swap("Miễn phí ship đúng như yêu cầu rồi, khách mở hóa đơn tháng trước", "🔴 Miễn phí ship đúng như yêu cầu rồi, **khách mở hóa đơn tháng trước**"));
+  const out = w.req("# C\nStatus: draft, from intent v1\n\n## Quy tắc (EARS)\n- R-1 · Hóa đơn cũ giữ nguyên số tiền · nguồn: intent.md:20\n\n## Câu hỏi mở từ intent\n| Q-n | Đã trả lời ở |\n|---|---|\n| Q-1 | R-1 |\n");
+  has(out, "Phản ví dụ (Miễn phí ship đúng như yêu cầu rồi, khách mở hóa đơn");
+});
+
 test("an unapproved intent in the older form is sent to the new one; an approved one keeps its form", () => {
   const old = "# Intent: Export\nStatus: draft v1\n\n## Vấn đề\nOrders are copied by hand.\n";
   has(wave(old).lint(), "form of an older version");

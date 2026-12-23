@@ -1,36 +1,39 @@
 # Intent: <ai cần làm được việc gì, một câu, bằng lời của họ>
 Status: draft v1 | approved v<n> (<time>, <who>: "<verbatim reply>")
 
+**Cần bạn:** <trả lời n câu hỏi ở cuối trang và xem lại n điều chúng tôi đang giả định. Không có gì để hỏi thì: xem chúng tôi hiểu đúng chưa.>
+
 ## Vấn đề
-<Một người cụ thể, một lúc cụ thể, đang làm việc gì, vướng ở đâu, mất gì, với con số thật. Kể như kể cho người chưa biết dự án. Mỗi câu một ý.>¹
-<Ai yêu cầu, vai của họ là gì, và họ yêu cầu gì, đúng lời họ.>²
-<Làm đúng như yêu cầu đó mà vẫn vướng thì là lúc nào: một tình huống cụ thể.>³
+<Một người cụ thể, một lúc cụ thể, đang làm việc gì, vướng ở đâu.> **<Mất gì, với con số thật.>**¹
+<Ai yêu cầu, vai của họ là gì, và họ yêu cầu gì:> *"<đúng lời họ>"*.²
+<Làm đúng như yêu cầu đó mà vẫn hỏng thì là lúc nào: một tình huống cụ thể.> **<Khi đó ai mất gì.>**³
 
 ## Kết quả mong muốn
-<Vẫn người đó, vẫn lúc đó: họ làm được gì, không còn mất gì.>
-<Nhìn vào đâu thì biết là đã xong. Không bịa ngưỡng.>⁴
+<Kể lại cảnh ở trên, lần này đã giải quyết xong:> **<họ làm được gì>**, <không còn mất gì>.
+<Nhìn vào đâu thì biết là đã xong. Yêu cầu chưa nêu mức nào thì nói là chưa nêu, không bịa.>⁴
 
 ## Hành trình
 - Bắt đầu: <người đó đang ở đâu, vào lúc nào>⁵
-- Việc họ cần xong: <…>
+- Việc cần làm: <…>
 - Kết thúc: <họ nhận được gì, có phải xác nhận điều gì không>
 
 ## Người và hệ thống bị ảnh hưởng
-- <Ai, hoặc phần mềm nào>: hiện nay <…>, sau này <…>.
+- <Ai, hoặc phần mềm nào, chưa nói ở trên>: hiện nay <…>, sau này <…>.
 
 ## Ràng buộc
-Đã chốt:
-- <Giới hạn hoặc cách làm người yêu cầu nhất quyết, đúng lời họ; hoặc luật, tiền, quyền đang áp dụng, và vì sao.>⁶
+### Đã chốt (chữ nghiêng là lời người yêu cầu)
+- <Giới hạn hoặc cách làm người yêu cầu nhất quyết>: *"<đúng lời họ>"*. <Hoặc luật, tiền, quyền đang áp dụng, và vì sao.>⁶
 
-Chúng tôi đang giả định, bạn sửa được:
-- <Giới hạn lời yêu cầu chưa nói rõ, và vì sao chọn vậy.>⁷
+### Chúng tôi đang giả định, bạn sửa được
+- <Điều lời yêu cầu chưa nói rõ:> **<giới hạn chúng tôi chọn>**, <vì sao>.⁷
+- 🔴 **<Chỉ khi có. Giới hạn chúng tôi chọn, nếu không thì ai mất gì.>** <Vì sao.>
 
-Không làm trong lần này:
+### Không làm trong lần này
 - <Điều người đọc có thể tưởng là có.>
 
 ## Câu hỏi mở
 <"Không có.", hoặc mỗi câu một khối như dưới. Chỉ hỏi điều đã tìm mà không ra.>
-- Câu 1 · <Câu hỏi, đủ hiểu khi đọc riêng? Căn cứ: một sự thật, kèm số nếu có.>⁸
+- Câu 1 · **<Câu hỏi, đủ hiểu khi đọc riêng?>** Căn cứ: <một sự thật, kèm số nếu có>.⁸
   - (Đề xuất) <phương án, ≤5 từ>: <được gì>, nhưng <mất gì>.
   - <phương án, ≤5 từ>: <được gì>, nhưng <mất gì>.
 

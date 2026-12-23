@@ -75,21 +75,6 @@ Với ví dụ miễn phí ship ở trên, wave chỉ xong khi đã kiểm chứ
 
 Trong trang này, *yêu cầu* là câu bạn gõ lúc đầu, còn *requirement* là bộ quy tắc trong `req.md`.
 
-## Claude Code có sẵn gì, bộ này thêm gì
-
-Từ lập plan, viết code, review đến chạy thử, Claude Code gần như đã làm được hết. Còn làm theo thứ tự nào, và lấy gì để biết không bước nào bị bỏ qua, thì bạn phải tự lo. Bộ skill này lo phần đó.
-
-| Việc | Claude Code có sẵn | Bộ này thêm |
-|---|---|---|
-| Thống nhất việc cần làm | [Plan mode](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode): Claude đọc code rồi đưa ra plan trước khi sửa | PO duyệt mục tiêu và bản bấm thử trước khi có plan. Mỗi ý trong yêu cầu được đánh số; plan, test và báo cáo không được bỏ sót số nào |
-| Viết code | [Subagent](https://code.claude.com/docs/en/sub-agents), [agent team](https://code.claude.com/docs/en/agent-teams), [workflow](https://code.claude.com/docs/en/workflows) | Việc được chia cho các agent theo chức danh. Mỗi file chỉ một agent được sửa. Task nào cũng phục vụ một ý trong yêu cầu |
-| Kiểm tra | [`/code-review`, `/security-review`, `/verify`](https://code.claude.com/docs/en/commands), khi bạn hoặc Claude gọi tới | Code vừa viết phải được review và chạy thử thật rồi mới sang bước sau. Sửa code thì phải kiểm tra lại. Test nào máy này không chạy được thì ghi rõ là chưa chạy |
-| Làm đến khi xong | [`/goal`](https://code.claude.com/docs/en/goal): một model khác đọc cuộc trò chuyện rồi xét đã đạt chưa | Script xét đã xong hay chưa, dựa vào file, kết quả soát lỗi và kết quả test |
-| Giữ quy định của dự án | `CLAUDE.md`, nhưng [không có gì ép Claude phải theo](https://code.claude.com/docs/en/memory), và [hook](https://code.claude.com/docs/en/hooks-guide) do bạn tự viết | Agent muốn nới một quy định đã ghi thì phải có người cho phép, và plan ghi rõ là ai. Script liệt kê từng dòng quy định bị đổi, đưa cho agent soát lỗi xem |
-| Rút kinh nghiệm | [Auto memory](https://code.claude.com/docs/en/memory) | Bài học riêng của từng sản phẩm, rút ra cuối wave và đọc lại ở đầu wave sau |
-
-Lỗi nhỏ đã rõ nguyên nhân thì Claude Code tự làm là đủ. Bạn vẫn có thể gõ `/task-brief`: nó sẽ cho sửa luôn, không mở wave.
-
 ## Khi nào cần đến người
 
 - **Gate 1:** agent gửi `intent.md` trong một pull request chỉ có tài liệu, chưa có code. PO đọc, đúng ý thì merge.
@@ -164,27 +149,39 @@ Người ta thường đưa sẵn cách làm thay vì nói vấn đề. "Miễn 
 3. **Rà xem còn hổng chỗ nào.** Agent chấm mười mảng, như chức năng, dữ liệu, cách dùng, bảo mật, tình huống lỗi, xem mảng nào đã rõ, mảng nào còn thiếu. Cách rà này mượn từ bước `clarify` của [Spec Kit](https://github.com/github/spec-kit).
 4. **Phân loại những điều chưa biết.** Tra được thì tra tiếp. Chuyện nhỏ, đổi lại dễ thì agent tự chọn và ghi lý do. Chỉ quyết định nghiệp vụ mới đem đi hỏi.
 5. **Hỏi cho dễ trả lời.** Câu hỏi nói rõ đã tìm ở đâu, có những lựa chọn nào, mỗi lựa chọn được gì mất gì, và agent nghiêng về phương án nào. Ai trả lời điều gì đều ghi vào `decisions.md`. Nếu đội dùng repo intent, câu trả lời trong phiên chỉ là đề xuất, PO chốt khi merge.
-6. **Viết `intent.md`.** File này để PO duyệt, nên chỉ nói vấn đề và kết quả mong muốn, bằng lời thường.
+6. **Viết `intent.md`.** File này để PO duyệt, nên chỉ nói vấn đề và kết quả mong muốn, bằng lời thường. Trước khi viết, lead phải tự trả lời năm câu: hiện nay ai mất gì, sau này họ làm được gì, làm đúng yêu cầu thì còn hỏng ở đâu, chúng tôi đang giả định điều gì, và PO phải quyết điều gì. Câu nào trên trang không giúp hiểu năm câu trả lời đó thì bỏ. Toàn bộ prompt nằm trong [Steps (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md).
 7. **Lọc cách làm ra khỏi `intent.md`.** Với mỗi câu, agent tự hỏi: giả sử làm theo một cách hoàn toàn khác, câu này còn đúng không? "Khách thoát ra khi thấy phí ship" vẫn đúng, nên giữ lại. "Tính lại phí mỗi khi giỏ hàng đổi" thì không, vì đó là một cách làm. Câu như vậy được chuyển vào `decisions.md`, để dành cho `req.md` ở luồng sau. Chỉ giữ lại cách làm mà người yêu cầu đã chốt, hoặc luật và hợp đồng bắt phải theo.
 
 Đây là một `intent.md` rút gọn, ví dụ do chúng tôi tự đặt:
 
-> **Vấn đề**<br>
-> Chị Lan bỏ vào giỏ 520.000đ tiền hàng. Lúc thanh toán, chị thấy cộng thêm 15.000đ phí ship rồi thoát ra.¹<br>
-> Anh Nam, trưởng nhóm bán hàng, yêu cầu: "miễn phí ship cho đơn từ 500.000đ".²<br>
-> Làm đúng như vậy rồi, khách mở lại hóa đơn tháng trước vẫn có thể thấy số tiền bị tính lại.³
+> **Cần bạn** trả lời 1 câu hỏi và xem lại 1 điều chúng tôi đang giả định.
 >
-> **Kết quả mong muốn**<br>
-> Vẫn giỏ hàng đó, chị Lan đặt hàng mà không phải trả phí ship. Hóa đơn cũ giữ nguyên số khách đã trả.
+> #### Vấn đề
+> Chị Lan bỏ vào giỏ 520.000đ tiền hàng. Lúc thanh toán, **chị thấy cộng thêm 15.000đ phí ship rồi thoát ra**.¹<br>
+> Anh Nam, trưởng nhóm bán hàng, yêu cầu: *"miễn phí ship cho đơn từ 500.000đ"*.²<br>
+> Nếu chỉ làm đúng như vậy, hóa đơn cũ cũng bị tính lại. **Khách mở hóa đơn tháng trước sẽ thấy một số tiền khác.**³
 >
-> **Ràng buộc**<br>
+> #### Kết quả mong muốn
+> Với giỏ hàng đó, chị Lan **đặt hàng mà không phải trả phí ship**. Hóa đơn cũ giữ nguyên số khách đã trả.
+>
+> #### Ràng buộc
 > Đã chốt: đơn từ 500.000đ thì miễn phí ship.²<br>
-> Chúng tôi đang giả định, bạn sửa được: chỉ tính cho đơn giao trong nước, vì cửa hàng hiện chưa bán ra nước ngoài.⁴
+> Chúng tôi đang giả định, bạn sửa được: **chỉ miễn phí ship cho đơn giao trong nước**, vì cửa hàng hiện chưa bán ra nước ngoài.⁴
 >
-> **Câu hỏi mở**<br>
-> Đơn dùng mã giảm giá còn 480.000đ có được miễn phí ship không?⁵
+> #### Câu hỏi mở
+> **Đơn dùng mã giảm giá còn 480.000đ có được miễn phí ship không?**⁵
 > - (Đề xuất) Có: khách dùng mã không bỏ đơn vì phí ship, nhưng cửa hàng chịu phí cho cả đơn dưới 500.000đ.
 > - Không: cửa hàng chỉ chịu phí cho đơn từ 500.000đ, nhưng khách dùng mã có thể bỏ đơn.
+
+Mỗi kiểu chữ trên trang chỉ có một nghĩa. Dùng càng ít càng tốt, vì chỗ nào cũng nổi bật thì chẳng còn chỗ nào nổi bật:
+
+| Kiểu | Nghĩa là |
+|---|---|
+| **In đậm** | Một trong năm câu trả lời ở trên. Đọc riêng chữ đậm vẫn phải hiểu, và đủ để biết trang này cần gì ở mình |
+| *"In nghiêng trong ngoặc kép"* | Lời nguyên văn của ai đó |
+| 🔴 | Sai chỗ này thì có người mất tiền, mất dữ liệu, mất quyền lợi, hoặc không sửa lại được. Ngay sau dấu đỏ là chữ nói rõ mất gì và lần này đã chặn hay chưa. Mỗi trang nhiều nhất hai chỗ, không có thì thôi, như ví dụ trên |
+
+Không có chữ tô màu đỏ, vì file Markdown không tô màu được và GitHub cũng xóa màu đi. Dấu đỏ kèm chữ thì mở ở đâu cũng thấy.
 
 Những số nhỏ ¹ ² ³ dẫn tới bảng ghi chú ở cuối file. PO không cần đọc bảng này, nó dành cho các agent làm bước sau:
 
