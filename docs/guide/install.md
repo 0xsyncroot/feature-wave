@@ -2,7 +2,7 @@
 
 [Enterprise](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) · [Solo](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md) · [Steps](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md) · [Checks](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md) · **Install** · [Background and limits](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md) · [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md)
 
-Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+. Tested on Windows 10/11 (Git Bash), macOS and Linux (including WSL). `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
+Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+, and [Git for Windows](https://git-scm.com/downloads/win) on Windows (without its Bash the hooks of the skills fail, and Claude Code then stops every edit). Tested on Windows 10/11 (Git Bash), macOS and Linux (including WSL). `proto-check`, `design-compare` and `acceptance-testing` also need Playwright.
 
 ```bash
 npx feature-wave --dry-run                  # show the plan: files added, updated, removed; CLAUDE.md change

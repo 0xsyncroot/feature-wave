@@ -23,10 +23,10 @@ Rules that have broken runs on Windows:
 - **`timeout`** must be Git Bash's `/usr/bin/timeout`, not `C:\Windows\System32\timeout.exe` (that one only
   waits). Check once per session: `type -a timeout` — the first line must be `/usr/bin/timeout`.
 - **`bash` in PATH can be WSL** (`C:\Windows\System32\bash.exe`). Claude Code must use Git Bash:
-  `CLAUDE_CODE_GIT_BASH_PATH=C:\Program Files\Git\bin\bash.exe` (install.cmd sets it).
+  `CLAUDE_CODE_GIT_BASH_PATH=C:\Program Files\Git\bin\bash.exe` in the `env` block of `~/.claude/settings.json`.
 - **CRLF.** Keep `.sh` files LF. `$'\r': command not found` → `sed -i 's/\r$//' <file>`.
 - **Paths.** Use forward slashes (`C:/Users/...`); never pass an unquoted backslash path to bash.
-- **Long paths.** `.qa/node_modules` (Playwright) can pass 260 characters; install.cmd checks
+- **Long paths.** `.qa/node_modules` (Playwright) can pass 260 characters; `npx feature-wave doctor` checks
   `LongPathsEnabled` and `git config core.longpaths`.
 - **Encoding.** The skill scripts print UTF-8. Other tools that print Vietnamese: write to a file, then Read it.
 - **PowerShell 5.1** strips `"` inside arguments passed to native programs (`node -e "console.log(\"x\")"` arrives

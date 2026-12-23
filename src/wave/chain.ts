@@ -9,15 +9,15 @@ import { Dict, dict, glob, groups, isFile, isFilled, isRefusalOrOs, last, loads,
 
 /**
  * Enterprise: no build stage starts before the automatic plan check is recorded in W/GATES.md
- * with an independent wave-critic report that says APPROVE. The record lives outside task.md.
+ * with an independent solution-architect report that says APPROVE. The record lives outside task.md.
  */
 export function gateCheck(w: string): Dict | null {
   if (EDITION !== "enterprise") return null;
   const g = path.join(w, "GATES.md");
   // "Gate 3": waves before 5.1.3. A later plan check replaces an earlier one.
   const row = isFile(g) ? last(finditer(String.raw`^\|\s*(?:Plan check|Gate 3)[^|]*\|\s*approved\s*\|([^|\n]*)\|\s*([^|\n]*?)\s*\|`, read(g), "m")) : undefined;
-  const hint = "Enterprise: the automatic plan check is not recorded. Run wave check-spec, then wave-critic on spec + plan, save its report as " +
-    `${L(w, "review")}/plan-r<n>.md, then record | Plan check | approved | wave-critic | ${L(w, "review").slice(2)}/plan-r<n>.md | <time> |`;
+  const hint = "Enterprise: the automatic plan check is not recorded. Run wave check-spec, then solution-architect on spec + plan, save its report as " +
+    `${L(w, "review")}/plan-r<n>.md, then record | Plan check | approved | solution-architect | ${L(w, "review").slice(2)}/plan-r<n>.md | <time> |`;
   check(row, hint);
   const file = row[2]!, rep = realpath(under(w, file));
   check(isFile(rep) && search(String.raw`^##\s*Verdict:\s*APPROVE\s*$`, read(rep), "m"), `${hint} (report ${repr(file)} missing or not APPROVE)`);
@@ -157,14 +157,14 @@ function fidelityItems(w: string): string[] {
 }
 
 /**
- * The newest intent check (intent-reviewer, mission fidelity) read the files as they are now, has a row per approved
+ * The newest intent check (business-analyst, mission fidelity) read the files as they are now, has a row per approved
  * item, and passes only with every row `same`, nothing invented and no blocker. Its gaps table is a hint for the test cases.
  */
 export function fidelityProblems(w: string, d: Dict): string[] {
   if (!chained(w, d)) return [];
   const rev = last(sorted(glob(P(w, "review"), "fidelity-r*.md"), (f) => Number(sub(String.raw`\D`, "", stem(f)) || 0)));
   if (!rev) {
-    return [`no ${L(w, "review")}/fidelity-r<n>.md: an intent-reviewer (mission fidelity) checks spec.md and plan.md ` +
+    return [`no ${L(w, "review")}/fidelity-r<n>.md: a business-analyst (mission fidelity) checks spec.md and plan.md ` +
       "against task.md and the approved req.md, citing the `Chain:` line of wave check-spec"];
   }
   const t = read(rev), name = `${L(w, "review")}/${nameOf(rev)}`, out: string[] = [];

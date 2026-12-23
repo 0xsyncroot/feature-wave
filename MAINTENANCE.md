@@ -19,26 +19,28 @@ Feature Wave depends on Claude Code features that change often: subagent frontma
 2. Check each agent in `base/agents/` and `core/agents/` against the current subagent docs:
    - Every field is still valid. Unknown fields are ignored without an error, so a typo fails silently.
    - Reviewers keep a `tools` allowlist with no write tools.
-   - Writers deny `Agent`, `Workflow`, `ScheduleWakeup`, `CronCreate` and every MCP tool (`mcp__*`).
-   - `maxTurns` caps every long-running role.
+   - Writers and test roles have no `disallowedTools`: they keep what Claude Code gives a subagent. Auditor and researcher deny `Edit` and `NotebookEdit` only.
+   - `maxTurns` stands only where past runs never came near it (auditor 250, test designer 150, researcher 40).
+   - Compare every row of "Limits this package sets" with the current docs. A row whose reason is gone goes.
 3. Check `team-protocol.md` and `autonomous.md` against the Agent Teams and workflow docs: how each is enabled, its limits, and its fallback.
 4. Run `npm pack --dry-run`. Its `prepack` step builds both editions, lints them, and runs the CLI tests and the installer tests. On a Windows machine, run both suites natively too: copy the repo to a Windows folder (not a `\\wsl$` share), put Git Bash first on PATH, then run `npm install`, `npm run build` and `npm test`. Two 5.0 defects showed up only there.
-5. Run the task-brief behavioral evals with a cost cap:
+5. Run the task-brief behavioral evals with a cost cap. The cases are real prompts, so they are kept outside this repository; copy them to `~/.claude/skills/task-brief/evals/` first:
    `claude plugin eval ~/.claude/skills/task-brief --allow-tools Bash Write Edit --no-publish --runs 1 --max-cost-usd 5`.
    Keep a rule only while the with-skill arm beats the without-skill arm.
-6. Set `maintenance.claude_code_checked` and `maintenance.checked_on` in `base/skills/feature-wave/policy.json`. Bump the version in `package.json`, then publish.
+6. Set `maintenance.claude_code_checked` and `maintenance.checked_on` in `base/skills/feature-wave/policy.json`. Bump the version in `package.json`, then publish. Afterwards look at `npm view feature-wave dist-tags`: after versions were unpublished on 2026-12-23, `latest` pointed to 5.1.1 although 6.5.0 was there, and `npx feature-wave` follows that tag.
 
 ## Claude Code features this package depends on
 
 | Feature | Used by | Risk if it changes |
 | --- | --- | --- |
 | Subagent frontmatter (`tools`, `disallowedTools`, `maxTurns`, `autoCompactWindow`, `effort`, `omitClaudeMd`, `model`) | `base/agents/*.md`, `core/agents/*.md` | An unknown field is ignored silently, so a tool limit can be lost without an error. |
-| MCP patterns in `disallowedTools` (`mcp__*`) | Writer agents | Writers could gain email, payment or other side-effect tools. |
 | Agent Teams (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, interactive only; `CLAUDE_CODE_ENTRYPOINT` starting with `sdk` is print mode) | `wave mission` for two or more builders, `team-protocol.md` | Named spawns change meaning; the fallback is ordinary subagents. |
 | Dynamic workflows (`Workflow` tool: `scriptPath`, `args`, `agentType` with `schema`; the run file with `result`) | `workflows/stage-check.js`, `wave stage-check`, `wave route --workflows-available` | Availability depends on plan and settings; the fallback sends the same missions as ordinary Agent calls. |
 | `SendMessage`, `ListAgents`, task notifications | `team-protocol.md` | The roster check falls back to STATUS and handoff notes. |
+| Messages between sessions of one person (2.1.224 on macOS, Linux and WSL, 2.1.234 on Windows) | `side-by-side.md` | Sessions in one folder still see each other through `wave list --open` and `git status`. |
+| `EnterWorktree` with `path`, `ExitWorktree` with `keep` | `side-by-side.md` | A wave that wants a worktree works in it with `cd` instead. |
 | Skill frontmatter (`allowed-tools`, `disallowed-tools`, `argument-hint`) | The three `SKILL.md` files | Tool approval prompts can come back. |
-| `hooks` in skill and subagent frontmatter | `scripts/wave-guard.sh`, called by `feature-wave`, `acceptance-testing` and 11 agents; `wave.mjs guard` on `AskUserQuestion`, `Agent`, `SendMessage` and `Workflow` in `feature-wave` | The guard goes silent. `wave verify` still refuses the same files and a skipped test task; questions are held back by the text only. |
+| `hooks` in skill and subagent frontmatter, `session_id` in their input | `scripts/wave-guard.sh`, called by `feature-wave`, `acceptance-testing` and 11 agents (it also notes who wrote a file, for `src/wave/touch.ts`); `wave.mjs guard` on `Agent`, `SendMessage` and `Workflow` in `feature-wave` (hints only) | The guard goes silent, and close asks about more files. `wave verify` still refuses the same files and a skipped test task. |
 | `general-purpose` starts with CLAUDE.md, MCP tools and skills | `ask-sources.md` | Answers no longer follow the project's own rules for its wiki. |
 | `claude --version` output | The maintenance notice | The notice stays silent. |
 
@@ -72,7 +74,7 @@ Feature Wave depends on Claude Code features that change often: subagent frontma
 - **A renamed file kept its old job.** plan/plan.md was the old technical spec.md under a new name, so it repeated six sections of task.md and spec.md (problem, AC sentences, keep-working, decisions, out of scope, assumptions) and the copies drifted. Spec Kit, Kiro, OpenSpec and BMAD keep what, how and tasks in separate files. The plan now follows Spec Kit's plan.md plus stages, Verification rows (IDs only) and risks; older plans with AC sentences still parse.
 - **A fix during the build changed one file and left the rest.** Nothing tied plan, tasks and test cases to the file they came from. The trace chain (`wave trace`) stamps each file against its sources from the first `wave start`; start, verify and close refuse a change without a stamp and a reason, and the stamps go top down.
 - **Waiting for test cases slowed the build; skipping their review made them vague.** Cases are now designed while the build runs and gate `wave verify` instead of `wave start`. The review cites the case set it read (`Cases:`), testcases.md carries the same fingerprint, and lint refuses vague titles and results, steps that check, placeholders, and P0 cases with no data.
-- **Each copy of the intent could drift.** After Gate 2 the spec, plan, tasks and test cases are written by agents from the approved files, and the scripts only checked their form. An intent-reviewer now compares spec and plan with task.md and req.md (mission fidelity), citing the files' fingerprints, before the build and after any change to them.
+- **Each copy of the intent could drift.** After Gate 2 the spec, plan, tasks and test cases are written by agents from the approved files, and the scripts only checked their form. A requirements-reviewer now compares spec and plan with task.md and req.md (mission fidelity), citing the files' fingerprints, before the build and after any change to them.
 - **One verdict answered two questions.** The intent check asks whether spec and plan say what was approved, and also whether the planned checks would catch a wrong build. On one sample wave the first answer was "yes" in 9 of 9 reviews, while the second found one more real hole in each of three rounds, so a clean plan never passed. Now only a drift, an invention or an approved word no check is aimed at blocks the plan. Named wrong builds go to a gaps table that is only a hint: in three blind-scored pairs, designers who did not see the table caught as many wrong builds as those who did (38 of 39 each), so a gate on it was built, measured and removed.
 - **Review rounds piled up with no guide.** Each check keeps every round, and a later agent had to open them all to learn which one counted. `evidence/INDEX.md` is generated from the reports, not written by an agent, so it costs no tokens and cannot go stale between commands. Reviewers word their findings in many ways: when a report format changes, extend `round_reasons` and its test.
 - **Scripts spread wherever agents run them.** Playwright probes landed in the wave folder. The wave now keeps documents and evidence only; scripts go to `.qa/<slug>/probes/` and start, verify and close refuse a script inside the wave.
@@ -88,7 +90,7 @@ The docs leave these open. They were tested by running Claude Code against a scr
 | Where the hook is written | Runs for | Does not run for |
 | --- | --- | --- |
 | Skill frontmatter | The lead's own tool calls, `Stop`, `UserPromptSubmit`, `SubagentStart`; it survives compaction | Tool calls inside a subagent, `SubagentStop`, `PreCompact`, `SessionStart`, `PostCompact` |
-| Agent file frontmatter | That agent's tool calls and its end | Everything else |
+| Agent file frontmatter | The tool calls and the end of a plain subagent of that type | A member of an agent team started from the same file (tried 2026-12-23 in 2.1.354, in-process); everything else |
 | `settings.json` | Every event | — |
 
 - `${CLAUDE_SKILL_DIR}` is empty inside a hook command; `${CLAUDE_PLUGIN_ROOT}` holds the skill folder there.
@@ -144,8 +146,8 @@ The docs leave these open. They were tested by running Claude Code against a scr
 ## Fewer questions, no silent skips (6.1.0, 2026-12-22)
 
 - **A limit without a way out becomes a question.** After two plan rounds the guide allowed no third round and `wave start` no build without approval, so a wave asked the person how to go on although the fix was made and the answer recommended. Every limit now names its next step: the closing check, `wave unblock --lead`, a later stage. Check this for each new limit.
-- **It was not missing CLAUDE.md.** Asked on running agents: builders and reviewers have CLAUDE.md; `wave-researcher` leaves it out on purpose. The gaps were ours: read-only reviewers were told to use CodeGraph and had no tool for it (now `mcp__codegraph__codegraph_explore`), and `mcp__*` keeps builders from an MCP wiki (kept: it also keeps them from mail and payment tools; the lead sends the question through `general-purpose`).
-- **Text alone did not hold it.** The rule "look it up first" was there. The hook makes the lead write down what kind of question it is and where it looked.
+- **It was not missing CLAUDE.md.** Asked on running agents: builders and reviewers have CLAUDE.md; `codebase-analyst` leaves it out on purpose. The gaps were ours: read-only reviewers were told to use CodeGraph and had no tool for it (now `mcp__codegraph__codegraph_explore`), and `mcp__*` kept builders from an MCP wiki (until 6.5.0).
+- **Text alone did not hold it.** The rule "look it up first" was there. A hook made the lead write down what kind of question it was and where it looked. (Removed in 6.5.0: it held back the question card of Claude Code itself.)
 - **A script that cannot run is no reason to leave out its step.** A wave could not start a script and dropped the acceptance tests with it.
 - **Forbidding tests is often right, saying nothing about it is not.** 26 missions in local logs told an agent not to run tests, most of them because another run had the machine. The mission must now name that run.
 - **Sequential by layer.** A wave over three repos built backend, then AI, then frontend: `--after` waits for the whole stage, and nothing asked why. The guide said "wait only for the contracts"; now `check-spec` asks for the reason and `wave start` names what else can start.
@@ -153,10 +155,10 @@ The docs leave these open. They were tested by running Claude Code against a scr
 ## Which mechanism does which job (6.1.0, 2026-12-22)
 
 - **Building with two or more people is an agent team by default** (a decision of the user, who saw teams work well). Until now it was opt-in and no ledger showed one in use. Tried on a two-person stage in the desktop app: backend and frontend worked at the same time, found the same gap in the contract, agreed the text in a few messages and sent it to the lead. Both sent it, so the mission now says who does.
-- **The stage check is a workflow, building never is.** A check has fixed steps and must not lose one; a build needs an owner per file, a handoff and talk. `wave stage-check` picks the checkers and writes each mission to a file, so the lead passes on paths and cannot reword a mission.
+- **The stage check is a workflow, building is not.** A check has fixed steps and must not lose one; a build needs an owner per file, a handoff and talk. `wave stage-check` picks the checkers and writes each mission to a file, so the lead passes on paths and cannot reword a mission.
 - **The script works out the verdict** from the findings. A second agent may refute a finding only with a place in the code, and the refuted ones stay in the report.
 - **One failed build is one repair round.** Review and audit now always run on the same build; counted per report, two failures of one build would have spent the whole repair limit.
-- **Teammates:** hooks and `maxTurns` of a definition are not documented for them, its `skills` do not load, and a resume stops them. `wave verify` stays the check that holds.
+- **Teammates:** hooks of a definition do not run for them (seen 2026-12-23), `maxTurns` is not documented, its `skills` do not load, and a resume stops them. `wave verify` stays the check that holds.
 - `node --test <folder>/` fails on Node 22; use a quoted glob in missions.
 
 ## Resuming a wave (6.2.0, 2026-12-22)
@@ -165,14 +167,14 @@ The docs leave these open. They were tested by running Claude Code against a scr
 - **A handoff file serves all stages of its owner.** One older than the start of the stage says nothing about it.
 - **A finding belongs to one owner:** the one it names, else the one whose file it names first. Matching any file blamed the backend for a page bug whose evidence mentioned the API.
 - **Lost for good with a closed session:** the members' memory and messages. Hence the `Agreed with` line, and the list of files changed after the last note.
-- **Hooks tried in real Claude Code (2.1.354, scripted local model):** a workflow with a builder role and a mission that forbids tests are refused (the mission only warned about since 6.2.1), a review workflow runs, and the skill text shows the open waves. Question cards do not exist in print mode, so that hook was run by hand only. The guard watches new-layout waves only.
+- **Hooks tried in real Claude Code (2.1.354, scripted local model):** a workflow with a builder role and a mission that forbids tests are refused (both only a hint now), a review workflow runs, and the skill text shows the open waves. Question cards do not exist in print mode, so that hook was run by hand only. The guard watches new-layout waves only.
 - The open waves reach a new session twice: a line in the managed CLAUDE.md block, and the skill text itself, which runs `wave list --open` when it loads.
 
 ## The start pages stay short (6.2.0, 2026-12-22)
 
 README.md had grown to 6,500 words with table cells of up to 570 characters, and the picture of who does the work was only in REFERENCE.md. The owner of the project found it hard to read. Now `README.md` (enterprise) and `SOLO.md` answer: how to start, how a wave runs, what a person decides, how the files hold each other, then one section per flow. A flow section always has the same parts: the question it settles, the picture, its files, how the agent gets there, the method behind it with its source, the figure `challenge-*` that shows who tries to prove the work wrong, how the gate is passed. The figure shows the mechanism, the text gives the grounds. A change to a reviewer mission or a round limit changes its `challenge-*` figure (`contest()` in `tools/skill_page.cjs`). Name a source only when the skill really uses the method; otherwise write "Our own rule". Everything else is in `docs/guide/`: steps, checks, install, background. A new rule or command goes into the guide page it belongs to; a start page changes only when what a person does or sees changes. Both start pages have the same sections: change both.
 
-`README.vi.md` is the Vietnamese `README.md`: same sections, same order. Change both in one commit. Its pictures are drawn by `tools/skill_page.cjs` into `docs/images/skill-page/vi/` from the English ones and the word list `tools/figures.vi.txt`; the script stops when a changed picture has words without a translation. Terms stay English in the page and the pictures (Intent, Requirement, Spec, Plan, Build, Verify, Gate, lead, builder, reviewer, auditor, blocker, finding, stage, handoff); only the explanation is Vietnamese.
+`README.vi.md` tells the same facts as `README.md` under the same main headings, but it is written in Vietnamese, not translated sentence by sentence: the owner found the translated page hard to follow (6.6.0). Terms stay English and are explained where they first appear. Change both in one commit. Its pictures are drawn by `tools/skill_page.cjs` into `docs/images/skill-page/vi/` from the English ones and the word list `tools/figures.vi.txt`; the script stops when a changed picture has words without a translation. Terms stay English in the page and the pictures (Intent, Requirement, Spec, Plan, Build, Verify, Gate, lead, builder, reviewer, auditor, blocker, finding, stage, handoff); only the explanation is Vietnamese.
 
 ## A guess warns, a fact blocks (6.2.1, 2026-12-22)
 
@@ -180,7 +182,7 @@ README.md had grown to 6,500 words with table cells of up to 570 characters, and
 - **Nothing is lost:** `wave verify` refuses the stage when its checks did not run, whatever the mission said.
 - **For each new check:** block only when the script is certain and no later step catches it in time. A guess warns. A check that blocks often and finds little becomes a warning or goes.
 - The warning reaches the lead beside the result, after the mission went out. So it says what to send now, not to send again. Seen in real Claude Code 2.1.354 with a scripted local model: the agent started, the lead read the warning, "Never skip tests" gave none.
-- Kept as they are: a builder role in a workflow is refused (a decision of the user: teams build), and code review runs on every stage. No old wave had both a review and an audit for one stage, so there is no number yet for what review adds. Compare them after a few waves.
+- Kept as they are: a builder role in a workflow gets a hint, no refusal (teams build by default), and code review runs on every stage. No old wave had both a review and an audit for one stage, so there is no number yet for what review adds. Compare them after a few waves.
 
 ## Python left in the texts (6.3.0, 2026-12-22)
 
@@ -203,3 +205,100 @@ README.md had grown to 6,500 words with table cells of up to 570 characters, and
 - **So the rule is on the answer:** `lint req` wants a row per counterexample that cites an R-n, NG-n or C-n of that req.md. An R-n brings a criterion and a test with it. A D-n alone is refused, it gives nothing to test.
 - `lint intent` checks presence and the class of each Y, because the other check reads those lines. Tried on copies of the four intents: no false report. Whether the case is realistic and the rule prevents it stays with the reviewer.
 - For waves in the 5.3 layout only. Nothing approved is asked again: the wave commands compare fingerprints (`conceptGuard`) and never lint req.md, and `lint req` answers only for counterexamples the frozen intent has. A wave still writing its req.md adds one row.
+
+## Sessions share the folder, scripts do not hold Claude Code back (6.5.0, 2026-12-23)
+
+**The principle.** The scripts exist so that the agent keeps to the process, claims nothing it has no proof for, and does not change one thing while forgetting what hangs on it. They check the wave's own records and the links between files. They never stand in the way of a Claude Code feature (subagents, MCP tools, workflows, question cards, timers, messages, worktrees). Before a new limit: read the current docs for that feature, write the reason and the source into the table below, and prefer a hint. A wish of the owner ("sessions must not get in each other's way") is a goal; it does not choose the mechanism.
+
+### What went wrong
+
+- **Branches were switched under other sessions.** Several sessions worked in one folder, and each wave made its own branch there. One machine, 45 days: 74 sessions, 29 pairs open at the same time in one folder, 33 real switches in 15 sessions.
+- **The first answer was too strong.** A worktree for every session was written in as a rule. The owner had asked for sessions side by side, not for that. Measured: 5 of the 29 pairs both wrote product files, one pair shared one file. Claude Code makes a worktree by itself only for background sessions and `/batch`; Codex, Cursor and VS Code offer it as a choice at the start of a session.
+- **A wave took every change in the folder for its own.** `wave close` asked to declare the files of the other session, and the reviewers got them in the diff. Now the owned files of each open wave decide: a file that only another begun wave owns is left out of `wave diff`, `wave files` and the close check, and close names it. A file only planned there still has to be explained, because a plan proves nothing.
+- **Commits after each small step.** The guide committed per stage, and one "yes" became five commits in 4.5 hours. Now: one yes, one commit, when the wave is closed, with `wave files` as the list.
+- **A hook held back question cards.** It asked for a record first; 3 refusals in 45 days, and the question then went out as prose or not at all. Removed, with `wave ask`. The advice to look it up first stays.
+- **Subagents had fewer tools than Claude Code gives them.** No MCP, no agents of their own, no timers. In 60 days these roles made 391 MCP calls, all to CodeGraph, none to mail or payment. `maxTurns: 200` would have cut 193 of 840 builder runs.
+
+### Limits this package sets
+
+| Limit | Reason | Source |
+| --- | --- | --- |
+| Reviewers have read tools only (5 roles) | Who judges does not repair what it judges. They lacked one tool, CodeGraph, and have it now; no review in the logs since then lacked another | "Keep narrow tools that enforce a boundary" (claude.dev/blog/unhobbling-agent-harnesses) |
+| The QA Engineer cannot `Edit` | The same; it writes only its report and throwaway scripts | The same |
+| `maxTurns` for QA Engineer and Test Engineer | Stops a run that lost its way; 2 of 542 past runs would have reached it, and a stopped agent can be resumed | code.claude.com/docs/en/sub-agents |
+| No scripts in a wave folder, except a contract in `plan/contracts/` (hook) | Test and helper scripts were left among the records | Own finding; `wave verify` checks the same |
+| Research for the plan runs on Sonnet (`model` in its mission) | It looks facts up and returns paths, so the cheaper model was chosen. The quality was not compared | Own choice |
+| Reviewers start fresh, never as a fork | A fork carries the lead's view of its own work | code.claude.com/docs/en/best-practices ("a fresh reviewer does help") |
+| Missions of at most 40 lines, returns of at most 6; the lead opens no screenshots | What a message or an image adds stays in the context for every later turn | Own measurement (team-protocol.md "Cost levers") |
+| Solo: no status page and no extra report files | The owner wants the report in the conversation, in one place | The owner's rule |
+| One independent check per stage that changes code | Serious faults in about 50 of 60 waves reported done. Anthropic advises against a reviewer on every tool call; this is one per stage | docs/automation-audit.md; code.claude.com/docs/en/best-practices ("a fresh reviewer does help") |
+| Two repair rounds, up to four with measured progress, then another approach | A third correction rarely works in the same context | code.claude.com/docs/en/best-practices ("corrected the same thing twice") |
+| Builders keep to their files; installs, migrations and git writes are the lead's | They share one folder, and two writers overwrite each other | code.claude.com/docs/en/agent-teams for the files; installs, migrations and git writes are our own addition, because they change what every builder runs on |
+| No branch switch, stash or reset in a shared folder unless the person asks | It changes the files under every other session | The 33 switches above |
+| Commit, push, release, acceptance and destructive steps need the person's words | They cannot be taken back, or are the person's to say | The owner's rule; Claude Code's own default for commits |
+| Start, verify and close refuse without the wave's own proofs | The purpose of the package | This file, "A guess warns, a fact blocks" |
+
+Not settled: the 22 fixed roles go against Anthropic's advice to avoid fixed sub-agent roles. Their benchmark is a support desk, not coding. In 6.6.0 they became 12 (below): roles with the same job were joined, and a first measurement found no difference between a general builder and three specialists on small tasks.
+
+### What three independent checks found before publishing (2026-12-23)
+
+- **The commit recipe could commit another session's work.** `wave files` was refused on a closed wave, and an empty list makes git commit whatever is staged. Now it runs after close, fails on an empty list, and git reads names, not patterns (`--literal-pathspecs`).
+- **A wave could change another wave's file unseen.** Close and `wave diff` left every file of another wave out. Now the hook notes which session wrote a file (`.wave/touched.log`). A file this wave wrote stays in its diff and its close check; the files of others are named in the diff. The hook does not run for members of an agent team (found after 6.5.0 was published, fixed in 6.5.1), so for a wave with a team `scope.ts` also reads the `Files:` lines of the handoffs: a file this wave names is its own to answer for, one the other wave names is theirs, and one that nobody accounts for is asked about. It blocks no tool call.
+- **Six commands at once, four refused.** `wave` now waits up to 5 seconds for the lock, sets aside the lock of a process that is dead, and otherwise names who holds it.
+- **A typed contract was refused as a stray script**, although the guide asks for it in `plan/contracts/`.
+- **Guides contradicted each other** on questions, turn limits and when a team forms. `tools/lint.ts` now refuses the words of removed rules (`GONE`): add a line there when a rule goes.
+- `evidence/asks.md` stays in `layout.json` although nothing writes it: a wave begun before 6.5.0 may hold one, and it is no stray file.
+
+### Tried and not tried
+
+- Real Claude Code 2.1.354 with a scripted local model, worktree way: enter by path, a subagent inside, both switches refused, a conflict solved in the worktree, the opened branch moved with `--ff-only`. In a plain parent folder `EnterWorktree` works only after `cd <repo>`. A wave over several repos cannot use it.
+- Real Claude Code 2.1.354 with a scripted local model, two sessions with a wave each in one folder: `ListAgents` named the other session, `SendMessage` reached it between two tool calls, each committed only its own file with `wave files`, also when the other one had staged its own, and with nothing to commit the recipe stopped. `.wave/touched.log` held the writes of the lead and of its `software-engineer` under one session ID, and `wave diff` named the other session's files. The branch stayed. In an interactive session a team member (in-process) changed the other wave's file: no hook line, but its handoff named the file and `wave diff` showed the change to the reviewers. Not tried: a real model that decides by itself when to send a message, the desktop app, Windows.
+- A worktree Claude Code makes starts from the default branch of the remote, and a clean one can be removed at exit together with `.wave/`, which git ignores. Hence `git worktree add … HEAD`, entered by path.
+
+## Fewer roles with plain names, and pictures that show who works (6.6.0, 2026-12-23)
+
+### Names, and 22 roles become 12
+
+- **What was wrong.** `wave-critic`, `wave-auditor` or `brief-judge` say nothing to someone who knows software work, and several roles did the same job with the same tools: three checked requirements, two looked at the architecture, two at screens. The owner asked for job titles of a software team, then for no doubles.
+- **Now.** One title, one job, one file; an agent's id is its title in small letters.
+
+| Role | Took over | Why one role |
+|---|---|---|
+| Business Analyst | `brief-judge`, `intent-reviewer`, the old adviser | The same question at four moments: do the documents say what was asked? |
+| Solution Architect | `wave-critic`, the old adviser, `performance-engineer` | Same tools; reviews the plan, advises when asked |
+| UX Designer | `wave-design-reviewer`, `ui-ux-designer` | The same |
+| Test Engineer | `test-designer`, `test-executor` | One owner for the cases and their runs |
+| QA Engineer | `wave-auditor`, `test-reviewer` | Both judge what others made: the build and the cases |
+| Backend Engineer | `database-engineer` | Measured below |
+| Software Engineer | `wave-builder`, `game-developer` | Whatever no other engineer covers |
+| Researcher | `wave-researcher` | Claude Code's own `general-purpose` agent; the rules for the research file moved into its mission (prompts.md) |
+
+- **Independence comes from a fresh run, not from another title.** Whoever advised, proposed or wrote does not review; the guides and the role files say so. What the merge gave up: the reviewer of test cases had read-only tools, the QA Engineer can write. Its mission says it edits nothing.
+- **Do the joined roles still do the former jobs?** Two were tried once each on samples with planted faults. The Business Analyst (brief) found all six: a dropped ask, an added dashboard, an invented 30-day limit, a wrong path, a criterion and a quality bar nobody can measure. The QA Engineer (test cases) found all four: a wrong status, an error code from no source, a case that reads back its own row, half a criterion without a case. One run each, by an agent that was given the role file; the other joined roles were not tried.
+- **Older waves keep working.** `was` in `roles.json` lists the former ids. `jobOf` (`src/wave/base.ts`) reads the ledger, the guard and the report through it, `wave-cost` has the same map. File names in a wave (`critic-<lens>-r<n>.md`) and policy keys (`critic_rounds`) did not change.
+- `tools/lint.ts` refuses the former names in guides. A new role needs a job no other role has, and a title a stranger understands.
+- **Price.** A plain title can meet a file of the user's own. In `~/.claude/agents` the installer stops and names the file; until 6.6.0 an upgrade replaced it without a word, because any path of ours counted as ours (`src/install.ts`, `ours`). In a project's `.claude/agents` the project's file wins (code.claude.com/docs/en/sub-agents), so `wave init` and `wave resume` say it.
+
+### Pictures
+
+- **The flow leads.** Steps, arrows and files carry the picture; who works in a step stands beside it, small and pale. A first version with solid badges in boxes of their own drew the eye away from the flow.
+- One symbol per way of working (`mark` in `tools/skill_page.cjs`) and one icon per job (`JOBS`, `HUE`), the same in every picture. `text()` puts the icon before a job title by itself, so a new picture needs no extra code.
+- The arrangement says how the agents work: spokes around the lead for subagents, a dashed ring for the build team (the plan picks its members), lines from a script for a workflow.
+- One key for a whole page (`key.svg`), near the top. No picture has a key of its own.
+
+### Who does what, checked against the docs of 2026-12-23
+
+An independent reading of the flow and of code.claude.com/docs left the division as it is: lead for documents, subagents for one question or one review, a team for two or more builders, a workflow for the check of a stage. Three proposals are open, none measured: a team only where builders share an interface; the stage check as a named workflow, so that it asks for permission once; `TeammateIdle` and `TaskCompleted` hooks as hints to team members. `workflow_min_items: 12` is our own guess and only a hint of `wave route`; the docs say no more than "outgrows a handful of subagents".
+
+### General builder or specialist, measured
+
+Twelve runs: three tasks (a refund endpoint, a due-date migration, an orders page), each built twice by the general `wave-builder` and twice by the specialist (`backend-`, `database-`, `frontend-engineer`), same model, same mission. Hidden tests with traps scored them afterwards.
+
+| Builder | Hidden checks passed | Tokens, mean | Time, mean |
+|---|---|---|---|
+| General | all, 6 of 6 runs | 75,100 | 296 s |
+| Specialist | all, 6 of 6 runs | 79,800 | 335 s |
+
+- No difference in quality was seen, so a specialist file adds little on work of this size. The gap comes from the orders page alone (75,900 against 89,800 tokens, 315 s against 530 s); on the other two tasks the tokens are within about 3% and the specialists were faster.
+- Hence the Database Engineer and the Game Developer went into broader roles. The other titles stay because they tell a reader who holds which part, not because they build better.
+- Limits: small projects, one model, two runs per cell, and both arms reached the top score, so the tasks could not have shown a small difference. Mobile, DevOps and game work were not measured.

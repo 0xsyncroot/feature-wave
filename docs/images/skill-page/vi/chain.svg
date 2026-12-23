@@ -1,43 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 716" width="1000" height="716">
-<title id="title">Các file khóa vào nhau thế nào</title>
+<title id="title">File sau dựa vào file trước</title>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
 <rect x="0" y="0" width="1000" height="716" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">HÌNH 20</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">MỘT WAVE CHẠY THẾ NÀO   /   TÀI LIỆU</text>
-<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Các file khóa vào nhau thế nào</text>
-<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Mỗi tầng dựng từ tầng trên. Sau mỗi gate, file kế tiếp ghi đúng bản nào đã được duyệt.</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">File sau dựa vào file trước</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Tầng dưới viết từ tầng trên. Qua mỗi gate, file kế tiếp ghi rõ nó dựa vào bản nào đã duyệt.</text>
 <rect x="28" y="140" width="300" height="70" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="178" y="167.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="288">raw.md</text>
-<text x="178" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Yêu cầu, đúng như bạn nói</text>
+<text x="178" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Yêu cầu, nguyên văn lời bạn</text>
 <path d="M178 210L178 234" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="350" y="140" width="300" height="70" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="500" y="167.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="288">discovery.md</text>
-<text x="500" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Sự thật, mỗi điều có nguồn</text>
+<text x="500" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Điều tìm được, kèm nguồn</text>
 <path d="M500 210L500 234" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="672" y="140" width="300" height="70" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="822" y="167.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="288">decisions.md</text>
-<text x="822" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Câu trả lời, lựa chọn, nguyên văn</text>
+<text x="822" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Ai trả lời gì, chọn gì</text>
 <path d="M822 210L822 234" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="28" y="237" width="944" height="62" rx="6" fill="#1c1b18"/>
 <text x="500" y="261" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="932">intent.md</text>
-<text x="500" y="285" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#dad8ce" data-width="932">Vấn đề, mục tiêu và hành trình. Mỗi điều dẫn về một dòng ở trên.</text>
+<text x="500" y="285" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="400" fill="#dad8ce" data-width="932">Vấn đề, mục tiêu và đường đi của người dùng. Ý nào cũng chỉ về nguồn ở trên.</text>
 <path d="M500 299L500 323" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="28" y="326" width="944" height="50" rx="6" fill="#da7958"/>
-<text x="500" y="355.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">Gate 1   /   intent được duyệt và đóng băng</text>
+<text x="500" y="355.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">Gate 1   /   intent được duyệt và khóa lại</text>
 <path d="M178 376L178 412" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <text x="196" y="399" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851">fingerprint của intent.md</text>
 <rect x="40" y="415" width="276" height="88" rx="6" fill="#1c1b18"/>
 <text x="178" y="441.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="264">req.md</text>
 <text x="178" y="465.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">Màn, quy tắc và trạng thái,</text>
-<text x="178" y="485.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">mỗi điều có nguồn</text>
+<text x="178" y="485.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">đều ghi rõ nguồn</text>
 <rect x="362" y="415" width="276" height="88" rx="6" fill="#1c1b18"/>
 <text x="500" y="441.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="264">storyboard.json</text>
-<text x="500" y="465.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">Cùng các màn và quy tắc đó</text>
-<text x="500" y="485.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">trên control thật</text>
+<text x="500" y="465.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">Đúng các màn, quy tắc đó</text>
+<text x="500" y="485.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">bằng nút, ô nhập thật</text>
 <rect x="684" y="415" width="276" height="88" rx="6" fill="#1c1b18"/>
 <text x="822" y="441.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="264">prototype.html</text>
 <text x="822" y="465.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">Do script sinh ra,</text>
-<text x="822" y="485.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">không bao giờ sửa tay</text>
+<text x="822" y="485.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="264">không ai sửa tay</text>
 <path d="M317 459L359 459" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M639 459L681 459" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M178 503L178 527" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
@@ -49,5 +49,5 @@
 <text x="500" y="630" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="600" fill="#28584a">task.md và spec/spec.md: build bắt đầu từ đây</text>
 <path d="M28 652L972 652" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="28" y="682" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">GÓP Ý</text>
-<text x="970" y="682" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Đi vào từ file cao nhất mà nó đụng tới, rồi đi dần xuống.</text>
+<text x="970" y="682" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Sửa từ file trên cùng có liên quan, rồi sửa dần xuống các file dưới.</text>
 </svg>

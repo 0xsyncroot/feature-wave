@@ -175,8 +175,8 @@ function cmdInit(a: Values): void {
     if (git("--git-dir").code === 0) {
       const ex = under(root, strip(git("--git-path", "info/exclude").stdout));
       mkdirs(path.dirname(ex));
-      const cur = exists(ex) ? read(ex) : "";
-      if (!splitlines(cur).includes("/.wave/")) writeText(ex, cur + (cur.endsWith("\n") || !cur ? "" : "\n") + "/.wave/\n");
+      const cur = exists(ex) ? read(ex) : "", add = ["/.wave/", "/.claude/worktrees/"].filter((x) => !splitlines(cur).includes(x));
+      if (add.length) writeText(ex, cur + (cur.endsWith("\n") || !cur ? "" : "\n") + add.join("\n") + "\n");
     }
   } catch (e) { print(`warn: git exclude not updated: ${osError(e)}`); }
   const raw = P(W, "raw");

@@ -2,7 +2,7 @@
  * Phase A checks by script (A1-A4 and the pack). Generic: knows nothing about any product. USAGE below lists the commands.
  *
  * The lint covers what a script can decide: structure, cross-references and coverage. Whether a fact is true stays with the
- * intent-reviewer, who gets this output and does not re-report it.
+ * business-analyst, who gets this output and does not re-report it.
  */
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
@@ -34,7 +34,7 @@ const USAGE = `Phase A checks by script (A1-A4 and the pack). Generic: knows not
 
 <I> is the intent directory (raw.md, discovery.md, intent.md). Exit 1 with one line per problem.
 The lint covers what a script can decide: structure, cross-references and coverage. Whether a fact is true
-stays with the intent-reviewer, who gets this output and does not re-report it.
+stays with the business-analyst, who gets this output and does not re-report it.
 
 \`lint pack --verify\` checks that sources say what the pack claims: every «quote» in a source cell must appear in
 one of that cell's sources (a help URL, fetched and cached in ~/.cache/feature-wave/pages; a repo path, found

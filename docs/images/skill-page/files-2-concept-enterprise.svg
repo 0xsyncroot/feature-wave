@@ -1,62 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 684" width="1000" height="684">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 698" width="1000" height="698">
 <title id="title">Requirement and prototype: what the product will do</title>
 <desc id="description">Write req.md, draw the screens with Claude Design or on real controls, generate prototype.html, review both and pass Gate 2.</desc>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
-<rect x="0" y="0" width="1000" height="684" rx="12" fill="#faf9f5"/>
+<rect x="0" y="0" width="1000" height="698" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE W2 E</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">HOW A WAVE RUNS  /  ENTERPRISE</text>
 <text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Requirement and prototype: what the product will do</text>
 <text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">req.md says what the product does, at the depth a prototype needs. Never how it is built.</text>
-<text x="28" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
-<text x="330" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP</text>
-<text x="632" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
-<rect x="28" y="162" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="193" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">intent.md, discovery.md</text>
-<text x="42" y="215" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">decisions.md, UX patterns</text>
-<path d="M300 199L326 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="162" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="192.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Write the requirement</text>
-<text x="465" y="214.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">options, screens, rules, states</text>
-<path d="M602 199L628 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="162" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="193.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">concept/req.md</text>
-<text x="648" y="214.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint req: every rule has a source</text>
-<rect x="28" y="250" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="281" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">concept/req.md</text>
-<text x="42" y="303" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">design system, or controls</text>
-<path d="M300 287L326 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="250" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="280.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Draw with Claude Design</text>
-<text x="465" y="302.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">else on the draft of a script</text>
-<path d="M602 287L628 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="250" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="281.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">canvas/, places/, storyboard.json</text>
-<text x="648" y="302.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ every screen, link, rule, state</text>
-<rect x="28" y="338" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="380" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">concept/storyboard.json</text>
-<path d="M300 375L326 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="338" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="368.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Generate the prototype</text>
-<text x="465" y="390.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">proto-gen, never by hand</text>
-<path d="M602 375L628 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="338" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="369.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">concept/prototype.html</text>
-<text x="648" y="390.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ proto-check clicks every state</text>
-<rect x="28" y="426" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="457" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">req.md, prototype.html</text>
-<text x="42" y="479" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">discovery.md</text>
-<path d="M300 463L326 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="426" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="456.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Two independent reviews</text>
-<text x="465" y="478.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">design · content</text>
-<path d="M602 463L628 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="426" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="457.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">evidence/review/*.md</text>
-<text x="648" y="478.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint concept: reviews match the files</text>
-<rect x="28" y="514" width="944" height="62" rx="6" fill="#da7958"/>
-<text x="500" y="538.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">Gate 2   /   the product owner tries the prototype and merges</text>
-<text x="500" y="561.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Feedback changes req.md first, then the canvas or storyboard, then a new prototype.</text>
-<path d="M28 592L972 592" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="28" y="622" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">NEXT</text>
-<text x="970" y="622" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">The build starts from the approved req.md and prototype.html.</text>
+<g transform="translate(0 -44)">
+<text x="28" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
+<text x="278" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP  ·  WHO DOES IT</text>
+<text x="652" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
+<rect x="28" y="200" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="232" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">intent.md, discovery.md</text>
+<text x="40" y="254" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">decisions.md, UX patterns</text>
+<path d="M248 238L274 238" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="200" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="235.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="241.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="241.4" r="1.7" fill="#fffefa"/><path d="M299.3 232.8L298.2 225.7L302.4 229L306 224.6L309.6 229L313.8 225.7L312.7 232.8Z" fill="#fffefa"/></g>
+<path d="M334 212V264" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="232.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Write the requirement</text>
+<text x="350" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">options, screens, rules, states</text>
+<path d="M622 238L648 238" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="200" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="232.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">concept/req.md</text>
+<g><rect x="667.5" y="243.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 246.4L672.5 248.5L670.3 250.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 250.7L677.6 250.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">lint req: every rule has a source</text>
+<rect x="28" y="290" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="322" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">concept/req.md</text>
+<text x="40" y="344" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">design system, or controls</text>
+<path d="M248 328L274 328" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="290" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="325.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="331.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="331.4" r="1.7" fill="#fffefa"/><path d="M299.3 322.8L298.2 315.7L302.4 319L306 314.6L309.6 319L313.8 315.7L312.7 322.8Z" fill="#fffefa"/></g>
+<path d="M334 302V354" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="322.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Draw with Claude Design</text>
+<text x="350" y="343.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">else on the draft of a script</text>
+<path d="M622 328L648 328" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="290" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="322.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">canvas/, places/, storyboard.json</text>
+<text x="668" y="343.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a">✓</text>
+<text x="690" y="343.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">every screen, link, rule, state</text>
+<rect x="28" y="380" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="423" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">concept/storyboard.json</text>
+<path d="M248 418L274 418" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="380" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="294.2" y="409" width="23.5" height="17.9" rx="2.7" fill="none" stroke="#fffefa" stroke-width="2"/><path d="M299.3 414.2L303.3 418L299.3 421.8" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M306.7 422L312.5 422" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M334 392V444" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="412.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Generate the prototype</text>
+<text x="350" y="433.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">proto-gen, never by hand</text>
+<path d="M622 418L648 418" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="380" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="412.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">concept/prototype.html</text>
+<g><rect x="667.5" y="423.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 426.4L672.5 428.5L670.3 430.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 430.7L677.6 430.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="433.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">proto-check clicks every state</text>
+<rect x="28" y="470" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="502" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">req.md, prototype.html</text>
+<text x="40" y="524" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">discovery.md</text>
+<path d="M248 508L274 508" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="470" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.2" y="504.4" width="17.6" height="13.5" rx="3.5" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.5" cy="510.9" r="1.8" fill="#fffefa"/><circle cx="309.5" cy="510.9" r="1.8" fill="#fffefa"/><path d="M306 504.4L306 500.9" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="306" cy="499.5" r="1.9" fill="#fffefa"/></g>
+<path d="M334 482V534" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="493" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Two independent reviews</text>
+<g><circle cx="359.4" cy="509" r="9.4" fill="#f7deea"/><g transform="translate(353.3 502.9) scale(0.508)" fill="none" stroke="#cf3f86" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 4.4 15.6 16.2 3.8Q17.6 2.6 19 3.8L20.2 5Q21.4 6.4 20.2 7.8L8.4 19.6ZM14 6 18 10M4.4 15.6 8.4 19.6"/></g></g>
+<text x="373.8" y="514" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="234.2">UX Designer</text>
+<g><circle cx="359.4" cy="528" r="9.4" fill="#dce7f7"/><g transform="translate(353.3 521.9) scale(0.508)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/></g></g>
+<text x="373.8" y="533" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="234.2">Business Analyst</text>
+<path d="M622 508L648 508" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="470" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="502.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">evidence/review/*.md</text>
+<g><rect x="667.5" y="513.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 516.4L672.5 518.5L670.3 520.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 520.7L677.6 520.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="523.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">lint concept: reviews match the files</text>
+<rect x="28" y="562" width="944" height="62" rx="6" fill="#da7958"/>
+<text x="500" y="586.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">Gate 2   /   the product owner tries the prototype and merges</text>
+<text x="500" y="609.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Feedback changes req.md first, then the canvas or storyboard, then a new prototype.</text>
+<g><circle cx="62" cy="587.3" r="5.1" fill="#1c1b18"/><path d="M52.8 604.5a9.2 9.2 0 0 1 18.4 0Z" fill="#1c1b18"/></g>
+<path d="M28 640L972 640" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="670" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">NEXT</text>
+<text x="970" y="670" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">The build starts from the approved req.md and prototype.html.</text>
+</g>
 </svg>

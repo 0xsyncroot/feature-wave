@@ -1,7 +1,8 @@
 /** Git: the base of the wave, the files changed since, and which of them the plan declares or explains. */
 import * as path from "node:path";
-import { fullmatch, sorted, splitlines, strip } from "../lib/py.js";
-import { hashFile, layout, ROOT, run } from "./base.js";
+import { escape, fullmatch, search, sorted, splitlines, strip } from "../lib/py.js";
+import { hashFile, layout, P, ROOT, run } from "./base.js";
+import { writers } from "./touch.js";
 import { children, ChildFailed, Dict, dict, errText, exists, glob, isChildError, isDir, isFile, isRefusalOrOs, loads, nameOf, parent, read, Refusal, tidy, truthy, under } from "./values.js";
 
 const GIT_SKIP = new Set(["node_modules", "dist", "build", "venv"]);
@@ -25,7 +26,8 @@ export function childRepos(root: string): Dict {
     .map((c) => [nameOf(c), gitState(c)]));
 }
 
-const ofWave = (f: string): boolean => f.startsWith(".wave/") || f.startsWith(".qa/");
+/** Not product code: records of the waves, and the worktrees Claude Code keeps inside the main checkout. */
+const ofWave = (f: string): boolean => [".wave/", ".qa/", ".claude/worktrees/"].some((x) => f.startsWith(x));
 export const repoOf = (name: string): string => (name === "." ? ROOT : under(ROOT, name));
 
 /**
@@ -79,39 +81,102 @@ export function declared(d: Dict): Set<string> {
 export const screenName = (key: string): string => (key.includes("-") ? key.slice(0, key.lastIndexOf("-")) : key);
 
 /**
- * Changed files the wave neither declares nor explains (`wave scope`). Another wave owning a file is a hint,
- * not an exemption: a shared function it changed can still break this wave. null = cannot check.
+ * Changed files the wave neither declares nor explains (`wave scope`), without those that others in this folder
+ * changed: close names them instead, since a shared function changed there can still break this wave. null = cannot check.
  */
 export function undeclared(d: Dict, changed = changedFiles(d)): string[] | null {
   if (changed === null) return null;
+  const theirs = othersFiles(d);
   const pre: Dict = d.get("preexisting", new Dict()), scope: Dict = d.get("scope", new Dict()), known = declared(d);
   const all = new Set([...changed, ...[...pre].filter(([f, h]) => fileHash(f) !== h).map(([f]) => f)]); // restored to BASE counts as a change too
-  return sorted([...all].filter((f) => !known.has(f) && !(pre.has(f) && pre.at(f) === fileHash(f)) && !(scope.has(f) && scope.at(f).at("hash") === fileHash(f))));
+  return sorted([...all].filter((f) => !known.has(f) && !theirs.has(f) && !(pre.has(f) && pre.at(f) === fileHash(f)) && !(scope.has(f) && scope.at(f).at("hash") === fileHash(f))));
 }
 
 /** Ledgers of every wave of the project, in order. */
 export const ledgers = (): string[] => glob(path.join(ROOT, ".wave"), "*").map((p) => path.join(p, "wave.json")).filter(exists);
 
-function otherOwners(): Map<string, string> {
+/** {file: wave} over the stages of the other waves in this folder; the first wave that owns a file names it. */
+function ownedBy(d: Dict, wave: (o: Dict) => boolean, stage: (o: Dict, sid: string) => boolean = () => true): Map<string, string> {
   const out = new Map<string, string>();
   for (const j of ledgers()) {
     let o: Dict;
     try { o = loads(read(j)); } catch (e) { if (isRefusalOrOs(e)) continue; throw e; }
-    if (truthy(o.get("closed"))) continue;
-    for (const st of (o.get("stages", new Dict()) as Dict).values()) {
-      for (const files of (st.get("owners", new Dict()) as Dict).values()) {
-        for (const f of files as string[]) if (!out.has(tidy(f))) out.set(tidy(f), o.get("slug", nameOf(parent(j))));
-      }
+    const slug: string = o.get("slug", nameOf(parent(j)));
+    if (slug === d.at("slug") || !wave(o)) continue;
+    for (const [sid, st] of o.get("stages", new Dict()) as Dict) {
+      if (!stage(o, sid)) continue;
+      for (const files of (st.get("owners", new Dict()) as Dict).values()) for (const f of files as string[]) if (!out.has(tidy(f))) out.set(tidy(f), slug);
     }
   }
   return out;
 }
+const open = (o: Dict): boolean => !truthy(o.get("closed"));
+const begun = (o: Dict, sid: string): boolean => truthy(o.get("closed")) || (o.get("running", []) as string[]).includes(sid)
+  || ["verified", "accepted", "retries"].some((k) => (o.get(k, new Dict()) as Dict).has(sid));
+
+/** Files of begun stages of the other waves that were at work while this one was. */
+const inWork = (d: Dict): Map<string, string> => ownedBy(d, (o) => open(o) || String(o.get("closed")) >= String(d.get("started") ?? ""), begun);
+
+/** Members of an agent team can have written for this wave. Claude Code runs no hook of an agent file for them (tried in 2.1.354), so touch.ts has no line of theirs. */
+function hasTeam(d: Dict): boolean {
+  const modes = [...(d.at("stages") as Dict).values()].flatMap((st: Dict) => [...st.at("owners") as Dict].filter(([o]) => o !== "lead").map(([o]) => (st.get("dispatch", new Dict()) as Dict).get(o)?.get("mode") ?? "legacy"));
+  return modes.some((m) => m === "team" || m === "legacy") || modes.filter((m) => m === "auto").length > 1;
+}
+/** The files a wave's builders name in their handoffs and task lists: what a team member says it changed. */
+function named(slug: string): (file: string) => boolean {
+  const w = path.join(ROOT, ".wave", slug), notes = ["handoff", "progress"].flatMap((k) => glob(P(w, k), "*.md")).map((f) => read(f)).join("\n");
+  return (f) => search(String.raw`(?<![\w./-])(?:\./)?` + escape(f) + String.raw`(?![\w/-])`, notes) !== null;
+}
+
+/** Why a changed file counts as this wave's own to answer for, or null when nothing points to this wave. */
+function ours(d: Dict): (file: string) => string | null {
+  const w = writers(d), slug: string = d.at("slug"), at = inWork(d), team = hasTeam(d), mine = team ? named(slug) : () => false;
+  const theirs = new Map([...new Set(at.values())].map((s) => [s, named(s)]));
+  return (f) => {
+    const owner = at.get(f);
+    // a session that also works for the wave that owns the file did it there
+    if (w.of(f).some((s) => w.waves(s).includes(slug) && !(owner && w.waves(s).includes(owner)))) return "written by this wave";
+    if (mine(f)) return "named in a handoff of this wave";
+    if (team && owner && !w.of(f).length && !theirs.get(owner)!(f)) return `in work in wave ${owner}, but no record or handoff says who changed it`;
+    return null;
+  };
+}
+
+/**
+ * {file: wave} of what other waves of this folder worked on since this one began and this one does not declare: a file
+ * in a begun stage of another wave, or one that only sessions of other waves are on record for (touch.ts). A file that
+ * points to this wave (`ours`) is never among them, whoever else plans to change it. Work without a wave is not either:
+ * nobody else answers for it, so it needs a reason (`wave scope`).
+ */
+export function othersFiles(d: Dict): Map<string, string> {
+  const known = declared(d), slug: string = d.at("slug"), w = writers(d), owned = inWork(d), why = ours(d), out = new Map<string, string>();
+  for (const f of new Set([...owned.keys(), ...w.files])) {
+    if (known.has(f) || why(f)) continue;
+    const by = w.of(f).map((s) => w.waves(s).filter((x) => x !== slug)[0]);
+    if (owned.has(f)) out.set(f, owned.get(f)!);
+    else if (by.length && by.every(Boolean)) out.set(f, by[0]!);
+  }
+  return out;
+}
+/** {file: wave} of files this wave and another open wave in this folder both own. */
+export function sharedFiles(d: Dict): Map<string, string> {
+  const mine = new Set([...(d.at("stages") as Dict).values()].flatMap((st: Dict) => [...(st.at("owners") as Dict).values()].flat().map((f) => tidy(f as string))));
+  return new Map([...ownedBy(d, open)].filter(([f]) => mine.has(f)));
+}
+/** What the wave itself changed: declared, and not merely unfinished work it found there. */
+export function ownChanges(d: Dict): string[] | null {
+  const changed = changedFiles(d), pre: Dict = d.get("preexisting", new Dict()), known = declared(d);
+  return changed && sorted([...changed].filter((f) => known.has(f) && !(pre.has(f) && pre.at(f) === fileHash(f))));
+}
 
 export function scopeProblem(d: Dict, left = undeclared(d)): string | null {
   if (!left?.length) return null;
-  const owners = otherOwners(), slug: string = d.at("slug");
-  const names = left.slice(0, 10).map((f) => f + ((owners.get(f) ?? slug) !== slug ? ` (owned by wave ${owners.get(f)})` : "")).join(", ");
-  return `Changed since BASE but not declared by any stage: ${names}${left.length > 10 ? " …" : ""}. If this wave depends on ` +
+  const owners = ownedBy(d, open), w = writers(d), slug: string = d.at("slug"), why = ours(d);
+  const note = (f: string): string => {
+    const x = why(f) ?? (owners.has(f) ? `planned by wave ${owners.get(f)}, not begun there` : w.of(f).length ? "written by a session without a wave on record" : null);
+    return x ? ` (${x})` : "";
+  };
+  return `Changed since BASE but not declared by any stage: ${left.map((f) => f + note(f)).join(", ")}. If this wave depends on ` +
     "a file, declare it (reopen, plan --inputs) and verify again; if it is unrelated, record why: " +
     `wave scope ${slug} <file>… --reason '<why unrelated>'`;
 }

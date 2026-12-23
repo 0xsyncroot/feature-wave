@@ -1,65 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 756" width="1000" height="756">
-<title id="title">prototype.html bị phản biện thế nào</title>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 760" width="1000" height="760">
+<title id="title">prototype.html được soát lỗi thế nào</title>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
-<rect x="0" y="0" width="1000" height="756" rx="12" fill="#faf9f5"/>
+<rect x="0" y="0" width="1000" height="760" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">HÌNH C3 E</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">LUỒNG 2  /  ENTERPRISE</text>
-<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">prototype.html bị phản biện thế nào</text>
-<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Một chương trình bấm thử toàn bộ, rồi hai agent chấm riêng.</text>
-<text x="28" y="145" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">VIẾT</text>
-<text x="360" y="145" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">SCRIPT CHẶN</text>
-<text x="692" y="145" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">AGENT ĐỘC LẬP PHẢN BIỆN</text>
-<rect x="28" y="156" width="270" height="108" rx="6" fill="#1c1b18"/>
-<text x="163" y="193.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="258">Lead</text>
-<text x="163" y="216.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="258">vẽ các màn;</text>
-<text x="163" y="235.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="258">script sinh ra trang</text>
-<rect x="360" y="156" width="270" height="108" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
-<text x="495" y="193.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="258">proto-check, lint concept</text>
-<text x="495" y="216.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">bấm mọi trạng thái, so</text>
-<text x="495" y="235.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">với req.md</text>
-<rect x="692" y="156" width="280" height="51" rx="6" fill="#f6e3d9"/>
-<text x="832" y="174.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20" data-width="268">UX reviewer</text>
-<text x="832" y="195.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="400" fill="#1c1b18" data-width="268">đối chiếu với màn thật</text>
-<rect x="692" y="213" width="280" height="51" rx="6" fill="#f6e3d9"/>
-<text x="832" y="231.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20" data-width="268">Requirements reviewer</text>
-<text x="832" y="252.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="400" fill="#1c1b18" data-width="268">đối chiếu với quy tắc</text>
-<path d="M300 210L356 210" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<path d="M632 210L688 210" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<path d="M832 266V284Q832 292 824 292H171Q163 292 163 284V268" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
-<rect x="220" y="278" width="556.1" height="28" rx="0" fill="#faf9f5"/>
-<text x="498" y="298" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Blocker: sửa req.md nếu là quy tắc, rồi bản vẽ, rồi trang.</text>
-<text x="28" y="338" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">NÓ TÌM CÁCH CHỨNG MINH SAI Ở ĐÂU</text>
-<text x="512" y="338" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">TRẢ VỀ KHI</text>
-<rect x="28" y="350" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="375" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Nhìn và dùng có giống sản phẩm hôm nay không?</text>
-<path d="M490 369L508 369" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
-<rect x="512" y="350" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="375" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Phá một mẫu của sản phẩm mà không có lý do</text>
-<rect x="28" y="396" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="421" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Người dùng đọc và dùng được mọi màn không?</text>
-<path d="M490 415L508 415" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
-<rect x="512" y="396" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="421" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Chữ bị cắt, khó đọc, hoặc một bước bị hỏng</text>
-<rect x="28" y="442" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="467" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Bấm tới được mọi quy tắc, trạng thái không?</text>
-<path d="M490 461L508 461" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
-<rect x="512" y="442" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="467" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Có ngõ cụt, hoặc quy tắc không hiện ở đâu</text>
-<rect x="28" y="488" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="513" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Tôi đã mở mọi ảnh mà tôi chấm chưa?</text>
-<path d="M490 507L508 507" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
-<rect x="512" y="488" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="513" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Ảnh nào chưa mở thì màn đó không đạt</text>
-<rect x="28" y="534" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="559" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Đây có đúng là bản tôi đã review không?</text>
-<path d="M490 553L508 553" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
-<rect x="512" y="534" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="559" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Trang đã đổi sau khi review</text>
-<path d="M500 578L500 603" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="28" y="606" width="944" height="64" rx="6" fill="#da7958"/>
-<text x="500" y="631.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">Gate 2   /   product owner bấm thử rồi merge</text>
-<text x="500" y="654.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Người giữ chính sách trả lời phần của họ. Blocker còn mở cần lý do bằng văn bản.</text>
-<path d="M28 688L972 688" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="28" y="718" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">GIỚI HẠN</text>
-<text x="970" y="718" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Tối đa thêm 2 vòng. Finding còn mở được đưa ra tại gate.</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">prototype.html được soát lỗi thế nào</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Script bấm thử hết một lượt, rồi hai agent soát riêng.</text>
+<g transform="translate(0 -44)">
+<text x="28" y="190" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">VIẾT</text>
+<text x="360" y="190" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">SCRIPT CHẶN</text>
+<text x="692" y="190" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">AGENT KHÁC SOÁT LỖI</text>
+<rect x="28" y="204" width="270" height="108" rx="6" fill="#1c1b18"/>
+<text x="163" y="241.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="258">Lead</text>
+<text x="163" y="264.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="258">vẽ các màn;</text>
+<text x="163" y="283.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="258">script sinh ra trang</text>
+<rect x="360" y="204" width="270" height="108" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="495" y="241.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="258">proto-check, lint concept</text>
+<text x="495" y="264.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">bấm mọi trạng thái, so</text>
+<text x="495" y="283.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">với req.md</text>
+<g><rect x="42.6" y="220.9" width="12.8" height="9.8" rx="2.6" fill="none" stroke="#fffefa" stroke-width="1.5"/><circle cx="46.5" cy="225.6" r="1.3" fill="#fffefa"/><circle cx="51.6" cy="225.6" r="1.3" fill="#fffefa"/><path d="M43.9 219.1L43.1 213.7L46.3 216.2L49 212.8L51.7 216.2L55 213.7L54.1 219.1Z" fill="#fffefa"/></g>
+<g><rect x="367.7" y="212.4" width="14.7" height="11.2" rx="1.7" fill="none" stroke="#1c1b18" stroke-width="1.3"/><path d="M370.8 215.6L373.3 218L370.8 220.4" fill="none" stroke="#1c1b18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M375.4 220.5L379.1 220.5" fill="none" stroke="#1c1b18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="692" y="204" width="280" height="51" rx="6" fill="#f6e3d9"/>
+<g><circle cx="783.2" cy="217.3" r="10.4" fill="#f7deea"/><g transform="translate(776.4 210.6) scale(0.563)" fill="none" stroke="#cf3f86" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 4.4 15.6 16.2 3.8Q17.6 2.6 19 3.8L20.2 5Q21.4 6.4 20.2 7.8L8.4 19.6ZM14 6 18 10M4.4 15.6 8.4 19.6"/></g></g>
+<text x="799.1" y="222.9" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20" data-width="241.65">UX Designer</text>
+<text x="832" y="243.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="400" fill="#1c1b18" data-width="268">so với màn đang chạy</text>
+<rect x="692" y="261" width="280" height="51" rx="6" fill="#f6e3d9"/>
+<g><circle cx="764.6" cy="274.3" r="10.4" fill="#dce7f7"/><g transform="translate(757.8 267.6) scale(0.563)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/></g></g>
+<text x="780.6" y="279.9" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" fill="#a83e20" data-width="241.65">Business Analyst</text>
+<text x="832" y="300.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="400" fill="#1c1b18" data-width="268">so với các quy tắc</text>
+<g><rect x="707.7" y="218.4" width="12.6" height="9.7" rx="2.5" fill="none" stroke="#a83e20" stroke-width="1.4"/><circle cx="711.5" cy="223" r="1.3" fill="#a83e20"/><circle cx="716.5" cy="223" r="1.3" fill="#a83e20"/><path d="M714 218.4L714 215.9" fill="none" stroke="#a83e20" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="714" cy="214.9" r="1.4" fill="#a83e20"/></g>
+<g><rect x="707.7" y="275.4" width="12.6" height="9.7" rx="2.5" fill="none" stroke="#a83e20" stroke-width="1.4"/><circle cx="711.5" cy="280" r="1.3" fill="#a83e20"/><circle cx="716.5" cy="280" r="1.3" fill="#a83e20"/><path d="M714 275.4L714 272.9" fill="none" stroke="#a83e20" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="714" cy="271.9" r="1.4" fill="#a83e20"/></g>
+<path d="M300 258L356 258" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M632 258L688 258" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M832 314V332Q832 340 824 340H171Q163 340 163 332V316" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
+<rect x="220" y="326" width="556.1" height="28" rx="0" fill="#faf9f5"/>
+<text x="498" y="346" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Có blocker: sai quy tắc thì sửa req.md, rồi sửa bản vẽ, rồi sinh trang mới.</text>
+<text x="28" y="386" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">REVIEWER TỰ HỎI</text>
+<text x="512" y="386" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">TRẢ VỀ KHI</text>
+<rect x="28" y="398" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="423" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Nhìn và dùng có quen như sản phẩm hiện tại không?</text>
+<path d="M490 417L508 417" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="398" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="423" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Làm khác nếp cũ của sản phẩm mà không có lý do</text>
+<rect x="28" y="444" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="469" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Màn nào cũng đọc được, dùng được chứ?</text>
+<path d="M490 463L508 463" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="444" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="469" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Chữ bị cắt, khó đọc, hoặc có bước bấm không được</text>
+<rect x="28" y="490" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="515" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Bấm có tới được mọi quy tắc và trạng thái không?</text>
+<path d="M490 509L508 509" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="490" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="515" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Đi vào ngõ cụt, hoặc có quy tắc không thấy đâu</text>
+<rect x="28" y="536" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="561" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Ảnh nào tôi chấm, tôi đã mở xem chưa?</text>
+<path d="M490 555L508 555" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="536" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="561" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Chưa mở ảnh thì màn đó chưa đạt</text>
+<rect x="28" y="582" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="607" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Đây có đúng là bản tôi đã soát không?</text>
+<path d="M490 601L508 601" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="582" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="607" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Soát xong trang lại bị đổi</text>
+<path d="M500 626L500 651" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28" y="654" width="944" height="64" rx="6" fill="#da7958"/>
+<text x="500" y="679.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">Gate 2   /   product owner bấm thử rồi merge</text>
+<text x="500" y="702.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Người phụ trách quy định trả lời phần của mình. Còn blocker mà vẫn qua thì phải ghi lý do.</text>
+<g><circle cx="62" cy="680.3" r="5.1" fill="#1c1b18"/><path d="M52.8 697.5a9.2 9.2 0 0 1 18.4 0Z" fill="#1c1b18"/></g>
+<path d="M28 736L972 736" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="766" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">GIỚI HẠN</text>
+<text x="970" y="766" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Tối đa thêm 2 vòng. Lỗi nào còn lại thì đưa ra tại gate.</text>
+</g>
 </svg>

@@ -12,7 +12,7 @@
 <text x="163" y="208.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="257">01   Enterprise</text>
 <path d="M299 191L353 191" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="355" y="144" width="616" height="95" rx="7" fill="#eeece4"/>
-<text x="374" y="170" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18.2" font-weight="600" fill="#1c1b18">Which plan did the critic read?</text>
+<text x="374" y="170" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18.2" font-weight="600" fill="#1c1b18">Which plan did the reviewer read?</text>
 <text x="374" y="198" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">The review cites the hash of spec.md.</text>
 <text x="374" y="220" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="574">A later edit needs a dated change entry or another review.</text>
 <path d="M163 240L163 271" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>

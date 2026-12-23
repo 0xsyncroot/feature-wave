@@ -2,15 +2,15 @@
 
 > **Paths.** This file writes wave paths as in waves started before 5.3 (flat: `I/req.md`, `I/review/`), where `spec.md` is the technical spec. In a wave with a `LAYOUT` file holding 2 they map through layout.json; `wave paths SLUG` prints them: raw, discovery, decisions, intent, ref → `intent/`; req.md, storyboard.json, places/, prototype.html → `concept/`; the behaviour spec and its checklist → `spec/spec.md`, `spec/checklists/`; review/ → `evidence/review/`; the technical spec.md → `plan/plan.md`, its revision copies → `plan/history/`. Script messages already print the layout-2 paths.
 
-Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, HumanLayer and Anthropic's harness posts. Past specs ran 9–90KB and every teammate re-read them; critic round 1 returned REVISE almost every time, mostly for mechanical gaps. The rules below keep the spec short and catch those gaps before a critic is paid for.
+Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, HumanLayer and Anthropic's harness posts. Past specs ran 9–90KB and every teammate re-read them; solution architect round 1 returned REVISE almost every time, mostly for mechanical gaps. The rules below keep the spec short and catch those gaps before an solution architect is paid for.
 
 ## Contents
 - Research — briefs that return facts, not opinions
 - Clarify — ≤4 decision questions
 - Behaviour spec — spec/spec.md: every approved rule in build detail (5.3 waves with Phase A)
 - Spec — budget, sections, EARS acceptance criteria, stage plan
-- Self-check — run before any critic
-- Critic loop — one critic, ≤5 blockers, diff-based re-review
+- Self-check — run before any solution architect
+- Plan review loop — one solution architect, ≤5 blockers, diff-based re-review
 - Tasks — derive plan/tasks.md before the build
 - Intent check
 - Test cases, alongside the build
@@ -19,11 +19,11 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 ## Research
 
 - Map first yourself (1–2 `codegraph explore` calls or a grep) so researchers only get real unknowns. One researcher per open UNKNOWN row, at most policy.json `plan.researchers_max`. Skip resolved questions; no UNKNOWN row, no researcher.
-- A question about how the business or the product works (not the code) goes to a plain agent as one whole question ([ask-sources.md](ask-sources.md)): researchers have no CLAUDE.md and no MCP tools.
+- A question about how the business or the product works (not the code) goes to a plain agent as one whole question ([ask-sources.md](ask-sources.md)), with no slice and no format.
 - Slices do not overlap: architecture & data flow · data model & migration risk · API/contract surface & callers · deps & integrations · edge cases & failure modes · tests & CI · conventions/prior art · runtime/ops. Pick only the ones with open questions.
-- Each brief has four parts: **objective questions** (2–4, about how the code is, not what to build — a researcher who knows the target design returns opinions), boundaries (paths, read-only, ~25 tool calls), the 3–5 project rules that matter (researchers run without CLAUDE.md), output path.
+- Each brief has four parts: **objective questions** (2–4, about how the code is, not what to build — a researcher who knows the target design returns opinions), boundaries (paths, read-only, ~25 tool calls), the 3–5 project rules that matter, output path.
 - Output: `research/<key>.md` ≤120 lines — facts with `file:line`, constraints, risks, unknowns, 5–10 key files. No recommendations. Message to the lead ≤300 words.
-- Spawn unnamed (`wave-researcher`, plain subagent, the model in its frontmatter), all in one message. Read each file once when its notification arrives; do not re-derive what it already proved.
+- Spawn unnamed (`general-purpose`, prompts.md "Research"), all in one message. Read each file once when its notification arrives; do not re-derive what it already proved.
 
 ## Clarify
 
@@ -34,7 +34,7 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 
 ## Behaviour spec (waves with layout 2 and Phase A)
 
-concept/req.md stays as Gate 2 approved it: it says what the product does at the depth the prototype needs. Before the plan, the lead writes `spec/spec.md` from [templates/spec.md](templates/spec.md): the same rules at the depth an automatic build needs, so builders and the auditor never guess.
+concept/req.md stays as Gate 2 approved it: it says what the product does at the depth the prototype needs. Before the plan, the lead writes `spec/spec.md` from [templates/spec.md](templates/spec.md): the same rules at the depth an automatic build needs, so builders and the QA engineer never guess.
 
 - Read: the approved req.md and prototype.html (every place and state), decisions.md, discovery.md, the research files, the code that applies today's rules, the living spec (`living-spec.mjs show <domain>`).
 - Header: `Built from: <the spec.md line of phase-a.mjs stamp I>` and `Domain: <domain> · base: <fingerprint>` (packs.md "Living spec").
@@ -62,7 +62,7 @@ Sections (template created by `wave-init.sh`):
 - **Technical context** — only what the change touches: language and framework, storage, the test runner, constraints, scale, each with `file:line`.
 - **Reuse** — what already exists, before anything new: `capability | REUSE / EXTEND / CREATE / UNKNOWN | source file:line`, and the same for tests (existing tests → extend → new tests on the real handler → mocks only for local logic). Phase A's discovery fills this when it ran; otherwise the lead fills it from CodeGraph or grep. An UNKNOWN is a research question, not a guess.
 - **Contracts and data model** — interfaces, signatures, API shapes, schema; migrations expand → contract. Large ones go to `plan/contracts/` and `plan/data-model.md`.
-- **Project rules check** (Spec Kit's constitution check; whenever the project has a CLAUDE.md or a pack): `rule | source file:line | how the plan honors it` (or `n/a: <reason>`). The critic blocks on a cited rule the plan breaks.
+- **Project rules check** (Spec Kit's constitution check; whenever the project has a CLAUDE.md or a pack): `rule | source file:line | how the plan honors it` (or `n/a: <reason>`). The solution architect blocks on a cited rule the plan breaks.
 - **Stages** — vertical slices, each verifiable on its own. `--after S1` waits for all of S1: built, reviewed, audited and verified. So:
   - **Several repos or layers (backend, frontend, AI) are owners of one stage, not one stage each.** Lock the interface between them in `plan/contracts/` first; then one builder per repo works at the same time, each against the contract (a stub where the other side is not there yet), and the stage is verified with all of them together.
   - A stage that shares no file with another starts together with it. `wave check-spec` refuses `--after` between such stages without `--because "<reason>"`. A good reason: the riskiest real path is tried first, a migration has to land. "The API comes first" is none: that is what the contract is for.
@@ -82,11 +82,11 @@ Sections (template created by `wave-init.sh`):
   K-1  | verify: npm test -- tests/report/totals.test.ts | S2
   ```
   `wave check-spec` refuses an AC of task.md without a row (or a Change log line saying why it left), a row without `verify:` or a priority, a stage with only manual checks, and a K-n without a row (dropping one changes the brief). Close needs an audit row `K-n | MET | evidence`.
-- **Technical decisions** — `D-n | decision | why, rejected | source: LEAD / USER (time, verbatim) / CRITIC r<n>` (an ADR line each). Product decisions stay in task.md.
+- **Technical decisions** — `D-n | decision | why, rejected | source: LEAD / USER (time, verbatim) / REVIEW r<n>` (an ADR line each). Product decisions stay in task.md.
 - **Risks and rollback** — name the risky stages on their own lines: `security: S1 — <why>`, `performance: S2 — <budget, e.g. p95 < 300 ms on 10k rows>`, or `security: none — <reason>`; then how to roll back. `wave check-spec` refuses a stage whose files look security-sensitive (auth, session, token, permission, payment, upload, migration, `.sql`, `.env`) or heavy (queries, repositories, jobs, imports, reports, or a criterion with a time or volume limit) when no such line covers it. A named risk is then required at `wave verify`: `security-engineer` writes `W/evidence/review/security-<stage>.md` ending `Verdict: PASS`; a performance stage needs `W/evidence/checks/perf-<stage>.md` with `Budget:`, `Measured:` and `Result: PASS`. The file patterns only decide *where* a person-free review is forced; the review itself is still judgment.
 - **Change log** — time · change · why · ACs and owners affected.
 
-## Self-check (lead, before any critic)
+## Self-check (lead, before any solution architect)
 
 Run `wave check-spec SLUG` first: it checks by script what can be checked (every AC and K-n of task.md has a Verification row, every row has `verify:` and a priority, planned ACs have rows, each stage has an automated check, no TBD/???/[NEEDS CLARIFICATION], plan length, project rules section) and writes `W/review/analyze.md`. It prints `Spec: <sha256>` for the version it checked{{enterprise: (the plan review cites it)}}. `wave start` and `wave verify` refuse a stage while it fails. The list below covers the rest.
 
@@ -120,34 +120,34 @@ Spec Kit's `tasks` step, done by the lead after the plan and before the plan che
 
 `wave check-spec` refuses: no tasks.md, a stage without tasks, a task without a registered `[Sn]` or a file path, a file no owner of that stage owns, and a `[P]` task that shares a file with another task of its stage.
 
-## Critic loop (the plan check: {{enterprise:every wave}}{{solo:when the plan has a shared contract, a data model or migration, a destructive step or more than one owner}})
+## Plan review loop (the plan check: {{enterprise:every wave}}{{solo:when the plan has a shared contract, a data model or migration, a destructive step or more than one owner}})
 
-- One `wave-critic`, spawned unnamed. Choose the lens from the biggest risk: correctness & contracts (default) · runtime/ops & failure modes · safety & product rules · simplicity & scope. A second critic with a different lens only for destructive, migration or safety-critical work.
-- The lead supplies relevant CodeGraph excerpts for indexed repositories and saves the read-only response unchanged at W/review/critic-<lens>-r<n>.md. The critic answers as the engineer who must build from this spec without asking the author: ≤5 blockers, each with evidence (`spec line` / `file:line`) and what a wrong guess would change in the build. Non-blocking points go under Notes and do not block. "Nothing important left" → APPROVE.
-- Revise **in place**. Before editing, copy `spec.md` → `spec.r<n>.md` (layout 2: `plan/plan.md` → `plan/history/plan.r<n>.md`). After editing, `diff -u spec.r<n>.md spec.md > review/spec-delta-r<n+1>.diff` (layout 2: into `evidence/review/`) and send the same critic (by agent ID) the diff path. Appending fixes at the end of the spec confused critics in past runs (they re-read the old section and flagged it unchanged).
+- One `solution-architect`, spawned unnamed. Choose the lens from the biggest risk: correctness & contracts (default) · runtime/ops & failure modes · safety & product rules · simplicity & scope. A second solution architect with a different lens only for destructive, migration or safety-critical work.
+- The lead supplies relevant CodeGraph excerpts for indexed repositories and saves the read-only response unchanged at W/review/critic-<lens>-r<n>.md. The solution architect answers as the engineer who must build from this spec without asking the author: ≤5 blockers, each with evidence (`spec line` / `file:line`) and what a wrong guess would change in the build. Non-blocking points go under Notes and do not block. "Nothing important left" → APPROVE.
+- Revise **in place**. Before editing, copy `spec.md` → `spec.r<n>.md` (layout 2: `plan/plan.md` → `plan/history/plan.r<n>.md`). After editing, `diff -u spec.r<n>.md spec.md > review/spec-delta-r<n+1>.diff` (layout 2: into `evidence/review/`) and send the same solution architect (by agent ID) the diff path. Appending fixes at the end of the spec confused critics in past runs (they re-read the old section and flagged it unchanged).
 - At most policy.json `critic_rounds` rounds look for blockers; round 2 reviews only the delta diff. `wave start` still needs `Verdict: APPROVE`, so blockers left open end in a **closing check**, not in a question to the person:
   1. The lead settles each open blocker in the plan: fix it, or take the simpler way the code already uses, and records it as `LEAD` in Decisions.
-  2. The same critic gets the list of those blockers and the diff: `fixed` or `not fixed` for each. It looks for nothing new; something else it notices goes under Notes, unless the fix itself breaks an approved rule or puts data at risk. All `fixed` → APPROVE, saved as the next `-r<n>.md`.
-  3. `not fixed` → the lead changes the approach and runs one more closing check. Still open → that part becomes a later stage with its own plan check, and the rest is built. Only when an approved rule cannot be kept does it reach the person (`wave ask --about scope`).
-  Evidence from 70 past waves: round 2 only confirmed fixes in about half the waves, its real blockers came from the round-1 fix text, and rounds 3+ (21 of 54 waves) found leftovers, while the auditor caught what critics missed. On 2026-12-22 a wave stopped to ask how to go on after round 2, with the fix already made: the old rule allowed no third round and `wave start` no build without approval.
-- Stop the critic once the spec is ratified.
+  2. The same solution architect gets the list of those blockers and the diff: `fixed` or `not fixed` for each. It looks for nothing new; something else it notices goes under Notes, unless the fix itself breaks an approved rule or puts data at risk. All `fixed` → APPROVE, saved as the next `-r<n>.md`.
+  3. `not fixed` → the lead changes the approach and runs one more closing check. Still open → that part becomes a later stage with its own plan check, and the rest is built. Only when an approved rule cannot be kept does it reach the person.
+  Evidence from 70 past waves: round 2 only confirmed fixes in about half the waves, its real blockers came from the round-1 fix text, and rounds 3+ (21 of 54 waves) found leftovers, while the QA engineer caught what the reviews of the plan missed. On 2026-12-22 a wave stopped to ask how to go on after round 2, with the fix already made: the old rule allowed no third round and `wave start` no build without approval.
+- Stop the solution architect once the spec is ratified.
 
 ## Intent check
 
-Every document after Gate 2 is an agent's copy of what the person approved, and each copy can drift: a dropped case, an extra option, a limit that moved. Scripts check form (lint spec: every req.md rule has a section, none is new; check-spec: every AC and K-n has a Verification row). They cannot check meaning. So after the plan and tasks, before the first `wave start`, one `intent-reviewer` (mission `fidelity`, fresh context, read-only) compares spec/spec.md and plan/plan.md with task.md and the approved req.md and prototype.
+Every document after Gate 2 is an agent's copy of what the person approved, and each copy can drift: a dropped case, an extra option, a limit that moved. Scripts check form (lint spec: every req.md rule has a section, none is new; check-spec: every AC and K-n has a Verification row). They cannot check meaning. So after the plan and tasks, before the first `wave start`, one `business-analyst` (mission `fidelity`, fresh context, read-only) compares spec/spec.md and plan/plan.md with task.md and the approved req.md and prototype.
 
 1. `wave check-spec` prints `Chain: task.md <fp> · req.md <fp> · prototype.html <fp> · spec.md <fp> · plan.md <fp>`. Give the reviewer that line.
 2. The lead saves the answer unchanged at `W/evidence/review/fidelity-r<n>.md`: a row per ask and rule (`same`, `narrowed`, `widened`, `changed`, `missing`), a row per invented behaviour, the findings (blocker or minor), the gaps table, the `Chain:` line, the verdict. A blocker is a drift, an invention, or an approved word no check is aimed at. A gap is a wrong build that passes a check aimed at the right thing (`Wrong build: …`).
 3. Fix each blocker in the derived file, then run a new round. When the approved file itself is wrong, reopen Gate 2 (front.md) or `wave rebrief`: never bend the approved file to match the plan.
-4. Do not fix gaps in the plan and do not run a round for them: there is always one more wrong build to name. Give the table to the test-designer and to the owner of the stage as a hint. The test cases, designed from the spec and reviewed on their own, are what has to catch a wrong build.
+4. Do not fix gaps in the plan and do not run a round for them: there is always one more wrong build to name. Give the table to the test-engineer and to the owner of the stage as a hint. The test cases, designed from the spec and reviewed on their own, are what has to catch a wrong build.
 5. Minor findings stay in the review. Fix them together with a change that needs a new round anyway: any edit to spec or plan changes the `Chain:` line.
 6. Start, verify and close refuse until the newest round cites the current `Chain:` line, has a row for every ask and rule, and passes with every row `same` and no blocker. A change to spec or plan during the build therefore gets a new round before the next verify.
 
-The auditor at verify and the person at the end check the build against the same approved items; this check catches the drift before anything is built from it.
+The QA engineer at verify and the person at the end check the build against the same approved items; this check catches the drift before anything is built from it.
 
 ## Test cases, alongside the build
 
-Every wave, as soon as the plan is final and the intent check passes: `qa.mjs init <slug> --wave <slug>`, then acceptance-testing T1–T2 (test-design.md) while the builders work. The cases come from task.md (asks, AC-n sentences, K-n), the plan's Verification rows, Risks and Project rules check (PR-n), and every `### R-n` of spec/spec.md with at least one case per scenario; the gaps of the intent check are hints for their data. `qa.mjs lint` checks the count and the clarity rules and prints `Cases: <12 hex>`; an independent `test-reviewer` approves citing that line. qa.mjs writes `.qa/<slug>/testcases.md`, the map a person reads, stamped with the same fingerprint. `wave verify` refuses a stage until its cases are ready and reviewed on the current set, the map is current, and its P0 cases pass.
+Every wave, as soon as the plan is final and the intent check passes: `qa.mjs init <slug> --wave <slug>`, then acceptance-testing T1–T2 (test-design.md) while the builders work. The cases come from task.md (asks, AC-n sentences, K-n), the plan's Verification rows, Risks and Project rules check (PR-n), and every `### R-n` of spec/spec.md with at least one case per scenario; the gaps of the intent check are hints for their data. `qa.mjs lint` checks the count and the clarity rules and prints `Cases: <12 hex>`; an independent `qa-engineer` approves citing that line. qa.mjs writes `.qa/<slug>/testcases.md`, the map a person reads, stamped with the same fingerprint. `wave verify` refuses a stage until its cases are ready and reviewed on the current set, the map is current, and its P0 cases pass.
 
 ## Changes during the build
 

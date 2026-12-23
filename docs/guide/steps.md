@@ -12,6 +12,8 @@ What each step reads, what it writes and who checks it. The examples use one req
 - [4. Lessons](#4-lessons-what-a-wave-learns-and-how-the-next-one-uses-it)
 - [Folders and files](#folders-and-files)
 
+![Icons: a robot with a crown is the lead, one robot is a subagent, three robots are an agent team, boxes in a row are a workflow, a command window is a script, a figure is a person, a dashed line marks what the plan decides. Every job title has a coloured badge.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/key.svg)
+
 ## 1. Intent: did we understand the problem?
 
 ![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
@@ -51,7 +53,7 @@ What each step reads, what it writes and who checks it. The examples use one req
 **6. Settle unknowns**
 
 - Reads: `discovery.md`, the code, the web, the running product
-- Writes: Researchable: back to research. Reversible: the agent decides and gives a reason. Business, only after the search is written down (code searched, web queries and what they found): one question at a time, recommended option first, at most 5. Recorded in `decisions.md`
+- Writes: Researchable: back to research. Reversible: the agent decides and gives a reason. Business, only after the search is written down (code searched, web queries and what they found): asked with options, recommended one first, independent questions together. Recorded in `decisions.md`
 
 **7. Write the intent**
 
@@ -176,12 +178,12 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Writes: `spec/spec.md` (5.3 waves with Phase A): each approved rule with scenarios on concrete data (the limit and just past it for a number), data, exact messages, permissions and its check; `spec/checklists/requirements.md`
 - Checked by: `phase-a.mjs lint spec` in `wave check-spec`: a section for every rule of `req.md` and no new one, still built from the approved `req.md` and prototype
 
-**3. Plan** · Lead, researchers
+**3. Plan** · Lead; a Researcher per open question about the code
 
 - Writes: `plan/plan.md` (`spec.md` in older waves), on Spec Kit's plan: summary, technical context, reuse, contracts and data model, project rules check, stages with owners, Verification rows (IDs only), technical decisions, risks and rollback; `plan/research/`
 - Checked by: `wave check-spec`: every criterion and K-n has a Verification row with a test command and a priority
 
-**4. Intent check** · `intent-reviewer` (mission fidelity)
+**4. Intent check** · Business Analyst (mission fidelity)
 
 - Writes: `evidence/review/fidelity-r<n>.md`: each ask and rule `same`, `narrowed`, `widened`, `changed` or `missing` in spec and plan; each invented behaviour; gaps (a wrong build a planned check would let pass), hints for the test cases
 - Checked by: start, verify and close refuse until the newest round cites the current files, every row is `same` and no finding is a blocker
@@ -191,13 +193,13 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Writes: `plan/tasks.md`: `- [ ] T001 [P] [S1] <action> in \`path\``, setup → foundation → one phase per stage → polish
 - Checked by: `wave check-spec`: every stage has tasks, every task names files its stage owns, a `[P]` task shares no file
 
-**6. Plan check** · `wave-critic`
+**6. Plan check** · Solution Architect
 
 - Writes: `evidence/review/plan-r<n>.md`
 - Checked by: every wave; recorded in `GATES.md`; a later plan change needs a dated Change log line
 - Solo: runs when the plan has shared contracts, a data model or migration, a destructive step or more than one owner; `wave start` then refuses without its APPROVE
 
-**7. Test cases, while the build runs** · `test-designer`, `test-reviewer` (acceptance-testing)
+**7. Test cases, while the build runs** · Test Engineer, QA Engineer (acceptance-testing)
 
 - Writes: `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads
 - Checked by: `qa.mjs lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set
@@ -207,12 +209,12 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Writes: The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs
 - Checked by: `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp
 
-**9. Build in stages** · One builder per `[P]` group, no fixed number; one writer per file. Two or more are an agent team and settle interfaces with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
+**9. Build in stages** · The build team: one builder per `[P]` group, no fixed number; one writer per file. Two or more at work are an agent team and settle interfaces with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
 
 - Writes: Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion
 - Checked by: `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo
 
-**10. Review and audit** · One workflow per stage (`wave stage-check`): `code-reviewer`, `wave-auditor`, and `security-engineer` when the plan names the risk, on the same build; one more agent tries to refute the findings. Performance is measured when the plan names the risk
+**10. Review and audit** · One workflow per stage (`wave stage-check`): Code Reviewer, QA Engineer, and Security Engineer when the plan names the risk, on the same build; one more agent tries to refute the findings. Performance is measured when the plan names the risk
 
 - Writes: `evidence/review/`, `evidence/audit/`, each bound to the build it checked; a checker without a result is named; the stage's P0 test cases run as its smoke
 - Checked by: `wave verify` refuses the stage until its smoke run passes
@@ -232,8 +234,8 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 
 **14. Stuck, or a choice to make** · Lead
 
-- Writes: `evidence/asks.md`: each question put to a person, and where the answer was looked for first
-- Checked by: A hook. The lead looks it up (CodeGraph, the wave's files, the wiki through its own agent, the running product) and decides what can be undone. A question card needs a record (`wave ask`): access, cost, irreversible, scope, a business rule the sources do not settle, a new visual direction, leaving a test out
+- Writes: the decision, with its reason, in the Decisions of `plan/plan.md`; an answer of the person word for word in `STATUS.md`
+- Checked by: Nobody. The lead looks it up first (CodeGraph, the wave's files, the wiki through its own agent, the running product) and decides what can be undone. What belongs to a person goes out as an AskUserQuestion card with options: access, money, something irreversible, scope, a business rule the sources do not settle, a new visual direction, leaving a test out
 
 **15. The environment cannot run a test** · Lead
 
@@ -243,7 +245,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 **16. Tests held back** · Lead
 
 - Writes: `Tests run by: <who> → <result file>` in the mission
-- Checked by: The same hook warns the lead when a mission seems to forbid tests without that line; the mission still goes out. `wave verify` refuses a test task marked `skipped:` without a person's words
+- Checked by: A hook warns the lead when a mission seems to forbid tests without that line; the mission still goes out. `wave verify` refuses a test task marked `skipped:` without a person's words
 
 **17. Final test run** · `acceptance-testing`
 
@@ -296,7 +298,7 @@ A lesson passes three tests: its event cost a repair, a block, a return or a cor
   plan/       plan.md  tasks.md  research/  contracts/  history/
   build/      handoff/  inbox/  tasks/  design/ref/  design/screens/
   evidence/   INDEX.md  trace.md  review/  audit/  compare/  checks/
-  work/       scratch/  wt/        notes and worktrees; scratch is deleted at close
+  work/       scratch/             notes; deleted at close
 .qa/<slug>/
   probes/<owner>/                 Playwright and other one-off scripts; deleted at close
   tests/                          acceptance tests (acceptance-testing)

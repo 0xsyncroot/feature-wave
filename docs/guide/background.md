@@ -10,11 +10,22 @@
 | `feature-wave` | Phase A (intent, concept, prototype) and the autonomous build: plan, stages, audit, repair, hand-off |
 | `acceptance-testing` | Browser acceptance and regression tests derived from the ACs (ISTQB process), with evidence and a completion report |
 
-Agents: `intent-reviewer`, `wave-critic`, `wave-auditor`, `wave-design-reviewer`, `test-designer`, `test-executor` and `test-reviewer`, plus builders (`wave-builder`, frontend, backend, database, mobile, DevOps, game), `wave-researcher`, `code-reviewer`, advisors (business analyst, solution architect, UI/UX, security, performance) and `brief-judge`.
+Agents, one job each:
+
+| Agent | Job |
+|---|---|
+| `business-analyst` | checks the requirements at every step: brief, intent, rules with their prototype, spec and plan against what was approved |
+| `solution-architect` | challenges the plan before the build; advises on architecture and performance |
+| `ux-designer` | reviews screens and flows; proposes them for a new interface |
+| `test-engineer` | designs the test cases, automates and runs them |
+| `backend-engineer`, `frontend-engineer`, `mobile-engineer`, `devops-engineer`, `software-engineer` | build; the last one takes what the others do not cover |
+| `code-reviewer`, `qa-engineer`, `security-engineer` | check a stage; the QA engineer also reviews the test cases |
+
+The Researcher is Claude Code's own `general-purpose` agent. Whoever reviews is a fresh agent that did not write or propose what it reads, also when both carry the same title.
 
 Scripts: `wave` (ledger CLI), `phase-a.mjs`, `proto-gen.mjs`, `proto-check.mjs`, `design-compare.mjs`, `brief.mjs`, `qa.mjs`.
 
-Agent sources live in two folders: `core/agents/` holds the Phase A reviewer, `base/agents/` the other 21 roles. The build merges both into `.claude/agents/`.
+Agent sources live in two folders: `core/agents/` holds the business analyst (the Phase A checks); `base/agents/` holds the other 11. The build merges both into `.claude/agents/`.
 
 ## Product knowledge
 
@@ -23,10 +34,13 @@ UI controls, CSS, settled UX patterns and help-site facts with sources belong in
 ## Known limits
 
 - **Measured once, on a small sample.** A blind replay (2026-12-21) ran 3 requests on a synthetic shop app, each with Spec Kit's commands and with Feature Wave 5.2 solo, scored against hidden answers. Research was even (21 vs 20 of 22 existing rules kept). The no-question rule lost: it guessed 4 of 8 owner-only decisions wrong, Spec Kit asked and got 7 of 8. 5.3 asks those decisions. The prototype and independent reviewers were not part of that replay, and the build-phase gates have not yet run on a real wave.
-- Scripts check structure and sources, not truth. A well-formed file can still be wrong; that is what the independent reviewers and the auditor are for.
+- Scripts check structure and sources, not truth. A well-formed file can still be wrong; that is what the independent reviewers and the QA engineer are for.
 - Agent Teams are an experimental feature of Claude Code (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, not in print mode, stopped when the session closes). Without them the builders are plain subagents and the lead passes messages on. Members that stopped are replaced from disk (`wave resume`); what they said to each other and did not write down is lost.
-- The hook that keeps product code out of workflows recognises a workflow by the builder roles or worktrees it names. A workflow that gives code to an agent without a role passes it; `wave verify` then still needs the handoff and the task list of an assigned builder.
-- The question hook runs from the moment the skill starts in a session. After you resume in a new session, start the skill again. It reads what the agent declares: a wrong reason in `wave ask` shows in `evidence/asks.md` and in the report, it is not detected.
+- Claude Code features are not held back. A hook only adds a hint: when a workflow writes code (`wave verify` still needs the handoff and task list of an owner), and when a mission seems to forbid tests. Whether a question to a person was needed is judged by the lead; no script checks it.
+- Sessions in one folder are kept apart by the file lists of their waves and by a record of which session wrote a file (`.wave/touched.log`, filled by the Write and Edit hook). A shell command, an agent type outside this package and a member of an agent team leave no record. For a team the handoffs say who changed what, which is the builder's own word. A changed file that nothing accounts for is asked about at close; only a file another wave has in work, changed by a shell command of a wave without a team, is passed over and named. A test that breaks because of another session's half-done file has to be recognised by the lead.
+- Builders have the tools of the session, MCP servers included. That a mail, payment or publishing tool needs the person's word is a rule in their instructions; what enforces it is Claude Code's own permission prompt. In `bypassPermissions` mode that prompt is gone, except for tools under an `ask` rule: put the tools that send, pay or publish there (`permissions.ask` in your settings, `mcp__<server>__<tool>`). [Permission modes](https://code.claude.com/docs/en/permission-modes)
+- The three skills pre-approve `Bash`, `Edit` and `Write` (`allowed-tools`). "Commit only on a yes" and "stay on the branch" are therefore rules in the instructions, not prompts. If you want a prompt as well, add `Bash(git commit *)` and `Bash(git push *)` to `permissions.ask`.
+- Builders and test automation engineers have no turn limit. A run that lost its way is seen by the lead, not stopped by a counter.
 - `proto-check` explores every state. A prototype with many state keys can take about 15 minutes; keep keys small with `data-enter`.
 - Real controls work for React apps (tried on four: Next.js and Vite, Tailwind 3 and 4). For other products the prototype is only as faithful as the markup and styles captured in the pack; missing controls are marked as approximations (`≈`).
 - `proto-walk` compares what a person sees: steps, wording, states and the look of controls. It says nothing about stored data, permissions or speed; the test cases of the rules do. It was tried on changed copies of a prototype and on three separately written builds of one feature (one good, one with other controls, one with defects), not yet on a finished wave.
@@ -41,7 +55,7 @@ UI controls, CSS, settled UX patterns and help-site facts with sources belong in
 | Intent before spec, spec before code | AI-native SDLC playbook, stages 1-2 | `intent.md` → `req.md` + prototype |
 | People approve only what agents cannot judge | Playbook | Gates 1 and 2 only; the plan gate is an agent |
 | Research record before asking | GitHub Spec Kit, AWS AI-DLC | Five-rung unknown log; a question needs the code searched and the web queries with what they found |
-| Coverage scan, one question at a time | Spec Kit `clarify` | Ten-area table in `discovery.md`; at most 5 questions, recommended option first |
+| Coverage scan, then questions | Spec Kit `clarify` | Ten-area table in `discovery.md`; questions on a card, recommended option first |
 | Requirements checklist | Spec Kit `checklist` | `spec/checklists/requirements.md` on the behaviour spec, linted |
 | Tasks derived from the plan, parallel marks | Spec Kit `tasks` | `plan/tasks.md` with `[P]`; one builder per group |
 | Requirement written as testable sentences | [EARS](https://alistairmavin.com/ears/), Alistair Mavin | Rules `R-n` of `req.md` |
@@ -49,22 +63,22 @@ UI controls, CSS, settled UX patterns and help-site facts with sources belong in
 | Flow in words before layout, explicit no-gos | [Shape Up](https://basecamp.com/shapeup/1.3-chapter-04) | Breadboard and no-gos in `req.md` |
 | A concrete example for a rule | [Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/) | `e.g.` on a rule that computes; reused as mock data and test data |
 | Realistic prototype before the build | [Design Sprint](https://www.gv.com/sprint/), GV | `prototype.html` at Gate 2 |
-| Whoever does the work does not judge it | [Anthropic, harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps) | Independent reviewers and auditor; a second look at each blocking finding of a stage |
+| Whoever does the work does not judge it | [Anthropic, harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps) | Independent reviewers and QA engineer; a second look at each blocking finding of a stage |
 | Failing check first | [Test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html) | `RED:` line for each P0 criterion |
 | Acceptance tests designed before the code is finished | [ATDD](https://www.agilealliance.org/glossary/atdd/), ISTQB | `testcases.yml`, designed while the build runs |
 | Living spec with deltas | OpenSpec | `specs/<domain>/spec.md`; ADDED, MODIFIED, REMOVED merged at close |
 | Open questions are answered or carried forward | Playbook stage 2 | Section in `req.md`, checked by the concept reviewer |
 | Machine-checked traceability | AI-DLC, Spec Kit `/analyze` | `proto-check --req --ux`, `wave check-spec`, `phase-a.mjs lint` |
-| Fixed budgets, circuit breakers | Shape Up | Review, critic and repair round limits |
+| Fixed budgets, circuit breakers | Shape Up | Plan review and repair round limits |
 | A result per test case and configuration | Azure Test Plans (test points) | A test case passes only when every listed viewport passed |
 | An approval is void when the approved content changes | GitHub protected branches (dismiss stale reviews) | `Snapshot:` on reviews, `Spec:` on the plan review |
 | A person accepts what they tried | ISTQB user acceptance testing | UAT after close, bound to the build ID; never recorded by an agent |
 
 Full mapping and sources: [docs/playbook-mapping.md](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/playbook-mapping.md) and [docs/research-enterprise-processes.md](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/research-enterprise-processes.md) (both in Vietnamese).
 
-Why scripts and not more review, from our own waves: an independent auditor found a real P0/P1 defect in about 50 of 60 audited waves where the author had already marked PASS; checklists written as prose were filled in 0 of 10 sampled waves; and in two runs of the same request the reviewer passed an entry point that the product's help pages contradict. The stage layout follows GitHub Spec Kit; its analyze and checklists are run by the agent itself, so here they became scripts.
+Why scripts and not more review, from our own waves: an independent QA engineer found a real P0/P1 defect in about 50 of 60 audited waves where the author had already marked PASS; checklists written as prose were filled in 0 of 10 sampled waves; and in two runs of the same request the reviewer passed an entry point that the product's help pages contradict. The stage layout follows GitHub Spec Kit; its analyze and checklists are run by the agent itself, so here they became scripts.
 
-Spec Kit names map to Feature Wave like this: specify and clarify → Phase A: `intent.md`, then `req.md` and the prototype · spec in build detail → `spec/spec.md` · plan → `plan/plan.md` · tasks → `plan/tasks.md` · analyze → `wave check-spec` (four severity levels) · implement → one builder per `[P]` group, failing check first for P0 · verify → `wave verify` with an independent auditor. OpenSpec's living spec → `specs/<domain>/spec.md`, merged at close. `wave status` prints the same phases on one line.
+Spec Kit names map to Feature Wave like this: specify and clarify → Phase A: `intent.md`, then `req.md` and the prototype · spec in build detail → `spec/spec.md` · plan → `plan/plan.md` · tasks → `plan/tasks.md` · analyze → `wave check-spec` (four severity levels) · implement → one builder per `[P]` group, failing check first for P0 · verify → `wave verify` with an independent QA engineer. OpenSpec's living spec → `specs/<domain>/spec.md`, merged at close. `wave status` prints the same phases on one line.
 
 Measured on a real customer request (not published) with two independent runs to Gate 2: rule coverage on the prototype went from 26/33 to 29/29, for about 7% more output tokens.
 

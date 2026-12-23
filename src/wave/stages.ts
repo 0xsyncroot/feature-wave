@@ -151,7 +151,7 @@ export const teamsHere = (): boolean => /^(?:1|true|yes|on)$/i.test(process.env.
 /** Everyone who builds at the same time as this stage, itself included: [stage, owner, role, files]. */
 export function teammates(d: Dict, st: Dict): [string, string, string, string[]][] {
   return [...stagesOf(d)].filter(([sid, s]) => s === st || d.at("running").includes(sid)).flatMap(([sid, s]) => [...s.at("owners") as Dict].filter(([o]) => o !== "lead")
-    .map(([o, files]): [string, string, string, string[]] => [sid, o, (s.get("dispatch", new Dict()) as Dict).get(o)?.get("role") ?? "wave-builder", files]));
+    .map(([o, files]): [string, string, string, string[]] => [sid, o, (s.get("dispatch", new Dict()) as Dict).get(o)?.get("role") ?? "software-engineer", files]));
 }
 /** Two or more builders at work are a team when the session has Agent Teams. One builder is a plain subagent. */
 export function inTeam(d: Dict, st: Dict, owner: string): boolean {
@@ -397,7 +397,7 @@ export function specCheck(w: string, d: Dict, sids: string[] | null = null): str
   if (two && stages.size) probs.push(...tasksProblems(w, d, (sids?.length ? sids : [...stages.keys()]).filter((s) => stages.has(s))), ...screenProblems(w));
   const marks = all.flatMap((line, i) => (search(PLACEHOLDER, line) ? [i + 1] : []));
   if (marks.length) probs.push("placeholders (TBD, ???, [NEEDS CLARIFICATION]) at spec.md lines " + marks.slice(0, 8).join(", "));
-  const limit = tiered(d) ? POL().at("modes").at(d.at("tier")).at("spec_lines") : POL().at("plan").at("spec_lines");
+  const limit = tiered(d) ? POL().at("modes").at(d.at("tier")).at("spec_lines") : 0; // since 5.3 a note of wave check-spec
   if (limit && all.length > limit) probs.push(`spec.md has ${all.length} lines; the budget is ${limit}: split the wave or cut repetition`);
   if (teamChecks(d) && isFile(path.join(ROOT, "CLAUDE.md"))) {
     const part = after(spec, spec.includes("## Project rules check") ? "## Project rules check" : "## Project rules applied"); // 5.3 name, then the older one
@@ -439,7 +439,7 @@ export function buildCheck(w: string, d: Dict, sid: string, sig: string): string
       if (!match(String.raw`^\s*- \[ \]`, line)) return;
       if (!line.includes("skipped:")) probs.push(`${nameOf(t)}:${i + 1} is not done and not \`skipped: <reason>\``);
       else if (!tiered(d) && d.get("rules", 1) >= 3 && /\btests?\b|\.(?:test|spec)\.|e2e|playwright|kiểm thử/i.test(line) && !/skipped:\s*USER\s*"[^"]+"/.test(line)) {
-        probs.push(`${nameOf(t)}:${i + 1} leaves a test out: write it, or \`skipped: USER "<their words>"\` (wave ask --about untested)`);
+        probs.push(`${nameOf(t)}:${i + 1} leaves a test out: write it, or \`skipped: USER "<their words>"\` (ask the person)`);
       }
     });
   }
@@ -538,11 +538,11 @@ export function ready(w: string, d: Dict, sid: string): void {
     if (!need) return;
     const got = glob(P(w, "review"), "*.md").filter((f) => match(String.raw`(?:plan|critic-[\w-]+)-r\d+\.md$`, nameOf(f)));
     check(got.some((f) => search(String.raw`^\W*Verdict:\W*APPROVE\b`, read(f), "m")),
-      `Plan check needed (${need}): wave-critic review with \`Verdict: APPROVE\` in ${L(w, "review")}/plan-r<n>.md (prompts.md "Critic")`);
+      `Plan check needed (${need}): solution-architect review with \`Verdict: APPROVE\` in ${L(w, "review")}/plan-r<n>.md (prompts.md "Solution Architect")`);
   }
 }
 
-/** Solo runs wave-critic only when the plan has a reason for it; that reason, or null. */
+/** Solo runs solution-architect only when the plan has a reason for it; that reason, or null. */
 function planCheckNeeded(w: string, d: Dict): string | null {
   const plans = [...stagesOf(d).values()].map((st): Dict => st.get("owners", new Dict()));
   const owners = new Set(plans.flatMap((o) => [...o.keys()])), files = plans.flatMap((o) => [...o.values()].flat() as string[]);

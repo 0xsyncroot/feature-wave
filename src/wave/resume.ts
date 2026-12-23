@@ -47,7 +47,7 @@ export function seats(w: string, d: Dict, sid: string, open = openReports(w, sid
   const began = Date.parse(((d.get("events", []) as [string, string][]).filter(([, e]) => e === `start ${sid}`).at(-1) ?? [""])[0]) || 0;
   for (const [owner, files] of st.at("owners") as Dict) {
     if (owner === "lead") continue;
-    const role: string = (st.get("dispatch", new Dict()) as Dict).get(owner)?.get("role") ?? "wave-builder";
+    const role: string = (st.get("dispatch", new Dict()) as Dict).get(owner)?.get("role") ?? "software-engineer";
     const list = path.join(P(w, "progress"), `${sid}-${owner}.md`), note = path.join(P(w, "handoff"), `${owner}.md`);
     // a handoff file serves every stage of its owner: one written before this stage began says nothing about it
     const noted = isFile(note) && mtime(note) >= began - 1000, said = noted ? search(String.raw`^STATUS:\s*(.*)$`, read(note), "m")?.[1] ?? "" : "";

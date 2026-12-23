@@ -14,8 +14,8 @@ Edition: **solo**. One developer is requester, product owner and tech lead, work
 
 The user watches and interrupts when something is wrong; an interruption is feedback at the step that owns it: before Gate 1, the intent; after it, front.md "Feedback at Gate 2" (req.md, then storyboard, prototype and a review round). The approved intent does not change; a new goal becomes a follow-up request.
 
-- **Gate 1 — self-check.** After A4 the `intent-reviewer` must return PASS (≤2 fix rounds). Write G-1, post one progress line (X, chosen Y, entry → result), continue.
-- **Questions.** Research first (front.md A1–A3): never ask what the code, the help pages, the running product or an earlier decision answers. A question is allowed only for a `U-n` of the Unknown log whose five rungs show the search: the code paths or symbols searched, the web queries with what they found (cross-check the product's help pages and public docs), the screen opened, the past decisions read; `phase-a.mjs lint discovery` refuses an empty or unproven rung and `lint intent` a question without its U-n. A business or policy decision research cannot settle, and that changes what the user gets (who qualifies, amounts and limits, scope, who may act, data written, irreversible effects), is asked: one question at a time (AskUserQuestion), recommended option first, at most 5 in Phase A, answers recorded verbatim (front.md "Clarifications"). A reversible design choice (wording, layout, order, naming) stays a `LEAD assumption` with the recommended option. Why: in a blind replay of 3 requests (2026-12-21) the no-question rule guessed 4 of 8 owner-only decisions wrong, including one wrong feature; asking got 7 of 8 right.
+- **Gate 1 — self-check.** After A4 the `business-analyst` must return PASS (≤2 fix rounds). Write G-1, post one progress line (X, chosen Y, entry → result), continue.
+- **Questions.** Research first (front.md A1–A3): never ask what the code, the help pages, the running product or an earlier decision answers. A question is allowed only for a `U-n` of the Unknown log whose five rungs show the search: the code paths or symbols searched, the web queries with what they found (cross-check the product's help pages and public docs), the screen opened, the past decisions read; `phase-a.mjs lint discovery` refuses an empty or unproven rung and `lint intent` a question without its U-n. A business or policy decision research cannot settle, and that changes what the user gets (who qualifies, amounts and limits, scope, who may act, data written, irreversible effects), is asked with AskUserQuestion, independent questions together and one that depends on an answer after it, recommended option first, answers recorded verbatim (front.md "Clarifications"). A reversible design choice (wording, layout, order, naming) stays a `LEAD assumption` with the recommended option. Why: in a blind replay of 3 requests (2026-12-21) the no-question rule guessed 4 of 8 owner-only decisions wrong, including one wrong feature; asking got 7 of 8 right.
 - **Gate 2 — self-check.** Pass when proto-check passes and both A7 reviewers return PASS (≤3 rounds). Write G-2, post the concept summary in the conversation, then continue to the build without waiting:
   1. Intent in 5 lines.
   2. The user's answers (one line each), then decisions taken for the user: the `LEAD assumption`s a user would notice, at most 7, one line each with its consequence, in plain words without internal IDs; then the path to decisions.md for the rest.
@@ -25,7 +25,7 @@ The user watches and interrupts when something is wrong; an interruption is feed
 
 ## Reporting
 
-Only in the conversation: the app's task list for steps, short progress lines, the concept summary and the hand-off, with clickable file paths or links. No dashboard, no local web server, no status page, no extra report files.
+Only in the conversation: the app's task list for steps, short progress lines, the concept summary and the hand-off, with clickable file paths or links. No status page and no extra report files. The running app and the prototype are shown where Claude Code shows them: the preview or browser pane, or a link.
 
 ## Design tooling
 
@@ -35,10 +35,10 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 ## After Gate 2
 
-- Autonomous build. No plan gate: an independent `wave-critic` reviews the plan when it has a shared contract, a data model or migration, a destructive step or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed from the plan while the build runs, in every wave; `wave verify` needs them reviewed and the stage's P0 cases passing.
-- Every wave: an `intent-reviewer` (mission `fidelity`) checks that spec.md and plan.md say what task.md and the approved req.md say, nothing more; start, verify and close refuse without a current PASS (spec-phase.md "Intent check").
-- Look it up and decide before asking (autonomous.md "Settle it yourself"). Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, money, a scope change, a business rule the sources do not settle, or a stage held a second time at the repair limit. Record it with `wave ask` first: a hook holds back a question card without a record.
-- No commit, push, publish or deploy unless the user asked.
+- Autonomous build. No plan gate: an independent `solution-architect` reviews the plan when it has a shared contract, a data model or migration, a destructive step or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed from the plan while the build runs, in every wave; `wave verify` needs them reviewed and the stage's P0 cases passing.
+- Every wave: a `business-analyst` (mission `fidelity`) checks that spec.md and plan.md say what task.md and the approved req.md say, nothing more; start, verify and close refuse without a current PASS (spec-phase.md "Intent check").
+- Look it up and decide before asking (autonomous.md "Settle it yourself"). Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, money, a scope change, a business rule the sources do not settle, or a stage held a second time at the repair limit. Such a question goes out as an AskUserQuestion card; the rest of the wave goes on meanwhile.
+- No commit, push, publish or deploy unless the user asked. Offer the commit when the wave is closed (side-by-side.md "Commit").
 
 ## Hand-off
 

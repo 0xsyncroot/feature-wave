@@ -10,7 +10,7 @@
 
 ## Start
 
-You need [Claude Code](https://claude.com/claude-code) and Node.js 20 or newer. The npm package and the skill are named `feature-wave`. The first line only shows what would change.
+You need [Claude Code](https://claude.com/claude-code) and Node.js 20 or newer. On Windows also [Git for Windows](https://git-scm.com/downloads/win): without its Bash the hooks of the skills fail, and Claude Code then stops every edit. The npm package and the skill are named `feature-wave`. The first line only shows what would change.
 
 ```bash
 npx feature-wave --dry-run
@@ -26,9 +26,13 @@ Keep the original fee on every finalized invoice.
 
 `task-brief` picks the route. A small fix with a known cause is done directly, with a failing test first. Everything else becomes a **wave**: one scoped change with a brief, a plan, checks on the working build and a record of the result.
 
+### Icons
+
+![Icons: a robot with a crown is the lead, one robot is a subagent, three robots are an agent team, boxes in a row are a workflow, a command window is a script, a figure is a person, a dashed line marks what the plan decides. Every job title has a coloured badge.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/key.svg)
+
 ## How a wave runs
 
-![Before code: request, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-0-overview-solo.svg)
+![Before code: request, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. Under each step stand the agents that work in it: the build team of five kinds of engineer, the stage check, the reviewers. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-0-overview-solo.svg)
 
 | Part | What happens | What you can open | Who passes it |
 |---|---|---|---|
@@ -44,7 +48,7 @@ For the shipping example, the wave ends with two checked facts: a new cart at th
 
 ## What you decide
 
-- **Business questions research could not settle:** who qualifies, amounts, limits, permissions. One at a time, at most 5, with a recommended option.
+- **Business questions research could not settle:** who qualifies, amounts, limits, permissions. They come on a card with options, the recommended one first.
 - **During the build,** only what a person must decide, such as access, cost or a step that cannot be undone.
 - **At the end,** you try the result. Only your own words accept or return it.
 
@@ -69,7 +73,7 @@ Every flow below uses the same mechanism:
 
 This is review, not a debate: reviewers report separately and do not talk to each other. Only in the build are the findings themselves challenged by one more agent.
 
-Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/harness-design-long-running-apps) that a separate, sceptical judge is easier to get right than an author who is critical of its own work. In our own past waves, an independent auditor found a serious defect in about 50 of 60 waves that the author had already marked as passed.
+Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/harness-design-long-running-apps) that a separate, sceptical judge is easier to get right than an author who is critical of its own work. In our own past waves, an independent QA engineer found a serious defect in about 50 of 60 waves that the author had already marked as passed.
 
 ## Flow 1 · Settle the intent
 
@@ -92,15 +96,15 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 1. **Research first.** It reads the wiki, the code, the help pages and the running screen before it asks anything.
 2. **Separate the problem from the means.** "Free shipping from ₫500,000" is a means. The problem behind it may be that buyers leave when they see the fee.
 3. **Send every unknown to the right place.** A fact goes back to research. A choice that is easy to undo is made by the agent, with a reason. A business decision becomes a question.
-4. **Ask only what is left.** You get business questions one at a time, at most 5. Each shows what was searched and offers options with their consequences, the recommended one first. Your answer is saved word for word.
+4. **Ask only what is left.** You get the business questions on a card with options; questions that do not depend on each other come together. Each shows what was searched and offers options with their consequences, the recommended one first. Your answer is saved word for word.
 5. **Write `intent.md`.** A shortened, invented example:
 
 ```text
-Problem (X)      Buyers with large carts leave when the fee appears.      raw.md:3
+Problem (X)      Buyers with large carts leave when the fee appears.      D-1
 Means named (Y)  Free shipping from ₫500,000 · fixed by the requester     raw.md:5
 Could still fail An old invoice recalculated with the new fee             discovery.md:9
 Entry point      The cart, before checkout                                discovery.md:14
-Result           The buyer sees a shipping fee of ₫0                      D-1
+Result           The buyer sees a shipping fee of ₫0                      D-2
 Open question    Does the limit count before or after a discount?         U-1 · asked to you
                  (recommended) before → simple to explain · costs more
                  after → protects margin · harder to explain
@@ -200,7 +204,7 @@ The order of thinking is: **same rules → real controls → every state → cli
 
 ### How `prototype.html` is challenged
 
-![A script generates the prototype and another clicks every state. A UX reviewer and the requirements reviewer challenge it separately, blockers go back, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-3-prototype-solo.svg)
+![A script generates the prototype and another clicks every state. A UX designer and the business analyst challenge it separately, blockers go back, then Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-3-prototype-solo.svg)
 
 **Gate 2.** When the scripts and both reviewers pass, the gate is recorded in `decisions.md` and the build starts. The agent reports the choices it made for you.
 
@@ -250,11 +254,13 @@ The plan is challenged when it carries risk: a shared interface, a data change, 
 
 ### Who does the work
 
-![The lead chooses how to run each group of tasks: alone for coupled files, an agent team for two or more builders, a subagent for one builder or a lookup, a workflow for the check of a stage.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/orchestration.svg)
+![The lead chooses how to run each group of tasks: alone for coupled files, an agent team for two or more builders, a subagent for one builder or a review, a workflow for the check of a stage. Under each way stand the job titles that work in it.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/orchestration.svg)
 
 - **The lead** is the agent you talk to. It plans, assigns the work and settles technical questions itself.
-- **Builders** each own their files. Two or more form an agent team and settle interfaces with each other.
-- **Checkers** never wrote the code they judge. A script, not the agent, decides whether a stage may pass.
+- **Builders** each own their files. Two or more at work form the build team and settle interfaces with each other.
+- **Whoever checks** never wrote the code they judge. A script, not the agent, decides whether a stage may pass.
+
+In Claude Code the agents carry the same names in small letters, such as `backend-engineer`. The Researcher is Claude Code's own `general-purpose` agent.
 
 [Every check and what it catches](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md)
 
@@ -263,6 +269,18 @@ The plan is challenged when it carries risk: a shared interface, a data change, 
 ![A closed session ends the agent team. Code, ticked tasks, handoffs, reviews and the ledger stay on disk; the memory of each member and unwritten agreements are lost. wave resume sorts the builders into done, unfinished, waiting and to repair, and prints the next command.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/resume.svg)
 
 Start the `feature-wave` skill again and ask it to continue. It lists the open waves and picks up from the files.
+
+### Several sessions at once
+
+Open one session per problem, in the CLI or in the desktop app, in the same project folder. The sessions share the folder and the branch that is checked out, and none of them switches it. Every wave knows its own files:
+
+- `wave list --open` shows all open waves and names the files that two of them plan to change.
+- A session tells the other one by message before it touches a file that one works on (Claude Code passes messages between your sessions).
+- Closing a wave leaves the changes of the other waves alone and lists them. A file its own session changed outside the plan is not passed over, even when another wave owns it: the close check asks about it, and the reviewers see it.
+
+Nothing is committed while a wave runs. When it is closed, tested and open for you to look at, the lead offers the commit; it holds only the files of that wave, also when other sessions have changes in the folder.
+
+A git worktree is an option, not a rule: for two sessions that need the same files at the same time, for a result that needs its own branch, or when you ask for one. Sessions share the database and the ports in both cases; two waves that change the same database go one after the other.
 
 ## Flow 4 · Test the result
 
@@ -301,7 +319,7 @@ How the techniques look on the shipping example:
 
 ### How it is challenged
 
-![The test designer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. Defects are repaired and tested again.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-5-qa.svg)
+![A test engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. Defects are repaired and tested again.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-5-qa.svg)
 
 **When a case fails,** the tester reproduces it twice and writes a defect report with the steps and the evidence. The builder repairs it. Then the failed case runs again, together with the cases the repair could affect. The tester never changes the product and never softens an expected result.
 

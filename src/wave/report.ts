@@ -1,8 +1,7 @@
 /** What a person reads: the state of the wave, the summary in STATUS.md, the close report; and the save after every command. */
 import * as path from "node:path";
 import { cut, finditer, match, print, rstrip, search, sorted, str, sub, words } from "../lib/py.js";
-import { asked } from "./asks.js";
-import { auto, finished, L, layout, now, P, POL, ROLES, save, tiered, v2 } from "./base.js";
+import { auto, finished, jobOf, L, layout, now, P, POL, ROLES, save, tiered, v2 } from "./base.js";
 import { chained, traceBaseline, traceNew } from "./chain.js";
 import { qaFailedSince, stillNotRun } from "./qa.js";
 import { explains, retroLive, retroTables } from "./retro.js";
@@ -209,11 +208,11 @@ export function report(w: string, d: Dict): string {
   if (d.has("usd")) out += `API estimate $${fixed3(d.at("usd"))}` + (done ? ` · per completed ask $${fixed3(num(d.at("usd")) / done)}` : "") + "\n";
   else out += "Unknown: run `wave cost` with the session files before close\n";
   for (const [role, stat] of sorted(d.get("usage_by_role", new Dict()) as Dict, ([k]) => k)) {
-    out += `${ROLES().get(role, new Dict()).get("title", role)} · Agents ${stat.at("agents")} · Turns ${stat.at("turns")} · API USD ${fixed3(stat.at("usd"))}\n`;
+    out += `${ROLES().get(jobOf(role), new Dict()).get("title", role)} · Agents ${stat.at("agents")} · Turns ${stat.at("turns")} · API USD ${fixed3(stat.at("usd"))}\n`;
   }
   out += "\n## Autonomy\n";
   out += `Recorded user decisions ${decisions.length}${tally(decisions)}\n`;
-  out += `Questions asked during the build ${asked(w)} · blocked events ${firsts.filter((e) => e === "blocked").length} · unblocked by the lead ${led}\n`;
+  out += `Blocked events ${firsts.filter((e) => e === "blocked").length} · unblocked by the lead ${led}\n`;
   out += "\n## Lessons\n";
   const [, lessons] = retroTables(textOf(path.join(w, "retro.md")));
   out += lessons.length ? `retro.md: ${lessons.length} row(s)${tally(lessons.filter((l) => l[2]).map((l) => words(l[2]!)[0]!))}\n` : "retro.md: no event, nothing to learn by rule\n";

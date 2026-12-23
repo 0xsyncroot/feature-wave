@@ -26,30 +26,8 @@ function overlay(src: string, dst: string): void {
   }
 }
 
-/** Private history from the author's machine must not ship to other organisations. */
+/** Logs and test prompts of the author's own work: never in a package. A user's own rows start in a new file there. */
 const DROP = ["skills/feature-wave/evals", "skills/task-brief/evals", "skills/acceptance-testing/evals"];
-const SCRUB: Record<string, [RegExp, string][]> = {
-  "skills/feature-wave/team-protocol.md": [[/^Distilled from real team runs \([^)]*\)\./gm, "Distilled from real multi-agent team runs."]],
-  "skills/feature-wave/design-gate.md": [
-    [/^Why: the user's verdicts on UI waves[^\n]*/gm, "Why: approved designs were often built differently, because no one exported them as images, builders re-interpreted a text design, the visual audit checked rules instead of likeness, and tests used short fixtures. This gate makes the approved design a contract with images and checks the build against them, screen by screen, on real data."],
-    [/\(e\.g\. Fable\)/gm, ""],
-  ],
-  "skills/task-brief/SKILL.md": [[/^Why this exists \(measured on this machine, 2026-11\):[^\n]*/gm, "Why this exists: short multi-ask requests with vague quality words and no thresholds led to misread premises and expensive rework; single-file bugs went through full agent teams."]],
-};
-
-function sanitize(payload: string): void {
-  for (const rel of DROP) fs.rmSync(path.join(payload, rel), { recursive: true, force: true });
-  for (const [rel, rules] of Object.entries(SCRUB)) {
-    const f = path.join(payload, rel);
-    let text = readText(f);
-    for (const [pat, by] of rules) {
-      if (text.search(pat) < 0) fail(`sanitize: pattern not found in ${rel}: ${pat.source}`);
-      text = text.replace(pat, () => by);
-    }
-    writeText(f, text);
-  }
-}
-
 const OTHER_NAME: Record<Edition, RegExp> = { solo: /\benterprise\b/i, enterprise: /(?<!--)\bsolo\b/i };
 
 /** Resolves {{solo:…}} and {{enterprise:…}}; text for the other edition may not stay in the payload. */
@@ -110,7 +88,7 @@ export async function build(edition: Edition): Promise<string> {
   await bundle(payload, edition);
   await bundle(out, edition, ["install"]);
   splitEditions(payload, edition);
-  if (edition === "enterprise") sanitize(payload);
+  for (const rel of DROP) fs.rmSync(path.join(payload, rel), { recursive: true, force: true });
   for (const name of ["CLAUDE-snippet.md", "claude-block.md"]) { // installer inputs, not files for ~/.claude
     if (fs.existsSync(path.join(payload, name))) fs.renameSync(path.join(payload, name), path.join(out, name));
   }

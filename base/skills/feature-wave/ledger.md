@@ -21,7 +21,7 @@ wave plan inbox-ui S2 --ac AC-2 --screens detail-390 --after S1 --because "S1 is
 wave assign inbox-ui S2 lead src/detail.tsx
 wave check-spec inbox-ui                      # then the plan check when its condition holds
 wave start inbox-ui S1                        # the build starts; the first start is the trace baseline
-qa.mjs init inbox-ui --wave inbox-ui           # meanwhile the test cases: design, qa.mjs lint, test-reviewer (T0–T2)
+qa.mjs init inbox-ui --wave inbox-ui           # meanwhile the test cases: design, qa.mjs lint, qa-engineer (T0–T2)
 wave trace inbox-ui plan --reason "S2 keeps the old export; the review found a caller" --ids AC-2   # a change during the build
 wave trace inbox-ui tasks --reason "no task touches the export" --no-change                         # each file below, in order
 wave verify inbox-ui S1 …                     # refuses until S1's cases are reviewed and its P0 cases pass
@@ -35,7 +35,7 @@ wave verify inbox-ui S1 …                     # refuses until S1's cases are r
 ## Assigning engineers
 
 Run `wave roles` for the registry. The owner is a stable label such as frontend-inbox or backend-export. Put options after the file list. `wave assign SLUG S1 backend-export src/export.ts --role backend-engineer` registers a builder. Omission of --role selects the Software Engineer fallback. Two or more builders at work are an agent team when the session has Agent Teams; `wave mission` decides it. `--team` or `--no-team` fixes it by hand; repeat the intended flags on reassignment. A lead assignment takes none. Advisory and review roles have no builder ownership.
-After start, `wave mission SLUG S1 backend-export` prints a partial Agent call. Append the real size, code map, ACs and commands from prompts.md before dispatch. Preserve the Owner and Assigned files lines verbatim. The CLI maintains the wave:owners block in BRIEF §2. Keep handwritten grants outside that block. Reconcile any conflicting legacy rows before dispatch. Use actual runtime IDs for ordinary subagents. Older active ledgers without dispatch metadata keep their named wave-builder launch convention until replanned. No migration of prior accepted stages. `wave cost` records by-role usage where transcripts identify the type. Do not attribute a whole stage return to an individual engineer without evidence.
+After start, `wave mission SLUG S1 backend-export` prints a partial Agent call. Append the real size, code map, ACs and commands from prompts.md before dispatch. Preserve the Owner and Assigned files lines verbatim. The CLI maintains the wave:owners block in BRIEF §2. Keep handwritten grants outside that block. Reconcile any conflicting legacy rows before dispatch. Use actual runtime IDs for ordinary subagents. Older active ledgers without dispatch metadata keep their named software-engineer launch convention until replanned. No migration of prior accepted stages. `wave cost` records by-role usage where transcripts identify the type. Do not attribute a whole stage return to an individual engineer without evidence.
 
 ## Proof and user decisions
 
@@ -67,7 +67,7 @@ Before 5.3 the same files are `review/design-S1.md`, `evidence/ci-S1.md`, `evide
 | E3 | Real app: the running app end to end (browser, API, job) on representative data in a safe environment. Synthetic data is fine when representative; no mocked or faked part |
 | E4 | Target: observed in the target environment (production-like staging, or after an authorized release) |
 
-P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only when you tried the real path and it cannot run (a disposable local database or service counts as real). Known at the plan: `wave plan SLUG S1 --ac AC-1 --p0-level 2 --limit 'vendor sandbox unavailable'`. Found while the stage runs: `wave limit`, below. The close report lists each stage's level and limit as residual risk. A limit no longer counts once the stage is verified at E3 or above. A level is a claim about the run, so the auditor checks it against the trace.
+P0 needs E3 by default (`evidence.p0_min_level`). Lower it for one stage only when you tried the real path and it cannot run (a disposable local database or service counts as real). Known at the plan: `wave plan SLUG S1 --ac AC-1 --p0-level 2 --limit 'vendor sandbox unavailable'`. Found while the stage runs: `wave limit`, below. The close report lists each stage's level and limit as residual risk. A limit no longer counts once the stage is verified at E3 or above. A level is a claim about the run, so the QA engineer checks it against the trace.
 
 ### When this environment cannot run a test
 
@@ -76,7 +76,7 @@ It is never a reason to stop the wave, and never a pass. In this order:
 1. **Repair the environment yourself**: start the service, a disposable local database or container, seed data, another runner or port. Log each failed attempt: `wave retry SLUG Sn --failure ID --class infra` (at most `autonomy.env_retries`).
 2. **It still does not run: record it once and go on.** `wave limit SLUG Sn --level 2 --tried "<what you ran and what it answered>" --needs "<what must be there>" --evidence <log>`. It works on a running stage, needs no reopen, and frees a stage that environment retries put on hold. In a destructive wave going on without the real run is the person's decision: add `--quote "<their words>"`.
 3. **Run everything else** at the level this environment reaches. Each test case that cannot run gets a `blocked` row with `actual:`, `needs:` and an evidence file (acceptance-testing, test-execution.md §3). The next stages start as usual.
-4. **Need access or money for it?** Ask with `wave ask --about access|cost`, and work on meanwhile.
+4. **Need access or money for it?** Ask with one card, and work on meanwhile.
 
 What stays strict: a case that ran and failed stays a failure, also when a later run is blocked; at least one P0 case must have passed; a `blocked` row without its reason and file counts as a failure. The hand-off names these cases first ("Not tested here"), the state is `VERIFIED · limits`, never `READY_FOR_UAT`, and `wave released` refuses until they ran on this build.
 
@@ -84,13 +84,11 @@ What stays strict: a case that ran and failed stays a failure, also when a later
 
 `wave retry SLUG S1 --failure ID --class impl|harness|solution|requirement|infra|evidence` prints where the failure goes back to. Several findings of one build are one round: `--failure ID1,ID2`; an ID that comes back in the next round counts as the same failure. `impl`, `harness`, `solution` and `requirement` count toward `fix_rounds` (up to `autonomy.max_fix_rounds` with measured `--progress`; the same failure twice without progress stops). `infra` and `evidence` count toward `autonomy.env_retries` and then lead to `wave limit` (`infra`) or to a diagnosis of what keeps changing the build (`evidence`). A held stage goes on with `wave unblock SLUG Sn --lead "<another approach>" --evidence <diagnosis file in the wave>` (once per stage, automatic mode) or with `--quote "<the person's words>"`. The report counts failures by class.
 
-`wave ask SLUG --about access|cost|irreversible|scope|business|design|untested|requested --question "…" --tried "…" [--evidence FILE]` records a question that belongs to the person in `W/evidence/asks.md` and lets one question card through (autonomous.md "Settle it yourself").
-
 A `requirement` failure changes what was approved, so the brief changes too. With Phase A: fix the requirement `concept/req.md` (`req.md`), then the behaviour spec `spec/spec.md`, through front.md "Feedback at Gate 2" (storyboard, prototype, review round, a new Gate 2 record), compile `task.md` again with the new `Concept:` line and STATUS. Without Phase A: the user's words in STATUS. Then `wave rebrief SLUG --reason "<what changed>"` checks the brief, refuses the old STATUS or a changed Destructive, Front or UI line, and reopens the stages whose criteria changed (with their dependents). `start`, `verify` and `close` refuse a requirement or prototype (`concept/prototype.html`, `prototype.html`) that differs from the `Concept:` line.
 
 ## Multi-repo waves
 
-When the wave root is a plain folder that holds several git repos (for example `api/`, `web/`, `ai/`), init records each child repo's HEAD and dirty count. `wave status` prints one `git -C <repo> diff <BASE>` per repo; the auditor diffs each one and checks untracked files with `git -C <repo> status --porcelain`. Assign files with their repo prefix (`api/src/x.ts`). Commands run from a child repo find the parent wave. The close check lists changed files per repo against that repo's BASE.
+When the wave root is a plain folder that holds several git repos (for example `api/`, `web/`, `ai/`), init records each child repo's HEAD and dirty count. `wave status` prints one `git -C <repo> diff <BASE>` per repo; the QA engineer diffs each one and checks untracked files with `git -C <repo> status --porcelain`. Assign files with their repo prefix (`api/src/x.ts`). Commands run from a child repo find the parent wave. The close check lists changed files per repo against that repo's BASE.
 
 ## Cost and quality
 

@@ -5,10 +5,10 @@ Nguồn: bản PDF đầy đủ của playbook (https://claude.com/resources/art
 ## Kết luận
 
 - **Bản doanh nghiệp** đi đúng chuỗi artifact của playbook: intent.md (PO duyệt) → spec (req.md + prototype.html, PO duyệt) → plan (agent độc lập duyệt) → diff + test → PR + review → intent mới.
-  - Người duyệt 2 điểm: PO ở Gate 1 và Gate 2. Plan (Gate 3) do `wave-critic` tự kiểm, không cần người; tech lead chỉ duyệt thao tác phá dữ liệu dùng chung.
+  - Người duyệt 2 điểm: PO ở Gate 1 và Gate 2. Plan (Gate 3) do `architecture-reviewer` tự kiểm, không cần người; tech lead chỉ duyệt thao tác phá dữ liệu dùng chung.
   - Chỗ playbook không làm: CI/CD và triển khai production. Feature Wave dừng ở PR.
 - **Bản solo** theo đúng mô hình "headless" ở giai đoạn Maintain của playbook. Giữa các giai đoạn có "independent confidence gate, a deterministic check or an adversarial reviewing agent". Cổng này quyết định cho đi tiếp hay chuyển cho người.
-  - Ở bản solo, cổng đó là `proto-check` (kiểm tất định) cộng `intent-reviewer` và `wave-design-reviewer` (review độc lập).
+  - Ở bản solo, cổng đó là `proto-check` (kiểm tất định) cộng `requirements-reviewer` và `ux-reviewer` (review độc lập).
   - Người dùng không chốt trước. Họ xem và can thiệp khi thấy sai.
 - **Lệch có chủ đích:**
   1. Front-end mock vẽ bằng Claude Design khi tài khoản có, rồi script đọc ngược thành `prototype.html` (từ 5.5). Không có thì dựng `prototype.html` từ control của dự án. Thứ được duyệt và đem so luôn là `prototype.html`.
@@ -20,12 +20,12 @@ Mã trạng thái: **Có** = đã làm và có kiểm chứng; **Một phần** 
 
 | Giai đoạn · play | Playbook yêu cầu | Solo | Doanh nghiệp | Trạng thái |
 |---|---|---|---|---|
-| Plan · Capture as intent.md | intent.md theo mẫu thống nhất. PO review và sửa. Duyệt ghi bằng merge. Có nơi để intent chung. | `front.md` A1–A4, `templates/intent.md`. Thang tìm hiểu trước khi hỏi. Gate 1 tự kiểm bằng `intent-reviewer`. | Intents repo, nhánh `intent/<slug>`, PR, PO merge. GATES.md ghi SHA. Câu hỏi nghiệp vụ gửi PO. | Có |
+| Plan · Capture as intent.md | intent.md theo mẫu thống nhất. PO review và sửa. Duyệt ghi bằng merge. Có nơi để intent chung. | `front.md` A1–A4, `templates/intent.md`. Thang tìm hiểu trước khi hỏi. Gate 1 tự kiểm bằng `requirements-reviewer`. | Intents repo, nhánh `intent/<slug>`, PR, PO merge. GATES.md ghi SHA. Câu hỏi nghiệp vụ gửi PO. | Có |
 | Plan · Intent repo riêng | Chỉ đáng làm khi intent trải trên nhiều repo. | `.wave/<slug>/` ở thư mục cha. | Intents repo riêng, hoặc thư mục `intents/` trong repo khi chỉ có một repo. | Có |
 | Design · Requirements and design | spec.md theo skill tổ chức (brand, security, compliance, UX). PO duyệt. Concern chuyển cho policy owner. Ghi spec, prompt và phiên bản skill vào VCS. | req.md: breadboard, EARS, trạng thái, concern. Nạp policy skill nếu có, ghi phiên bản ở header. | Như solo. Thêm Gate 2: concern phải được owner chốt, rồi PO merge. | Có. Phiên bản prompt được ghi qua decisions.md và raw.md. |
 | Design · Claude Design mock | PO mock trong Claude Design, rồi export sang Claude Code. | Vẽ trên canvas riêng tư, script nhập thành `prototype.html`; không có thì dựng từ pack/DS. | Như solo; bản sao canvas và `prototype.html` kèm vào PR. | Khớp, thêm bước nhập |
-| Build · Plan mode + plan.md | Claude chưa được sửa file cho tới khi engineer chấp nhận plan. Rủi ro cao thì tech lead hoặc architect duyệt. Ghi log ai chấp nhận. | Không có gate người. `wave-critic` review plan với tier M/L. | Không có gate người (chọn theo yêu cầu tự động 100% khi thi công). `wave-critic` độc lập phải APPROVE plan ở mọi tier, ghi `W/GATES.md`; `wave start` chặn khi thiếu. Tech lead chỉ duyệt hành động phá dữ liệu thật. | Khác có chủ đích. Dựa vào giai đoạn 6 của playbook: cổng tin cậy độc lập giữa các bước. |
-| Build · Auto mode | Chỉ khi spec chặt, blast radius nhỏ, có test phủ. | Tự chạy sau Gate 2 tự kiểm. Tier S/M/L theo rủi ro. | Tự chạy sau khi plan qua `wave-critic`. | Có |
+| Build · Plan mode + plan.md | Claude chưa được sửa file cho tới khi engineer chấp nhận plan. Rủi ro cao thì tech lead hoặc architect duyệt. Ghi log ai chấp nhận. | Không có gate người. `architecture-reviewer` review plan với tier M/L. | Không có gate người (chọn theo yêu cầu tự động 100% khi thi công). `architecture-reviewer` độc lập phải APPROVE plan ở mọi tier, ghi `W/GATES.md`; `wave start` chặn khi thiếu. Tech lead chỉ duyệt hành động phá dữ liệu thật. | Khác có chủ đích. Dựa vào giai đoạn 6 của playbook: cổng tin cậy độc lập giữa các bước. |
+| Build · Auto mode | Chỉ khi spec chặt, blast radius nhỏ, có test phủ. | Tự chạy sau Gate 2 tự kiểm. Tier S/M/L theo rủi ro. | Tự chạy sau khi plan qua `architecture-reviewer`. | Có |
 | Build · Source of truth | Một hệ thống lưu cho mỗi artifact. | `.wave/<slug>/` | Intents repo cho intent/spec/plan, repo sản phẩm cho code. | Có |
 | Build · CLAUDE.md | Ngắn hơn 1 trang, sửa khi Claude sai 2 lần. | Đọc CLAUDE.md của dự án. Bài học đi vào pack hoặc dự án, không vào skill (front.md "Lessons"). | Như solo, thêm snippet cấu hình vai trò. | Một phần: Feature Wave không tự tạo CLAUDE.md. |
 | Build · Skills as institutional knowledge | Tri thức cần áp nhất quán thì viết thành skill. Policy owner review skill như code. | Pack sản phẩm (tri thức, control) tách khỏi skill. Lint cấm chữ nghiệp vụ trong core. | Như solo. Bản build lọc dữ liệu riêng tư. | Có |
@@ -53,7 +53,7 @@ Nguồn chi tiết (URL cho từng ý): [research-enterprise-processes.md](resea
 | Thực hành | Nguồn | Quyết định | Thay đổi trong 5.0 | Chi phí |
 |---|---|---|---|---|
 | Biên nhận tìm hiểu trước khi hỏi người | Spec Kit `/clarify`, `/plan` research.md; AI-DLC question files | Áp dụng | `front.md` A1 "Unknown log": mỗi U-n có 5 ô theo thang; chỉ U-n đủ 5 ô mới thành câu hỏi hoặc LEAD assumption | Gần 0 (vài dòng trong discovery.md) |
-| Người thứ hai thử trả lời câu hỏi mở | Playbook Stage 2 bước 3; AI-DLC follow-up | Áp dụng, gộp vào reviewer | `intent-reviewer` mission intent: kiểm nhật ký (mục 5), tự tra ≤5 lần mỗi câu kể cả web (mục 6). Không thêm agent | Thêm khoảng 10–20 lần gọi tool mỗi vòng review |
+| Người thứ hai thử trả lời câu hỏi mở | Playbook Stage 2 bước 3; AI-DLC follow-up | Áp dụng, gộp vào reviewer | `requirements-reviewer` mission intent: kiểm nhật ký (mục 5), tự tra ≤5 lần mỗi câu kể cả web (mục 6). Không thêm agent | Thêm khoảng 10–20 lần gọi tool mỗi vòng review |
 | Câu hỏi mở không được mất giữa intent và spec | Playbook Stage 2 bước 3 ("answered or carried forward") | Áp dụng | `templates/req.md` mục "Câu hỏi mở từ intent"; concept review mục 6 | Gần 0 |
 | Truy vết luật → prototype kiểm bằng máy | AI-DLC traceability; Spec Kit `/analyze`; Kiro | Áp dụng | `proto-check.mjs --req`: mỗi R-n phải có trên một place đi tới được, hoặc ghi `no-proto: <lý do>` | 0 token (script) |
 | Ví dụ cụ thể cho luật có tính toán | Example Mapping | Áp dụng một phần | Luật tính toán, ghép, ngưỡng có `e.g. đầu vào → kết quả`; prototype và test dùng lại | Thấp |

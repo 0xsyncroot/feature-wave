@@ -74,19 +74,46 @@ test("legacy dispatch: a stage recorded without one uses a named teammate", () =
   assert.equal(JSON.parse(p.cli("mission", "S1", "b-api")).name, "b-api");
 });
 
+test("a wave started before 6.6.0 keeps working: older agent names mean today's", () => {
+  const p = new Project();
+  p.init();
+  p.cli("start", "S1");
+  const d = p.state();
+  d.stages.S1.dispatch = { "b-api": { role: "wave-builder", mode: "auto" } };
+  p.setState(d);
+  assert.equal(JSON.parse(p.cli("mission", "S1", "b-api")).subagent_type, "software-engineer");
+  assert.match(p.cli("resume"), /b-api · Software Engineer/);
+  // several older agents may be one today: each old name leads to exactly one, and none is still an agent
+  const roles: Json = JSON.parse(read(path.join(SKILL, "roles.json"))), old = Object.values<Json>(roles).flatMap((v) => v.was ?? []);
+  assert.equal(new Set(old).size, old.length);
+  assert.deepEqual(old.filter((name: string) => roles[name]), []);
+  d.stages.S1.dispatch = { "b-api": { role: "database-engineer", mode: "auto" } };
+  p.setState(d);
+  assert.equal(JSON.parse(p.cli("mission", "S1", "b-api")).subagent_type, "backend-engineer");
+});
+
+test("a project's own agent of the same name is announced, not hidden", () => {
+  const p = new Project();
+  p.init();
+  assert.doesNotMatch(p.cli("resume"), /its own/);
+  p.root.mkdir(".claude/agents");
+  p.root.write(".claude/agents/qa.md", "---\nname: qa-engineer\ndescription: ours\n---\n");
+  assert.match(p.cli("resume"), /NOTE: this project has its own qa-engineer in \.claude\/agents/);
+});
+
 test("specialist cost", () => {
   const p = new Project();
   p.init();
   const data = JSON.stringify({ type: "assistant", message: { id: "1", model: "sonnet", usage: { output_tokens: 10000 } } });
   p.root.write("trace.jsonl", data);
   p.root.mkdir("trace/subagents");
-  ["frontend-engineer", "backend-engineer", "ui-ux-designer"].forEach((agentType, i) => {
+  ["frontend-engineer", "backend-engineer", "ux-designer"].forEach((agentType, i) => {
     p.root.write(`trace/subagents/${i}.meta.json`, JSON.stringify({ agentType }));
     p.root.write(`trace/subagents/${i}.jsonl`, data);
   });
   p.cli("cost", "trace.jsonl");
   const report = p.cli("report");
-  for (const title of ["Frontend Engineer", "Backend Engineer", "UI/UX Designer"]) has(report, `${title} · Agents 1 · Turns 1 · API USD 0.100`);
+  for (const title of ["Frontend Engineer", "Backend Engineer", "UX Designer"]) has(report, `${title} · Agents 1 · Turns 1 · API USD 0.100`);
 });
 
 test("ownership", () => {
@@ -270,7 +297,7 @@ test("the lead releases a held stage once, with a fresh diagnosis; the second ti
   p.w.write("review/diagnosis-BUG-1.md", "The writer reorders; both fixes patched the reader.\n");
   p.cli("unblock", "S1", "--lead", "sort on read", "--evidence", "review/diagnosis-BUG-1.md");
   p.cli("retry", "S1", "--failure", "BUG-1");
-  has(p.refused("retry", "S1", "--failure", "BUG-1"), "wave ask");
+  has(p.refused("retry", "S1", "--failure", "BUG-1"), "put it to the person once");
   has(p.refused("unblock", "S1", "--lead", "again", "--evidence", "review/diagnosis-BUG-1.md"), "already unblocked S1 once (sort on read)");
   p.cli("unblock", "S1", "--quote", "drop the sort");
   const out = p.cli("report");

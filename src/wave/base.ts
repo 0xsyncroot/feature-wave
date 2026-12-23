@@ -21,6 +21,8 @@ export const POL = settings("policy.json");
 export const ROLES = settings("roles.json");
 export const LAYOUT = settings("layout.json");
 export const builders = (): string[] => [...ROLES()].filter(([, v]) => v.at("kind") === "builder").map(([k]) => k);
+/** The name an agent has now. `was` in roles.json holds its names up to 6.5.1, still found in ledgers and transcripts of that time. */
+export const jobOf = (role: string): string => ROLES().has(role) ? role : [...ROLES()].find(([, v]) => (v.get("was", []) as string[]).includes(role))?.[0] ?? role;
 const SKILLS = parent(parent(HERE));
 export const BRIEF = path.join(SKILLS, "task-brief", "scripts", "brief.mjs");
 export const QA = path.join(SKILLS, "acceptance-testing", "scripts", "qa.mjs");
@@ -62,15 +64,16 @@ export function storyRefs(w: string): Set<string> {
 
 /**
  * Layout 2: scripts and tool output inside the wave (probe.mjs, a Playwright test, node_modules, test-results).
- * The wave keeps documents and evidence; scripts go to .qa/<slug>/probes/ or .qa/<slug>/tests/. Worktrees are code.
+ * The wave keeps documents and evidence; scripts go to .qa/<slug>/probes/ or .qa/<slug>/tests/. Worktrees are code, and
+ * a contract may be written in the language of the project.
  */
 export function scriptsIn(w: string): string[] {
   if (layout(w) !== "2") return [];
   const ext = new Set<string>(LAYOUT().at("script_ext")), tools = new Set<string>(LAYOUT().at("tool_dirs"));
-  const concept = parent(P(w, "storyboard")), refs = storyRefs(w), wt = P(w, "wt"), bad: string[] = [];
+  const concept = parent(P(w, "storyboard")), refs = storyRefs(w), wt = P(w, "wt"), contracts = P(w, "contracts"), bad: string[] = [];
   for (const p of everything(w)) {
     const r = tidy(path.relative(w, p));
-    if (p === wt || isInside(p, wt) || r.split("/").slice(0, -1).some((t) => tools.has(t))) continue;
+    if (p === wt || isInside(p, wt) || isInside(p, contracts) || r.split("/").slice(0, -1).some((t) => tools.has(t))) continue;
     if (tools.has(nameOf(p)) && isDir(p)) bad.push(r + "/");
     else if (ext.has(suffix(p).toLowerCase()) && isFile(p)) {
       if (isInside(p, concept) && refs.has(tidy(path.relative(concept, p)))) continue;
@@ -211,6 +214,14 @@ export const script = (file: string, ...args: string[]): string => run(process.e
 const versionOf = (s: string | null): number[] | null => { const m = search(String.raw`(\d+)\.(\d+)\.(\d+)`, s ?? ""); return m ? m.slice(1).map(Number) : null; };
 const compare = (a: number[], b: number[]): number => a.map((x, i) => x - b[i]!).find((x) => x) ?? 0;
 /** One line when Claude Code moved well past the version this package was checked against. */
+/** An agent file of the project wins over the installed one of the same name (code.claude.com/docs/en/sub-agents). Its owner should know. */
+export function sameNameNotice(print: (s: string) => void): void {
+  const dir = path.join(ROOT, ".claude", "agents");
+  if (!isDir(dir)) return;
+  const theirs = children(dir).filter((f) => f.endsWith(".md")).map((f) => read(f)).filter((t) => !t.includes("Feature Wave"))
+    .map((t) => search(String.raw`^name:\s*["']?([\w-]+)`, t, "m")?.[1] ?? "").filter((name) => ROLES().has(name));
+  if (theirs.length) print(`NOTE: this project has its own ${sorted(theirs).join(", ")} in .claude/agents; Claude Code runs those instead of Feature Wave's.`);
+}
 export function maintenanceNotice(print: (s: string) => void): void {
   const m: Dict | null = POL().get("maintenance"), exe = which("claude");
   if (!truthy(m) || !m || !exe) return;

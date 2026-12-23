@@ -38,14 +38,14 @@ export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: st
     return old.length ? [`Earlier rounds: ${old.join(", ")}. Say for each open item whether it is fixed. Keep its ID when the same defect is still there.`] : [];
   };
   const review = (kind: string, agentType: string, ask: string): Dict => dict({
-    kind, agentType, prompt: [...shared, ...before(kind), ask, `Tests run by: wave-auditor → ${p0}`].join("\n"),
+    kind, agentType, prompt: [...shared, ...before(kind), ask, `Tests run by: qa-engineer → ${p0}`].join("\n"),
   });
   const jobs = [review("code", "code-reviewer", "Review this change. List what you read under looked_at; what you could not judge goes under not_checked, never out of the report.")];
   if (risks(read(P(w, "plan"))).security.has(sid)) {
     jobs.push(review("security", "security-engineer", "Review the trust boundaries of this change: who may call it, with which tenant, input, secrets and failure defaults. The plan's Risks section says why this stage needs it."));
   }
   jobs.push(dict({
-    kind: "audit", agentType: "wave-auditor",
+    kind: "audit", agentType: "qa-engineer",
     prompt: [...shared, ...before("audit"),
       `Run the real thing: ${run}`,
       `First the stage's P0 test cases: qa.mjs select ${nameOf(w)} --stage ${sid}, then start, run and collect them (${L(w, "qa")}/tests). A P0 flow no case covers gets a throwaway probe in ${P(w, "probes")}/verify-${sid}/.`,

@@ -12,7 +12,7 @@ import { type Dict, errText, glob, groups, isDir, isRefusalOrOs, last, nameOf, p
 
 export const ROUND_NAMES = new Map([
   ["intent", "Intent (Gate 1)"], ["design", "Prototype design (Gate 2)"], ["concept", "Requirement and prototype (Gate 2)"],
-  ["fidelity", "Intent check: spec and plan"], ["plan", "Plan check"], ["critic", "Plan critic"], ["review", "Test cases"],
+  ["fidelity", "Intent check: spec and plan"], ["plan", "Plan check"], ["critic", "Plan review"], ["review", "Test cases"],
   ["code", "Code review"], ["security", "Security review"], ["perf", "Performance"], ["audit", "Audit"],
 ]);
 export const PASSED = ["PASS", "APPROVE"];

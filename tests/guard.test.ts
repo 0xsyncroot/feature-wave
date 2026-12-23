@@ -41,10 +41,25 @@ test("everything else passes", () => {
   const R = repo();
   fs.mkdirSync(path.join(R, ".wave/old"));
   for (const file of [".wave/x/intent/raw.md", ".wave/x/evidence/shot.png", ".qa/x/probes/me/probe.mjs", "src/app.ts", ".wave/old/probe.mjs",
-    ".wave/x/work/wt/me/src/app.ts", ".wave/x/concept/places/list.js", ".wave/readme.js"]) {
+    ".wave/x/work/wt/me/src/app.ts", ".wave/x/concept/places/list.js", ".wave/x/plan/contracts/order.ts", ".wave/readme.js"]) {
     const r = write(`${R}/${file}`);
     assert.deepEqual([r.code, r.stderr], [0, ""], file);
   }
+});
+
+test("every write is noted with its session, in the folder that holds the waves", () => {
+  const R = repo(), log = path.join(R, ".wave/touched.log");
+  const from = (session: unknown, file: string): Ran => hook(JSON.stringify({ session_id: session, tool_input: { content: '"session_id":"fake"', file_path: file } }));
+  from("s-1", `${R}/src/deep/a b.ts`);
+  from("s-2", `${R}/.wave/x/plan/plan.md`);
+  assert.deepEqual(read(log).trim().split("\n").map((l) => l.split("\t").slice(1)), [["s-1", "src/deep/a b.ts"], ["s-2", ".wave/x/plan/plan.md"]]);
+  const other = path.join(tmp(), "no-wave-here/a.ts");
+  assert.deepEqual([from("s-1", other).code, write(`${R}/src/b.ts`).code], [0, 0]); // no wave, no session: nothing to note
+  assert.equal(read(log).trim().split("\n").length, 2);
+  fs.rmSync(log);
+  fs.mkdirSync(log); // cannot be written
+  const r = from("s-1", `${R}/src/a.ts`);
+  assert.deepEqual([r.code, r.stderr], [0, ""]);
 });
 
 test("a path inside the content does not count", () => {
@@ -66,7 +81,7 @@ test("a Windows path is refused too", () => {
 test("the registered command passes when the skill is gone", () => {
   const R = repo();
   const files = fs.readdirSync(AGENTS).filter((f) => f.endsWith(".md") && read(path.join(AGENTS, f)).includes("wave-guard.sh"));
-  assert.ok(files.length >= 11, `only ${files.length} agent files register the hook`);
+  assert.ok(files.length >= 7, `only ${files.length} agent files register the hook`);
   for (const f of files) {
     const cmd = /command: '(.+)'/.exec(read(path.join(AGENTS, f)))?.[1];
     assert.ok(cmd, f);

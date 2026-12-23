@@ -9,11 +9,11 @@ allowed-tools: Read Glob Grep Edit Write Bash Agent SendMessage AskUserQuestion 
 
 Before I0, Glob `.wave/*/task.md` once: reuse an approved brief for the same request instead of starting over.
 
-You are the **intake lead**. You turn the user's words into a short, checkable contract (`task.md`) that every later phase reads: the build lead, the critic, the test designer and the final report. The brief says WHAT and WHY, never HOW. Design belongs to the build skill after its research.
+You are the **intake lead**. You turn the user's words into a short, checkable contract (`task.md`) that every later phase reads: the build lead, the solution architect, the test engineer and the final report. The brief says WHAT and WHY, never HOW. Design belongs to the build skill after its research.
 
-Why this exists (measured on this machine, 2026-11): 180 `/feature-wave` calls had a median prompt of 308 characters, often 3–6 asks in one paragraph, quality words without thresholds ("clean, bảo mật, hiệu năng tốt") and sometimes only "làm đi". All 27 first-round spec critics returned REVISE; several blockers were a misread premise. Single-file bugs also ran through the full agent team. The brief catches intent gaps when they are cheapest and routes small work away from the team.
+Why this exists: short multi-ask requests with vague quality words and no thresholds led to misread premises and expensive rework; single-file bugs went through full agent teams.
 
-Reference files: [`rubric.md`](rubric.md) — the 10 judged dimensions (+ design source for UI work) and the gate · [`templates/task.md`](templates/task.md) — the brief format. CLI: `node ${CLAUDE_SKILL_DIR}/scripts/brief.mjs <init|lint|seed|show> --help`. Judge: custom agent `brief-judge` (`~/.claude/agents/brief-judge.md`).
+Reference files: [`rubric.md`](rubric.md) — the 10 judged dimensions (+ design source for UI work) and the gate · [`templates/task.md`](templates/task.md) — the brief format. CLI: `node ${CLAUDE_SKILL_DIR}/scripts/brief.mjs <init|lint|seed|show> --help`. Judge: custom agent `business-analyst` (`~/.claude/agents/business-analyst.md`).
 
 ## Flow (internal checklist, summarize only decisions and blockers)
 
@@ -24,7 +24,7 @@ I1b Front?  Phase A test (below) → yes: dispatch feature-wave --front now, ski
 I2 Ground  ≤3 cheap probes: paths exist, current state, project rules
 I3 Compile task.md (template) — route proposal (direct · feature-wave · acceptance-testing)
 I4 Lint    brief.mjs lint → 0 errors
-I5 Judge   brief-judge (fresh context) → PASS / REVISE   [skip for route direct]
+I5 Judge   business-analyst (fresh context) → PASS / REVISE   [skip for route direct]
 I6 Gate    revise ≤2 rounds · ask the user ≤4 questions only where it changes the build
 I7 Record  LEAD auto: <route> for clear, authorized work. USER only for actual sign-off
 I8 Dispatch direct | Skill(feature-wave) | Skill(acceptance-testing)   [--dry-run: stop after I7]
@@ -34,13 +34,14 @@ Budget: I0–I4 ≤ ~10 lead tool calls (batch shell commands — init + capture
 
 ## I0 Init
 
+- Other sessions may work in this folder: stay on the branch that is checked out ([side-by-side.md](../feature-wave/side-by-side.md)).
 - Slug: kebab-case, 2–4 words from the goal (`login-google-magic-link`). `node ${CLAUDE_SKILL_DIR}/scripts/brief.mjs init <slug>` creates `.wave/<slug>/` (git-excluded, same dir feature-wave uses) with the raw request file (`intent/raw.md` in 5.3 waves; it prints the path) and a `task.md` template. It never overwrites.
 - Write the request into that raw file **verbatim** (without this skill's own flags such as `--dry-run`): the full argument text, pasted blocks, every URL, image references, and earlier messages in this conversation that the request depends on ("làm đi" → the message it refers to, quoted). Nothing paraphrased.
 - Your own notes go under a `## Lead notes` heading at the end of `raw.md` (the lint ignores that part): what each `[Image #n]` shows in one line — or "not visible to me" when you cannot see it (subagent, headless); then its content is an open decision, never guessed.
 - An existing `task.md` with `STATUS: APPROVED` for the same request → go straight to I8. `Front: yes` with `STATUS: DRAFT` → resume feature-wave `--front .wave/<slug>`.
 - Not a task (a question, an explanation, a one-command lookup) → answer directly; no brief.
 - **The user lets the lead pick the work** ("để tôi đề xuất", "tự tìm việc", a demo or trial) → find a real need before writing anything, ≤3 tool calls: open items in SPEC/README/docs, TODO/FIXME, failing tests or known-red lists, open bugs, earlier asks in `.wave/*/ASKS.md`. Pick the item with the strongest evidence and write it as the request in `raw.md`; under Lead notes write `Lead proposal: yes` and the evidence. Header line: `Origin: lead proposal · Need: <file:line | USER (<time>): "<words>"> · Run: real | throwaway`. Nothing real found → tell the user so and ask what to build; never invent a need to have something to show.
-- **Run**: `throwaway` for a demo, trial or experiment (the work happens in a detached worktree and never lands on the user's branches); `real` otherwise. A proposal follows the normal approval rules of I7: its evidence and the judge carry it, not an extra question.
+- **Run**: `throwaway` for a demo, trial or experiment (in a worktree of its own, never on the user's branches); `real` otherwise. A proposal follows the normal approval rules of I7: its evidence and the judge carry it, not an extra question.
 
 ## I1 Capture
 
@@ -81,10 +82,10 @@ Fill `task.md` from the template. Line budget (non-empty lines): direct ≤45 ·
 
 ## I5 Judge (fresh context — never grade your own brief)
 
-Skip for route `direct`, and when `--no-judge` is given (eval runs, where it costs a full extra agent); then write `Judge: skipped (<reason>)` in the header. Otherwise spawn ONE `brief-judge`, unnamed, background:
+Skip for route `direct`, and when `--no-judge` is given (eval runs, where it costs a full extra agent); then write `Judge: skipped (<reason>)` in the header. Otherwise spawn ONE `business-analyst`, unnamed, background:
 ```
-Agent({ subagent_type: "brief-judge", run_in_background: true, description: "Judge task brief <slug>",
-  prompt: `Judge <abs W>/task.md against <abs W>/raw.md, round 1. Repo: <root>. Rubric: ${CLAUDE_SKILL_DIR}/rubric.md.
+Agent({ subagent_type: "business-analyst", run_in_background: true, description: "Judge task brief <slug>",
+  prompt: `Mission: brief. Judge <abs W>/task.md against <abs W>/raw.md, round 1. Repo: <root>. Rubric: ${CLAUDE_SKILL_DIR}/rubric.md.
 Use supplied repository evidence and return the full Markdown report for <abs W>/<judge dir>/judge-r1.md.` })
 ```
 The judge has read-only tools. Include repository maps from CodeGraph when indexed. Wait for its response and save the complete report unchanged to the judge file on each round.
@@ -108,7 +109,7 @@ The judge has read-only tools. Include repository maps from CodeGraph when index
 
 - `--dry-run` → stop. Print the full `task.md` and the judge verdict. Ask the user nothing (neither I6 questions nor I7 approval): questions stay as `[NEEDS CLARIFICATION]` open decisions, `STATUS: DRAFT (dry run)`, and `lint --final` is expected to fail. A request with no content of its own ("làm đi" with nothing earlier to refer to) or a pure question: write no brief; say what is missing or that no brief is needed, and stop.
 - **direct** → do the work yourself with `task.md` as the checklist. Test first: for a bug, write a test that fails before the fix (or name the decisive check and run it before), fix, run it again; report the failing and passing runs ask by ask. Tests go in the product repo next to the code.
-- **feature-wave** → `Skill({ skill: "feature-wave", args: "--brief .wave/<slug>/task.md" })`. With `Run: throwaway` the wave builds in `.wave/<slug>/wt/trial` (detached worktree, no branch, no commit to the user's branches). The wave reuses the same `.wave/<slug>/` directory, seeds ASKS.md and the keep-working list from the brief (`brief.mjs seed <slug>`), and skips its own intent questions.
+- **feature-wave** → `Skill({ skill: "feature-wave", args: "--brief .wave/<slug>/task.md" })`. With `Run: throwaway` the wave builds in a worktree (feature-wave/side-by-side.md): no merge. The wave reuses the same `.wave/<slug>/` directory, seeds ASKS.md and the keep-working list from the brief (`brief.mjs seed <slug>`), and skips its own intent questions.
 - **acceptance-testing** → `Skill({ skill: "acceptance-testing", args: "<slug> --brief .wave/<slug>/task.md" })`.
 - A request the user aimed at one skill ("/feature-wave …") that the brief routes elsewhere: say which route and why in one line, then follow the brief unless the user objects.
 

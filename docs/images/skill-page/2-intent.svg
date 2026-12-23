@@ -52,7 +52,7 @@
 <path d="M842 376L842 428" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="714" y="430" width="256" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="842" y="450.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="244">Independent review</text>
-<text x="842" y="474.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">intent-reviewer checks</text>
+<text x="842" y="474.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">Business Analyst checks</text>
 <text x="842" y="494.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="244">the facts and omissions</text>
 <path d="M842 508V539Q842 550 831 550H260Q249 550 249 561V573" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M746 550L746 573" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>

@@ -1153,7 +1153,7 @@ function cmdLint(a: Values): number {
   print(`coverage: ${rows.filter((r) => r.all > 0).length}/${rows.length} basis items · errors: ${errors.length} · warnings: ${warns.length}`);
   writeMap(run, doc, errors, warns);
   print(`map: ${rel(join(run.dir, "testcases.md"), run.root)} (generated; read it, edit testcases.yml)`);
-  print(`Cases: ${designFp(doc).slice(0, 12)}  (the test-reviewer cites this line; any later change to a case needs a new review round)`);
+  print(`Cases: ${designFp(doc).slice(0, 12)}  (the qa-engineer cites this line; any later change to a case needs a new review round)`);
   return errors.length ? 1 : 0;
 }
 
@@ -1161,7 +1161,7 @@ function cmdLint(a: Values): number {
 
 function changedFiles(root: string, since: string): string[] {
   const files = new Set([...splitlines(git(root, "diff", "--name-only", since)), ...splitlines(git(root, "ls-files", "--others", "--exclude-standard"))].filter(Boolean));
-  return sorted([...files].filter((f) => !f.startsWith(".qa/") && !f.startsWith(".wave/")));
+  return sorted([...files].filter((f) => ![".qa/", ".wave/", ".claude/worktrees/"].some((x) => f.startsWith(x))));
 }
 
 function cmdSelect(a: Values): void {

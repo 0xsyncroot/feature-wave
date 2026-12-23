@@ -6,7 +6,7 @@
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE 14</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">EVIDENCE  /  POLICY DEFAULTS</text>
 <text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">How much does a passing check prove?</text>
-<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Use the strongest level supported by the run. The auditor compares the stated level with the trace.</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Use the strongest level supported by the run. The QA Engineer compares the stated level with the trace.</text>
 <rect x="28" y="144" width="944" height="67" rx="6" fill="#eeece4"/>
 <rect x="39" y="154" width="57" height="47" rx="6" fill="#1c1b18"/>
 <text x="67.5" y="184" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="18" font-weight="700" fill="#fffefa">E0</text>

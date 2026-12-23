@@ -2,168 +2,164 @@
 
 [English](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) · **Tiếng Việt** (trang này) · [Bản solo, tiếng Anh](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md)
 
-**Bộ skill cho Claude Code, dành cho đội muốn thống nhất về một thay đổi trước khi có người bắt tay làm.** Product owner (PO, người quyết định về sản phẩm) duyệt mục tiêu và một prototype bấm được. Sau đó đội agent lập plan, build, kiểm tra rồi giao pull request ở dạng nháp.
+**Bộ skill giúp Claude Code hiểu đúng việc cần làm trước, rồi mới viết code.**
+
+Giao một tính năng cho Claude Code, nó làm rất nhanh. Nhưng có khi làm xong mới biết là sai ý. Bộ skill này lo chuyện đó ngay từ đầu. Agent phải tìm hiểu, viết ra cách nó hiểu yêu cầu, rồi dựng một bản bấm thử (prototype) cho product owner xem. Product owner, gọi tắt là PO, là người quyết định về sản phẩm. PO đồng ý thì agent mới lập plan, viết code, kiểm tra và gửi lại một pull request nháp.
 
 [![npm](https://img.shields.io/npm/v/feature-wave)](https://www.npmjs.com/package/feature-wave) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/LICENSE) ![Claude Code](https://img.shields.io/badge/Claude%20Code-skills-d97706)
 
-> Dự án cộng đồng, không chính thức, không thuộc Anthropic và không được Anthropic bảo trợ. Các giai đoạn đi theo [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) của Anthropic.
+> Đây là dự án cộng đồng, không phải sản phẩm của Anthropic và không được Anthropic bảo trợ. Các bước dựa theo [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) của Anthropic.
 
 ## Bắt đầu
 
-Bạn cần [Claude Code](https://claude.com/claude-code) và Node.js 20 trở lên. Gói npm và skill có tên là `feature-wave`.
+Bạn cần [Claude Code](https://claude.com/claude-code) và Node.js 20 trở lên. Dùng Windows thì cài thêm [Git for Windows](https://git-scm.com/downloads/win). Thiếu nó, hook của skill bị lỗi và Claude Code sẽ chặn mọi lần sửa file.
 
-**1. Cài đặt.** Dòng đầu chỉ cho xem sẽ thay đổi những gì.
+Có hai bản. Làm theo đội, có PO duyệt, thì cài bản `enterprise` như dưới đây. Làm một mình thì xem [bản solo](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md). Mỗi máy chỉ cài được một bản.
+
+**Bước 1: cài đặt.** Gói npm tên là `feature-wave`. Lệnh đầu chỉ cho xem sẽ thay đổi những gì, chưa cài. Thấy ổn thì chạy lệnh thứ hai.
 
 ```bash
 npx feature-wave --edition enterprise --dry-run
 npx feature-wave --edition enterprise
 ```
 
-**2. Khai báo ai quyết định.** Bộ cài in ra một khối cấu hình ([xem trước](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/editions/enterprise/CLAUDE-snippet.md)). Dán khối đó vào `CLAUDE.md` của sản phẩm. Điền product owner, người giữ chính sách, repo chứa intent và những gì agent được tự làm. Thiếu một dòng cũng không làm wave dừng: agent sẽ hỏi ai là người duyệt.
+**Bước 2: cho skill biết ai quyết định.** Cài xong, màn hình hiện một đoạn cấu hình ([xem trước](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/editions/enterprise/CLAUDE-snippet.md)). Bạn chép đoạn đó vào file `CLAUDE.md` của dự án rồi điền:
 
-**3. Mở lại Claude Code và mô tả một thay đổi.**
+- ai là PO, ai phụ trách bảo mật, thương hiệu và các quy định khác
+- repo nào dùng để lưu và duyệt tài liệu, gọi là repo intent
+- agent được tự làm đến đâu
+
+Chưa điền đủ cũng không sao, đến lúc cần agent sẽ hỏi.
+
+**Bước 3: mở lại Claude Code và nói việc bạn muốn làm.**
 
 ```text
 /task-brief Miễn phí ship cho đơn mới từ 500.000đ tiền hàng.
 Hóa đơn đã chốt thì giữ nguyên phí ship cũ.
 ```
 
-`task-brief` chọn cách làm. Lỗi nhỏ đã rõ nguyên nhân thì sửa luôn, viết test fail trước rồi mới sửa. Những việc còn lại thành một **wave**: một thay đổi có phạm vi rõ, có bản mô tả, plan, kiểm tra trên bản chạy thật và hồ sơ kết quả.
+Việc mới luôn bắt đầu bằng `/task-brief`, skill này tự chọn cách làm. Lỗi nhỏ đã rõ nguyên nhân thì sửa luôn: viết một test cho thấy lỗi, rồi sửa đến khi test đạt. Việc lớn hơn thì nó gọi skill `feature-wave` để mở một **wave**, tức là một đợt làm trọn vẹn cho một thay đổi, từ lúc tìm hiểu đến lúc test xong. Agent tìm được gì, quyết định gì, kiểm tra ra sao đều ghi lại thành file để bạn mở ra xem.
+
+### Icon
+
+Agent bạn nói chuyện cùng là **lead**. Lead có thể gọi thêm agent khác theo ba kiểu: **subagent** làm một việc rồi trả kết quả, **agent team** là nhiều agent làm chung và nhắn cho nhau, **workflow** là một script gọi các agent theo trình tự định sẵn. Tất cả hình trong trang này dùng chung bộ icon dưới đây.
+
+![Robot đội vương miện là lead, một robot là subagent, ba robot là agent team, chuỗi ô là workflow, cửa sổ lệnh là script, hình người là người, nét đứt là phần plan quyết định. Mỗi chức danh có một icon màu riêng.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/key.svg)
 
 ## Một wave chạy thế nào
 
-![Trước khi code: yêu cầu, intent, Gate 1, requirement và prototype, Gate 2. Sau Gate 2: spec, plan, build, verify và close chạy tự động. Cuối cùng một người dùng thử.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-0-overview-enterprise.svg)
+![Trước khi code: yêu cầu, intent, Gate 1, requirement và prototype, Gate 2. Sau Gate 2: spec, plan, build, verify và close chạy tự động. Dưới mỗi khâu là các agent làm việc ở đó: build team gồm năm loại kỹ sư, stage check và các reviewer. Cuối cùng một người dùng thử.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-0-overview-enterprise.svg)
 
-| Phần | Việc diễn ra | Bạn mở xem được | Ai cho qua |
-|---|---|---|---|
-| **1. Intent** | Agent tìm hiểu sản phẩm hôm nay chạy thế nào và vấn đề thật là gì | `intent.md` | Product owner, Gate 1 |
-| **2. Requirement và prototype** | Viết các quy tắc, dựng prototype bấm được từ control của chính sản phẩm | `req.md`, `prototype.html` | Product owner, Gate 2 |
-| **3. Build** | Lập plan, làm theo từng stage, kiểm mỗi stage trên bản đang chạy | bản build chạy được | Script và các checker |
-| **4. Test** | Thiết kế test case trong lúc build, chạy, rồi sửa chỗ hỏng | `testcases.md`, `report.html` | Script, dựa trên kết quả |
-| **5. Bài học** | Ghi điều học được vào sổ của sản phẩm cho wave sau | `lessons.md` | Script |
+Một wave đi qua năm luồng. PO duyệt hai luồng đầu, sau đó agent tự chạy.
 
-**Đi tới từng luồng:** [1 Intent](#luồng-1--chốt-intent) · [2 Requirement và prototype](#luồng-2--chốt-requirement-và-prototype) · [3 Build](#luồng-3--build-và-kiểm-tra) · [4 Test](#luồng-4--test-kết-quả) · [5 Bài học](#luồng-5--giữ-lại-bài-học)
+1. **[Intent](#luồng-1--chốt-intent): hiểu đúng vấn đề.** Agent xem sản phẩm hôm nay chạy thế nào, vấn đề thật nằm ở đâu, rồi viết lại trong một trang `intent.md`. PO đọc và duyệt. Lần duyệt này gọi là **Gate 1**.
+2. **[Requirement và prototype](#luồng-2--chốt-requirement-và-prototype): chốt sản phẩm sẽ chạy ra sao.** Các quy tắc nằm trong `req.md`, bản bấm thử là `prototype.html`. PO duyệt cả hai cùng lúc, gọi là **Gate 2**.
+3. **[Build](#luồng-3--build-và-kiểm-tra): làm thật.** Agent chia việc thành từng chặng, gọi là **stage**. Xong stage nào thì kiểm tra stage đó trên bản đang chạy.
+4. **[Test](#luồng-4--test-kết-quả): thử lại toàn bộ.** Test case được viết sẵn trong lúc build. Build xong thì chạy hết một lượt, chỗ nào hỏng thì sửa rồi test lại. Kết quả nằm trong `report.html`.
+5. **[Bài học](#luồng-5--giữ-lại-bài-học): nhớ cho lần sau.** Những gì đã vấp được ghi vào `lessons.md`, wave sau đọc trước khi bắt đầu.
 
-Với ví dụ miễn phí ship, wave kết thúc bằng hai điều đã kiểm chứng: giỏ mới đạt ngưỡng thì được miễn phí ship, và hóa đơn xuất hôm qua vẫn hiện đúng phí khách đã trả.
+Với ví dụ miễn phí ship ở trên, wave chỉ xong khi đã kiểm chứng hai điều: giỏ mới đủ 500.000đ thì được miễn phí ship, và hóa đơn xuất hôm qua vẫn hiện đúng phí khách đã trả.
 
-## Con người quyết định gì
+Trong trang này, *yêu cầu* là câu bạn gõ lúc đầu, còn *requirement* là bộ quy tắc trong `req.md`.
 
-| Lúc nào | Ai | Làm gì |
-|---|---|---|
-| Gate 1 | Product owner | Đọc intent dài một trang và merge pull request |
-| Gate 2 | Product owner, và người giữ chính sách cho phần của họ | Bấm thử prototype, đọc các quy tắc và merge pull request |
-| Sau khi build | Người dùng thử | Nhận hoặc trả lại, bằng lời của chính họ |
+## Khi nào cần đến người
 
-Mọi việc từ Gate 2 tới bản build hoàn chỉnh đều tự động. Nếu không có repo chứa intent, product owner duyệt bằng cách trả lời ngay trong phiên, và câu trả lời được ghi nguyên văn.
+- **Gate 1:** agent gửi `intent.md` trong một pull request chỉ có tài liệu, chưa có code. PO đọc, đúng ý thì merge.
+- **Gate 2:** PO bấm thử prototype, đọc các quy tắc rồi merge. Người phụ trách bảo mật hay thương hiệu trả lời phần của mình.
+- **Khi build xong:** một người trong đội tự tay dùng thử, rồi trả lời trên pull request là nhận hay trả lại.
 
-Agent giao pull request ở dạng nháp. Nó không bao giờ merge, duyệt, triển khai, hay sửa CI/CD và thông tin bí mật.
+Người gõ lệnh thì trả lời thêm vài câu hỏi trong lúc agent tìm hiểu. Agent chỉ hỏi điều nó không tự tìm ra được. Người gõ lệnh cũng có thể chính là PO.
 
-## Các file khóa vào nhau thế nào
+Đội bạn không có repo intent cũng dùng được. Khi đó PO duyệt bằng cách trả lời ngay trong phiên, và câu trả lời được ghi lại nguyên văn.
 
-![raw.md, discovery.md và decisions.md là đầu vào của intent.md. Gate 1 đóng băng intent.md. Từ đó sinh ra req.md, storyboard.json rồi prototype.html. Gate 2 duyệt req.md và prototype.html cùng lúc. task.md và spec.md dựng từ hai file đó.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/chain.svg)
+Có những việc agent không bao giờ làm: merge, duyệt thay người, triển khai, sửa CI/CD hay đụng vào thông tin bí mật.
 
-Agent không được làm việc theo trí nhớ. Mọi điều nó khẳng định đều nằm trong file, và mỗi file dựa vào file ở trên.
+## Vì sao agent không làm lệch ý
 
-**Fingerprint** là một mã ngắn tính từ nội dung file. `req.md` mang fingerprint của `intent.md` đã duyệt. Nếu sau đó ai sửa intent, hai mã lệch nhau và script dừng công việc.
+![raw.md, discovery.md và decisions.md là đầu vào của intent.md. Gate 1 khóa intent.md. Từ đó sinh ra req.md, storyboard.json rồi prototype.html. Gate 2 duyệt req.md và prototype.html cùng lúc. task.md và spec.md dựng từ hai file đó.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/chain.svg)
 
-## Phản biện diễn ra thế nào
+Agent không được làm theo trí nhớ. Điều gì nó khẳng định cũng phải nằm trong file, và file sau phải dựa vào file trước.
 
-Mọi luồng bên dưới dùng chung một cơ chế:
+Thế nếu có ai sửa một file đã duyệt thì sao? Mỗi file có một mã ngắn tính từ nội dung, gọi là **fingerprint**. `req.md` giữ fingerprint của bản `intent.md` đã duyệt. Intent bị sửa thì hai mã không khớp nữa, và script cho dừng lại.
 
-1. **Script chặn trước.** Nó kiểm hình thức, nguồn và sự liên kết giữa các file. Cùng đầu vào thì luôn ra cùng kết quả.
-2. **Một agent không viết ra phần đó tìm cách chứng minh nó sai.** Agent này nhận file, không nhận cuộc trò chuyện. Mỗi finding phải có bằng chứng và cách sửa nhỏ nhất.
-3. **Người viết sửa, reviewer kiểm lại phần đã sửa.** Số vòng có giới hạn, nên không lặp mãi.
-4. **Kết quả đạt chỉ tính cho đúng một phiên bản.** File đổi thì review cũ hết giá trị.
+## Các agent soát lỗi cho nhau
 
-Đây là review độc lập, không phải tranh luận: các reviewer báo cáo riêng, không nói chuyện với nhau. Chỉ trong phần build, chính các finding mới bị thêm một agent nữa phản biện.
+Tự đọc lại bài của mình thì khó thấy lỗi, agent cũng vậy. Nên phần nào quan trọng cũng có một agent khác, không tham gia viết, đọc lại và cố tìm chỗ sai. Trang này gọi agent đó là **reviewer**. Luồng nào cũng làm theo bốn bước:
 
-Vì sao cần agent riêng: [Anthropic nhận thấy](https://www.anthropic.com/engineering/harness-design-long-running-apps) rằng tạo một người chấm độc lập, đa nghi thì dễ hơn là bắt người viết tự khắt khe với bài của mình. Trong các wave trước đây của chúng tôi, auditor độc lập tìm ra lỗi nghiêm trọng ở khoảng 50 trên 60 wave mà người làm đã tự đánh dấu là đạt.
+1. **Script kiểm trước.** Có thiếu mục nào không, có ghi nguồn không, các file có khớp nhau không.
+2. **Reviewer tìm chỗ sai.** Reviewer chỉ nhận file, không đọc cuộc trò chuyện, nên không bị cách nghĩ của agent viết dẫn dắt. Chê chỗ nào phải có bằng chứng và cách sửa gọn nhất.
+3. **Agent viết sửa lại, reviewer xem phần đã sửa.** Số vòng có giới hạn nên không lặp mãi.
+4. **Kết quả chỉ tính cho bản vừa đọc.** File đổi thì phải soát lại.
+
+Lỗi nặng đến mức phải sửa xong mới được đi tiếp thì gọi là **blocker**.
+
+Các reviewer làm riêng, không bàn với nhau. Ở luồng build còn có thêm một agent thử bác từng blocker, để khỏi mất công sửa lỗi không có thật.
+
+Vì sao phải tách riêng? [Theo Anthropic](https://www.anthropic.com/engineering/harness-design-long-running-apps), dựng một agent chuyên đi bắt lỗi dễ hơn nhiều so với bắt agent viết tự khắt khe với bài của mình. Chúng tôi cũng thấy vậy: trong 60 wave mà agent viết code đã tự chấm là đạt, một reviewer độc lập vẫn tìm ra lỗi nghiêm trọng ở khoảng 50 wave.
 
 ## Luồng 1 · Chốt intent
 
-**Câu hỏi ở Gate 1: đã hiểu đúng vấn đề và mục tiêu chưa?** Lúc này chưa bàn giải pháp.
+**Câu hỏi ở Gate 1: mình đã hiểu đúng vấn đề chưa?** Lúc này chưa bàn cách làm.
+
+Người ta thường đưa sẵn cách làm thay vì nói vấn đề. "Miễn phí ship từ 500.000đ" là một cách làm. Vấn đề phía sau có thể là khách bỏ đi khi thấy phí ship. Không hỏi đến chỗ đó thì rất dễ làm đúng từng chữ mà vấn đề vẫn còn nguyên. Dân kỹ thuật gọi đây là [XY problem](https://xyproblem.info/): hỏi về cách làm Y trong khi vấn đề thật là X.
 
 ![Ghi yêu cầu vào raw.md, tìm hiểu vào discovery.md, chỉ hỏi điều tìm hiểu không trả lời được vào decisions.md, viết intent.md, rồi tới Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-1-intent-enterprise.svg)
 
-### Các file
+### Agent làm lần lượt thế nào
 
-| File | Chứa gì | Luật |
-|---|---|---|
-| `raw.md` | Yêu cầu đúng như bạn đưa, dành cho ai và vào lúc nào | Không bao giờ viết lại lời |
-| `answers/` | Hôm nay việc này được làm thế nào, theo wiki của đội, trang trợ giúp và các yêu cầu cũ | Mỗi agent một câu hỏi trọn vẹn, câu trả lời có nguồn |
-| `discovery.md` | Sự thật về sản phẩm hôm nay, mười mảng được chấm rõ, một phần hoặc thiếu, và điều còn chưa biết | Mỗi sự thật ghi nguồn, ví dụ `checkout/fees.ts:22` |
-| `decisions.md` | Mọi câu trả lời và lựa chọn, kèm ai quyết | Chỉ thêm dòng, không sửa dòng cũ |
-| `intent.md` | Kết luận, tối đa 60 dòng | Chỉ dẫn từ các file ở trên |
+1. **Chép lại yêu cầu** vào `raw.md`, đúng nguyên văn.
+2. **Tự tìm hiểu trước khi hỏi.** Agent đọc wiki của đội, code, trang trợ giúp và mở thử màn đang chạy. Mỗi câu hỏi được giao trọn cho một subagent, trả lời xong phải kèm nguồn (`answers/`). Phần tổng hợp nằm trong `discovery.md`: hôm nay sản phẩm chạy thế nào, còn điều gì chưa biết.
+3. **Rà xem còn hổng chỗ nào.** Agent chấm mười mảng, như chức năng, dữ liệu, cách dùng, bảo mật, tình huống lỗi, xem mảng nào đã rõ, mảng nào còn thiếu. Cách rà này mượn từ bước `clarify` của [Spec Kit](https://github.com/github/spec-kit).
+4. **Phân loại những điều chưa biết.** Tra được thì tra tiếp. Chuyện nhỏ, đổi lại dễ thì agent tự chọn và ghi lý do. Chỉ quyết định nghiệp vụ mới đem đi hỏi.
+5. **Hỏi cho dễ trả lời.** Câu hỏi nói rõ đã tìm ở đâu, có những lựa chọn nào, mỗi lựa chọn được gì mất gì, và agent nghiêng về phương án nào. Ai trả lời điều gì đều ghi vào `decisions.md`. Nếu đội dùng repo intent, câu trả lời trong phiên chỉ là đề xuất, PO chốt khi merge.
+6. **Viết `intent.md`,** tối đa 60 dòng, ý nào cũng chỉ về nguồn.
 
-### Agent làm thế nào
-
-1. **Tìm hiểu trước.** Nó đọc wiki, code, trang trợ giúp và màn đang chạy trước khi hỏi bất cứ điều gì.
-2. **Tách vấn đề khỏi cách làm.** "Miễn phí ship từ 500.000đ" là cách làm. Vấn đề phía sau có thể là khách bỏ đi khi thấy phí ship.
-3. **Đưa mỗi điều chưa biết về đúng chỗ.** Sự thật thì đi tìm tiếp. Lựa chọn dễ đảo ngược thì agent tự quyết và ghi lý do. Quyết định nghiệp vụ thì thành câu hỏi.
-4. **Chỉ hỏi phần còn lại.** Câu hỏi nghiệp vụ thành câu hỏi mở có người trả lời, thường là product owner. Câu hỏi ghi đã tìm ở đâu và nêu các phương án kèm hệ quả, phương án đề xuất đứng đầu. Câu trả lời trong phiên chỉ là đề xuất cho tới khi product owner xác nhận.
-5. **Viết `intent.md`.** Ví dụ rút gọn, do chúng tôi tự đặt:
+Đây là một `intent.md` rút gọn, ví dụ do chúng tôi tự đặt:
 
 ```text
-Vấn đề (X)        Khách có giỏ lớn bỏ đi khi thấy phí ship.               raw.md:3
-Cách làm nêu (Y)  Miễn phí ship từ 500.000đ · người yêu cầu đã chốt       raw.md:5
-Vẫn có thể hỏng   Hóa đơn cũ bị tính lại theo phí mới                     discovery.md:9
-Điểm vào          Giỏ hàng, trước khi thanh toán                          discovery.md:14
-Kết quả           Khách thấy phí ship 0đ                                  D-1
-Câu hỏi mở        Ngưỡng tính trước hay sau khi giảm giá?                 U-1 · product owner trả lời
-                  (đề xuất) trước → dễ giải thích · tốn hơn
-                  sau → giữ lợi nhuận · khó giải thích hơn
+Vấn đề             Khách có giỏ lớn bỏ đi khi thấy phí ship.              D-1
+Cách làm nêu sẵn   Miễn phí ship từ 500.000đ                              raw.md:5
+Vẫn có thể hỏng    Hóa đơn cũ bị tính lại theo phí mới                    discovery.md:9
+Bắt đầu từ màn     Giỏ hàng, trước khi thanh toán                         discovery.md:14
+Kết quả            Khách thấy phí ship 0đ                                 D-2
+Còn phải hỏi PO    Ngưỡng tính trước hay sau khi giảm giá?                U-1
+                   (đề xuất) trước → dễ giải thích · tốn hơn
+                   sau → giữ lợi nhuận · khó giải thích hơn
 ```
 
-### Phương pháp phía sau
+Cột bên phải là nguồn. `raw.md:5` là dòng 5 của file `raw.md`, `D-1` là quyết định số 1 trong `decisions.md`, `U-1` là điều chưa biết số 1 trong `discovery.md`.
 
-Thứ tự suy nghĩ: **ai, lúc nào → vấn đề → hôm nay có gì → còn chưa biết gì → mục tiêu.**
+Để ý dòng "Vẫn có thể hỏng". Agent luôn phải chỉ ra một trường hợp mà làm đúng như yêu cầu rồi vẫn hỏng việc, và `req.md` ở luồng sau phải xử lý trường hợp đó.
 
-| Phương pháp | Dùng để làm gì ở đây | Từ đâu |
-|---|---|---|
-| Intent trước spec | Thống nhất riêng mục tiêu, trước mọi giải pháp | [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) |
-| Tách vấn đề và cách làm | Yêu cầu thường nêu sẵn giải pháp. Agent đi tìm vấn đề phía sau, và nêu một tình huống mà làm đúng giải pháp rồi vấn đề vẫn còn. Requirement phải trả lời tình huống đó | [XY problem](https://xyproblem.info/) |
-| Quét độ phủ | Chấm mười mảng, để chỗ hổng lộ ra trước khi build chứ không phải sau đó | [Spec Kit](https://github.com/github/spec-kit), `clarify` |
-| Thử bác bỏ | Reviewer tự đi tìm câu trả lời cho từng câu hỏi mở | Quy tắc của chúng tôi |
+### Soát lại rồi mới đến Gate 1
 
-### Bị phản biện thế nào
+![Lead viết intent.md, script kiểm việc tìm hiểu và hình thức, reviewer độc lập tìm chỗ sai, blocker được trả về, rồi tới Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-1-intent-enterprise.svg)
 
-![Lead viết intent.md, script kiểm việc tìm hiểu và hình thức, reviewer độc lập tìm cách chứng minh sai, blocker được trả về, rồi tới Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-1-intent-enterprise.svg)
+Reviewer còn tự đi tìm đáp án cho từng câu hỏi chưa ai trả lời. Tìm ra được thì câu đó không cần hỏi người nữa.
 
-**Gate 1.** Agent mở pull request gồm tóm tắt năm dòng, review và mỗi câu hỏi mở dưới dạng ô chọn. Sau đó nó dừng và chờ. Product owner chọn câu trả lời, yêu cầu sửa, hoặc merge. **Chỉ merge mới là duyệt.** `GATES.md` ghi ai duyệt, lúc nào và commit nào.
+Soát xong, agent mở một pull request gồm tóm tắt năm dòng, bản soát lỗi và các câu còn phải hỏi dưới dạng ô chọn. Rồi nó dừng lại chờ. PO chọn câu trả lời, yêu cầu sửa hoặc merge. **Chỉ merge mới tính là duyệt,** im lặng thì không. `GATES.md` ghi lại ai duyệt, lúc nào, ở commit nào.
 
-Nếu không có repo chứa intent, product owner duyệt bằng một câu trả lời trong phiên, được ghi nguyên văn. Im lặng không bao giờ là đồng ý.
-
-**Sau Gate 1, intent đóng băng.** Câu trả lời hay chỉnh sửa trước gate thì cập nhật mọi file liên quan. Mục tiêu mới sau gate thành một yêu cầu mới, để wave này còn kết thúc được.
+**Qua Gate 1, intent được khóa.** Trước đó muốn sửa gì cứ sửa, agent sẽ cập nhật mọi file liên quan. Sau đó mà có mục tiêu mới thì mở một wave mới, để wave này còn kết thúc được.
 
 ## Luồng 2 · Chốt requirement và prototype
 
-**Câu hỏi ở Gate 2: sản phẩm có nên làm thế này không, và người dùng có thật sự dùng như vậy không?** `req.md` trả lời bằng quy tắc, `prototype.html` cho bạn bấm thử. Hai file được duyệt cùng lúc.
-
-`req.md` là requirement nghiệp vụ, không phải tài liệu thiết kế:
-
-| File | Trả lời câu hỏi | Khi nào |
-|---|---|---|
-| `req.md` | Sản phẩm phải làm gì? Quy tắc, giới hạn, quyền, lỗi, ai bị ảnh hưởng, phần không làm | Trước Gate 2 |
-| `prototype.html` | Trông thế nào và dùng ra sao? | Trước Gate 2 |
-| `spec/spec.md` | Builder phải xây chính xác cái gì? Dữ liệu, câu thông báo, từng tình huống | Sau Gate 2 |
+**Câu hỏi ở Gate 2: sản phẩm chạy như thế này đã đúng ý chưa, và người dùng có dùng như vậy thật không?** `req.md` trả lời bằng chữ, `prototype.html` cho bấm thử.
 
 ![req.md, rồi storyboard.json, rồi prototype.html do script sinh ra, hai review độc lập, rồi tới Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-2-concept-enterprise.svg)
 
-### Các file
+Có ba file nghe khá giống nhau, nhưng mỗi file trả lời một câu hỏi khác:
 
-| File | Chứa gì | Luật |
+| File | Trả lời câu hỏi | Viết lúc nào |
 |---|---|---|
-| `req.md` | Phương án đã chọn, các màn và mỗi nút dẫn tới đâu, quy tắc, trạng thái rỗng và lỗi, phần không làm | Nói sản phẩm làm gì, không nói xây thế nào |
-| `canvas/`, `places/` | Bản vẽ từng màn | Từ control và kiểu dáng của chính sản phẩm |
-| `storyboard.json` | Các màn theo thứ tự, kèm link, quy tắc và dữ liệu giả | Phải khớp `req.md` từng màn |
-| `prototype.html` | Trang bấm được để product owner thử | Do script sinh ra, không sửa tay |
-| `evidence/review/` | Hai review | Chỉ tính cho đúng các file đã đọc |
+| `req.md` | Sản phẩm phải làm gì? Quy tắc, giới hạn, quyền, lỗi, ai bị ảnh hưởng, phần nào không làm | Trước Gate 2 |
+| `prototype.html` | Trông thế nào và dùng ra sao? | Trước Gate 2 |
+| `spec/spec.md` | Agent viết code phải xây chính xác cái gì? Dữ liệu, câu thông báo, từng tình huống | Sau Gate 2 |
 
-### `req.md` được viết thế nào
+### Viết `req.md`
 
-1. **Bắt đầu từ intent đã đóng băng** và so hai hoặc ba cách đạt mục tiêu. Chọn một, kèm lý do.
-2. **Liệt kê các màn bằng chữ:** mỗi màn có gì và mỗi nút dẫn tới đâu. Chưa bàn bố cục.
-3. **Viết mỗi quy tắc thành một câu kiểm thử được,** kèm nguồn và ví dụ:
+1. **So vài cách làm.** Từ intent đã khóa, agent so hai hoặc ba cách đạt mục tiêu, chọn một và ghi lý do, để ý tưởng đầu tiên không phải là ý tưởng duy nhất. Cách nghĩ này lấy từ [opportunity solution tree](https://www.producttalk.org/opportunity-solution-trees/).
+2. **Đi qua các màn bằng chữ.** Màn này có gì, bấm nút kia thì sang đâu, lúc trống hay lúc lỗi thì hiện gì. Chưa bàn bố cục. [Shape Up](https://basecamp.com/shapeup/1.3-chapter-04) gọi cách phác này là breadboard: chốt đường đi trước, hình thức tính sau.
+3. **Viết từng quy tắc thành một câu kiểm tra được.** Câu theo mẫu [EARS](https://alistairmavin.com/ears/), "Khi… thì hệ thống phải…" hoặc "Nếu… thì hệ thống phải…", để ai đọc cũng hiểu như nhau. Quy tắc có tính toán thì kèm ví dụ bằng số, theo [Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/):
 
 ```text
 R-2 · Khi tiền hàng đạt 500.000đ, hệ thống phải hiện phí ship 0đ.
@@ -172,135 +168,113 @@ R-4 · Nếu hóa đơn đã xuất trước thay đổi, thì hệ thống ph�
       hiện đúng phí ship đã lưu.                                      nguồn: discovery.md:9
 ```
 
-4. **Không bịa con số, giới hạn, quyền hay câu chữ của sản phẩm.** Agent phải tra hoặc hỏi. Script từ chối quy tắc do agent tự quyết mà lại đặt ra con số.
+4. **Không bịa.** Quy tắc nào cũng phải có nguồn. Con số, giới hạn, quyền hay câu chữ của sản phẩm thì phải tra hoặc hỏi. Quy tắc chứa con số do agent tự nghĩ ra sẽ bị script từ chối.
 
-### Phương pháp phía sau `req.md`
-
-Thứ tự suy nghĩ: **phương án → màn → quy tắc → trạng thái → phần không làm.** Bước trước thu hẹp bước sau, và không bước nào nói phải xây thế nào.
-
-| Phương pháp | Dùng để làm gì ở đây | Từ đâu |
-|---|---|---|
-| So nhiều phương án | Có hai hoặc ba lựa chọn thật, để ý tưởng đầu tiên không phải là ý tưởng duy nhất | [Opportunity solution tree](https://www.producttalk.org/opportunity-solution-trees/) |
-| Breadboard | Ghi màn, nút và nơi dẫn tới bằng chữ. Chốt luồng trước, hình thức sau | [Shape Up](https://basecamp.com/shapeup/1.3-chapter-04) |
-| Câu theo mẫu EARS | "Khi…", "Nếu…", "Trong khi…, hệ thống phải…". Một cách hiểu, một cách kiểm | [Alistair Mavin](https://alistairmavin.com/ears/) |
-| Ví dụ cho mỗi quy tắc có tính toán | 499.999đ và 500.000đ cho thấy ngưỡng nằm ở đâu. Test dùng lại đúng các số này | [Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/) |
-| Quy tắc nào cũng có nguồn | Không ai thêm được quy tắc mà không nói nó từ đâu ra | Quy tắc của chúng tôi |
-
-### `req.md` bị phản biện thế nào
+Hai số 499.999đ và 500.000đ ở trên cho thấy ngay ngưỡng nằm ở đâu, và đến lúc test sẽ dùng lại đúng hai số này.
 
 ![Lead viết req.md, script kiểm nguồn, reviewer độc lập tìm cách chứng minh từng quy tắc sai, blocker quay về req.md.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-2-req-enterprise.svg)
 
-### `prototype.html` được làm thế nào
+### Dựng `prototype.html`
 
-1. **Vẽ các màn.** Dùng Claude Design nếu tài khoản của bạn có: một canvas chứa mọi màn và trạng thái, bạn sửa tay được. Nếu không, script dựng bản nháp từ `req.md` rồi agent sắp bố cục.
-2. **Dùng control thật.** Lấy từ code hoặc design system của sản phẩm. Sản phẩm chưa có gì thì dùng bộ có sẵn.
-3. **Sinh trang.** Script biến storyboard thành `prototype.html`. Quy tắc có công thức thì tính thật: ba món giá 150.000đ hiện 450.000đ.
-4. **Bấm qua tất cả.** Script đi qua mọi trạng thái ở cỡ máy tính và điện thoại, và báo hỏng khi thiếu màn, link, quy tắc hay trạng thái của `req.md`.
+Nhìn một màn hình dễ góp ý hơn đọc một câu văn, và sửa một trang bấm thử rẻ hơn sửa sản phẩm thật. Ý tưởng làm một bản giống thật để dùng thử trước khi xây là của [Design Sprint](https://www.gv.com/sprint/).
 
-### Phương pháp phía sau `prototype.html`
+1. **Vẽ các màn.** Tài khoản của bạn có Claude Design thì agent vẽ ở đó, đủ màn và trạng thái trên một canvas, bạn sửa tay được. Không có thì script dựng bản nháp từ `req.md` rồi agent sắp lại bố cục.
+2. **Dùng đúng nút và ô nhập của sản phẩm,** lấy từ code hoặc design system. Sản phẩm chưa có gì thì dùng bộ có sẵn.
+3. **Ghép thành trang bấm được.** `storyboard.json` ghi các màn theo thứ tự, link, quy tắc và dữ liệu giả. Script đọc file này rồi sinh ra `prototype.html`. Quy tắc có công thức thì trang tính thật: ba món giá 150.000đ sẽ hiện 450.000đ.
+4. **Cho script bấm thử hết.** Nó đi qua mọi trạng thái ở cỡ máy tính và điện thoại. Thiếu màn, link, quy tắc hay trạng thái nào có trong `req.md` là báo hỏng.
 
-Thứ tự suy nghĩ: **cùng quy tắc → control thật → đủ trạng thái → bấm thử trước khi xây.** Người ta đánh giá một màn hình dễ hơn một câu văn, và sửa một trang rẻ hơn sửa một sản phẩm.
+Không ai sửa tay `prototype.html`. Trang luôn được sinh từ storyboard nên không thể nói khác các quy tắc.
 
-| Phương pháp | Dùng để làm gì ở đây | Từ đâu |
-|---|---|---|
-| Prototype giống thật trước khi xây | Người xem phản ứng với thứ họ dùng thử được | [Design Sprint](https://www.gv.com/sprint/) |
-| Mẫu có sẵn của sản phẩm | Thay đổi nhìn và chạy giống phần còn lại | Design system hoặc sổ kiến thức của sản phẩm |
-| Một nguồn, một bộ sinh | Trang sinh từ storyboard, nên không thể nói khác quy tắc | Quy tắc của chúng tôi |
-| Đi qua mọi trạng thái | Chương trình tìm ra ngõ cụt mà bản demo suôn sẻ che mất | Quy tắc của chúng tôi |
+![Script sinh prototype, script khác bấm mọi trạng thái. UX Designer và Business Analyst soát riêng, blocker được trả về, rồi tới Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-3-prototype-enterprise.svg)
 
-### `prototype.html` bị phản biện thế nào
+**Gate 2.** Pull request lần này có requirement, prototype, ảnh chụp màn hình và cả hai bản soát lỗi. Người phụ trách bảo mật hay thương hiệu trả lời phần của mình ngay tại đó. PO bấm thử rồi merge. Còn blocker mà PO vẫn merge thì Gate 2 chưa qua: phải sửa xong, hoặc PO ghi rõ trên pull request vì sao bỏ qua.
 
-![Script sinh prototype, script khác bấm mọi trạng thái. UX reviewer và requirements reviewer phản biện riêng, blocker được trả về, rồi tới Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-3-prototype-enterprise.svg)
+### PO muốn sửa thì sao
 
-**Gate 2.** Agent mở pull request gồm requirement, prototype, ảnh chụp màn hình và cả hai review. Người giữ chính sách, như bảo mật hay thương hiệu, trả lời phần của họ ngay tại đó. Product owner bấm thử prototype rồi merge. **Merge không làm blocker tự biến mất:** muốn bỏ qua phải có lý do bằng văn bản.
+Giả sử PO muốn giỏ hàng hiện thêm "còn thiếu bao nhiêu để được miễn phí ship". Agent sửa từ trên xuống:
 
-### Khi có người muốn sửa
+1. Ghi nguyên văn góp ý vào `decisions.md`.
+2. Thêm một quy tắc vào `req.md`, cùng dòng chữ trên màn giỏ hàng.
+3. Sửa bản vẽ và `storyboard.json` theo.
+4. Sinh lại `prototype.html`, rồi soát lại các màn đã đổi.
 
-Giả sử product owner muốn giỏ hàng hiện còn thiếu bao nhiêu thì được miễn phí ship. Thay đổi đi xuống từ file cao nhất mà nó đụng tới:
-
-1. `decisions.md` ghi lại nguyên văn lời góp ý.
-2. `req.md` có thêm một quy tắc và dòng chữ trên màn giỏ hàng.
-3. Bản vẽ và `storyboard.json` sửa theo.
-4. `prototype.html` được sinh lại, các màn đã đổi được review lại.
-
-Chỉ sửa mỗi prototype thì không qua được bước kiểm, vì khi đó requirement sẽ nói khác với thứ được duyệt.
+Chỉ sửa mỗi prototype thì không qua được bước kiểm, vì lúc đó requirement nói một đằng, bản bấm thử một nẻo.
 
 ## Luồng 3 · Build và kiểm tra
 
-**Từ đây mọi việc tự chạy.** Mỗi quy tắc đã duyệt thành một tiêu chí trong `task.md`. `spec/spec.md` thêm chi tiết mà builder cần: tình huống, dữ liệu, câu thông báo chính xác.
+**Từ đây agent tự chạy.** Agent chuyển mỗi quy tắc đã duyệt thành một tiêu chí trong `task.md`. `spec/spec.md` viết thêm những chi tiết cần cho lúc viết code: từng tình huống, dữ liệu, câu thông báo chính xác.
 
 ![spec.md chi tiết hóa từng quy tắc đã duyệt, rồi plan.md, tasks.md, build, review và audit trên bản thật, retro và close.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-3-build-enterprise.svg)
 
-1. **Lập plan.** `plan.md` và `tasks.md` chia task thành các stage, mỗi file có một chủ.
-2. **Đối chiếu với bản đã duyệt.** Không được mất, thêm hay đổi điều gì.
-3. **Làm từng stage,** với tiêu chí quan trọng nhất thì có test fail trước.
-4. **Kiểm stage đó** trên bản đang chạy. Chỗ hỏng quay về người giữ phần đó. Test nào máy này không chạy được thì wave vẫn đi tiếp: test đó được ghi là chưa chạy, kèm thứ còn thiếu.
-5. **Close** sau lần test cuối trên bản hoàn chỉnh. `report.md` trả lời từng ý trong yêu cầu của bạn.
+1. **Lập plan.** `plan.md` và `tasks.md` chia việc thành các stage. Mỗi task kèm danh sách file, và mỗi file chỉ do một agent giữ, nên nhiều agent làm cùng lúc mà không ghi đè nhau. Cách đi từ spec sang plan rồi sang task là theo [Spec Kit](https://github.com/github/spec-kit).
+2. **So lại với bản đã duyệt.** Không được thiếu, thừa hay đổi ý nào.
+3. **Làm từng stage.** Với tiêu chí quan trọng nhất, agent viết test trước, thấy test báo hỏng rồi mới viết code cho nó đạt. Có thấy test báo hỏng thì mới tin được lúc nó báo đạt. Đây là [test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html).
+4. **Kiểm tra stage đó** trên bản đang chạy. Hỏng chỗ nào thì trả về cho agent giữ phần đó. Sửa mãi không tiến thì dừng và đổi cách, giống "circuit breaker" của [Shape Up](https://basecamp.com/shapeup/2.2-chapter-08).
+5. **Xong mọi stage thì test toàn bộ** (luồng 4) rồi đóng wave. `report.md` kể lại cả wave và trả lời từng ý trong yêu cầu của bạn.
 
-**Bài học được gom ngay trong lúc làm.** Mỗi lần sửa, bị trả lại hay gặp giới hạn đều được ghi kèm nguyên nhân khi vừa xảy ra, rồi mới làm tiếp. Builder sau đọc được ngay. Cuối wave, nó thành bài học cho wave kế tiếp.
+Có test nào máy này không chạy được thì wave vẫn đi tiếp. Test đó được ghi là chưa chạy, kèm lý do còn thiếu gì.
 
-[Từng bước, kèm file đọc và ghi (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md)
+Mỗi lần phải sửa, bị trả lại hay gặp giới hạn, agent ghi ngay nguyên nhân rồi mới làm tiếp. Agent vào sau đọc được luôn, và cuối wave các ghi chú này thành bài học.
 
-### Phương pháp phía sau
+Muốn xem từng bước đọc file nào, ghi file nào: [Steps (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md).
 
-Thứ tự suy nghĩ: **quy tắc đã duyệt → tiêu chí → task → test fail → code → bằng chứng.** Đoạn code nào cũng lần ngược được về một quy tắc đã duyệt.
+### Ba lần soát lỗi
 
-| Phương pháp | Dùng để làm gì ở đây | Từ đâu |
-|---|---|---|
-| Spec, plan, task | Builder nhận một task kèm danh sách file, không phải cả yêu cầu | [Spec Kit](https://github.com/github/spec-kit) |
-| Test fail trước | Chứng minh test có thể hỏng trước khi code làm nó đạt | [Test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html) |
-| Mỗi file một chủ | Nhiều agent làm cùng lúc mà không ghi đè nhau | Quy tắc của chúng tôi |
-| Giới hạn vòng sửa | Việc không tiến bộ thì dừng và đổi cách làm | [Shape Up](https://basecamp.com/shapeup/2.2-chapter-08), circuit breaker |
+![Ba lần soát lỗi: plan trước khi code, plan so với bản đã duyệt, và từng stage đã làm. Một agent khác thử bác từng blocker. Script quyết định. Chỗ hỏng quay về agent giữ file.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-4-build-enterprise.svg)
 
-### Bị phản biện thế nào
-
-![Ba lần phản biện: plan trước khi code, plan so với bản đã duyệt, và từng stage đã làm. Một agent khác thử bác từng blocker. Chương trình quyết định. Chỗ hỏng quay về chủ của file.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-4-build-enterprise.svg)
-
-Plan nào cũng bị phản biện. Bước đối chiếu với bản đã duyệt và bước kiểm từng stage luôn chạy.
+Cả ba lần đều bắt buộc, wave nhỏ cũng không bỏ.
 
 ### Ai làm việc gì
 
-![Lead chọn cách làm cho từng nhóm việc: tự làm khi file dính chặt nhau, agent team khi có từ hai builder, subagent cho một agent hoặc việc tra cứu, workflow để kiểm một stage.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/orchestration.svg)
+![Lead chọn cách làm cho từng nhóm việc: tự làm khi file dính chặt nhau, agent team khi có từ hai builder, subagent cho một builder hoặc một review, workflow để kiểm một stage. Dưới mỗi cách là các chức danh làm việc trong đó.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/orchestration.svg)
 
-- **Lead** là agent bạn nói chuyện cùng. Nó lập plan, giao việc và tự giải quyết câu hỏi kỹ thuật.
-- **Builder** giữ file riêng của mình. Từ hai agent trở lên thì thành một agent team và tự thống nhất interface.
-- **Checker** không viết ra đoạn code mà nó chấm. Script, không phải agent, quyết định stage có qua hay không.
+Lead lập plan, giao việc và tự giải quyết các câu hỏi kỹ thuật. Với từng nhóm việc, lead chọn một trong bốn cách. Agent viết code trong hình gọi là **builder**.
 
-[Mọi bước kiểm và lỗi mà nó bắt (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md)
+- **Tự làm,** khi các file dính chặt vào nhau.
+- **Gọi một subagent,** khi chỉ cần một builder hoặc một lượt soát lỗi.
+- **Lập agent team,** khi có từ hai builder trở lên. Mỗi builder giữ file của mình và nhắn nhau để thống nhất chỗ nối.
+- **Chạy workflow,** khi kiểm tra một stage. Script gọi các reviewer, rồi gọi thêm agent khác thử bác từng blocker.
 
-### Nếu bạn đóng phiên
+Reviewer không bao giờ là agent đã viết đoạn code đó. Và stage có qua hay không là do script quyết định, không phải agent.
+
+Trong Claude Code, tên agent là chức danh viết thường, ví dụ `backend-engineer`. Riêng Researcher là agent `general-purpose` có sẵn của Claude Code. Danh sách mọi bước kiểm và lỗi mà nó bắt: [Checks (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md).
+
+### Lỡ đóng phiên giữa chừng
 
 ![Đóng phiên thì agent team dừng. Code, task đã tích, handoff, review và ledger còn trên đĩa; trí nhớ của từng thành viên và thỏa thuận không ghi lại thì mất. wave resume chia các agent thành xong, dở dang, đang chờ và cần sửa.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/resume.svg)
 
-Gọi lại skill `feature-wave` và bảo nó làm tiếp. Nó liệt kê các wave còn mở và làm tiếp từ các file.
+Agent team dừng khi bạn đóng phiên, nhưng code, các task đã xong và kết quả soát lỗi vẫn còn trên đĩa. Thứ bị mất là trí nhớ của từng agent và những gì chúng thỏa thuận mà chưa ghi lại. Mở phiên mới, gọi skill `feature-wave` và bảo nó làm tiếp. Nó liệt kê các wave còn dở và làm tiếp từ những gì đã ghi.
+
+### Mở nhiều phiên cùng lúc
+
+Bạn có thể mở mỗi việc một phiên, trong cùng thư mục dự án, dùng CLI hay app desktop đều được.
+
+Kết quả của mỗi wave là một pull request nháp từ nhánh `feature/<slug>`. Vì cần nhánh riêng, đến lúc build wave làm trong một git worktree, tức là một thư mục khác của cùng repo. Thư mục bạn đang mở không bị đụng tới và không bị đổi nhánh. Nếu thư mục đó đã ở sẵn nhánh của wave thì agent làm luôn tại chỗ. Có conflict thì agent xử lý trong worktree trước khi gửi pull request. Agent chỉ commit khi wave đã test và đóng xong, không commit sau từng stage.
+
+Khi hai phiên cùng làm trong một thư mục, chúng tránh nhau thế này:
+
+- Mỗi wave ghi rõ file nào là của mình. Agent chạy `wave list --open` để thấy các wave đang mở và file nào có hai wave cùng định sửa.
+- Trước khi sửa file mà phiên khác đang làm, phiên này nhắn cho phiên kia. Claude Code chuyển tin nhắn giữa các phiên của bạn.
+- Đóng một wave thì thay đổi của wave khác được giữ nguyên.
+
+Dù làm cách nào, các phiên vẫn dùng chung database và cổng mạng. Hai wave cùng đổi một database thì nên làm lần lượt.
 
 ## Luồng 4 · Test kết quả
 
-**Câu hỏi: sản phẩm hoàn chỉnh có làm đúng điều đã duyệt không, và mọi thứ khác còn chạy không?** Test case được thiết kế trong lúc build. Chúng lấy từ quy tắc đã duyệt, không lấy từ code.
+**Câu hỏi: sản phẩm có làm đúng điều đã duyệt không, và những thứ cũ có còn chạy không?**
 
-### Các file
+Test case được viết trong lúc build, dựa vào quy tắc đã duyệt chứ không dựa vào code. Nhìn code mà viết test thì code sai, test cũng sai theo. Cách làm này là theo [ATDD](https://www.agilealliance.org/glossary/atdd/).
 
-| File | Chứa gì | Luật |
-|---|---|---|
-| `testcases.yml` | Mọi case: các bước, dữ liệu và kết quả mong đợi | Kết quả mong đợi chốt trước khi chạy |
-| `testcases.md` | Cùng các case đó, cho người đọc | Được sinh ra, không sửa tay |
-| `runs/` | Kết quả và bằng chứng của từng lần chạy | Lần chạy cũ không che được lỗi mới hơn |
-| `report.html` | Kết luận và những gì còn mở | Do script tính |
+Các file nằm trong `.qa/<wave>/`, cạnh thư mục của wave:
 
-Các file nằm trong `.qa/<wave>/`, cạnh thư mục wave.
+- `testcases.yml` chứa mọi case: các bước, dữ liệu, kết quả mong đợi. Kết quả mong đợi được chốt trước khi chạy.
+- `testcases.md` là cùng nội dung đó, trình bày cho dễ đọc.
+- `runs/` giữ kết quả và bằng chứng của từng lần chạy. Lần trước đạt mà lần này hỏng thì vẫn tính là hỏng.
+- `report.html` cho biết kết luận và những lỗi chưa xử lý xong. Kết luận do script tính.
 
-### Phương pháp phía sau
+### Nghĩ ra test case bằng cách nào
 
-Thứ tự suy nghĩ: **điều gì phải đúng → điều gì có thể hỏng → case nào cho thấy → bằng chứng là gì.**
-
-| Phương pháp | Dùng để làm gì ở đây | Từ đâu |
-|---|---|---|
-| Test nghiệm thu trước khi có code | Quy tắc quyết định thế nào là đúng, không phải code | [ATDD](https://www.agilealliance.org/glossary/atdd/) |
-| Quy trình test | Phân tích, thiết kế, chuẩn bị, chạy, kết thúc | [ISTQB](https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) |
-| Kỹ thuật thiết kế test | Xem bảng bên dưới | ISTQB |
-| Phân tích ảnh hưởng | Tìm mọi màn dùng đoạn code đã đổi, để test cả hành vi cũ | ISTQB, cùng với bản đồ code |
-
-Các kỹ thuật đó trên ví dụ miễn phí ship:
+Agent đi theo bốn câu hỏi: điều gì phải đúng, điều gì có thể hỏng, case nào cho thấy điều đó, và lấy gì làm bằng chứng. Để tìm case, agent dùng các kỹ thuật quen thuộc của [ISTQB](https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/). Thử với ví dụ miễn phí ship:
 
 | Kỹ thuật | Case |
 |---|---|
@@ -309,37 +283,35 @@ Các kỹ thuật đó trên ví dụ miễn phí ship:
 | Chuyển trạng thái | Giỏ vượt ngưỡng, rồi bỏ bớt một món |
 | Dữ liệu cũ | Hóa đơn xuất trước khi có thay đổi |
 
-### Bị phản biện thế nào
+Ngoài ra, agent dò xem đoạn code vừa đổi còn được dùng ở những màn nào, để test cả các màn đó.
 
-![Test designer viết case từ quy tắc đã duyệt, script kiểm độ phủ, reviewer riêng tìm cách chứng minh case yếu, rồi chạy trên app thật. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
+![Test Engineer viết case từ quy tắc đã duyệt, script kiểm độ phủ, QA Engineer tìm cách chứng minh case yếu, rồi chạy trên app thật. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
 
-**Khi một case hỏng,** tester tái hiện hai lần rồi viết defect report kèm các bước và bằng chứng. Builder sửa. Sau đó case hỏng chạy lại, cùng những case mà bản sửa có thể ảnh hưởng. Tester không bao giờ sửa sản phẩm và không bao giờ hạ kết quả mong đợi.
+**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Builder sửa. Sau đó chạy lại case hỏng cùng những case có thể bị ảnh hưởng. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
 
 ## Luồng 5 · Giữ lại bài học
 
-Cuối wave, script liệt kê những gì đã sai hoặc bị sửa. Agent biến mỗi sự việc thành một dòng "gặp tình huống này thì làm thế này", kèm nguồn, và lưu vào `lessons.md` của sản phẩm. Các quy tắc đã duyệt nhập vào living spec của sản phẩm, tức bản mô tả luôn được cập nhật theo sản phẩm. Wave sau đọc cả hai trước khi bắt đầu. [Bài học được viết và loại bỏ thế nào (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md#4-lessons-what-a-wave-learns-and-how-the-next-one-uses-it)
+Trước khi đóng wave, script liệt kê những gì đã sai hoặc phải sửa. Agent viết mỗi chuyện thành một dòng "gặp tình huống này thì làm thế này", kèm nguồn, và lưu vào `lessons.md` của sản phẩm.
 
-## Nên biết
+Các quy tắc đã duyệt được nhập vào **living spec**, bản mô tả sản phẩm luôn được cập nhật. Wave sau đọc cả hai trước khi bắt đầu. Xem thêm: [bài học được viết và loại bỏ thế nào (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md#4-lessons-what-a-wave-learns-and-how-the-next-one-uses-it).
 
-- **Script kiểm hình thức và nguồn, không kiểm sự thật.** Reviewer độc lập xét nội dung, và một người dùng thử kết quả.
-- **Agent team là tính năng thử nghiệm của Claude Code.** Đặt `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` để dùng. Không có thì các builder là subagent thường.
-- **Việc duyệt chỉ chắc bằng máy chủ Git của bạn.** Hãy bật bảo vệ nhánh cho repo chứa intent; skill không ép được việc này.
-- **Bằng chứng còn ít.** Đã đo gì và chưa đo gì: [các hạn chế đã biết (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md#known-limits).
+## Nên biết trước khi dùng
 
-Làm một mình? [Bản solo (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/SOLO.md) chạy các bước tương tự mà không cần product owner duyệt. Mỗi máy chỉ giữ một bản tại một thời điểm.
+- **Script không biết điều viết ra có đúng hay không.** Nó chỉ kiểm hình thức và nguồn. Nội dung đúng hay sai là do reviewer xét, và cuối cùng vẫn cần có người dùng thử.
+- **Agent team là tính năng thử nghiệm của Claude Code.** Muốn dùng thì đặt `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`. Không đặt thì các builder chạy như subagent thường.
+- **Skill không chặn được người khác tự merge.** Hãy bật bảo vệ nhánh trên máy chủ Git cho repo intent, để chỉ PO merge được.
+- **Chưa có nhiều số liệu cho thấy bộ skill hiệu quả đến đâu.** Chúng tôi đã đo gì và chưa đo gì: [các hạn chế đã biết (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md#known-limits).
 
 ## Đọc thêm
 
 Các trang này viết bằng tiếng Anh.
 
-| Bạn muốn | Mở |
-|---|---|
-| Theo dõi một bước và các file của nó | [Steps](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md) |
-| Biết những gì được kiểm và kiểm thế nào | [Checks](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md) |
-| Nâng cấp, gỡ bỏ hoặc build từ mã nguồn | [Install](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/install.md) |
-| Xem hạn chế, nguồn và ghi chú phát triển | [Background](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md) |
-| Tìm hiểu lỗi, việc sửa và ngoại lệ | [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md) |
+- [Steps](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md): từng bước, đọc và ghi file nào
+- [Checks](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md): những gì được kiểm và kiểm thế nào
+- [Install](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/install.md): nâng cấp, gỡ bỏ, build từ mã nguồn
+- [Background](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md): hạn chế, nguồn tham khảo, ghi chú phát triển
+- [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md): lỗi, cách sửa và ngoại lệ
 
 ## Giấy phép
 
-MIT, xem [LICENSE](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/LICENSE). Bộ control mặc định kèm font Geist (SIL OFL 1.1) và icon của Lucide (ISC); giấy phép của chúng nằm cạnh các file đó.
+MIT, xem [LICENSE](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/LICENSE). Bộ control mặc định kèm font Geist (SIL OFL 1.1) và icon của Lucide (ISC). Giấy phép của chúng nằm cạnh các file đó.

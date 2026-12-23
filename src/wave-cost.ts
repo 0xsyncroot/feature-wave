@@ -18,6 +18,7 @@ type Rates = [input: number, output: number, cacheRead: number];
 const SKILL = path.dirname(HERE);
 const load = (file: string): any => JSON.parse(fs.readFileSync(path.join(SKILL, file), "utf8"));
 const ROLES: string[] = Object.keys(load("roles.json"));
+const NOW = new Map<string, string>(Object.entries<any>(load("roles.json")).flatMap(([role, v]) => (v.was ?? []).map((old: string): [string, string] => [old, role]))); // names up to 6.5.1
 // USD per 1M tokens: input, output, cache read. Cache write = 1.25 x input. Unknown model → opus row.
 const RATES: Record<string, Rates> = load("policy.json").api_usd_per_million;
 
@@ -77,14 +78,14 @@ function usage(file: string): Usage {
 }
 
 function roleOf(meta: any): string {
-  const role: string = meta.agentType || meta.subagent_type || "?";
+  const said: string = meta.agentType || meta.subagent_type || "?", role = NOW.get(said) ?? said;
   if (ROLES.includes(role)) return role;
   if (role.startsWith("wave-") || role.startsWith("test-") || ["general-purpose", "fork", "Explore", "Plan"].includes(role)) return role;
   const name: string = (meta.name || role).toLowerCase(); // older transcripts stored the name as agentType
-  for (const [key, r] of [["critic", "wave-critic"], ["audit", "wave-auditor"], ["qa", "wave-qa"]] as const) if (name.includes(key)) return r;
+  for (const [key, r] of [["critic", "solution-architect"], ["audit", "qa-engineer"], ["qa", "wave-qa"]] as const) if (name.includes(key)) return r;
   if (ROLES.includes(name)) return name;
-  if (match("r-|res", name)) return "wave-researcher";
-  return name.startsWith("b-") ? "wave-builder" : "unclassified";
+  if (match("r-|res", name)) return "general-purpose";
+  return name.startsWith("b-") ? "software-engineer" : "unclassified";
 }
 
 /** Meta file of a subagent; null when it is not valid JSON in UTF-8. */

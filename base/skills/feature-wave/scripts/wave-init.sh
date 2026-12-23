@@ -39,7 +39,8 @@ if git -C "$root" rev-parse --git-dir >/dev/null 2>&1; then
   ex="$(git -C "$root" rev-parse --git-path info/exclude)"
   [[ "$ex" = /* || "$ex" =~ ^[A-Za-z]:[/\\] ]] || ex="$root/$ex"   # C:/… = absolute on Windows (Git Bash)
   mkdir -p "$(dirname "$ex")"
-  grep -qxF '/.wave/' "$ex" 2>/dev/null || echo '/.wave/' >> "$ex"
+  [[ ! -s "$ex" || -z "$(tail -c 1 "$ex")" ]] || echo >> "$ex"
+  for x in '/.wave/' '/.claude/worktrees/'; do grep -qxF "$x" "$ex" 2>/dev/null || echo "$x" >> "$ex"; done
   base="$(git -C "$root" rev-parse --verify HEAD 2>/dev/null || echo '(no commits)')"
   dirty="$(git -C "$root" status --short 2>/dev/null | wc -l | tr -d ' ')"
 else
@@ -66,7 +67,6 @@ Route: feature-wave — fast lane: yes/no · plan check: <reason or none> · res
 ## Baseline (before any edit)
 BASE: $base · dirty files at start: $dirty (separate pre-existing edits from wave edits)
 typecheck / lint / test:
-Commit policy: none unless explicitly authorized
 
 ## Keep-working list (existing behaviours this wave must not break)
 - K1 …
@@ -106,7 +106,7 @@ State at start (verified by the lead): <BASE, typecheck/lint/test baseline, know
 - Lead-only: installs/lockfile, migrations/schema apply, root configs, CLAUDE.md, shared service restarts, git mutations.
 - Keep the shared tree typecheck-clean after each edit batch; scoped checks only; big refactors in your scratch dir, land in one step.
 - No stubs/TODOs/mocks in product code; root-cause fixes that address the class of failure; reproduce → fix → re-run the same check.
-- No timers/sleeps/polling. Blocked only on a teammate → finish the rest, end your run with "WAITING ON <x>".
+- Blocked only on a teammate → finish the rest, end your run with "WAITING ON <x>": the lead is told and resumes you.
 - <project-specific rules copied from CLAUDE.md that matter for this wave>
 
 ## 2. Ownership (one owner per path; unit tests follow their code's owner) and grants
@@ -136,7 +136,7 @@ long `test.setTimeout` ≠ hang; leave nothing running.
 1. Every AC you own is met and proven by a real run.
 2. Regression tests next to the code for every product fix.
 3. Scoped checks green: <typecheck / lint / tests commands>.
-4. After EACH task, not only at the end: tick it in `<prog>/<Sn>-<you>.md`, append one line under it (files · check · result), and rewrite `<handoff>/<you>.md` with `STATUS: IN PROGRESS`, done, next, files and the evidence so far. A run can stop at its turn limit at any time; work not in these two files is lost.
+4. After EACH task, not only at the end: tick it in `<prog>/<Sn>-<you>.md`, append one line under it (files · check · result), and rewrite `<handoff>/<you>.md` with `STATUS: IN PROGRESS`, done, next, files and the evidence so far. A run can end at any time; work not in these two files is lost.
 5. `<handoff>/<you>.md` (≤60 lines) rewritten before EVERY run ends:
    `STATUS: DONE | WAITING ON <x> | BLOCKED <why> | IN PROGRESS` · done · open · next · files ·
    `EVIDENCE:` one line per AC — command → exit code + ≤10 lines of output (or DOM/HTTP excerpt).
@@ -164,7 +164,7 @@ put "$plan" <<'EOF'
 ## Project rules check — rule | source file:line | how this plan honors it (whenever the project has a CLAUDE.md or a pack)
 ## Stages — per stage "### Sn: <behaviour>" · Blocked by · Owns: paths → owner (with docs of a changed contract) · ACs: IDs · Screens: P-ids of the approved prototype · fits one fresh context
 ## Verification — AC-n or K-n | verify: command / manual steps | stage | P0/P1 (IDs only: the sentence stays in task.md)
-## Technical decisions — D-n | decision | why, rejected | source: LEAD / USER (time, verbatim) / CRITIC r<n>
+## Technical decisions — D-n | decision | why, rejected | source: LEAD / USER (time, verbatim) / REVIEW r<n>
 ## Risks and rollback — `security: S1 — why` · `performance: S2 — budget (p95 < 300 ms on 10k rows)` · or `security: none — reason`; how to roll back
 ## Change log — time · change · why · ACs/owners affected
 EOF

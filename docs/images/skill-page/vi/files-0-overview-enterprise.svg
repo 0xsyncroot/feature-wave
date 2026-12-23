@@ -1,84 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 662" width="1000" height="662">
-<title id="title">Một wave chạy thế nào, mỗi bước để lại file gì</title>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 756" width="1000" height="756">
+<title id="title">Một wave chạy thế nào, ai làm ở từng khâu</title>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
-<rect x="0" y="0" width="1000" height="662" rx="12" fill="#faf9f5"/>
+<rect x="0" y="0" width="1000" height="756" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">HÌNH W0 E</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">MỘT WAVE CHẠY THẾ NÀO  /  ENTERPRISE</text>
-<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Một wave chạy thế nào, mỗi bước để lại file gì</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Một wave chạy thế nào, ai làm ở từng khâu</text>
 <text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Product owner (PO) duyệt cả hai gate. Mọi việc sau Gate 2 đều tự động.</text>
-<text x="28" y="152" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">TRƯỚC KHI CODE</text>
-<rect x="28" y="168" width="164" height="62" rx="6" fill="#1c1b18"/>
-<text x="110" y="192.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Request</text>
-<text x="110" y="214.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="152">lời của bạn</text>
-<rect x="28" y="240" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="110" y="267" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">intent/raw.md</text>
-<path d="M194 199L220 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="223" y="168" width="164" height="62" rx="6" fill="#1c1b18"/>
-<text x="305" y="192.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Intent</text>
-<text x="305" y="214.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="152">tìm hiểu rồi mới hỏi</text>
-<rect x="223" y="240" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="305" y="258" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">discovery.md</text>
-<text x="305" y="275" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">intent.md</text>
-<path d="M389 199L415 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="418" y="168" width="164" height="62" rx="6" fill="#da7958"/>
-<text x="500" y="192.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="152">Gate 1</text>
-<text x="500" y="214.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#1c1b18" data-width="152">PO merge</text>
-<path d="M584 199L610 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="613" y="168" width="164" height="62" rx="6" fill="#1c1b18"/>
-<text x="695" y="192.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Requirement</text>
-<text x="695" y="214.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="152">quy tắc, màn, luồng</text>
-<rect x="613" y="240" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="695" y="258" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">req.md</text>
-<text x="695" y="275" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">prototype.html</text>
-<path d="M779 199L805 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="808" y="168" width="164" height="62" rx="6" fill="#da7958"/>
-<text x="890" y="192.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="152">Gate 2</text>
-<text x="890" y="214.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#1c1b18" data-width="152">PO thử rồi merge</text>
-<path d="M890 231V300Q890 312 878 312H122Q110 312 110 324V347" fill="none" stroke="#28584a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
-<rect x="26" y="330" width="948" height="162" rx="10" fill="#e1ebe3"/>
-<text x="46" y="360" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#28584a" letter-spacing="1.45">TỰ ĐỘNG   /   SAU GATE 2</text>
-<rect x="28" y="372" width="164" height="58" rx="6" fill="#1c1b18"/>
-<text x="110" y="394.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Spec</text>
-<text x="110" y="416.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="152">chi tiết từng quy tắc</text>
-<rect x="28" y="434" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="110" y="461" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">spec/spec.md</text>
-<path d="M194 401L220 401" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
-<rect x="223" y="372" width="164" height="58" rx="6" fill="#1c1b18"/>
-<text x="305" y="394.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Plan</text>
-<text x="305" y="416.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="152">cách làm, task, test</text>
-<rect x="223" y="434" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="305" y="452" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">plan.md</text>
-<text x="305" y="469" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">testcases.yml</text>
-<path d="M389 401L415 401" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
-<rect x="418" y="372" width="164" height="58" rx="6" fill="#1c1b18"/>
-<text x="500" y="394.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Build</text>
-<text x="500" y="416.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="152">mỗi nhóm một builder</text>
-<rect x="418" y="434" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="500" y="461" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">code sản phẩm</text>
-<path d="M584 401L610 401" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
-<rect x="613" y="372" width="164" height="58" rx="6" fill="#1c1b18"/>
-<text x="695" y="394.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Verify</text>
-<text x="695" y="416.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="152">review, audit, smoke</text>
-<rect x="613" y="434" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="695" y="461" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">evidence/</text>
-<path d="M779 401L805 401" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
-<rect x="808" y="372" width="164" height="58" rx="6" fill="#28584a"/>
-<text x="890" y="394.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="152">Close</text>
-<text x="890" y="416.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#eaf4f1" data-width="152">retro, living spec</text>
-<rect x="808" y="434" width="164" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="890" y="452" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">retro.md</text>
-<text x="890" y="469" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="154">report.md</text>
-<path d="M695 372V354Q695 346 687 346H513Q505 346 505 354V370" fill="none" stroke="#a83e20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
-<text x="600" y="339" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="600" fill="#a83e20">không đạt → sửa</text>
-<path d="M890 479L890 514" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="408" y="516" width="564" height="54" rx="6" fill="#da7958"/>
-<text x="690" y="536.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="552">Một người dùng thử bản build</text>
-<text x="690" y="559" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="552">Chỉ lời của chính họ mới nhận hoặc trả lại.</text>
-<path d="M850 479V497Q850 503 844 503H224Q218 503 218 509V514" fill="none" stroke="#28584a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)" stroke-dasharray="5 6"/>
-<rect x="28" y="516" width="360" height="54" rx="6" fill="#e1ebe3" stroke="#bad0bf" stroke-width="1.35"/>
-<text x="208" y="536.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#28584a" data-width="348">Kiến thức sản phẩm (pack)</text>
-<text x="208" y="558.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#28584a" data-width="348">lessons.md, living spec: wave sau đọc lại</text>
-<path d="M28 598L972 598" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="28" y="628" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">SCRIPT</text>
-<text x="970" y="628" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Script Playwright và script dò nằm ở .qa/&lt;slug&gt;/probes/, ngoài thư mục wave.</text>
+<g transform="translate(0 -152)">
+<text x="28" y="298" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">TRƯỚC KHI CODE</text>
+<rect x="28" y="308" width="170" height="54" rx="6" fill="#1c1b18"/>
+<text x="113" y="331" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Request</text>
+<text x="113" y="351" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">lời của bạn</text>
+<g><circle cx="113" cy="375.8" r="3.7" fill="#74716b"/><path d="M106.2 388.5a6.8 6.8 0 0 1 13.6 0Z" fill="#74716b"/></g>
+<rect x="28" y="398" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="113" y="425" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">intent/raw.md</text>
+<path d="M200 335L218.5 335" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="221.5" y="308" width="170" height="54" rx="6" fill="#1c1b18"/>
+<text x="306.5" y="331" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Intent</text>
+<text x="306.5" y="351" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">tìm hiểu rồi mới hỏi</text>
+<path d="M293.5 380L276.5 380" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M319.5 380L336.5 380" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="300.5" y="379" width="12" height="9.2" rx="2.4" fill="none" stroke="#74716b" stroke-width="1.4"/><circle cx="304.1" cy="383.4" r="1.2" fill="#74716b"/><circle cx="308.9" cy="383.4" r="1.2" fill="#74716b"/><path d="M301.7 377.3L300.9 372.2L303.9 374.6L306.5 371.4L309.1 374.6L312.1 372.2L311.3 377.3Z" fill="#74716b"/></g>
+<g><circle cx="276.5" cy="380" r="9.5" fill="#f0e7d4"/><g transform="translate(270.3 373.8) scale(0.515)" fill="none" stroke="#a87400" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21.5 21.5"/></g></g>
+<g><circle cx="336.5" cy="380" r="9.5" fill="#dce7f7"/><g transform="translate(330.3 373.8) scale(0.515)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/></g></g>
+<rect x="221.5" y="398" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="306.5" y="416" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">discovery.md</text>
+<text x="306.5" y="433" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">intent.md</text>
+<path d="M393.5 335L412 335" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="415" y="308" width="170" height="54" rx="6" fill="#da7958"/>
+<text x="500" y="331" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18">Gate 1</text>
+<text x="500" y="351" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18" data-width="160">PO merge</text>
+<g><circle cx="500" cy="375.8" r="3.7" fill="#74716b"/><path d="M493.2 388.5a6.8 6.8 0 0 1 13.6 0Z" fill="#74716b"/></g>
+<path d="M587 335L605.5 335" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="608.5" y="308" width="170" height="54" rx="6" fill="#1c1b18"/>
+<text x="693.5" y="331" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Requirement</text>
+<text x="693.5" y="351" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">quy tắc, màn, luồng</text>
+<path d="M680.5 380L663.5 380" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M706.5 380L723.5 380" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="687.5" y="379" width="12" height="9.2" rx="2.4" fill="none" stroke="#74716b" stroke-width="1.4"/><circle cx="691.1" cy="383.4" r="1.2" fill="#74716b"/><circle cx="695.9" cy="383.4" r="1.2" fill="#74716b"/><path d="M688.7 377.3L687.9 372.2L690.9 374.6L693.5 371.4L696.1 374.6L699.1 372.2L698.3 377.3Z" fill="#74716b"/></g>
+<g><circle cx="663.5" cy="380" r="9.5" fill="#dce7f7"/><g transform="translate(657.3 373.8) scale(0.515)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/></g></g>
+<g><circle cx="723.5" cy="380" r="9.5" fill="#f7deea"/><g transform="translate(717.3 373.8) scale(0.515)" fill="none" stroke="#cf3f86" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 4.4 15.6 16.2 3.8Q17.6 2.6 19 3.8L20.2 5Q21.4 6.4 20.2 7.8L8.4 19.6ZM14 6 18 10M4.4 15.6 8.4 19.6"/></g></g>
+<rect x="608.5" y="398" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="693.5" y="416" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">req.md</text>
+<text x="693.5" y="433" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">prototype.html</text>
+<path d="M780.5 335L799 335" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="802" y="308" width="170" height="54" rx="6" fill="#da7958"/>
+<text x="887" y="331" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18">Gate 2</text>
+<text x="887" y="351" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18" data-width="160">PO thử rồi merge</text>
+<g><circle cx="887" cy="375.8" r="3.7" fill="#74716b"/><path d="M880.2 388.5a6.8 6.8 0 0 1 13.6 0Z" fill="#74716b"/></g>
+<path d="M887 402V442Q887 454 875 454H125Q113 454 113 466V470" fill="none" stroke="#28584a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="16" y="474" width="968" height="264" rx="10" fill="#e1ebe3"/>
+<text x="28" y="500" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#28584a" letter-spacing="1.45">TỰ ĐỘNG   /   SAU GATE 2</text>
+<rect x="28" y="516" width="170" height="54" rx="6" fill="#1c1b18"/>
+<text x="113" y="539" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Spec</text>
+<text x="113" y="559" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">chi tiết từng quy tắc</text>
+<g><rect x="106.6" y="618.9" width="12.8" height="9.8" rx="2.6" fill="none" stroke="#74716b" stroke-width="1.5"/><circle cx="110.5" cy="623.6" r="1.3" fill="#74716b"/><circle cx="115.6" cy="623.6" r="1.3" fill="#74716b"/><path d="M107.9 617.1L107.1 611.7L110.3 614.2L113 610.8L115.7 614.2L119 611.7L118.1 617.1Z" fill="#74716b"/></g>
+<rect x="28" y="670" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="113" y="697" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">spec/spec.md</text>
+<path d="M200 543L218.5 543" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="221.5" y="516" width="170" height="54" rx="6" fill="#1c1b18"/>
+<text x="306.5" y="539" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Plan</text>
+<text x="306.5" y="559" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">cách làm, task, test</text>
+<path d="M306.5 609L306.5 592" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M318.86373471183697 617.9827790731257L335.0316954888546 612.7294901687516" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M314.14120827980213 632.5172209268743L324.1335575687742 646.2705098312484" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M298.85879172019787 632.5172209268743L288.86644243122583 646.2705098312484" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M294.13626528816303 617.9827790731257L277.9683045111454 612.7294901687516" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="300.5" y="621" width="12" height="9.2" rx="2.4" fill="none" stroke="#74716b" stroke-width="1.4"/><circle cx="304.1" cy="625.4" r="1.2" fill="#74716b"/><circle cx="308.9" cy="625.4" r="1.2" fill="#74716b"/><path d="M301.7 619.3L300.9 614.2L303.9 616.6L306.5 613.4L309.1 616.6L312.1 614.2L311.3 619.3Z" fill="#74716b"/></g>
+<g><circle cx="306.5" cy="592" r="9.5" fill="#e9e1f4"/><g transform="translate(300.3 585.8) scale(0.515)" fill="none" stroke="#7b4fc0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2.5" width="8" height="6" rx="1"/><rect x="2.5" y="15.5" width="7" height="6" rx="1"/><rect x="14.5" y="15.5" width="7" height="6" rx="1"/><path d="M12 8.5V12M6 15.5V12H18V15.5"/></g></g>
+<g><circle cx="335" cy="612.7" r="9.5" fill="#dce7f7"/><g transform="translate(328.9 606.6) scale(0.515)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/></g></g>
+<g><circle cx="324.1" cy="646.3" r="9.5" fill="#d6eaea"/><g transform="translate(318 640.1) scale(0.515)" fill="none" stroke="#0f8683" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2.5H15.5M10 2.5V9L4.6 18.6Q3.4 21.5 6.4 21.5H17.6Q20.6 21.5 19.4 18.6L14 9V2.5M7.4 15H16.6"/></g></g>
+<g><circle cx="288.9" cy="646.3" r="9.5" fill="#deebdd"/><g transform="translate(282.7 640.1) scale(0.515)" fill="none" stroke="#3b8a35" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4H4.5V21.5H19.5V4H15.5M8.5 2.3H15.5V6H8.5ZM8.4 13.6 11 16.2 15.8 11"/></g></g>
+<g><circle cx="278" cy="612.7" r="9.5" fill="#f0e7d4"/><g transform="translate(271.8 606.6) scale(0.515)" fill="none" stroke="#a87400" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21.5 21.5"/></g></g>
+<rect x="221.5" y="670" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="306.5" y="688" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">plan.md</text>
+<text x="306.5" y="705" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">testcases.yml</text>
+<path d="M393.5 543L412 543" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="415" y="516" width="170" height="54" rx="6" fill="#1c1b18"/>
+<text x="500" y="539" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Build</text>
+<text x="500" y="559" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">mỗi người giữ file riêng</text>
+<circle cx="500" cy="620" r="33" fill="none" stroke="#74716b" stroke-width="1.1" stroke-dasharray="3 3"/>
+<g><rect x="495.2" y="612.5" width="9.7" height="7.4" rx="1.9" fill="none" stroke="#74716b" stroke-width="1.5"/><circle cx="498.1" cy="616.1" r="1" fill="#74716b"/><circle cx="501.9" cy="616.1" r="1" fill="#74716b"/><rect x="488.7" y="622.2" width="9.7" height="7.4" rx="1.9" fill="none" stroke="#74716b" stroke-width="1.5"/><circle cx="491.6" cy="625.7" r="1" fill="#74716b"/><circle cx="495.5" cy="625.7" r="1" fill="#74716b"/><rect x="501.6" y="622.2" width="9.7" height="7.4" rx="1.9" fill="none" stroke="#74716b" stroke-width="1.5"/><circle cx="504.5" cy="625.7" r="1" fill="#74716b"/><circle cx="508.4" cy="625.7" r="1" fill="#74716b"/></g>
+<g><circle cx="500" cy="587" r="9.5" fill="#dce7f7"/><g transform="translate(493.8 580.8) scale(0.515)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7.5" rx="2"/><rect x="3" y="13.5" width="18" height="7.5" rx="2"/><circle cx="7.4" cy="6.7" r="1.2" fill="#2f6fd0"/><circle cx="7.4" cy="17.2" r="1.2" fill="#2f6fd0"/></g></g>
+<g><circle cx="531.4" cy="609.8" r="9.5" fill="#f6e3d8"/><g transform="translate(525.2 603.6) scale(0.515)" fill="none" stroke="#cc5a1b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="20" height="17" rx="2"/><path d="M2 9H22"/><circle cx="5.6" cy="6.3" r="1" fill="#cc5a1b"/><circle cx="9" cy="6.3" r="1" fill="#cc5a1b"/></g></g>
+<g><circle cx="519.4" cy="646.7" r="9.5" fill="#e9e1f4"/><g transform="translate(513.2 640.5) scale(0.515)" fill="none" stroke="#7b4fc0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="1.8" width="11" height="20.4" rx="2.4"/><path d="M10.6 18.4H13.4"/></g></g>
+<g><circle cx="480.6" cy="646.7" r="9.5" fill="#e3e7ea"/><g transform="translate(474.4 640.5) scale(0.515)" fill="none" stroke="#5c6f82" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.2"/><path d="M12 5.4V1.8M12 18.6V22.2M5.4 12H1.8M18.6 12H22.2M7.3 7.3 4.8 4.8M16.7 16.7 19.2 19.2M16.7 7.3 19.2 4.8M7.3 16.7 4.8 19.2"/></g></g>
+<g><circle cx="468.6" cy="609.8" r="9.5" fill="#deebdd"/><g transform="translate(462.4 603.6) scale(0.515)" fill="none" stroke="#3b8a35" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6 1.8 12 7.5 18M16.5 6 22.2 12 16.5 18M13.8 4 10.2 20"/></g></g>
+<rect x="415" y="670" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="500" y="697" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">code sản phẩm</text>
+<path d="M587 543L605.5 543" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="608.5" y="516" width="170" height="54" rx="6" fill="#1c1b18"/>
+<text x="693.5" y="539" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Verify</text>
+<text x="693.5" y="559" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">trên bản đang chạy</text>
+<g><rect x="682.1" y="585.5" width="5.1" height="5.1" rx="1.2" fill="none" stroke="#74716b" stroke-width="1.5"/><rect x="691" y="585.5" width="5.1" height="5.1" rx="1.2" fill="none" stroke="#74716b" stroke-width="1.5"/><rect x="699.8" y="585.5" width="5.1" height="5.1" rx="1.2" fill="none" stroke="#74716b" stroke-width="1.5"/><path d="M688.1 588L690.1 588" fill="none" stroke="#74716b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M696.9 588L698.9 588" fill="none" stroke="#74716b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M684.5 594L663.5 608" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M663.5 628L684.5 642" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M693.5 594L693.5 608" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M693.5 628L693.5 642" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M702.5 594L723.5 608" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M723.5 628L702.5 642" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><circle cx="663.5" cy="618" r="9.5" fill="#dce7f7"/><g transform="translate(657.3 611.8) scale(0.515)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8"/><path d="M16.4 16.4 21.8 21.8M8.8 7.8 6.4 10.5 8.8 13.2M12.2 7.8 14.6 10.5 12.2 13.2"/></g></g>
+<g><circle cx="693.5" cy="618" r="9.5" fill="#deebdd"/><g transform="translate(687.3 611.8) scale(0.515)" fill="none" stroke="#3b8a35" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4H4.5V21.5H19.5V4H15.5M8.5 2.3H15.5V6H8.5ZM8.4 13.6 11 16.2 15.8 11"/></g></g>
+<g><circle cx="723.5" cy="618" r="9.5" fill="#f5dcdb"/><g transform="translate(717.3 611.8) scale(0.515)" fill="none" stroke="#c2332d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.2 20 5.2V11.5Q20 18.6 12 21.8 4 18.6 4 11.5V5.2ZM8.6 11.8 11 14.2 15.6 9.4"/></g></g>
+<g><circle cx="693.5" cy="651" r="9.5" fill="#dce7f7"/><g transform="translate(687.3 644.8) scale(0.515)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8"/><path d="M16.4 16.4 21.8 21.8M8.8 7.8 6.4 10.5 8.8 13.2M12.2 7.8 14.6 10.5 12.2 13.2"/></g></g>
+<rect x="608.5" y="670" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="693.5" y="697" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">evidence/</text>
+<path d="M780.5 543L799 543" fill="none" stroke="#28584a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<rect x="802" y="516" width="170" height="54" rx="6" fill="#28584a"/>
+<text x="887" y="539" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa">Close</text>
+<text x="887" y="559" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#dad8ce" data-width="160">test lần cuối, bài học</text>
+<path d="M883 620L895 620" fill="none" stroke="#d3cfc3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><rect x="864" y="619" width="12" height="9.2" rx="2.4" fill="none" stroke="#74716b" stroke-width="1.4"/><circle cx="867.6" cy="623.4" r="1.2" fill="#74716b"/><circle cx="872.4" cy="623.4" r="1.2" fill="#74716b"/><path d="M865.2 617.3L864.4 612.2L867.4 614.6L870 611.4L872.6 614.6L875.6 612.2L874.8 617.3Z" fill="#74716b"/></g>
+<g><circle cx="904" cy="620" r="9.5" fill="#d6eaea"/><g transform="translate(897.8 613.8) scale(0.515)" fill="none" stroke="#0f8683" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2.5H15.5M10 2.5V9L4.6 18.6Q3.4 21.5 6.4 21.5H17.6Q20.6 21.5 19.4 18.6L14 9V2.5M7.4 15H16.6"/></g></g>
+<rect x="802" y="670" width="170" height="44" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="887" y="688" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">retro.md</text>
+<text x="887" y="705" text-anchor="middle" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="160">report.md</text>
+<path d="M693.5 516V498Q693.5 490 685 490H508Q500 490 500 498V514" fill="none" stroke="#a83e20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
+<rect x="526" y="479" width="142" height="20" rx="0" fill="#e1ebe3"/>
+<text x="597" y="494" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="600" fill="#a83e20">không đạt → sửa</text>
+<path d="M887 716L887 754" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="408" y="756" width="564" height="54" rx="6" fill="#da7958"/>
+<text x="690" y="776.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="552">Một người dùng thử bản build</text>
+<text x="690" y="799" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#1c1b18" data-width="552">Chỉ lời của chính họ mới nhận hoặc trả lại.</text>
+<g><circle cx="440" cy="778.3" r="4.2" fill="#1c1b18"/><path d="M432.4 792.5a7.6 7.6 0 0 1 15.2 0Z" fill="#1c1b18"/></g>
+<path d="M850 716V737Q850 744 843 744H225Q218 744 218 750V753" fill="none" stroke="#28584a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)" stroke-dasharray="5 6"/>
+<rect x="28" y="756" width="360" height="54" rx="6" fill="#e1ebe3" stroke="#bad0bf" stroke-width="1.35"/>
+<text x="208" y="776.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#28584a" data-width="348">Kiến thức sản phẩm (pack)</text>
+<text x="208" y="798.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#28584a" data-width="348">lessons.md, living spec: wave sau đọc lại</text>
+<path d="M28 834L972 834" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="864" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">KHI CẦN</text>
+<text x="970" y="864" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Researcher khi còn câu hỏi về code; Security Engineer khi plan nêu rủi ro.</text>
+</g>
 </svg>

@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { eprint, escape, findall, fullmatch, match, posix, print, search, sorted, splitlines, str, strip, sub, words, write } from "../lib/py.js";
 import type { Values } from "../lib/args.js";
 import {
-  auto, bash, BRIEF, check, child, countFiles, digest, EDITION, firstBytes, HERE, L, layout, LAYOUT, layoutGuard, mkdirs, now, P, PNG, POL, removeFolder, ROLES, ROOT, RULES,
+  auto, bash, BRIEF, check, child, countFiles, digest, EDITION, firstBytes, HERE, jobOf, L, layout, LAYOUT, layoutGuard, mkdirs, now, P, PNG, POL, removeFolder, ROLES, ROOT, RULES,
   run, save, scoped, script, tiered, TRACE, v2,
 } from "./base.js";
 import { acText, conceptGuard, fidelityLine, fidelityProblems, gateCheck, specGuard, specState, traceCmd, traceGuard, type TraceOptions } from "./chain.js";
@@ -14,13 +14,14 @@ import { stageCheck, stageCheckSave } from "./check.js";
 import { learned, retroProblems, retroWrite, unexplained } from "./retro.js";
 import { seats, takeOver } from "./resume.js";
 import { indexWrite } from "./rounds.js";
-import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, repoOf, scopeProblem, undeclared } from "./scope.js";
+import { copyHome } from "./trees.js";
+import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, othersFiles, ownChanges, repoOf, scopeProblem, sharedFiles, undeclared } from "./scope.js";
 import {
   acRows, artifacts, auditFiles, auditVerdict, bound, buildCheck, buildId, criteriaOf, dependencies, FAILURE_CLASSES, fingerprint, fresh, inTeam, keepOf, ledgerless, missionScreens,
   p0Level, phases, ready, refs, reviewNames, SEVERITIES, severity, snaps, specCheck, specRows, stageAudits, stagesOf, startable, teammates, uncited, unrepaired, validate,
 } from "./stages.js";
 import {
-  children, Dict, dict, dumps, exists, Float, glob, isDir, isFile, isFilled, loads, nameOf, num, parent, read, Refusal, rel, sortPaths, suffix, textOf, tidy, truthy, unique,
+  children, Dict, dict, dumps, exists, Float, glob, isDir, isFile, isFilled, isRefusalOrOs, loads, nameOf, num, parent, read, Refusal, rel, sortPaths, suffix, textOf, tidy, truthy, unique,
 } from "./values.js";
 
 const isYes = (p: string, t: string, flags = "m"): boolean => search(p, t, flags) !== null;
@@ -155,26 +156,55 @@ function checkSpec(w: string, d: Dict): void {
   print(`Spec: ${spec}  (the plan review cites this line)`);
   if (layout(w) === "2" && isFile(P(w, "task"))) print(fidelityLine(w) + "  (the intent check cites this line)");
   check(!probs.length, "Spec check failed:\n" + body);
+  const lines = splitlines(textOf(P(w, "plan"))).length, most: number = POL().at("plan").at("spec_lines");
+  if (!tiered(d) && lines > most) print(`Note: ${nameOf(P(w, "plan"))} has ${lines} lines, more than the usual ${most}: cut repetition, or split the wave.`);
   print("Spec check: PASS");
 }
 
 function diffText(d: Dict): string {
   const repos = [...d.get("repos", new Dict()) as Dict].map(([k, v]): [string, string] => [k, v.at("base")]);
   const bases: [string, string][] = repos.length ? repos : [[".", d.at("base")]];
-  const nothing = process.platform === "win32" ? "nul" : "/dev/null";
-  const out: string[] = [];
+  const nothing = process.platform === "win32" ? "nul" : "/dev/null", others = othersFiles(d);
+  const met = sorted([...(changedFiles(d) ?? [])].filter((f) => others.has(f)));
+  const out: string[] = met.length ? ["# Not in this diff: also changed in this folder since the wave began, by others. Open one when this change depends on it.\n",
+    ...met.map((f) => `#   ${f} (${others.get(f)})\n`)] : [];
   for (const [name, base] of bases) {
     if (bases.length > 1) out.push(`# repo ${name}\n`);
-    out.push(run("git", "-C", repoOf(name), "diff", base, "--", ".", ":(exclude).wave", ":(exclude).qa"));
-    for (const f of newFiles(name)) out.push(child("git", ["-C", repoOf(name), "diff", "--no-index", "--", nothing, f]).stdout);
+    const theirs = met.filter((f) => name === "." || f.startsWith(name + "/")).map((f) => (name === "." ? f : f.slice(name.length + 1)));
+    out.push(run("git", "-C", repoOf(name), "diff", base, "--", ".", ":(exclude).wave", ":(exclude).qa", ...theirs.map((f) => `:(exclude,literal)${f}`)));
+    for (const f of newFiles(name).filter((x) => !theirs.includes(x))) out.push(child("git", ["-C", repoOf(name), "diff", "--no-index", "--", nothing, f]).stdout);
   }
   return out.join("");
 }
 function diff(d: Dict): void {
   const changed = changedFiles(d);
   check(changed !== null, "No git base was recorded at init: give reviewers the changed files by hand");
+  const theirs = othersFiles(d), left = [...changed].filter((f) => theirs.has(f));
   write(diffText(d));
-  eprint(`# wave diff ${d.at("slug")}: ${changed.size} changed file(s) since BASE`);
+  eprint(`# wave diff ${d.at("slug")}: ${changed.size - left.length} changed file(s) since BASE${left.length ? `; ${left.length} more changed by others in this folder` : ""}`);
+}
+/**
+ * The wave's own changes, one path per line, as `git add` and `git commit` take them with --pathspec-from-file. An empty
+ * list is an error: git would take it for "no list given" and commit whatever is staged, another session's files too.
+ */
+function files(w: string, d: Dict, repo: string | null): void {
+  const own = ownChanges(d), repos = [...(d.get("repos", new Dict()) as Dict).keys()] as string[];
+  check(own !== null, "No git base was recorded at init: name the files by hand");
+  check(!repos.length || (repo !== null && repos.includes(repo)), `Name the repo: --repo ${repos.join(" | --repo ")}`);
+  const list = repos.length ? own.filter((x) => x.startsWith(repo + "/")).map((x) => x.slice(repo!.length + 1)) : own;
+  check(list.length, `Nothing to commit${repos.length ? ` in ${repo}` : ""}: this wave changed none of its files there. Leave the commit out`);
+  const delivered = (): boolean => {
+    try { return d.get("build_id") === buildId(w, d); } catch (e) { if (isRefusalOrOs(e)) return false; throw e; }
+  };
+  if (truthy(d.get("closed")) && !delivered()) {
+    eprint("# Note: files of this wave changed after it was closed. Look at `git diff` before you commit: another session may have work in them");
+  }
+  for (const f of list) print(f);
+}
+/** A file two open waves of this folder both own: a hint while it is still cheap to plan around. */
+function meeting(d: Dict): void {
+  const both = [...sharedFiles(d)];
+  if (both.length) print(`Note: also owned by another open wave in this folder: ${both.slice(0, 8).map(([f, o]) => `${f} (${o})`).join(", ")}${both.length > 8 ? " …" : ""}. Do these one after the other, or give one wave a worktree (side-by-side.md).`);
 }
 
 function planStage(d: Dict, sid: string, a: Values): void {
@@ -191,7 +221,7 @@ function assign(st: Dict, a: Values): void {
   check(a.owner !== "lead" || !(a.role || a.team || a.no_team), "Lead executes directly without --role or --team");
   check(!(a.team && a.no_team), "--team or --no-team, not both");
   st.at("owners").set(a.owner, a.files);
-  if (a.owner !== "lead") st.init("dispatch", new Dict()).set(a.owner, dict({ role: a.role ?? "wave-builder", mode: a.team ? "team" : a.no_team ? "subagent" : "auto" }));
+  if (a.owner !== "lead") st.init("dispatch", new Dict()).set(a.owner, dict({ role: a.role ?? "software-engineer", mode: a.team ? "team" : a.no_team ? "subagent" : "auto" }));
 }
 
 /** What a builder in a team needs to know about the others: who owns what, and how an interface changes. */
@@ -201,14 +231,15 @@ function teamLines(w: string, d: Dict, peers: [string, string, string, string[]]
     peers.map(([sid, name, role, files]) => `- ${name} · ${ROLES().at(role).at("title")} · ${sid} · ${files.slice(0, 6).join(", ")}${files.length > 6 ? ` (+${files.length - 6})` : ""}${over.has(`${sid} ${name}`) ? ` · handed over, may be gone: read ${path.join(P(w, "handoff"), `${name}.md`)}, ask the lead` : ""}`).join("\n") +
     `\nBuild against ${P(w, "contracts")}/. An interface has to change: agree the exact text with the teammates it touches. The one whose files serve the interface sends it to the lead, who edits the contract; then all of you follow it. ` +
     "Write what you agree into your own handoff at once, one line `Agreed with <name>: <exact text>`: messages are gone when the session closes. " +
-    "Tell a teammate as soon as something it waits for works, with the file or command that shows it. Never edit a teammate's file.";
+    "Tell a teammate as soon as something it waits for works, with the file or command that shows it. Never edit a teammate's file. " +
+    "Name every file you changed under `Files:` in your handoff, by its path from the project folder and also when it is outside your list: nothing else records what a team member writes.";
 }
 
 function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void {
   check(d.at("running").includes(sid), "Start stage first");
   ready(w, d, sid);
   check(st.at("owners").has(owner) && owner !== "lead", "Expected an assigned agent owner");
-  const job: Dict = st.get("dispatch", new Dict()).get(owner, dict({ role: "wave-builder", mode: "legacy" })), role: string = job.at("role");
+  const job: Dict = st.get("dispatch", new Dict()).get(owner, dict({ role: "software-engineer", mode: "legacy" })), role: string = job.at("role");
   const team = inTeam(d, st, owner), peers = teammates(d, st).filter(([, name]) => name !== owner);
   const call = dict({
     subagent_type: role, run_in_background: true, description: ROLES().at(role).at("title") + " · " + sid + " · " + owner,
@@ -228,7 +259,7 @@ function approve(w: string, d: Dict, sid: string, st: Dict, a: Values, independe
   check(files.length || screens, "Provide sample evidence");
   if (truthy(st.at("pilot")) || truthy(st.get("design_review")) || a.review) {
     const ok = (t: string): boolean => onlyPass(findall(String.raw`^Verdict:[ \t]*(.*)$`, t, "m")) && strip(t).endsWith("Verdict: PASS");
-    check(a.review && ok(read(scoped(a.review, w))), "Need design reviewer PASS");
+    check(a.review && ok(read(scoped(a.review, w))), "Need UX designer PASS");
     files.push(a.review);
   }
   d.at("approved").set(sid, dict({ source: independent ? "review" : "user", quote: a.quote ?? null, time: now(), refs: refs(st, w), files: artifacts(w, files) }));
@@ -288,7 +319,7 @@ function retry(w: string, d: Dict, sid: string, a: Values): boolean {
   if (attempts.length > limit || (last.length === repeat && last.slice(1).reduce((same, r) => idsOf(r).filter((x) => same.includes(x)), idsOf(last[0]!)).length > 0 && !a.progress)) {
     block("Repair stalled or exceeded limit. " + (auto(d) && !d.get("lead_unblocks", new Dict()).has(sid)
       ? `No question yet: a fresh agent finds the root cause, you take another approach, then wave unblock ${a.slug} ${sid} --lead "<approach>" --evidence <diagnosis file>`
-      : "The lead's own unblock is spent: this one is the person's (wave ask). Continue independent work."));
+      : "Two approaches did not hold. Set this stage aside, finish every stage that does not need it, then put it to the person once: what fails, what was tried, the options."));
   }
   return false;
 }
@@ -305,7 +336,7 @@ function limitStage(d: Dict, sid: string, st: Dict, a: Values, w: string): void 
   const f = [w, ROOT].map((base) => path.resolve(base, a.evidence ?? "")).find((p) => a.evidence && !path.relative(ROOT, p).startsWith("..") && isFilled(p));
   check(f, "--evidence: a file of this project that shows the attempt (a log, a screenshot)");
   check(a.level >= 1 && a.level < floor, `--level is the highest level this environment reaches, below E${floor}: 2 = the real handler on test data, 1 = unit tests`);
-  check(!truthy(d.get("destructive")) || strip(a.quote ?? ""), "This wave has a destructive step: going on without its real run is the person's decision. Ask (wave ask --about untested), then add --quote \"<their words>\"");
+  check(!truthy(d.get("destructive")) || strip(a.quote ?? ""), "This wave has a destructive step: going on without its real run is the person's decision. Ask them, then add --quote \"<their words>\"");
   st.update(dict({ p0_level: a.level, limit: `${tried} · needs: ${needs}` }));
   d.init("limits", new Dict()).set(sid, dict({ time: now(), tried, needs, evidence: rel(ROOT, f!), quote: strip(a.quote ?? "") || null }));
   const env: Dict[] = d.init("env_retries", new Dict()).init(sid, []), over = env.length > POL().at("autonomy").at("env_retries");
@@ -330,7 +361,7 @@ function open(w: string, d: Dict, sid: string, a: Values): void {
   check(!blocked.has(sid), `${sid} is blocked at the fix limit (${str(blocked.get(sid))}): ` +
     (auto(d) && !d.get("lead_unblocks", new Dict()).has(sid)
       ? `have an agent that did not write the fixes diagnose it, choose another approach, then wave unblock ${a.slug} ${sid} --lead "<approach>" --evidence <diagnosis file>`
-      : `it needs the person's decision, then wave unblock ${a.slug} ${sid} --quote "<their words>"`));
+      : `finish the stages that do not need it, then ask the person once; wave unblock ${a.slug} ${sid} --quote "<their words>"`));
   check(running.includes(sid) || (auto(d) && verified.has(sid) && !d.at("accepted").has(sid)), "Start this stage first");
   if (verified.has(sid) && auto(d)) check(![...verified.keys(), ...running].some((other) => dependencies(d, other).has(sid)), "Reopen with dependents before reverification");
   ready(w, d, sid);
@@ -525,8 +556,7 @@ function tidyUp(w: string): void {
   const left = isDir(P(w, "wt")) ? children(P(w, "wt")).map(nameOf) : [];
   check(!left.length, `Worktrees left in ${L(w, "wt")}: ${left.join(", ")}. Merge or drop each (git worktree remove), then close`);
   const loose = glob(path.join(ROOT, ".qa"), "*").filter((x) => isFile(x) && LAYOUT().at("script_ext").includes(suffix(x).toLowerCase())).map(nameOf).filter((n) => !n.startsWith("playwright.config."));
-  check(!loose.length, `Loose scripts at the .qa root: ${loose.slice(0, 8).join(", ")}. Move each to ${L(w, "probes")}/<owner>/ ` +
-    "(throwaway) or .qa/lib/ (a shared helper), then close");
+  if (loose.length) print(`Note: loose scripts at the .qa root: ${loose.slice(0, 8).join(", ")}. A throwaway one belongs in ${L(w, "probes")}/<owner>/, a shared helper in .qa/lib/.`);
   if (search(String.raw`^(?:#{2,4}|\s*[-*])\s*\**R-\d+`, textOf(P(w, "spec")), "m")) { // Phase A ran: its rules join the living spec
     const r = child(process.execPath, [path.join(HERE, "living-spec.mjs"), "merge", w, "--root", ROOT], 0);
     check(r.code === 0, "Living spec not merged (packs.md \"Living spec\"): " + strip(r.stderr || r.stdout));
@@ -568,7 +598,12 @@ function close(w: string, d: Dict, a: Values): void {
     const changed = changedFiles(d), left = undeclared(d, changed), known = declared(d);
     check(!left?.length, scopeProblem(d, left) ?? "");
     d.set("scope_check", left === null ? "unavailable" : "clean");
-    d.set("explained", hashes([...(changed ?? [])].filter((f) => !known.has(f))));
+    const theirs = othersFiles(d), met = [...(changed ?? [])].filter((f) => theirs.has(f)).sort();
+    if (met.length) {
+      print(`Changed by others in this folder, left to them: ${met.map((f) => `${f} (${theirs.get(f)})`).join(", ")}. The checks of this wave ran `
+        + "with those changes present. If this wave changed one of them or relies on it, reopen the stage and declare it.");
+    }
+    d.set("explained", hashes([...(changed ?? [])].filter((f) => !known.has(f) && !theirs.has(f))));
   }
   const full = !tiered(d) || d.at("tier") === "L" || truthy(d.at("release")) || a.release;
   check(a.qa || !full || (!tiered(d) && qaSlugs(d.at("slug")).length), "Need a passing acceptance-testing report for this build: every wave runs its test cases (Final QA)");
@@ -605,6 +640,7 @@ export function operate(w: string, a: Values): void {
     return;
   }
   const d: Dict = c === "check-spec" && !exists(ledger) ? ledgerless(w) : loads(read(ledger));
+  for (const st of stagesOf(d).values()) for (const job of (st.get("dispatch", new Dict()) as Dict).values()) job.set("role", jobOf(job.at("role")));
   if (!truthy(d.get("closed"))) indexWrite(w, d); // before the guards: a refused start still leaves a current index
   if (c === "check-spec") return checkSpec(w, d);
   if (c === "retro") {
@@ -619,7 +655,7 @@ export function operate(w: string, a: Values): void {
     budget(d);
     return;
   }
-  check(!truthy(d.get("closed")) || ["accept", "released", "next", "return", "miss", "build-id"].includes(c), "Wave closed");
+  check(!truthy(d.get("closed")) || ["accept", "released", "next", "return", "miss", "build-id", "diff", "files"].includes(c), "Wave closed");
   if (c === "rebrief") return rebrief(w, d, a);
   check(digest(P(w, "task")) === d.at("task"), "Approved brief changed. A requirement repair: wave rebrief after a new approval; new scope: a new brief.");
   if (c === "trace") return traceCmd(w, d, a as TraceOptions);
@@ -636,11 +672,13 @@ export function operate(w: string, a: Values): void {
   switch (c) {
     case "next": print(dumps(nextActions(w, d), { ascii: false, indent: 2 })); return;
     case "diff": return diff(d);
+    case "files": return files(w, d, a.repo);
     case "build-id": print(buildId(w, d)); return;
     case "plan": case "assign":
       check(!d.at("running").includes(sid) && !d.at("verified").has(sid), "Reopen before changing the plan");
       if (c === "plan") planStage(d, sid, a); else assign(st, a);
       validate(d);
+      meeting(d);
       break;
     case "mission": return mission(w, d, sid, st, a.owner);
     case "consent":
@@ -650,7 +688,7 @@ export function operate(w: string, a: Values): void {
       d.set("consent", dict({ spec: digest(P(w, "plan")), quote: a.quote, time: now() }));
       break;
     case "approve": case "design-check": approve(w, d, sid, st, a, c === "design-check"); break;
-    case "start": start(w, d, sid); break;
+    case "start": start(w, d, sid); meeting(d); break;
     case "retry": if (retry(w, d, sid, a)) return; break;
     case "limit": limitStage(d, sid, st, a, w); break;
     case "unblock": {
@@ -692,6 +730,9 @@ export function operate(w: string, a: Values): void {
     case "close": close(w, d, a); break;
   }
   persist(w, d, [c, sid, a.quote, a.reason].filter(Boolean).join(" "));
-  if (truthy(d.get("closed"))) save(path.join(w, "report.md"), report(w, d));
+  if (truthy(d.get("closed"))) {
+    save(path.join(w, "report.md"), report(w, d));
+    copyHome(w);
+  }
   print(summary(w, d));
 }

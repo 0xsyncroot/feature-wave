@@ -274,13 +274,12 @@ describe("a wave from the brief to the close", () => {
       has(out, ".qa/demo/probes/<owner>/");
       fs.unlinkSync(path.join(W, "diag.mjs")); fs.unlinkSync(p("scratch", "probe.mjs")); fs.rmdirSync(p("audit", "node_modules"));
       put(path.join(probes, "verify-S1/check.spec.ts"), "x");
-      const loose = put(path.join(root, ".qa/loose.mjs"), "x");
-      has(refuses("close"), "Loose scripts at the .qa root: loose.mjs");
-      fs.unlinkSync(loose);
+      put(path.join(root, ".qa/loose.mjs"), "x");
       put(path.join(root, ".qa/playwright.config.ts"), "x");
       fs.writeFileSync(index, "edited by hand");
     }
     const out = wave("close");
+    if (two) has(out, "Note: loose scripts at the .qa root: loose.mjs"); // a hint: it harms no product code
     if (two) { // a later agent finds the round that counts without opening every report
       const text = read(index), row = text.split("\n").find((x) => x.startsWith("| Intent check"));
       has(row ?? "", "| 2 | [fidelity-r2.md](review/fidelity-r2.md) | PASS | yes | r1 passed; checked again later |");

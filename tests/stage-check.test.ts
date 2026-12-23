@@ -41,7 +41,7 @@ const save = (p: Project, ok: boolean, result: Json): string => {
 test("the script names every checker the stage needs", () => {
   const plain = started().call();
   assert.equal(path.resolve(plain.scriptPath), path.resolve(SCRIPT));
-  assert.deepEqual(plain.args.jobs.map((j: Json) => j.agentType), ["code-reviewer", "wave-auditor"]);
+  assert.deepEqual(plain.args.jobs.map((j: Json) => j.agentType), ["code-reviewer", "qa-engineer"]);
   has(mission(plain.args.jobs[1].prompt), "python3 items.py");
   for (const j of plain.args.jobs) has(mission(j.prompt), `Snapshot: ${plain.args.snapshot}`);
   assert.deepEqual(started("S1").call().args.jobs.map((j: Json) => j.kind), ["code", "security", "audit"]);
@@ -52,8 +52,8 @@ test("the script names every checker the stage needs", () => {
 
 test("a clean run gives the reports verify reads", async () => {
   const { p, call } = started("S1"), { args } = call(), asked: string[] = [];
-  const r = await runs(args, (_, o) => { asked.push(o.agentType); return o.agentType === "wave-auditor" ? audited(p, args.snapshot, "PASS") : clean; });
-  assert.deepEqual(asked, ["code-reviewer", "security-engineer", "wave-auditor"], "no second look without a finding");
+  const r = await runs(args, (_, o) => { asked.push(o.agentType); return o.agentType === "qa-engineer" ? audited(p, args.snapshot, "PASS") : clean; });
+  assert.deepEqual(asked, ["code-reviewer", "security-engineer", "qa-engineer"], "no second look without a finding");
   save(p, true, r);
   for (const kind of ["code", "security"]) {
     const t = p.w.read(`review/${kind}-S1-r1.md`);
@@ -70,7 +70,7 @@ test("a finding blocks unless the second look refutes it with a place in the cod
   for (const [reason, verdict] of [["items.py:1 keeps the order", "PASS"], ["I do not think so", "REVISE"]] as const) {
     const { p, call } = started(), { args } = call();
     const r = await runs(args, (prompt, o) => {
-      if (o.agentType === "wave-auditor") return audited(p, args.snapshot, "PASS");
+      if (o.agentType === "qa-engineer") return audited(p, args.snapshot, "PASS");
       if (o.phase === "Check") return { ...clean, findings: [BUG, { ...BUG, id: "NAME", severity: "P2" }] };
       has(prompt, "code-1");
       lacks(prompt, '"NAME"');
@@ -86,18 +86,18 @@ test("a finding blocks unless the second look refutes it with a place in the cod
 
 test("a checker without a result is named, never passed over", async () => {
   const { p, call } = started(), { args } = call();
-  const r = await runs(args, (_, o) => (o.agentType === "wave-auditor" ? null : { ...clean, looked_at: [] }));
+  const r = await runs(args, (_, o) => (o.agentType === "qa-engineer" ? null : { ...clean, looked_at: [] }));
   const out = save(p, false, r);
-  has(out, "audit: no result (wave-auditor)");
+  has(out, "audit: no result (qa-engineer)");
   has(out, "code: the reviewer names nothing it read");
   assert.deepEqual(p.w.names("review", /^code-S1/), []);
   const lying = { ...audited(p, args.snapshot, "GAPS"), verdict: "PASS" };
-  has(save(p, false, { ...r, checks: [{ kind: "audit", agentType: "wave-auditor", result: lying }] }), "different verdicts");
+  has(save(p, false, { ...r, checks: [{ kind: "audit", agentType: "qa-engineer", result: lying }] }), "different verdicts");
 });
 
 test("several failed checks of one build are one repair round", async () => {
   const { p, call } = started(), { args } = call();
-  const out = save(p, true, await runs(args, (_, o) => o.agentType === "wave-auditor" ? audited(p, args.snapshot, "GAPS") : o.phase === "Check" ? { ...clean, findings: [{ ...BUG, where: p.root.at("items.py:1") }] } : null));
+  const out = save(p, true, await runs(args, (_, o) => o.agentType === "qa-engineer" ? audited(p, args.snapshot, "GAPS") : o.phase === "Check" ? { ...clean, findings: [{ ...BUG, where: p.root.at("items.py:1") }] } : null));
   has(out, "--failure ITEM-ORDER,EMPTY-LIST");
   has(p.w.read("review/code-S1-r1.md"), "· items.py:1 ·", "paths as the project sees them");
   p.root.write("items.py", "items=[2,1,3]");

@@ -1,65 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 684" width="1000" height="684">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 698" width="1000" height="698">
 <title id="title">Intent: which files it reads and writes</title>
 <desc id="description">Record the request, research the product, ask only what research cannot settle, write intent.md and pass Gate 1.</desc>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
-<rect x="0" y="0" width="1000" height="684" rx="12" fill="#faf9f5"/>
+<rect x="0" y="0" width="1000" height="698" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE W1 S</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">HOW A WAVE RUNS  /  SOLO</text>
 <text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Intent: which files it reads and writes</text>
 <text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Folders as in a wave started with 5.3 (wave paths SLUG prints them). Older waves keep flat files.</text>
-<text x="28" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
-<text x="330" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP</text>
-<text x="632" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
-<rect x="28" y="162" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="193" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">the request, images</text>
-<text x="42" y="215" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">earlier messages</text>
-<path d="M300 199L326 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="162" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="192.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Record the request</text>
-<text x="465" y="214.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">lead</text>
-<path d="M602 199L628 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="162" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="193.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">intent/raw.md</text>
-<text x="648" y="214.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ who it is for, at what moment</text>
-<rect x="28" y="250" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="281" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">intent/raw.md</text>
-<text x="42" y="303" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">wiki, pack, code, help, app</text>
-<path d="M300 287L326 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="250" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="280.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Research today’s product</text>
-<text x="465" y="302.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">one agent per whole question</text>
-<path d="M602 287L628 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="250" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="271" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">intent/answers/</text>
-<text x="648" y="292" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">intent/discovery.md, ref/</text>
-<text x="648" y="313" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint discovery: questions answered, 10 areas</text>
-<rect x="28" y="338" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="369" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">intent/discovery.md</text>
-<text x="42" y="391" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">code and web searches</text>
-<path d="M300 375L326 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="338" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="357.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Ask what research</text>
-<text x="465" y="379" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">cannot settle</text>
-<text x="465" y="401.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">you, one question at a time</text>
-<path d="M602 375L628 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="338" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="369.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">intent/decisions.md</text>
-<text x="648" y="390.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint: each question shows the search</text>
-<rect x="28" y="426" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="457" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">raw.md, discovery.md</text>
-<text x="42" y="479" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">decisions.md</text>
-<path d="M300 463L326 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="426" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="456.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Write the intent</text>
-<text x="465" y="478.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">lead · intent-reviewer checks</text>
-<path d="M602 463L628 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="426" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="457.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">intent/intent.md</text>
-<text x="648" y="478.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint intent + independent review</text>
-<rect x="28" y="514" width="944" height="62" rx="6" fill="#28584a"/>
-<text x="500" y="538.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="932">Gate 1   /   independent reviewer passes intent.md</text>
-<text x="500" y="561.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#eaf4f1" data-width="932">The intent is then frozen: a new goal is a new request.</text>
-<path d="M28 592L972 592" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="28" y="622" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">NEXT</text>
-<text x="970" y="622" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">req.md and the prototype are built from the approved intent.md.</text>
+<g transform="translate(0 -44)">
+<text x="28" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
+<text x="278" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP  ·  WHO DOES IT</text>
+<text x="652" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
+<rect x="28" y="200" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="232" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">the request, images</text>
+<text x="40" y="254" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">earlier messages</text>
+<path d="M248 238L274 238" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="200" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="235.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="241.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="241.4" r="1.7" fill="#fffefa"/><path d="M299.3 232.8L298.2 225.7L302.4 229L306 224.6L309.6 229L313.8 225.7L312.7 232.8Z" fill="#fffefa"/></g>
+<path d="M334 212V264" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="232.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Record the request</text>
+<text x="350" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">the lead alone</text>
+<path d="M622 238L648 238" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="200" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="232.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">intent/raw.md</text>
+<text x="668" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a">✓</text>
+<text x="690" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">who it is for, at what moment</text>
+<rect x="28" y="290" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="322" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">intent/raw.md</text>
+<text x="40" y="344" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">wiki, pack, code, help, app</text>
+<path d="M248 328L274 328" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="290" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.2" y="324.4" width="17.6" height="13.5" rx="3.5" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.5" cy="330.9" r="1.8" fill="#fffefa"/><circle cx="309.5" cy="330.9" r="1.8" fill="#fffefa"/><path d="M306 324.4L306 320.9" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="306" cy="319.5" r="1.9" fill="#fffefa"/></g>
+<path d="M334 302V354" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="313" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Research today’s product</text>
+<g><circle cx="359.4" cy="329" r="9.4" fill="#f0e7d4"/><g transform="translate(353.3 322.9) scale(0.508)" fill="none" stroke="#a87400" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21.5 21.5"/></g></g>
+<text x="373.8" y="334" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="234.2">Researcher</text>
+<text x="350" y="353" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">one agent per whole question</text>
+<path d="M622 328L648 328" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="290" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="312" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">intent/answers/</text>
+<text x="666" y="333" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">intent/discovery.md, ref/</text>
+<g><rect x="667.5" y="344" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 346.9L672.5 349L670.3 351.1" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 351.2L677.6 351.2" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="354" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">lint discovery: questions, 10 areas</text>
+<rect x="28" y="380" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="412" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">intent/discovery.md</text>
+<text x="40" y="434" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">code and web searches</text>
+<path d="M248 418L274 418" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="380" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><circle cx="306" cy="412.4" r="4.9" fill="#fffefa"/><path d="M297 429.2a9 9 0 0 1 17.9 0Z" fill="#fffefa"/></g>
+<path d="M334 392V444" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="412.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Ask what research cannot settle</text>
+<text x="350" y="433.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">you, on a card with options</text>
+<path d="M622 418L648 418" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="380" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="412.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">intent/decisions.md</text>
+<g><rect x="667.5" y="423.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 426.4L672.5 428.5L670.3 430.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 430.7L677.6 430.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="433.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">lint: each question shows the search</text>
+<rect x="28" y="470" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="502" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">raw.md, discovery.md</text>
+<text x="40" y="524" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">decisions.md</text>
+<path d="M248 508L274 508" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="470" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="505.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="511.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="511.4" r="1.7" fill="#fffefa"/><path d="M299.3 502.8L298.2 495.7L302.4 499L306 494.6L309.6 499L313.8 495.7L312.7 502.8Z" fill="#fffefa"/></g>
+<path d="M334 482V534" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="502.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Write the intent</text>
+<text x="350" y="523.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">the lead alone</text>
+<path d="M622 508L648 508" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="470" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="502.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">intent/intent.md</text>
+<g><rect x="669.1" y="516.5" width="9.8" height="7.5" rx="2" fill="none" stroke="#28584a" stroke-width="1.1"/><circle cx="672" cy="520.1" r="1" fill="#28584a"/><circle cx="676" cy="520.1" r="1" fill="#28584a"/><path d="M674 516.5L674 514.5" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="674" cy="513.8" r="1.1" fill="#28584a"/></g>
+<g><circle cx="699.2" cy="518.5" r="9.2" fill="#dce7f7"/><g transform="translate(693.2 512.5) scale(0.501)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/></g></g>
+<text x="713.5" y="523.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="256.54">Business Analyst, after lint</text>
+<rect x="28" y="562" width="944" height="62" rx="6" fill="#28584a"/>
+<text x="500" y="586.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="932">Gate 1   /   independent reviewer passes intent.md</text>
+<text x="500" y="609.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#eaf4f1" data-width="932">The intent is then frozen: a new goal is a new request.</text>
+<g><rect x="52.9" y="589.3" width="18.1" height="13.9" rx="3.6" fill="none" stroke="#fffefa" stroke-width="2.1"/><circle cx="58.4" cy="595.9" r="1.8" fill="#fffefa"/><circle cx="65.6" cy="595.9" r="1.8" fill="#fffefa"/><path d="M62 589.3L62 585.7" fill="none" stroke="#fffefa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="62" cy="584.3" r="2" fill="#fffefa"/></g>
+<path d="M28 640L972 640" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="670" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">NEXT</text>
+<text x="970" y="670" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">req.md and the prototype are built from the approved intent.md.</text>
+</g>
 </svg>

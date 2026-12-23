@@ -32,7 +32,7 @@
 <text x="413" y="339.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="250">regression checks and risk</text>
 <rect x="643" y="274" width="326" height="78" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="806" y="305.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="314">Validate the brief</text>
-<text x="806" y="329.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="314">brief.mjs lint + brief-judge where due</text>
+<text x="806" y="329.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="314">brief.mjs lint, then Business Analyst</text>
 <path d="M545 313L641 313" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M805 220L805 272" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M805 353V372Q805 384 793 384H186Q174 384 174 396V419" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>

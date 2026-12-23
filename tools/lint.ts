@@ -6,8 +6,10 @@
  *   4. gates.md declares the expected edition.
  *   5. Nothing in the payload needs Python, and every script a guide names exists.
  *   6. No Python file or pytest in what a person reads: the start pages, docs/guide, the pictures, the skill texts (the scripts are TypeScript).
+ *   7. No private name in either edition, nor in any file git tracks (the repository is public).
  * Usage: npx tsx tools/lint.ts dist/solo/.claude solo
  */
+import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +37,22 @@ function pythonShown(root: string): string[] {
     (/[\w-]\.py\b|\bpytest\b/.test(line) ? [`Python shown in ${posix(path.relative(repo, f))}:${i + 1}: ${/.{0,30}(?:\.py\b|\bpytest\b)/.exec(line)![0]}`] : [])));
 }
 
+/** Words of rules that are gone. Each came back once in some guide that nobody had updated. */
+const GONE: [RegExp, string][] = [
+  [/one question at a time|từng câu một/i, "independent questions go out together"],
+  [/You stop at \d+ turns/, "builders have no turn limit"],
+  [/explicit `--team`/, "two or more builders are a team by default"],
+  [/install\.cmd/, "there is no such file"],
+  [/detached trial tree/, "a trial builds in a worktree (side-by-side.md)"],
+  [/`wave ask\b|worktree\.md/, "removed in 6.5.0"],
+  [/(?:by|the) agent team (?:checks|reviews|audits)|(?:done|checked) by the agent team/, "those who judge are independent agents, never the team that builds"],
+  [/(?<![\w-])(?:brief-judge|intent-reviewer|ui-ux-designer|performance-engineer|database-engineer|game-developer|wave-(?:critic|researcher|builder|design-reviewer|auditor)|test-(?:designer|executor|reviewer))(?![\w-])/, "renamed or merged into another role in 6.6.0 (`was` in roles.json)"],
+  [/one-off scripts go in `work/, "scripts go to .qa/<slug>/probes/"],
+];
+export function goneRules(files: string[], name: (f: string) => string): string[] {
+  return files.flatMap((f) => readText(f).split("\n").flatMap((l, i) => GONE.filter(([re]) => re.test(l)).map(([re, why]) => `old rule in ${name(f)}:${i + 1}: "${re.exec(l)![0]}" (${why})`)));
+}
+
 export function lint(root: string, edition: string): string[] {
   const errs: string[] = [];
   const fw = path.join(root, "skills/feature-wave");
@@ -60,7 +78,7 @@ export function lint(root: string, edition: string): string[] {
     }
   }
   const text = all.filter((f) => /\.(md|json|sh|mjs|cjs|js|yml|txt|html)$/.test(f));
-  if (edition === "enterprise") {
+  {
     for (const f of text) readText(f).split("\n").forEach((line, i) => { if (/\/root\/|\/home\/[a-z]/i.test(line) || privateIn(line)) errs.push(`private reference ${rel(f)}:${i + 1}: ${line.trim().slice(0, 70)}`); });
   }
   const scripts = new Set(all.filter((f) => /\/scripts\//.test(posix(f))).map((f) => path.basename(f)));
@@ -73,8 +91,20 @@ export function lint(root: string, edition: string): string[] {
   }
   const gates = path.join(fw, "gates.md");
   if (!fs.existsSync(gates) || !readText(gates).includes(`Edition: **${edition}**`)) errs.push(`gates.md is not the ${edition} edition`);
-  errs.push(...pythonShown(root));
+  const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), shown = [...["README.md", "README.vi.md", "SOLO.md"].map((f) => path.join(repo, f)), ...walk(path.join(repo, "docs/guide"))];
+  errs.push(...pythonShown(root), ...privateTracked(), ...goneRules([...text.filter((f) => !f.endsWith("roles.json")), ...shown.filter((f) => f.endsWith(".md"))], (f) => posix(path.relative(repo, f))));
   return errs;
+}
+
+/** Names of the owner's other projects in files that git publishes. Needs the local word list; without it nothing is checked. */
+function privateTracked(): string[] {
+  if (!PRIVATE.length) return [];
+  const home = path.dirname(path.dirname(fileURLToPath(import.meta.url))), r = spawnSync("git", ["-C", home, "ls-files", "-z"], { encoding: "utf8" });
+  if (r.status !== 0) return [];
+  return r.stdout.split("\0").filter((f) => f && fs.existsSync(path.join(home, f))).flatMap((f) => {
+    const t = fs.readFileSync(path.join(home, f), "utf8").toLowerCase();
+    return PRIVATE.filter((w) => t.includes(w.toLowerCase())).map((w) => `private name in a public file: ${f} (${w})`);
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

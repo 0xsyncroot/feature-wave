@@ -23,7 +23,7 @@
 <text x="500" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">Review code on every stage.</text>
 <text x="500" y="338.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">Security or speed checks by risk.</text>
 <rect x="681" y="267" width="290" height="89" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
-<text x="826" y="294" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#1c1b18" data-width="278">Independent audit</text>
+<text x="826" y="294" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#1c1b18" data-width="278">Independent QA</text>
 <text x="826" y="317.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">Try each requirement and</text>
 <text x="826" y="338.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="400" fill="#595851" data-width="278">the behaviors marked K-n.</text>
 <path d="M174 357V368Q174 380 186 380H814Q826 380 826 368V357" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>

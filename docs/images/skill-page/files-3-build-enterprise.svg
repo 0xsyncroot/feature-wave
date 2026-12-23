@@ -1,110 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 1036" width="1000" height="1036">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 1154" width="1000" height="1154">
 <title id="title">Build: from the approved concept to a verified build</title>
 <desc id="description">Detail every approved rule in spec.md, plan, split into tasks, check them against the intent, design the test cases, build in parallel groups, verify on the real build, then close.</desc>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
-<rect x="0" y="0" width="1000" height="1036" rx="12" fill="#faf9f5"/>
+<rect x="0" y="0" width="1000" height="1154" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE W3 E</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">HOW A WAVE RUNS  /  ENTERPRISE</text>
 <text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Build: from the approved concept to a verified build</text>
-<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Automatic after Gate 2: the lead looks things up and decides; a question to a person needs a record (wave ask).</text>
-<text x="28" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
-<text x="330" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP</text>
-<text x="632" y="140" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
-<rect x="28" y="162" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="193" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">req.md, prototype.html</text>
-<text x="42" y="215" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">code, living spec</text>
-<path d="M300 199L326 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="162" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="192.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Detail every rule</text>
-<text x="465" y="214.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">behaviour spec</text>
-<path d="M602 199L628 199" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="162" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="183" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">spec/spec.md</text>
-<text x="648" y="204" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">spec/checklists/requirements.md</text>
-<text x="648" y="225" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ lint spec: every rule, every screen</text>
-<rect x="28" y="250" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="281" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">spec/spec.md, task.md</text>
-<text x="42" y="303" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">plan/research/</text>
-<path d="M300 287L326 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="250" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="280.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Plan the build</text>
-<text x="465" y="302.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">contracts, stages, screens of each</text>
-<path d="M602 287L628 287" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="250" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="281.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">plan/plan.md</text>
-<text x="648" y="302.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ check-spec; wave-critic on every plan</text>
-<rect x="28" y="338" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="369" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">plan/plan.md</text>
-<text x="42" y="391" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">spec/spec.md</text>
-<path d="M300 375L326 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="338" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="368.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Split into tasks</text>
-<text x="465" y="390.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">[P] = no shared file</text>
-<path d="M602 375L628 375" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="338" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="369.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">plan/tasks.md</text>
-<text x="648" y="390.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ check-spec: owned files, no clash</text>
-<rect x="28" y="426" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="457" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">task.md, req.md, prototype</text>
-<text x="42" y="479" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">spec/spec.md, plan/plan.md</text>
-<path d="M300 463L326 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="426" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="456.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Check against the intent</text>
-<text x="465" y="478.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">intent-reviewer, fresh context</text>
-<path d="M602 463L628 463" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="426" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="457.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">evidence/review/fidelity-r&lt;n&gt;.md</text>
-<text x="648" y="478.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ start refuses on any drift</text>
-<rect x="28" y="514" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="545" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">task.md, plan.md, spec.md</text>
-<text x="42" y="567" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">prototype.html  (screens)</text>
-<path d="M300 551L326 551" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="514" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="544.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Design the test cases</text>
-<text x="465" y="566.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">while the build runs</text>
-<path d="M602 551L628 551" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="514" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="535" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">.qa/&lt;slug&gt;/testcases.yml</text>
-<text x="648" y="556" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">.qa/&lt;slug&gt;/walks.json</text>
-<text x="648" y="577" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ a case per rule scenario and screen</text>
-<rect x="28" y="602" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="644" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">plan/tasks.md, BRIEF.md</text>
-<path d="M300 639L326 639" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="602" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="632.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Build as an agent team</text>
-<text x="465" y="654.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">one builder per [P] group</text>
-<path d="M602 639L628 639" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="602" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="623" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" fill="#1c1b18" data-width="316">product code, unit tests</text>
-<text x="648" y="644" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">build/handoff/, build/tasks/</text>
-<text x="648" y="665" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ a failing check first for each P0</text>
-<rect x="28" y="690" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="721" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">the running build</text>
-<text x="42" y="743" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="400" fill="#595851" data-width="246">.qa/&lt;slug&gt;/testcases.yml</text>
-<path d="M300 727L326 727" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="690" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="720.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Check the stage</text>
-<text x="465" y="742.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">one workflow · reviewer, auditor</text>
-<path d="M602 727L628 727" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="690" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="711" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">evidence/  (read INDEX.md first)</text>
-<text x="648" y="732" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">.qa/&lt;slug&gt;/runs/  (smoke)</text>
-<text x="648" y="753" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ P0 cases pass; approved screens kept</text>
-<rect x="28" y="778" width="270" height="74" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="42" y="820" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="246">all of the above</text>
-<path d="M300 815L326 815" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="330" y="778" width="270" height="74" rx="6" fill="#1c1b18"/>
-<text x="465" y="808.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.2" font-weight="600" fill="#fffefa" data-width="258">Final run, retro, close</text>
-<text x="465" y="830.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#dad8ce" data-width="258">lead · test-executor</text>
-<path d="M602 815L628 815" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="632" y="778" width="340" height="74" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-<text x="648" y="799" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">.qa/&lt;slug&gt;/report.html</text>
-<text x="648" y="820" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="14.5" font-weight="600" fill="#1c1b18" data-width="316">retro.md, report.md, living spec</text>
-<text x="648" y="841" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="600" fill="#28584a" data-width="316">✓ wave close: final run on this build</text>
-<rect x="28" y="866" width="944" height="62" rx="6" fill="#da7958"/>
-<text x="500" y="890.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">A person tries the build</text>
-<text x="500" y="913.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Only their own words accept or return it.</text>
-<path d="M28 944L972 944" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="28" y="974" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">LIMIT</text>
-<text x="970" y="974" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Scripts check form and sources. Reviewers and the auditor judge whether the content is right.</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Automatic after Gate 2: the lead looks things up and decides; what is left for a person goes out as a card with options.</text>
+<g transform="translate(0 -44)">
+<text x="28" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">READS</text>
+<text x="278" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP  ·  WHO DOES IT</text>
+<text x="652" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
+<rect x="28" y="200" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="232" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">req.md, prototype.html</text>
+<text x="40" y="254" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">code, living spec</text>
+<path d="M248 238L274 238" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="200" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="235.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="241.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="241.4" r="1.7" fill="#fffefa"/><path d="M299.3 232.8L298.2 225.7L302.4 229L306 224.6L309.6 229L313.8 225.7L312.7 232.8Z" fill="#fffefa"/></g>
+<path d="M334 212V264" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="232.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Detail every rule</text>
+<text x="350" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">behaviour spec</text>
+<path d="M622 238L648 238" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="200" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="222" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">spec/spec.md</text>
+<text x="666" y="243" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">spec/checklists/requirements.md</text>
+<g><rect x="667.5" y="254" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 256.9L672.5 259L670.3 261.1" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 261.2L677.6 261.2" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="264" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">lint spec: every rule, every screen</text>
+<rect x="28" y="290" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="322" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">spec/spec.md, task.md</text>
+<text x="40" y="344" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">plan/research/</text>
+<path d="M248 328L274 328" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="290" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="325.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="331.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="331.4" r="1.7" fill="#fffefa"/><path d="M299.3 322.8L298.2 315.7L302.4 319L306 314.6L309.6 319L313.8 315.7L312.7 322.8Z" fill="#fffefa"/></g>
+<path d="M334 302V354" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="322.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Plan the build</text>
+<text x="350" y="343.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">contracts, stages, screens of each</text>
+<path d="M622 328L648 328" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="290" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="322.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">plan/plan.md</text>
+<g><rect x="669.1" y="336.5" width="9.8" height="7.5" rx="2" fill="none" stroke="#28584a" stroke-width="1.1"/><circle cx="672" cy="340.1" r="1" fill="#28584a"/><circle cx="676" cy="340.1" r="1" fill="#28584a"/><path d="M674 336.5L674 334.5" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="674" cy="333.8" r="1.1" fill="#28584a"/></g>
+<g><circle cx="699.2" cy="338.5" r="9.2" fill="#e9e1f4"/><g transform="translate(693.2 332.5) scale(0.501)" fill="none" stroke="#7b4fc0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2.5" width="8" height="6" rx="1"/><rect x="2.5" y="15.5" width="7" height="6" rx="1"/><rect x="14.5" y="15.5" width="7" height="6" rx="1"/><path d="M12 8.5V12M6 15.5V12H18V15.5"/></g></g>
+<text x="713.5" y="343.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="256.54">Solution Architect, on every plan</text>
+<rect x="28" y="380" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="412" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">plan/plan.md</text>
+<text x="40" y="434" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">spec/spec.md</text>
+<path d="M248 418L274 418" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="380" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="415.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="421.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="421.4" r="1.7" fill="#fffefa"/><path d="M299.3 412.8L298.2 405.7L302.4 409L306 404.6L309.6 409L313.8 405.7L312.7 412.8Z" fill="#fffefa"/></g>
+<path d="M334 392V444" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="412.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Split into tasks</text>
+<text x="350" y="433.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">[P] = no shared file</text>
+<path d="M622 418L648 418" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="380" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="412.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">plan/tasks.md</text>
+<g><rect x="667.5" y="423.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 426.4L672.5 428.5L670.3 430.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 430.7L677.6 430.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="433.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">check-spec: owned files, no clash</text>
+<rect x="28" y="470" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="502" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">task.md, req.md</text>
+<text x="40" y="524" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">spec.md, plan.md</text>
+<path d="M248 508L274 508" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="470" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.2" y="504.4" width="17.6" height="13.5" rx="3.5" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.5" cy="510.9" r="1.8" fill="#fffefa"/><circle cx="309.5" cy="510.9" r="1.8" fill="#fffefa"/><path d="M306 504.4L306 500.9" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="306" cy="499.5" r="1.9" fill="#fffefa"/></g>
+<path d="M334 482V534" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="502.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Check against the intent</text>
+<g><circle cx="359.4" cy="518.5" r="9.4" fill="#dce7f7"/><g transform="translate(353.3 512.4) scale(0.508)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/></g></g>
+<text x="373.8" y="523.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="234.2">Business Analyst</text>
+<path d="M622 508L648 508" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="470" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="502.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">evidence/review/fidelity-r&lt;n&gt;.md</text>
+<g><rect x="667.5" y="513.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 516.4L672.5 518.5L670.3 520.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 520.7L677.6 520.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="523.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">start refuses on any drift</text>
+<rect x="28" y="560" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="592" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">plan.md, spec.md</text>
+<text x="40" y="614" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">prototype.html</text>
+<path d="M248 598L274 598" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="560" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.2" y="594.4" width="17.6" height="13.5" rx="3.5" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.5" cy="600.9" r="1.8" fill="#fffefa"/><circle cx="309.5" cy="600.9" r="1.8" fill="#fffefa"/><path d="M306 594.4L306 590.9" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="306" cy="589.5" r="1.9" fill="#fffefa"/></g>
+<path d="M334 572V624" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="583" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Design the test cases</text>
+<g><circle cx="359.4" cy="599" r="9.4" fill="#d6eaea"/><g transform="translate(353.3 592.9) scale(0.508)" fill="none" stroke="#0f8683" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2.5H15.5M10 2.5V9L4.6 18.6Q3.4 21.5 6.4 21.5H17.6Q20.6 21.5 19.4 18.6L14 9V2.5M7.4 15H16.6"/></g></g>
+<text x="373.8" y="604" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="234.2">Test Engineer</text>
+<text x="350" y="623" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">while the build runs</text>
+<path d="M622 598L648 598" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="560" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="582" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">.qa/&lt;slug&gt;/testcases.yml</text>
+<text x="666" y="603" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">.qa/&lt;slug&gt;/walks.json</text>
+<g><rect x="669.1" y="617" width="9.8" height="7.5" rx="2" fill="none" stroke="#28584a" stroke-width="1.1"/><circle cx="672" cy="620.6" r="1" fill="#28584a"/><circle cx="676" cy="620.6" r="1" fill="#28584a"/><path d="M674 617L674 615" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="674" cy="614.3" r="1.1" fill="#28584a"/></g>
+<g><circle cx="699.2" cy="619" r="9.2" fill="#deebdd"/><g transform="translate(693.2 613) scale(0.501)" fill="none" stroke="#3b8a35" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4H4.5V21.5H19.5V4H15.5M8.5 2.3H15.5V6H8.5ZM8.4 13.6 11 16.2 15.8 11"/></g></g>
+<text x="713.5" y="624" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="256.54">QA Engineer, after qa.mjs lint</text>
+<rect x="28" y="650" width="218" height="82" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="696" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">plan/tasks.md, BRIEF.md</text>
+<path d="M248 691L274 691" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="650" width="342" height="82" rx="6" fill="#1c1b18"/>
+<rect x="340" y="656" width="274" height="70" rx="5" fill="none" stroke="#bad0bf" stroke-width="1.4" stroke-dasharray="5 5"/>
+<g><rect x="299.6" y="681.1" width="12.8" height="9.8" rx="2.6" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="303.4" cy="685.8" r="1.3" fill="#fffefa"/><circle cx="308.6" cy="685.8" r="1.3" fill="#fffefa"/><rect x="291.1" y="693.9" width="12.8" height="9.8" rx="2.6" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="294.9" cy="698.6" r="1.3" fill="#fffefa"/><circle cx="300" cy="698.6" r="1.3" fill="#fffefa"/><rect x="308.1" y="693.9" width="12.8" height="9.8" rx="2.6" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="312" cy="698.6" r="1.3" fill="#fffefa"/><circle cx="317.1" cy="698.6" r="1.3" fill="#fffefa"/></g>
+<text x="350" y="676" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Build team</text>
+<g><circle cx="357" cy="693.4" r="8.6" fill="#dce7f7"/><g transform="translate(351.4 687.8) scale(0.466)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7.5" rx="2"/><rect x="3" y="13.5" width="18" height="7.5" rx="2"/><circle cx="7.4" cy="6.7" r="1.2" fill="#2f6fd0"/><circle cx="7.4" cy="17.2" r="1.2" fill="#2f6fd0"/></g></g>
+<text x="370" y="698" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="400" fill="#dad8ce" data-width="67">Backend</text>
+<g><circle cx="445" cy="693.4" r="8.6" fill="#f6e3d8"/><g transform="translate(439.4 687.8) scale(0.466)" fill="none" stroke="#cc5a1b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="20" height="17" rx="2"/><path d="M2 9H22"/><circle cx="5.6" cy="6.3" r="1" fill="#cc5a1b"/><circle cx="9" cy="6.3" r="1" fill="#cc5a1b"/></g></g>
+<text x="458" y="698" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="400" fill="#dad8ce" data-width="67">Frontend</text>
+<g><circle cx="533" cy="693.4" r="8.6" fill="#e9e1f4"/><g transform="translate(527.4 687.8) scale(0.466)" fill="none" stroke="#7b4fc0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="1.8" width="11" height="20.4" rx="2.4"/><path d="M10.6 18.4H13.4"/></g></g>
+<text x="546" y="698" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="400" fill="#dad8ce" data-width="67">Mobile</text>
+<g><circle cx="357" cy="712.4" r="8.6" fill="#e3e7ea"/><g transform="translate(351.4 706.8) scale(0.466)" fill="none" stroke="#5c6f82" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.2"/><path d="M12 5.4V1.8M12 18.6V22.2M5.4 12H1.8M18.6 12H22.2M7.3 7.3 4.8 4.8M16.7 16.7 19.2 19.2M16.7 7.3 19.2 4.8M7.3 16.7 4.8 19.2"/></g></g>
+<text x="370" y="717" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="400" fill="#dad8ce" data-width="67">DevOps</text>
+<g><circle cx="445" cy="712.4" r="8.6" fill="#deebdd"/><g transform="translate(439.4 706.8) scale(0.466)" fill="none" stroke="#3b8a35" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6 1.8 12 7.5 18M16.5 6 22.2 12 16.5 18M13.8 4 10.2 20"/></g></g>
+<text x="458" y="717" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="400" fill="#dad8ce" data-width="67">Software</text>
+<path d="M622 691L648 691" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="650" width="320" height="82" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="675" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="600" fill="#1c1b18" data-width="296">product code, unit tests</text>
+<text x="666" y="696" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">build/handoff/, build/tasks/</text>
+<g><rect x="667.5" y="707" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 709.9L672.5 712L670.3 714.1" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 714.2L677.6 714.2" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="717" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">a failing check first for each P0</text>
+<rect x="28" y="746" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="778" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">the running build</text>
+<text x="40" y="800" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">.qa/&lt;slug&gt;/testcases.yml</text>
+<path d="M248 784L274 784" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="746" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="291" y="780.6" width="6.7" height="6.7" rx="1.6" fill="none" stroke="#fffefa" stroke-width="2"/><rect x="302.6" y="780.6" width="6.7" height="6.7" rx="1.6" fill="none" stroke="#fffefa" stroke-width="2"/><rect x="314.3" y="780.6" width="6.7" height="6.7" rx="1.6" fill="none" stroke="#fffefa" stroke-width="2"/><path d="M298.8 784L301.5 784" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M310.5 784L313.2 784" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M334 758V810" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="769" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Stage check</text>
+<g><circle cx="359.4" cy="785" r="9.4" fill="#dce7f7"/><g transform="translate(353.3 778.9) scale(0.508)" fill="none" stroke="#2f6fd0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8"/><path d="M16.4 16.4 21.8 21.8M8.8 7.8 6.4 10.5 8.8 13.2M12.2 7.8 14.6 10.5 12.2 13.2"/></g></g>
+<text x="373.8" y="790" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce">Code Reviewer</text>
+<g><circle cx="493.2" cy="785" r="9.4" fill="#deebdd"/><g transform="translate(487.1 778.9) scale(0.508)" fill="none" stroke="#3b8a35" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4H4.5V21.5H19.5V4H15.5M8.5 2.3H15.5V6H8.5ZM8.4 13.6 11 16.2 15.8 11"/></g></g>
+<text x="507.6" y="790" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce">QA Engineer</text>
+<g><circle cx="359.4" cy="804" r="9.4" fill="#f5dcdb"/><g transform="translate(353.3 797.9) scale(0.508)" fill="none" stroke="#c2332d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.2 20 5.2V11.5Q20 18.6 12 21.8 4 18.6 4 11.5V5.2ZM8.6 11.8 11 14.2 15.6 9.4"/></g></g>
+<text x="373.8" y="809" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="234.2">Security Engineer, for a risk</text>
+<path d="M622 784L648 784" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="746" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="768" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">evidence/  (read INDEX.md first)</text>
+<text x="666" y="789" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">.qa/&lt;slug&gt;/runs/  (smoke)</text>
+<g><rect x="667.5" y="800" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 802.9L672.5 805L670.3 807.1" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 807.2L677.6 807.2" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="810" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">wave verify: P0 cases, screens</text>
+<rect x="28" y="836" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="868" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">.qa/&lt;slug&gt;/testcases.yml</text>
+<text x="40" y="890" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">the finished build</text>
+<path d="M248 874L274 874" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="836" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.2" y="870.4" width="17.6" height="13.5" rx="3.5" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.5" cy="876.9" r="1.8" fill="#fffefa"/><circle cx="309.5" cy="876.9" r="1.8" fill="#fffefa"/><path d="M306 870.4L306 866.9" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="306" cy="865.5" r="1.9" fill="#fffefa"/></g>
+<path d="M334 848V900" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="868.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Final run</text>
+<g><circle cx="359.4" cy="884.5" r="9.4" fill="#d6eaea"/><g transform="translate(353.3 878.4) scale(0.508)" fill="none" stroke="#0f8683" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2.5H15.5M10 2.5V9L4.6 18.6Q3.4 21.5 6.4 21.5H17.6Q20.6 21.5 19.4 18.6L14 9V2.5M7.4 15H16.6"/></g></g>
+<text x="373.8" y="889.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="234.2">Test Engineer</text>
+<path d="M622 874L648 874" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="836" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="868.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">.qa/&lt;slug&gt;/report.html</text>
+<g><rect x="667.5" y="879.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 882.4L672.5 884.5L670.3 886.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 886.7L677.6 886.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="889.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">qa.mjs: result from the runs</text>
+<rect x="28" y="926" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
+<text x="40" y="969" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">all of the above</text>
+<path d="M248 964L274 964" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="278" y="926" width="342" height="76" rx="6" fill="#1c1b18"/>
+<g><rect x="297.6" y="961.2" width="16.8" height="12.9" rx="3.4" fill="none" stroke="#fffefa" stroke-width="2"/><circle cx="302.6" cy="967.4" r="1.7" fill="#fffefa"/><circle cx="309.4" cy="967.4" r="1.7" fill="#fffefa"/><path d="M299.3 958.8L298.2 951.7L302.4 955L306 950.6L309.6 955L313.8 951.7L312.7 958.8Z" fill="#fffefa"/></g>
+<path d="M334 938V990" fill="none" stroke="#595851" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="958.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.6" font-weight="600" fill="#fffefa" data-width="258">Retro and close</text>
+<text x="350" y="979.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#dad8ce" data-width="258">the lead alone</text>
+<path d="M622 964L648 964" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="652" y="926" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
+<text x="666" y="948" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">retro.md, report.md</text>
+<text x="666" y="969" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="600" fill="#1c1b18" data-width="296">living spec</text>
+<g><rect x="667.5" y="980" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 982.9L672.5 985L670.3 987.1" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 987.2L677.6 987.2" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="690" y="990" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">wave close: final run on this build</text>
+<rect x="28" y="1018" width="944" height="62" rx="6" fill="#da7958"/>
+<text x="500" y="1042.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="932">A person tries the build</text>
+<text x="500" y="1065.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="932">Only their own words accept or return it.</text>
+<g><circle cx="62" cy="1043.3" r="5.1" fill="#1c1b18"/><path d="M52.8 1060.5a9.2 9.2 0 0 1 18.4 0Z" fill="#1c1b18"/></g>
+<path d="M28 1096L972 1096" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="1126" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">LIMIT</text>
+<text x="970" y="1126" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Scripts check form and sources. Reviewers and the QA Engineer judge whether the content is right.</text>
+</g>
 </svg>

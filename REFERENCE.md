@@ -71,7 +71,7 @@ There are two routes and no size tiers. Each step of a wave runs on its own cond
 | Phase A (intent, requirement, prototype) | The brief says `Front: yes` |
 | Design gate | `UI: yes` |
 | Researchers | The plan has an open question (an UNKNOWN row) |
-| Plan check by `wave-critic` | Enterprise: every wave. Solo: shared contracts, a data model or migration, a destructive step or more than one owner |
+| Plan check by `solution-architect` | Enterprise: every wave. Solo: shared contracts, a data model or migration, a destructive step or more than one owner |
 | Test cases | Every wave: designed from the plan while the build runs; reviewed on the current set; a stage's P0 cases are its smoke before `wave verify`; the final run on the delivered build before close |
 | Intent check (`fidelity-r<n>.md`) | Every wave with layout 2: before the build and after any change to spec or plan; spec and plan say what was approved, nothing more |
 | Trace chain (`wave trace`) | From the first `wave start`: a change to `spec.md`, `plan.md`, `tasks.md` or the test cases is stamped with its reason, top down |
@@ -208,7 +208,7 @@ Every wave closes on a passing linked test run registered for the final build. E
 <details>
 <summary><strong>17 · Which specialists take part?</strong></summary>
 
-![The lead selects from 22 available roles for research, engineering, independent review and verification. The selected team depends on the scope.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/roles.svg)
+![The lead selects from 13 roles for research, review, engineering and testing. The selected team depends on the scope.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/roles.svg)
 
 The lead selects only the roles required for a change. Independent review roles do not write the code they review. The available agent files include one from the core layer and 21 from the base layer.
 

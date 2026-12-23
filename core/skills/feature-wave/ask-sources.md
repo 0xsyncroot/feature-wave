@@ -29,7 +29,7 @@ Write the answer with its sources (file and line, page or URL) to <answers folde
 Last message: one line.` })
 ```
 
-`general-purpose` on purpose: it starts with the project's CLAUDE.md and can call MCP tools and skills. `wave-researcher` has neither and is for code questions in the plan. The price: it also sees the session's other MCP tools, so keep the read-only line in the prompt. Send an MCP tool that answers questions the whole question too, never keywords.
+`general-purpose` on purpose: it starts with the project's CLAUDE.md and can call MCP tools and skills. The price: it also sees the session's other MCP tools, so keep the read-only line in the prompt. Send an MCP tool that answers questions the whole question too, never keywords.
 
 ## 3. Read the answers as a newcomer
 

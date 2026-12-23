@@ -80,8 +80,8 @@ export type Point = [viewport: string, status: string];
 export type Json = Record<string, any>;
 
 export class Project {
-  readonly root = new Folder(tmp());
-  readonly w = new Folder(this.root.at(`.wave/${SLUG}`));
+  readonly root: Folder;
+  readonly w: Folder;
   /** 5.3: reviewed test cases before start, a stage smoke before verify, a final run before close. */
   autoQa = true;
   /** Rules 4: explain the events in retro.md before the next step asks for them. */
@@ -92,7 +92,9 @@ export class Project {
   /** Write a passing plan check before start. */
   private planCheck = true;
 
-  constructor() {
+  constructor(dir = tmp()) {
+    this.root = new Folder(dir);
+    this.w = new Folder(this.root.at(`.wave/${SLUG}`));
     this.w.mkdir("");
     this.w.write("task.md", BRIEF_MD);
     this.w.write("raw.md", "Preserve item order");
@@ -325,7 +327,7 @@ export class Project {
     this.w.write("spec.md", "# Spec\n## Change log — time · change · why\n");
     this.specAc();
     this.w.write("review/plan-r1.md", `# Plan review\nSpec: ${specSha(this.cli("check-spec"))}\n## Verdict: APPROVE\n`);
-    this.w.write("GATES.md", "| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n");
+    this.w.write("GATES.md", "| Plan check | approved | solution-architect | review/plan-r1.md | 2026-12-19 |\n");
   }
 
   /** Fills the empty event rows of retro.md and adds lesson rows. */

@@ -128,6 +128,21 @@ test("your own file at a shipped path", async (t) => {
   });
 });
 
+test("an upgrade that ships a new path finds your own file there", async (t) => {
+  const d = target("conflict-upgrade"), own = path.join(d, "agents/qa-engineer.md"), list = path.join(d, "feature-wave-version.json");
+  fw(SOLO, d);
+  const state = JSON.parse(read(list)); // as the version before left it: this path was not shipped yet
+  delete state.files["agents/qa-engineer.md"];
+  put(list, JSON.stringify(state));
+  put(own, "my own tester");
+  await t.test("refused, your file stays", () => {
+    const r = fw(SOLO, d);
+    exited(r, 2);
+    has(r.out, "agents/qa-engineer.md");
+    assert.equal(read(own), "my own tester");
+  });
+});
+
 test("an existing CLAUDE.md with mixed newlines", async (t) => {
   const d = target("user-md"), md = path.join(d, "CLAUDE.md");
   const orig = Buffer.from("\ufeff" + USER_TEXT + "mixed LF line\nend");
@@ -264,13 +279,19 @@ test("the other edition", async (t) => {
     assert.deepEqual(tree(d), pre);
   });
   r = fw(ENT, d, ["--force"]);
-  await t.test("--force switches edition and drops solo-only files", () => {
+  await t.test("--force switches edition and leaves no file of the first one", () => {
     exited(r, 0);
     const st = state(d);
     assert.equal(st.edition, "enterprise");
     assert.deepEqual(Object.keys(tree(d)).filter((f) => /^(skills|agents)\//.test(f) && !(f in st.files)), []);
-    assert.notDeepEqual(Object.keys(pre).filter((f) => f.startsWith("skills/") && !(f in st.files)), [], "solo ships no file of its own: this test proves nothing");
     has(read(path.join(d, "CLAUDE.md")), "enterprise edition");
+    const back = target("edition-back");
+    fw(ENT, back);
+    const ent = Object.keys(tree(back)).filter((f) => f.startsWith("skills/"));
+    exited(fw(SOLO, back, ["--force"]), 0);
+    const left = tree(back), solo = state(back);
+    assert.deepEqual(Object.keys(left).filter((f) => /^(skills|agents)\//.test(f) && !(f in solo.files)), []);
+    assert.notDeepEqual(ent.filter((f) => !(f in left)), [], "enterprise ships no file of its own: this test proves nothing");
   });
   await t.test("enterprise prints the CLAUDE.md snippet text, not a cache path", () => {
     has(r.out, "FEATURE_WAVE_ENTERPRISE_START");
@@ -314,7 +335,7 @@ test("skills deleted by hand", async (t) => {
   await t.test("the hooks in the agent files pass in silence once the skill folder is gone", () => {
     const cmds = walk(d).filter((f) => f.endsWith(".md"))
       .flatMap((f) => [...read(path.join(d, f)).split("\n---")[0]!.matchAll(/^\s+command: '(.+)'$/gm)].map((m) => m[1]!));
-    assert.ok(cmds.length >= 11, `only ${cmds.length} hooks`);
+    assert.ok(cmds.length >= 8, `only ${cmds.length} hooks`);
     for (const cmd of new Set(cmds)) {
       const h = hookCommand(cmd, { ...process.env, CLAUDE_CONFIG_DIR: d });
       assert.deepEqual([h.code, h.stdout + h.stderr], [0, ""], cmd);

@@ -1,4 +1,4 @@
-# Test implementation & execution (T3–T5) — for test-executor
+# Test implementation & execution (T3–T5) — for test-engineer
 
 ## Contents
 - 1 Setup once per repo

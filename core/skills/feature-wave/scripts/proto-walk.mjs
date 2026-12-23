@@ -4,7 +4,7 @@
 // node proto-walk.mjs --init .wave/<slug>/evidence/review/proto-check.json --walks .qa/<slug>/walks.json      drafts one walk per screen and state
 // node proto-walk.mjs --walks .qa/<slug>/walks.json --out .qa/<slug>/evidence/walks/ [--only W-confirm|P-confirm] [--build http://127.0.0.1:3000]
 //
-// walks.json (drafted by --init from what proto-check found; the test-designer fills `open`, adds data steps and the spec's scenarios):
+// walks.json (drafted by --init from what proto-check found; the test-engineer fills `open`, adds data steps and the spec's scenarios):
 // { "prototype": ".wave/<slug>/concept/prototype.html",
 //   "build": "http://127.0.0.1:3000", "storage": ".qa/.auth/user.json",      // storage: Playwright storageState, optional
 //   "viewport": [390, 844],
@@ -28,7 +28,7 @@
 //   MUST    a step that cannot be taken; an approved control, heading or message whose words are not on the screen; another state of a control
 //           (off, open, chosen by default). Exit 1. Accepted only with a `why` that cites the line of decisions.md, spec.md or req.md that approved it.
 //   REVIEW  the same words on another kind of control, another order, something the prototype does not have, plain text that differs, another
-//           look than the kit. Exit 0. A person or the test reviewer looks at the picture and writes one `accept` line, or files a defect.
+//           look than the kit. Exit 0. A person or the QA engineer looks at the picture and writes one `accept` line, or files a defect.
 // Never compared: pixels, spacing, code. Not proven: data, permissions, what the server stores. Those need their own test cases.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';

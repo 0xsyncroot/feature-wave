@@ -1,6 +1,6 @@
 # Design gate — UI work (feature-wave step 2) and the likeness check (steps 3–5)
 
-Why: the user's verdicts on UI waves — "the build differs from the design" (2026-11-25), "the build drifts from the approved design" (2026-12-10). In the second case the design was approved, but no one exported it as images, builders re-interpreted a text `design.md`, the visual audit checked rules (tokens, no errors) instead of likeness, tests used short fixtures, and "done" meant "tests pass". This gate makes the approved design a contract with images and checks the build against them, screen by screen, on real data.
+Why: approved designs were often built differently, because no one exported them as images, builders re-interpreted a text design, the visual audit checked rules instead of likeness, and tests used short fixtures. This gate makes the approved design a contract with images and checks the build against them, screen by screen, on real data.
 
 When: the brief says `UI: yes`, or a stage touches screens, components, styles or copy. Skip for back-end-only waves and say so in STATUS.
 
@@ -14,7 +14,7 @@ Paths follow `wave paths SLUG`. Below, `<D>` is the design folder: `W/build/desi
 ## 2 Design handoff (before any UI builder starts)
 
 For every screen × viewport the stage plan builds:
-- **`<D>/ref/<screen>-<w>.png`** — the approved board exported at that width. How: `Artifact` read of the user's artifact saves its page locally; render it with Playwright at width `<w>` and screenshot each board element (by its id, heading or `data-*` attribute). If the boards cannot be isolated (a canvas), ask the designer session (e.g. Fable) to export one PNG or one standalone page per board. **No ref PNG → that screen is not built.**
+- **`<D>/ref/<screen>-<w>.png`** — the approved board exported at that width. How: `Artifact` read of the user's artifact saves its page locally; render it with Playwright at width `<w>` and screenshot each board element (by its id, heading or `data-*` attribute). If the boards cannot be isolated (a canvas), ask the designer session to export one PNG or one standalone page per board. **No ref PNG → that screen is not built.**
 - **`<D>/screens/<screen>.md`** (≤40 lines) — the build contract: artboard name and viewports · regions top→bottom, each with component (from the DS), spacing and type token · states (empty, loading, error, 0/1/many) · **real-data state**: the longest real values the screen must hold (query the DB for max lengths, or real generated text — e.g. a 232-character question, a 3,000-character critique) and how to load them (seed script or real account) · interactions.
 - Lock both like the API contracts: a change needs a Change log line, a new export and the affected builders' inboxes.
 
@@ -52,13 +52,13 @@ Tool: `node ${CLAUDE_SKILL_DIR}/scripts/design-compare.mjs --ref <D>/ref/<screen
 ## Visual convergence
 
 Look-class misses are 8 of 17 recorded quality misses. The loop that does not converge is "adjust and resubmit the same direction".
-- The lead never passes its own visual work. A UX reviewer or the user decides, on compare sheets at the reference viewport with real content.
+- The lead never passes its own visual work. A UX designer or the user decides, on compare sheets at the reference viewport with real content.
 - After two rejections of the same screen, stop iterating: show at least three clearly different directions (frontend-design), each as one representative screen, and ask for one choice.
 - Record each rejection with its words in STATUS. Feed the reason into the next direction, not into a patch.
 
 ## Significant changes and pilot
 
-For a new visual language or unclear direction, inspect the project and relevant authorized references. Present 2–3 distinct directions only if the choice changes the result. Respect provided designs. For new UX, give ui-ux-designer the user task, token source, real content extremes and references. Use the returned design handoff to create the artifact. Before showing significant changes, send an independent unnamed wave-design-reviewer the job, tokens, exported artboards, viewport list, representative data and relevant measurements. The lead saves the returned Markdown unchanged at W/evidence/review/design.md (W/review/design.md). Register significant single-screen changes with `wave plan ... --design-review`. Record the applicable decision from §1 per stage. Use separate review paths when contents differ. Require one final Verdict: PASS line. Resolve blocking findings before the user chooses. Reuse the review on unchanged shared patterns.
+For a new visual language or unclear direction, inspect the project and relevant authorized references. Present 2–3 distinct directions only if the choice changes the result. Respect provided designs. For new UX, give ux-designer the user task, token source, real content extremes and references. Use the returned design handoff to create the artifact. Before showing significant changes, send an independent unnamed ux-designer the job, tokens, exported artboards, viewport list, representative data and relevant measurements. The lead saves the returned Markdown unchanged at W/evidence/review/design.md (W/review/design.md). Register significant single-screen changes with `wave plan ... --design-review`. Record the applicable decision from §1 per stage. Use separate review paths when contents differ. Require one final Verdict: PASS line. Resolve blocking findings before the user chooses. Reuse the review on unchanged shared patterns.
 
 For repeated patterns or a redesign, build one end-to-end pilot through actual UI, API and persistence where applicable. Verify long text, failed/empty states, keyboard, narrow viewport, responsive layout and any affected motion or canvas. A fresh VERIFIED pilot unlocks automatic rollout. Manual and legacy waves wait for user acceptance. Freeze the validated components and rerun affected checks if shared tokens change.
 

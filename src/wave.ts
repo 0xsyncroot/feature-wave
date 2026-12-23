@@ -1,16 +1,17 @@
 /** Lead-only Feature Wave ledger. No shell evaluation of plan, evidence or project data. */
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Parser, type Values } from "./lib/args.js";
-import { die, Exit, fullmatch, ljust, print, repr, resolve, run } from "./lib/py.js";
-import { builders, check, L, layout, LAYOUT, maintenanceNotice, POL, ROLES, ROOT, scoped, setRoot, stray } from "./wave/base.js";
-import { ask, guard, PERSON } from "./wave/asks.js";
+import { die, fullmatch, ljust, print, repr, resolve, run } from "./lib/py.js";
+import { builders, check, L, layout, LAYOUT, maintenanceNotice, POL, ROLES, ROOT, sameNameNotice, scoped, setRoot, stray } from "./wave/base.js";
+import { guard } from "./wave/guard.js";
 import { operate } from "./wave/commands.js";
 import { uatState } from "./wave/report.js";
-import { ledgers } from "./wave/scope.js";
+import { checkouts, elsewhere, home, overlaps, upwards } from "./wave/trees.js";
 import { FAILURE_CLASSES, recommend, type RouteOptions } from "./wave/stages.js";
-import { ChildFailed, ChildTimeout, type Dict, dumps, errText, exists, isDir, isRefusalOrOs, loads, MissingKey, nameOf, parent, parents, read, Refusal, toFloat, truthy } from "./wave/values.js";
+import { ChildFailed, ChildTimeout, children, type Dict, dumps, errText, exists, isDir, isFile, isRefusalOrOs, loads, MissingKey, nameOf, read, Refusal, toFloat, truthy } from "./wave/values.js";
 
 export { roundReasons, roundVerdict } from "./wave/rounds.js";
 export { missionScreens, planScreens, screenProblems } from "./wave/stages.js";
@@ -36,7 +37,7 @@ function parser(): Parser {
     .add("--p0-level", { int: true, metavar: "{0,1,2,3,4}", help: "minimum P0 evidence level E0-E4 (default policy.json evidence.p0_min_level)" })
     .add("--limit", { help: "why a lower P0 level is the best possible here" });
   add("assign", "replace one owner’s concrete path list", true).add("owner")
-    .add("--role", { choices: builders(), help: "implementation agent type, defaults to wave-builder" })
+    .add("--role", { choices: builders(), help: "implementation agent type, defaults to software-engineer" })
     .add("--team", { action: "true", help: "always a named teammate; by default two or more builders form a team when the session has Agent Teams" })
     .add("--no-team", { action: "true", help: "always a plain subagent" })
     .add("files", { nargs: "+" });
@@ -57,14 +58,11 @@ function parser(): Parser {
     .add("--lead", { help: "the new approach the lead takes, different from the ones that failed" })
     .add("--evidence", { help: "with --lead: a fresh, independent diagnosis saved in the wave" })
     .add("--quote", { help: "the person's words" });
-  add("ask", "record a question of the build that belongs to the person; the next question card may then be shown")
-    .add("--about", { required: true, choices: Object.keys(PERSON) }).add("--question", quote)
-    .add("--tried", { required: true, help: "where you looked first and what it said" })
-    .add("--evidence", { help: "the file in the wave with what the sources answered (needed for business)" });
-  ap.sub("guard", "hook: refuses a question card without a record and a workflow that writes product code; warns about a mission that seems to forbid tests (reads the hook input)");
+  ap.sub("guard", "hook: adds a hint to a mission that seems to forbid tests and to a workflow that writes product code; stops nothing (reads the hook input)");
   add("next", "JSON actions from current evidence");
   add("build-id", "fingerprint verified build before full QA");
   add("diff", "print the product diff since BASE (tracked + untracked, without .wave/.qa) for reviewers");
+  add("files", "print the files this wave changed, for git add/commit --pathspec-from-file").add("--repo", { default: null });
   add("released", "record an observed authorized release, never deploy").add("--quote", quote).add("--target", quote).add("--evidence", quote);
   add("consent", "record explicit destructive-action decision").add("--quote", quote);
   add("start", "check dependencies and open stage", true);
@@ -98,7 +96,7 @@ function parser(): Parser {
     .add("--release", { action: "true" })
     .add("--demo", { help: "how a person opens this build for UAT (URL, command, role); no secrets" })
     .add("--uat-none", { help: "why there is nothing for a person to try (internal change)" });
-  ap.sub("list", "waves and their UAT state (stdout only)").add("--awaiting-uat", { action: "true" })
+  ap.sub("list", "waves of this project in every worktree, and their UAT state (stdout only)").add("--awaiting-uat", { action: "true" })
     .add("--open", { action: "true", help: "only waves still in work, with the command that shows where each one stands" });
   return ap;
 }
@@ -113,36 +111,50 @@ function options(): Values {
 }
 
 /** The nearest folder, from here up, that holds a path. */
-const findRoot = (sub: string): void => setRoot([ROOT, ...parents(ROOT)].find((p) => isDir(path.join(p, sub))) ?? ROOT);
+const findRoot = (sub: string): void => setRoot(upwards(ROOT).find((p) => isDir(path.join(p, sub))) ?? ROOT);
 
 function list(awaiting: boolean, open: boolean): void {
   findRoot(".wave");
-  for (const j of ledgers()) {
-    const name = nameOf(parent(j));
-    let d: Dict, state: string;
-    try { d = loads(read(j)); state = uatState(d, parent(j)); }
-    catch (e) {
-      if (!(isRefusalOrOs(e) || e instanceof MissingKey || e instanceof TypeError)) throw e;
-      print(`${name} · unreadable ledger: ${errText(e)}`);
-      continue;
+  const here = ROOT, main = home(), seen = new Set<string>();
+  for (const at of checkouts()) {
+    setRoot(at);
+    const where = at === here ? "" : ` · in ${at}`;
+    for (const w of children(path.join(at, ".wave")).filter(isDir)) {
+      const name = nameOf(w), j = path.join(w, "wave.json");
+      if (seen.has(name)) continue; // the main checkout keeps a copy of a closed wave
+      if (!exists(j)) { // before `wave init`; in the main checkout that may be an old brief nobody went on with
+        if (open && at !== main && isFile(path.join(w, "task.md"))) { seen.add(name); print(`${name} · being prepared${where}`); }
+        continue;
+      }
+      seen.add(name);
+      let d: Dict, state: string;
+      try { d = loads(read(j)); state = uatState(d, w); }
+      catch (e) {
+        if (!(isRefusalOrOs(e) || e instanceof MissingKey || e instanceof TypeError)) throw e;
+        print(`${name} · unreadable ledger: ${errText(e)}`);
+        continue;
+      }
+      if (open) {
+        const busy = (d.get("running", []) as string[]).join(", ");
+        if (!truthy(d.get("closed"))) print(`${d.at("slug")} · open${busy ? ` · ${busy} in work` : ""} · wave resume ${d.at("slug")}${where}`);
+        continue;
+      }
+      if (awaiting && (/^(?:OPEN|ACCEPTED|STALE)/.test(state) || truthy((d.get("uat") ?? new Map()).get("none")))) continue;
+      const demo = awaiting ? (d.get("uat") ?? new Map()).get("demo") : null;
+      print(`${d.at("slug")} · ${state}` + (truthy(d.get("closed")) ? ` · closed ${d.at("closed")} · build ${(d.get("build_id", "") as string).slice(0, 12)}` : "") +
+        (demo ? ` · open it: ${demo}` : "") + where);
     }
-    if (open) {
-      const at = (d.get("running", []) as string[]).join(", ");
-      if (!truthy(d.get("closed"))) print(`${d.at("slug")} · open${at ? ` · ${at} in work` : ""} · wave resume ${d.at("slug")}`);
-      continue;
-    }
-    if (awaiting && (/^(?:OPEN|ACCEPTED|STALE)/.test(state) || truthy((d.get("uat") ?? new Map()).get("none")))) continue;
-    print(`${d.at("slug")} · ${state}` + (truthy(d.get("closed")) ? ` · closed ${d.at("closed")} · build ${(d.get("build_id", "") as string).slice(0, 12)}` : ""));
   }
+  setRoot(here);
+  if (open) for (const line of overlaps()) print(line);
 }
 
 function command(): void {
   const a = options(), cmd: string = a.cmd, slug: string = a.slug;
   if (cmd === "guard") {
-    const said = guard(fs.readFileSync(0, "utf8"));
-    if (said && "refuse" in said) throw new Exit(2, said.refuse); // exit 2 stops the call and Claude reads the reason
-    // exit 0 without a decision: the usual permission rules apply, and Claude reads the text beside the result
-    if (said) print(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said.warn } }));
+    const hint = guard(fs.readFileSync(0, "utf8"));
+    // no decision: the usual permission rules apply, and Claude reads the text beside the result
+    if (hint) print(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: hint } }));
     return;
   }
   if (cmd === "route") return recommend(a as RouteOptions);
@@ -155,7 +167,14 @@ function command(): void {
   if (cmd === "list") return list(a.awaiting_uat, a.open);
   check(fullmatch("[a-z0-9][a-z0-9-]{1,48}", slug), "Invalid slug");
   findRoot(path.join(".wave", slug));
-  if (cmd === "init" || cmd === "resume") maintenanceNotice(print);
+  const at = isDir(path.join(ROOT, ".wave", slug)) ? null : elsewhere(slug);
+  if (at) {
+    const go = `Wave ${slug} lives in ${at}. Work there: EnterWorktree({ path: "${at}" }), or cd when it holds several repos`;
+    check(["resume", "status", "report", "paths"].includes(cmd), go);
+    setRoot(at);
+    print(go);
+  }
+  if (cmd === "init" || cmd === "resume") { maintenanceNotice(print); sameNameNotice(print); }
   const w = scoped(".wave/" + slug);
   check(w === path.join(ROOT, ".wave", slug), "Use the original wave directory, not a symlink");
   check(isDir(w), "Missing wave directory");
@@ -167,22 +186,48 @@ function command(): void {
     for (const x of stray(w)) print(`  stray          W/${x}`);
     return;
   }
-  if (cmd === "ask") return ask(w, a);
-  if (["mission", "next", "build-id", "check-spec", "diff"].includes(cmd)) return operate(w, a);
-  locked(path.join(w, ".wave-lock"), () => operate(w, a));
+  if (["mission", "next", "build-id", "check-spec", "diff", "files"].includes(cmd)) return operate(w, a);
+  locked(path.join(w, ".wave-lock"), cmd, () => {
+    operate(w, a);
+  });
 }
 
-/** One writer at a time. Ctrl-C stops the running child, and the lock still goes. */
-function locked(lock: string, work: () => void): void {
-  try { fs.mkdirSync(lock); }
-  catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "EEXIST") throw new Refusal("Another writer or stale .wave-lock. Reconcile before retry.");
-    throw e;
+const LOCK_WAIT = 5000; // several agents of one wave call `wave` at the same moment; a command takes well under a second
+const holder = (lock: string): { pid?: number; host?: string; cmd?: string } => {
+  try { return JSON.parse(fs.readFileSync(path.join(lock, "holder.json"), "utf8")); } catch { return {}; }
+};
+const HERE = `${os.hostname()} ${process.platform}`; // a process ID means nothing on another machine, in a container or across WSL
+const dead = (h: ReturnType<typeof holder>): boolean => {
+  if (h.host !== HERE || !h.pid) return false;
+  try { process.kill(h.pid, 0); return false; } catch (e) { return (e as NodeJS.ErrnoException).code === "ESRCH"; }
+};
+function take(lock: string, cmd: string): void {
+  for (const end = Date.now() + LOCK_WAIT; ;) {
+    try { fs.mkdirSync(lock); break; }
+    catch (e) { if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e; }
+    const h = holder(lock);
+    if (dead(h)) { // its command was killed: set the lock aside, unless someone else has just done so
+      const aside = `${lock}.${process.pid}`;
+      try { fs.renameSync(lock, aside); } catch { continue; }
+      if (holder(aside).pid !== h.pid) try { fs.renameSync(aside, lock); } catch { /* a third one has it by now */ }
+      fs.rmSync(aside, { recursive: true, force: true });
+      continue;
+    }
+    if (Date.now() > end) {
+      throw new Refusal(`${lock} is held${h.cmd ? ` by \`wave ${h.cmd}\` (process ${h.pid} on ${h.host})` : ""}. Run the command again when that one has ended; ` +
+        "if no `wave` command is running any more, delete that folder first");
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 + Math.random() * 100);
   }
+  fs.writeFileSync(path.join(lock, "holder.json"), JSON.stringify({ pid: process.pid, host: HERE, cmd }));
+}
+/** One writer at a time; the others wait. Ctrl-C stops the running child, and the lock still goes. */
+function locked(lock: string, cmd: string, work: () => void): void {
+  take(lock, cmd);
   const wait = (): void => { /* the work ends first, then the lock goes */ };
   process.on("SIGINT", wait);
   try { work(); }
-  finally { fs.rmdirSync(lock); process.off("SIGINT", wait); }
+  finally { fs.rmSync(lock, { recursive: true, force: true }); process.off("SIGINT", wait); }
 }
 
 function main(): void {

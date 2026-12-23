@@ -86,7 +86,7 @@ test("enterprise gate3: a stage starts only on an approved plan check of this sp
   has(p.refused("start", "S1"), "plan check");
   p.w.mkdir("review");
   p.w.write("review/plan-r1.md", "# Plan review\n## Verdict: APPROVE\n");
-  p.w.write("GATES.md", "| Plan check | approved | wave-critic | review/plan-r1.md | 2026-12-19 |\n");
+  p.w.write("GATES.md", "| Plan check | approved | solution-architect | review/plan-r1.md | 2026-12-19 |\n");
   const out = p.cli("check-spec");
   has(out, "Spec check: PASS");
   has(p.refused("start", "S1"), "Spec: <sha256>"); // the plan review must name the spec it approved

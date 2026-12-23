@@ -577,11 +577,13 @@ function planInstall(target: string, a: Options): Plan {
     files: new Map(), settings: new Map(), claude: { data: null, note: "skipped (--no-claude-md)", rec: state.claudeMd }, preexisting: new Map(),
   };
   const conflicts: string[] = [];
+  // The manifest names every file of ours. Installs before 5.1 left none: there the skill folders and the paths shipped then are ours.
+  const ours = (rel: string): boolean => manifest.has(rel) || pre.has(rel) || (!manifest.size && prior && (rel.startsWith("skills/") || shippedBefore(rel, patterns)));
   for (const [rel, src] of files) {
     const fresh = fsha(src)!, cur = fsha(under(target, rel));
     plan.files.set(rel, fresh);
     if (cur === fresh) { plan.same++; continue; }
-    if (cur !== null && !manifest.has(rel) && !pre.has(rel) && !(prior && shippedBefore(rel, [...patterns, ...files.keys()]))) {
+    if (cur !== null && !ours(rel)) {
       conflicts.push(rel); // a file of the user's at a path we ship
       continue;
     }
