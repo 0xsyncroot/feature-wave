@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "The browser for the tests in CI, locked. Not a dependency of the package.",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

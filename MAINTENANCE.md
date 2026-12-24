@@ -556,3 +556,21 @@ Two requests of the user: the mechanism goes where it fits, so research is an ag
 - **Tried** in temporary folders: 5.4.0 (22 role files) and 6.8.0, solo and enterprise, with and without the record, and with a role file edited by hand: 11 files left each time. A user's own `test-engineer.md` stayed. The joined role was not run by an agent.
 - The overview pictures show the clarifying of an unclear request (`needs.md`) as a pale side branch from the request to the intent. A first version drew it as a step like the others; the owner refused it, because most waves do not take it.
 - **5W1H** joined step 1 of `clarify.md` on the owner's question: a check of what a case still lacks (where and why were missing from "a person, a moment, what goes in, what should come out"). It is a common questioning technique without one agreed source; the page cited is a product owner's account, not a standard. It shows holes, not misunderstandings. Not tried on a ticket.
+
+## Contributions from outside (2026-12-24)
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells contributors what to do. This section is for the person who merges.
+
+**What runs by itself.** `ci.yml` tests every pull request; `CI passed` sums up its jobs, and the branch rule asks for that one name. `codeql.yml` looks for security defects. `label.yml` labels by changed files. Dependabot opens one grouped pull request a week for npm and one for the actions. The actions are pinned to commits, and Dependabot moves the pins. Playwright is locked in `.github/playwright/`, apart from the package. The versions of actionlint and zizmor stand in `ci.yml` and are moved by hand.
+
+**What no file can switch on.** `tools/repo-settings.sh` shows the GitHub settings, and `--apply` sends them: the branch rule in `.github/rulesets/main.json`, the labels, private security reports and dependency alerts. Change the file first, then run the script.
+
+**The owner can pass the rule.** GitHub does not let anyone approve their own pull request, and there is one maintainer, so an admin may push to `main` directly. With a second maintainer, set `bypass_mode` to `pull_request` or remove the bypass.
+
+**Before you start CI or merge for someone else:**
+
+1. Read the diff before you start CI for a first-time contributor. CI runs their code; it has a read-only token and no secrets. Keep both true.
+2. Read a skill text like code. It tells an agent with the user's rights what to do. Look for a sentence that widens what the agent may do without asking, and for hidden characters or comments.
+3. Read every line when the label `review: security` is set.
+4. Run `npm run lint` on your machine with `tools/private-terms.txt`. CI does not have that list.
+5. `label.yml` has a write token. Never add a checkout of the pull request, or a step that runs its code.

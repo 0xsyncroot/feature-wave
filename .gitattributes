@@ -1,0 +1,2 @@
+# LF everywhere, on Windows too: the shell hooks and the file fingerprints depend on it.
+* text=auto eol=lf

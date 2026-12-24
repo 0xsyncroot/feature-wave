@@ -377,6 +377,7 @@ Các trang này viết bằng tiếng Anh.
 - [Install](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/install.md): nâng cấp, gỡ bỏ, build từ mã nguồn
 - [Background](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md): hạn chế, nguồn tham khảo, ghi chú phát triển
 - [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md): lỗi, cách sửa và ngoại lệ
+- [Contributing](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/CONTRIBUTING.md): báo lỗi, gửi pull request (viết tiếng Việt cũng được)
 
 ## Giấy phép
 
