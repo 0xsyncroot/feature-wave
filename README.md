@@ -44,7 +44,7 @@ The agent you talk to is the **lead**. It plans, settles technical questions its
 
 - **Alone,** when the files hang together.
 - **A subagent,** for one thing nobody needs to talk about: a single lookup or a review. It hands back a result. Whoever reviews is always a subagent, apart from the team whose work it judges.
-- **An agent team,** whose members write to each other directly. For whoever builds or tests: each builder owns their files, they settle how the parts fit, and the test engineer asks them directly. And for finding out from two or more sources: one reads the wiki, one the code, one the help pages; the first knows what a screen is called, the second needs that name to search.
+- **An agent team,** whose members write to each other directly. For whoever builds or tests: each builder owns their files, they settle how the parts fit, and the test engineer asks them directly. And for finding out, when one source needs what another knows: one reads the wiki, one the code, one the help pages; the first knows what a screen is called, the second needs that name to search.
 - **A workflow,** to check each finished part, called a **stage**. A script starts the reviewers, then another agent tries to refute what they found.
 
 Whoever checks never wrote the work they judge. A script, not an agent, decides whether a stage may pass.
@@ -136,7 +136,7 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 **First, when the request is unclear: what does this person need?** A customer's ticket often says "the total is still wrong" and nothing more. That may be a fault, a setting nobody switched on, something new, or only a question. Picking a solution now means picking the one nearest to the words. So the agent works it out before it writes an intent:
 
 - **It tells the ask as one real case.** "An order of ₫520,000 with ₫15,000 shipping, paid, then cancelled: the July report should show ₫0 shipping." What it had to guess is marked as a guess. Then who, what, when, where, why and how ([5W1H](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis)) show what the case still lacks.
-- **It looks for what it does not understand** before it asks anybody. An agent team does this: one agent for the wiki, one for the code, one for the help pages and the web, and they compare what they find.
+- **It looks for what it does not understand** before it asks anybody. The lead looks up something small itself. When the answer is spread over the wiki, the code, the help pages and the web, an agent team does it, one agent for each, and they compare what they find.
 - **It puts that case through today's software** ([fit–gap](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis)). What comes out, and by which setting?
 - **It decides each ask:** explain, set, fix, add, or ask. Only what the software cannot do yet gets an intent. An ask nobody understands becomes a question, and the others go on.
 

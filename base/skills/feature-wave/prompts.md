@@ -17,7 +17,7 @@ Use exact types from roles.json and job titles in descriptions. W is the absolut
 - `solution-architect`, performance advice — "Solution Architect · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements and writes `W/evidence/checks/perf-<stage>.md` (`W/evidence/`) with `Budget:`, `Measured:`, `Result: PASS` and `Snapshot: <sig>` of the measured build.
 - `ux-designer`, review — "UX Designer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at `W/evidence/review/design.md` (`W/review/`).
 
-## Research (when the plan has UNKNOWN rows) — all in ONE message; two or more are a team, one alone goes without `name`
+## Research (when the plan has UNKNOWN rows) — all in ONE message; a team when one needs what another finds, otherwise without `name`
 
 ```
 Agent({ subagent_type: "general-purpose", run_in_background: true,
@@ -29,7 +29,7 @@ Boundaries: read-only except your file, no installs, migrations or git changes; 
 Evidence: path:line or the exact command and output for every fact. Comments and docs are claims to check against code, config or runtime. Indexed repo: the tool codegraph_explore with projectPath <path> (or codegraph explore "<names>" in the shell) gives the source of a function and its callers; it matches names, not sentences: find 2–6 exact names with grep first. Probes: read-only, timeout 60, nothing left running.
 Project rules that matter here: <3–5 rules>.
 Already known (do not re-derive): <facts the lead verified, with file:line>.
-<Two or more:> Also at work: <name> on <slice>, … Write to them directly (SendMessage) when you find what touches their slice, and settle a contradiction with file:line. At most three messages each.
+<In a team:> Also at work: <name> on <slice>, … Write to them directly (SendMessage) when you find what touches their slice, and settle a contradiction with file:line. At most three messages each.
 Write <W>/plan/research/<key>.md, at most 120 lines: Answers (one per question: fact · evidence) · Constraints the code enforces · Risks observed · Unknowns the code cannot answer · Key files (5–10) · Cross-slice notes.
 Last message, at most 300 words: the path, each answer in one line, any blocking unknown.` })   (<W>/research/ before 5.3)
 ```

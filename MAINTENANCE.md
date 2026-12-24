@@ -525,6 +525,8 @@ Reported by a user: a customer's request is often too raw to tell whether the so
 
 ## Finding out is team work, and the prompt carries the surroundings (2026-12-24)
 
+> Since 6.9.1 a team is for sources that need each other, not for every search: last section of this file.
+
 Two requests of the user: the mechanism goes where it fits, so research is an agent team as soon as two or more look; and whoever searches the wiki, the code or CodeGraph gets a prompt as full as the user would type it.
 
 **What was there.** "Building with two or more people is an agent team" (6.1.0) had been written as if it were the only place for a team; research always went to lone subagents. The prompt in `ask-sources.md` said `Source: <folder>` and nothing about CodeGraph, so its quality hung on the lead.
@@ -574,3 +576,28 @@ Two requests of the user: the mechanism goes where it fits, so research is an ag
 3. Read every line when the label `review: security` is set.
 4. Run `npm run lint` on your machine with `tools/private-terms.txt`. CI does not have that list.
 5. `label.yml` has a write token. Never add a checkout of the pull request, or a step that runs its code.
+
+## A team when the sources need each other, and a hint for a cut-short prompt (6.9.1, 2026-12-24)
+
+Two remarks of the owner on 6.9.0: research felt forced into an agent team, and a lead who hands out work in two lines gets poor work back.
+
+**What was there.** `front.md` told the lead to put one agent on each source, as a team, for every request. "Look yourself first" stood only in `clarify.md`, a file that a clear request skips. `team-protocol.md` made any two researchers on different sources a team. The prompt template was full, but nothing noticed a lead who did not use it. A builder's mission is printed by `wave mission`; a researcher's is written by hand.
+
+**What changed.**
+
+- The rule stands once, in `ask-sources.md` "Who looks", and goes by what is still open: the lead alone for a small change, a plain subagent for a question one source answers, a team when one source needs what another knows or they may contradict each other. The other files point there.
+- `wave guard` adds a hint when a `general-purpose` agent goes out in an open wave without the request in the person's words (until Gate 2), without a place to look, or without a word about the CodeGraph index of a repo it was given. It checks only what a script can see, stops nothing, and asks the lead to send the missing part. Length is not checked: a short prompt found nearly every fact in the trial above.
+- Builders and test engineers stay team members, as decided for 6.9.0.
+
+**Tried** with an invented product and five situations, answers written down first. Two fresh agents played the lead, one with the texts of 6.9.0 and one with the new ones, one run each:
+
+| | 6.9.0 | New |
+|---|---|---|
+| Who looks, right in | 5 of 5 | 5 of 5 |
+| Situations where the texts said two things about it | 2 (the small change, two unrelated questions) | 1 (the small change: Q-2 was "always"); mended since |
+| Prompts for the unclear request | 3, about 1,100 words each | 3, about 850 words each |
+| Hints of the new hook on them | none | none |
+
+- **The choice was right before, too.** The agent of 6.9.0 had all five situations side by side and found the exception in `clarify.md`. It wrote that `ask-sources.md`, read alone, would send agents for the one-line change. So the gain shown is one rule instead of two, not better choices.
+- **A lead that follows the guide writes a full prompt.** The hint is for the one that does not. No run has shown yet that it helps.
+- **Limits of the hint.** It says nothing without a wave folder, for an agent a workflow starts, or when Phase A runs in another repo (`See:` in raw.md).

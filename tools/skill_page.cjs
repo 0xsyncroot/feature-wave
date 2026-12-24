@@ -469,14 +469,14 @@ function trace(){
 }
 trace()
 function collaboration(){
- open('orchestration','13','How the lead divides the work','How a wave runs   /   Who works','The lead chooses how to execute each group of tasks. Coupled work stays together, whoever builds or tests is in the agent team, and so are two or more researchers, and one workflow checks each built stage.',876,
+ open('orchestration','13','How the lead divides the work','How a wave runs   /   Who works','The lead chooses how to execute each group of tasks. Coupled work stays together, whoever builds or tests is in the agent team, and so are researchers who need each other’s findings, and one workflow checks each built stage.',876,
  'You talk to the lead. For each piece of work it picks one of four ways to get it done.')
  node(500,143,457,65,'The lead looks at the work','Which parts can go on at once? Which must wait?','ink',18,16.5)
  const xs=[141,380,620,859]
  pathline('M141 263V242Q141 231 152 231H848Q859 231 859 242V263','ink')
  rule(500,209,500,231,'ink',1.7)
  for(const x of xs)arr(x,242-(x===380||x===620?11:0),x,263)
- ;[['lead','Lead alone','One bounded task|or tightly coupled files'],['sub','Subagent','One lookup or|one review: result back'],['team','Agent team','Whoever builds or tests,|and two or more researchers'],['flow','Workflow','A script starts the checkers|and challenges findings']].forEach(([k,t,s],i)=>{
+ ;[['lead','Lead alone','One bounded task|or tightly coupled files'],['sub','Subagent','One lookup or|one review: result back'],['team','Agent team','Whoever builds or tests,|and research across sources'],['flow','Workflow','A script starts the checkers|and challenges findings']].forEach(([k,t,s],i)=>{
   rect(xs[i]-112,265,224,128,'ink',6);mark(k,xs[i],290,'white',1.2)
   text(xs[i],328,t,18,'white',600);lines(xs[i],351,s,14.6,'#dad8ce',19,400,'middle','sans',212);arr(xs[i],394,xs[i],416)
  })
@@ -798,7 +798,7 @@ function fileflows(solo){
   'Folders as in a wave started with 5.3 (wave paths SLUG prints them). Older waves keep flat files.',
   [['the request, images|earlier messages','Record the request','lead','the lead alone','intent/raw.md',null,'who it is for, at what moment'],
    ['intent/raw.md|wiki, code, help, web','Unclear? Find the need','team','Researcher|one per source, they talk|by 5W1H, a real case, fit–gap','intent/needs.md','script','lint needs: case, source, decision',false,true],
-   ['intent/raw.md, needs.md|wiki, pack, code, help, app','Research today’s product','team','Researcher|one per source, they talk','intent/answers/|intent/discovery.md, ref/','script','lint discovery: questions, 10 areas'],
+   ['intent/raw.md, needs.md|wiki, pack, code, help, app','Research today’s product','team','Researcher|or the lead alone, when small','intent/answers/|intent/discovery.md, ref/','script','lint discovery: questions, 10 areas'],
    ['intent/discovery.md|code and web searches','Ask what research cannot settle','person',solo?'you, on a card with options':'the PO, at Gate 1','intent/decisions.md','script','lint: each question shows the search'],
    ['raw.md, discovery.md|decisions.md','Write the intent','lead','the lead alone','intent/intent.md','sub','Business Analyst, after lint']],
   solo?['Gate 1   /   independent reviewer passes intent.md','The intent is then frozen: a new goal is a new request.','green']

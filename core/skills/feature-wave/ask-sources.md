@@ -1,26 +1,38 @@
 # Ask the sources
 
-How the work is done today is found by asking whole questions, not by looking up words. The lead writes the questions and says what there is to work with. Agents find the answers the way the project says (its CLAUDE.md, skills, wiki rules, MCP tools), at the same time, and talk to each other where one needs what another finds.
+How the work is done today is found by asking whole questions, not by looking up words. The lead writes the questions and says what there is to work with. Whoever answers them, the lead or an agent, goes about it the way the project says (its CLAUDE.md, skills, wiki rules, MCP tools).
 
 Measured on two requests against a 444-page wiki, graded blind: agents given one plain question each found 26.5 of 32 key facts; a lead-style lookup and a long search guide found 19 and 18.5. The plain questions used three to four times the tokens. Ask few, whole questions.
+
+## Who looks
+
+Look yourself first: the word on the screen, the function behind it, one run in a temporary folder. Then go by what is still open, not by how many sources there are:
+
+| Still open | Who looks |
+|---|---|
+| Nothing: a small change, and the code you have here answers it | you, no agent |
+| Questions that one source each can answer | a plain subagent for each, without a `name`: they have nothing to tell each other |
+| A question for two sources or more, where one holds the names another must search for, or they may contradict each other | an agent team, one agent per source (section 3) |
+
+A wiki or a help site with many pages is not for your own quick look: see the measurement above. In doubt take the smaller way. When its answer names something only another source can explain, ask that source next, with what the first one found. Whoever looks writes `answers/q-<n>.md`, you too, and section 4 holds for your own answers as well.
 
 ## 1. Write the questions
 
 Write each as the person would type it to a colleague: the whole job, then why you ask. The job is the whole job around the request, not the changed button ("remind teachers about late returns" → "lend a device and get it back").
 
 - **Q-1, the job today (always):** "To <the job, from its start to its end>, what has to be done? Who does each step, which rules, limits and exceptions apply, and what happens today when <the moment of the request>? I ask because we are about to <the request, one line>."
-- **Q-2, the past (always, when a source keeps requests or decisions):** "What have customers or the team asked before about <subject>? What was built, is planned or was refused, why, and what does that mean for <the request>?"
+- **Q-2, the past (when a source keeps requests or decisions; a small change you answer yourself needs none, `n/a: small change`):** "What have customers or the team asked before about <subject>? What was built, is planned or was refused, why, and what does that mean for <the request>?"
 - **More, only for a separate job or source** the request also touches (another module, a regulation, an outside system). Four questions at most.
 
 A question names no page, file, keyword or expected answer: those steer the agent to what you already believe. What it may search, and how each source answers, stands apart, in the brief of section 2. The sources come from the project CLAUDE.md, the pack README and the MCP servers of this session: a repo, a folder of .md files, an MCP wiki, a help site. No source for a question → `n/a: <why>`, and the ladder of front.md A1 goes on.
 
 ## 2. Brief the agent like a colleague who starts today
 
-The agent has seen neither the request nor this conversation. What the prompt leaves out, it does not know: it searches the wrong repo, takes an old page for today, or asks CodeGraph a sentence and gets noise. Fill in every part from what you check now (`ls`, the README, `git log -1`, is there a `.codegraph/`), not from memory. A part that does not exist says so ("no code here"), so nobody goes looking. The answers folder is `answers/` beside discovery.md (`wave paths SLUG`).
+The agent has seen neither the request nor this conversation. What the prompt leaves out, it does not know: it searches the wrong repo, takes an old page for today, or asks CodeGraph a sentence and gets noise. Fill in every part from what you check now (`ls`, the README, `git log -1`, is there a `.codegraph/`), not from memory. A part that does not exist says so ("no code here"), so nobody goes looking. One agent alone gets the same brief as a team. A prompt that leaves out the request, a place to look or the index of a repo comes back with a hint (`wave guard`): send the agent what is missing, in one message. The answers folder is `answers/` beside discovery.md (`wave paths SLUG`).
 
 ```
 Agent({ subagent_type: "general-purpose", run_in_background: true,
-  name: "<source or topic>", description: "Ask: <the job in 3–5 words>",
+  name: "<source; only in a team>", description: "Ask: <the job in 3–5 words>",
   prompt: `<Who> wrote to us, word for word: "<the request>". I have to decide <what the answer is for: whether to explain, set, fix or build>. You have not seen our conversation; everything you need is here.
 
 The case: <a person, the moment, what they put in, what they see>. They did not say <what is still open>.
@@ -48,17 +60,17 @@ Tried on two requests about code (2026-12-24, one run each): a two-line prompt a
 
 Write it in the requester's language. Under "Known already" stand facts, never your guess: a guess in the prompt comes back confirmed. `general-purpose` on purpose: it starts with the project's CLAUDE.md and can call MCP tools and skills. The price: it also sees the session's other MCP tools, so keep the read-only line. Send an MCP tool that answers questions the whole question too, never keywords.
 
-## 3. Two or more are a team
+## 3. When they are a team
 
-One agent per source: the wiki, the code, the help pages and the web. They are an agent team, because each finds what the others need: the wiki knows what a screen is called, and the code search needs exactly that name; the help page promises, and the code does something else. Give all of them the same request and the same case, each its own part of the sources, send all calls in one message, and put these lines into every prompt:
+One agent per source: one on the wiki, one on the code, one on the help pages and the web; a source that does not exist has none. The question about the past goes to whoever reads the source that keeps it. They talk, because each finds what the others need: the wiki knows what a screen is called, and the code search needs exactly that name; the help page promises, and the code does something else. Give all of them the same request and the same case, each its own part of the sources, send all calls in one message, and put these lines into every prompt:
 
 ```
-You work with <name>, who reads <the code>; you read <the wiki and the help pages>. Write to each other directly with SendMessage: send the exact name of every button, setting and field you find, because they need it to search. When what you read contradicts what they found, say so with your source, and settle who is right and what shows it. At most three messages each. No answer yet: finish your part and note what is open.
+You work with <name>, who reads <the code>, and <name>, who reads <the help pages and the web>; you read <the wiki>. Write to each other directly with SendMessage: send the exact name of every button, setting and field you find, because they need it to search. When what you read contradicts what they found, say so with your source, and settle who is right and what shows it. At most three messages each. No answer yet: finish your part and note what is open.
 ```
 
 Each writes its own answer file, `q-1-wiki.md`, `q-1-code.md`. Stop them when the answers are in. A session without Agent Teams (print mode, or the setting is off) runs the same calls as subagents; what one finds and another needs, you pass on.
 
-A plain agent without a name is enough for one lookup in one source, where nobody has anything to tell it. Whoever reviews the result later is always such a one: a reviewer who took part in the talk no longer judges it from outside.
+Whoever reviews the result later is always a plain agent without a name: a reviewer who took part in the talk no longer judges it from outside.
 
 ## 4. Read the answers as a newcomer
 

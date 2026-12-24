@@ -237,7 +237,7 @@ function questionProblems(I: string, doc: string): string[] {
     const name = nameOf(words(answer)[0] ?? "");
     const f = at(P(I, "answers"), name);
     if (!name || answer.includes("<") || !strip(text(f)))
-      probs.push(`${qid}: no answer file in ${LAYOUT[layout2(I) ? "2" : "1"]!.answers}/: give the question to an agent, or write \`n/a: <reason>\``);
+      probs.push(`${qid}: no answer file in ${LAYOUT[layout2(I) ? "2" : "1"]!.answers}/: write down who found what, yourself or an agent (ask-sources.md "Who looks"), or \`n/a: <reason>\``);
   }
   if (!seen.has("Q-1")) probs.push("Questions to the sources: Q-1 (how the whole job is done today) is missing");
   return probs;

@@ -1,11 +1,11 @@
-/** The hooks of a build: a hint beside a mission, a workflow or a reviewer sent into the team, which stops nothing, and one second look when a team member goes idle. */
+/** The hooks of a wave: a hint beside a mission, a workflow, a cut-short research prompt or a reviewer sent into the team, which stops nothing, and one second look when a team member goes idle. */
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { search, strip } from "../lib/py.js";
 import { builders, jobOf, layout, P, ROLES, setRoot } from "./base.js";
 import { teamsHere } from "./stages.js";
 import { upwards } from "./trees.js";
-import { type Dict, exists, isDir, isFile, loads, read, truthy } from "./values.js";
+import { type Dict, exists, isDir, isFile, loads, read, textOf, truthy } from "./values.js";
 
 const DAY = 24 * 3600 * 1000;
 /** The last change in a wave folder, two levels deep. */
@@ -87,6 +87,39 @@ function memberHint(x: Record<string, unknown>): string | null {
     "If it only proposes and somebody else will judge, leave it.";
 }
 
+const wordsOf = (s: string): string[] => s.normalize("NFC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+/** Does the text hold five words of the request in a row (all of a shorter one)? */
+function quotes(text: string, request: string): boolean {
+  const r = wordsOf(request), n = Math.min(5, r.length), t = ` ${wordsOf(text).join(" ")} `;
+  return !n || r.slice(0, r.length - n + 1).some((_, i) => t.includes(` ${r.slice(i, i + n).join(" ")} `));
+}
+/** The files and folders a text names that exist here. An absolute path may hold spaces, so it is tried from the end of its line backwards. */
+function pathsIn(text: string, cwd: string): string[] {
+  const out = text.split(/[\s"'`()<>,;]+/).filter((t) => /[\\/]/.test(t)).map((t) => path.resolve(cwd, t.replace(/[.:]+$/, ""))).filter(exists);
+  for (const m of text.matchAll(/(?<![^\s"'`(<])(?=((?:\/|[A-Za-z]:[\\/])[^\n"'`<>]{1,400}))/g)) {
+    for (let p = m[1]!; p.length > 1; p = p.replace(/[\s,;:.)]*[^\s,;:.)]*$/, "")) if (exists(p)) { out.push(p); break; }
+  }
+  return out;
+}
+/**
+ * A researcher has seen neither the request nor the conversation. This names what its prompt leaves out, and only what a
+ * script can see: the request itself (until Gate 2; then the plan asks the questions), a place to look, the index of a repo it was given.
+ */
+function briefHint(w: string, cwd: string, x: Record<string, unknown>): string | null {
+  if (typeof x.prompt !== "string" || !["", "general-purpose"].includes(String(x.subagent_type ?? ""))) return null;
+  const text = x.prompt, task = textOf(P(w, "task")), raw = textOf(P(w, "raw"));
+  const found = pathsIn(text, cwd);
+  const somewhere = found.length > 0 || /(?:^|[\s"'`(])(?:~?\/|[A-Za-z]:[\\/])[^\s/]|https?:\/\/|\bmcp__/.test(text);
+  const indexed = found.find((p) => isDir(path.join(p, ".codegraph")));
+  const missing = [
+    ...(/^STATUS:\s*APPROVED\b/m.test(task) || /^See:/m.test(raw) || quotes(text, raw) ? [] : ["the request in the person's own words (raw.md)"]),
+    ...(somewhere ? [] : ["where to look: the path of the repo or the wiki, a URL, an MCP tool"]),
+    ...(indexed && !/codegraph/i.test(text) ? [`that ${indexed} is indexed, and how CodeGraph answers (names, not sentences)`] : []),
+  ];
+  return missing.length ? `This agent went out without:\n- ${missing.join("\n- ")}\nIt has seen neither the request nor this conversation, so it will guess. Nothing was stopped. ` +
+    "If it is to find something out, send it what is missing now, in one message; ask-sources.md section 2 has the whole brief. If it does something else, ignore this." : null;
+}
+
 /** The PreToolUse hook: the hint Claude reads beside the result, or null. The call always goes out under Claude Code's own rules. */
 export function guard(input: string): string | null {
   try {
@@ -95,7 +128,7 @@ export function guard(input: string): string | null {
     if (!["Agent", "SendMessage", "Workflow"].includes(tool) || !call.cwd) return null;
     const w = current(call.cwd);
     if (!w) return null;
-    return [tool === "Agent" ? memberHint(x) : null, ...(building(w) ? [tool === "Workflow" ? workflowHint(x) : null, missionHint(tool, x)] : [])].filter(Boolean).join("\n") || null;
+    return [...(tool === "Agent" ? [memberHint(x), briefHint(w, call.cwd, x)] : []), ...(building(w) ? [tool === "Workflow" ? workflowHint(x) : null, missionHint(tool, x)] : [])].filter(Boolean).join("\n") || null;
   } catch { return null; }
 }
 

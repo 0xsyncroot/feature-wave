@@ -129,7 +129,7 @@ test("other missions pass", () => {
 test("a reviewer called with a name, which makes it a member of the team, gets a hint", () => {
   const TEAMS = { CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1", CLAUDE_CODE_ENTRYPOINT: "cli" };
   const said = (R: string, input: Record<string, unknown>, env: Record<string, string> = TEAMS): string => {
-    const r = node(WAVE, ["guard"], { cwd: R, env: { ...process.env, ...env }, input: JSON.stringify({ tool_name: "Agent", cwd: R, tool_input: { prompt: "Look at S1.", ...input } }) });
+    const r = node(WAVE, ["guard"], { cwd: R, env: { ...process.env, ...env }, input: JSON.stringify({ tool_name: "Agent", cwd: R, tool_input: { prompt: "Look at S1 in /srv/app.", ...input } }) });
     assert.equal(r.code, 0, r.out);
     return r.stdout.trim() ? JSON.parse(r.stdout).hookSpecificOutput.additionalContext : "";
   };
@@ -155,4 +155,34 @@ test("a reviewer called with a name, which makes it a member of the team, gets a
   const closed = repo();
   put(path.join(closed, W, "wave.json"), '{"slug": "pay-table", "closed": "2026-12-22", "review_mode": "auto"}');
   for (const dir of [closed, tmp()]) assert.equal(said(dir, qa), "");
+});
+
+test("a cut-short research prompt goes out with what it leaves out", () => {
+  const DRAFT = BRIEF_MD.replace(/^STATUS:.*$/m, "STATUS: DRAFT"), ask = "Shipping on cancelled orders is wrong in the July report";
+  const R = repo(DRAFT), app = path.join(R, "app");
+  put(path.join(R, W, "intent/raw.md"), `# Request\n\n${ask}, please look.\n`);
+  put(path.join(app, "src/report.py"), "");
+  const say = (prompt: string, more: Record<string, unknown> = {}, at = R): string => warned(at, "Agent", { subagent_type: "general-purpose", prompt, ...more });
+  const REQUEST = "own words (raw.md)", PLACE = "where to look", INDEX = "is indexed";
+  const short = say("Find out how shipping works.");
+  for (const part of [REQUEST, PLACE, "Nothing was stopped", "ask-sources.md section 2"]) has(short, part);
+  lacks(short, INDEX);
+  has(warned(R, "Agent", { prompt: "Find out how shipping works." }), PLACE); // no type is general-purpose too
+  const full = `They wrote: "${ask}". What does the report do with such an order?\n- The code: ${app}`;
+  assert.equal(say(full), "");
+  for (const where of ["src: app/src/report.py", "Start at https://help.example.com/orders.", "Ask mcp__wiki__search the whole question.", "The code: /srv/other"]) assert.equal(say(`"${ask.toUpperCase()}" ${where}`), "", where);
+  // an indexed repo: say so, and how it answers
+  fs.mkdirSync(path.join(app, ".codegraph"));
+  const quiet = say(full);
+  has(quiet, `that ${app} ${INDEX}`);
+  for (const part of [REQUEST, PLACE]) lacks(quiet, part);
+  assert.equal(say(`${full}. It is indexed: codegraph_explore with projectPath "${app}" matches names.`), "");
+  // the other roles get their mission from a template or from `wave mission`
+  for (const role of ["software-engineer", "code-reviewer", "Explore"]) assert.equal(say("Look.", { subagent_type: role }), "", role);
+  // after Gate 2 the plan asks the questions, so the request need not be quoted
+  const later = repo();
+  put(path.join(later, W, "intent/raw.md"), ask);
+  assert.equal(say("How does the total get from /srv/app/a.py to the report?", {}, later), "");
+  has(say("How does the total get to the report?", {}, later), PLACE);
+  assert.equal(say("Find out how shipping works.", {}, tmp()), "", "no wave");
 });
