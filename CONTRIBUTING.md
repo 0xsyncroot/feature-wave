@@ -59,7 +59,7 @@ You may use AI agents. You are the author all the same: read every line, and be 
 ## What happens to your pull request
 
 1. **Labels** are set from the files you changed. `review: security` means the change runs on users' machines or shapes the package, so it is read line by line.
-2. **CI** builds, lints and tests on Linux, macOS and Windows, runs the browser tests, installs the packed package, and checks workflows and new dependencies. For your first contribution, the maintainer has to start it.
+2. **CI** builds, lints and tests on Linux and Windows (macOS follows after the merge), runs the browser tests, installs the packed package, and checks workflows and new dependencies. For your first contribution, the maintainer has to start it.
 3. **Review.** [@0xsyncroot](https://github.com/0xsyncroot) is asked automatically. The pull request can be merged when the check `CI passed` is green, the maintainer has approved and every comment is resolved. A new push needs a new approval.
 4. **Merge and release.** The maintainer merges, and publishes to npm separately. A merged change is not released yet.
 
