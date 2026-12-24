@@ -42,7 +42,7 @@ Người duyệt không cần đọc phần này. Mỗi dòng nói câu mang s�
 
 | Số | Loại | Chi tiết | Nguồn |
 |---|---|---|---|
-| 1 | X | | raw.md:<n> · discovery.md:<n> (<nguồn gốc: file:dòng code, URL>) |
+| 1 | X | | <needs.md#n, khi có needs.md> · raw.md:<n> · discovery.md:<n> (<nguồn gốc: file:dòng code, URL>) |
 | 2 | Y-1 · fixed / candidate / none | "<lời trong yêu cầu>" | raw.md:<n> |
 | 3 | Phản ví dụ | | discovery.md:<n> (<nguồn gốc>) |
 | 4 | Kết quả | | raw.md:<n> |

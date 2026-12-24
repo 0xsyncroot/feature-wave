@@ -337,7 +337,8 @@ test("routes", () => {
     ["--items 5 --coupled", "solo"],
     ["--items 2 --dialogue --teams-available", "parallel-subagents"],
     ["--items 2 --teams-available --interactive", "agent-teams"],
-    ["--items 2 --teams-available --interactive --read-only", "parallel-subagents"],
+    ["--items 2 --teams-available --interactive --read-only", "agent-teams"],
+    ["--items 2 --teams-available --interactive --review", "parallel-subagents"],
     ["--items 20 --repeated", "parallel-subagents"],
     ["--items 20 --repeated --workflows-available", "dynamic-workflow"],
   ] as const) {

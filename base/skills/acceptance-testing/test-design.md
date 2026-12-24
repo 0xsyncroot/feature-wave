@@ -1,4 +1,4 @@
-# Test analysis & design (T1) — for test-engineer
+# Test analysis & design (T1) — `qa-engineer`, job `design`
 
 ISTQB: *analysis* decides **what** to test (test basis → basis items), *design* decides **how** (test cases). Output: `.qa/<slug>/test-basis.md` (human notes + impact evidence) and `.qa/<slug>/testcases.yml` (source of truth, schema in `templates/testcases.yml`). `qa.mjs` writes `.qa/<slug>/testcases.md` from it, the map people read; never edit that file. Run `qa.mjs lint <slug>` after every edit batch.
 

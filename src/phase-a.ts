@@ -21,6 +21,7 @@ import { ASK_LINE, entryOf, framingOf, isVietnamese, pageHints, pageOf, pageProb
 const USAGE = `Phase A checks by script (A1-A4 and the pack). Generic: knows nothing about any product.
 
   node phase-a.mjs lint discovery <I> [--pack <pack dir>]   # LAYOUT 2: also the 10-category coverage table
+  node phase-a.mjs lint needs <I>         # before the intent (clarify.md): each ask as a case, today's result, a decision
   node phase-a.mjs lint intent <I>
   node phase-a.mjs lint req <I>           # A5: every option, rule and state has a source that exists
   node phase-a.mjs map <I>                # the approved screens and states with their ids, for spec.md
@@ -114,7 +115,7 @@ function P(I: string, key: string): string {
   return at(I, rel);
 }
 
-const CITE: Record<string, string> = { intent: "intent", "discovery-web": "discovery_web", discovery: "discovery", decisions: "decisions", raw: "raw", req: "req" };
+const CITE: Record<string, string> = { needs: "needs", intent: "intent", "discovery-web": "discovery_web", discovery: "discovery", decisions: "decisions", raw: "raw", req: "req" };
 
 const RECOMMENDED = re(String.raw`^\s*-\s*\((?:Đề xuất|Recommended)\)`, "i");
 const RUNGS = ["1", "2", "3", "4", "5"];
@@ -338,6 +339,60 @@ function counterProblems(I: string, doc: string): string[] {
   });
 }
 
+/** What the software will do about an ask (clarify.md 4). Only `add` and `fix` can lead to an intent. */
+const DECISIONS: [RegExp, string][] = [[/hướng dẫn|\bexplain\b/i, "explain"], [/thiết lập|\bset\b/i, "set"], [/sửa lỗi|\bfix\b/i, "fix"], [/làm mới|\badd\b/i, "add"], [/hỏi lại|\bask\b/i, "ask"]];
+interface Need { n: string; decision: string; body: string }
+
+/** The `## 1 · <ask>: <decision>` sections of needs.md. An unreadable decision is "". */
+function needsOf(doc: string): Need[] {
+  return resplit("^## +", doc, 0, "m").slice(1).flatMap((part) => {
+    const [head, , body] = partition(part, "\n"), m = match(String.raw`(\d+)\s*·`, head);
+    if (!m) return [];
+    const said = DECISIONS.filter(([re]) => re.test(head.slice(head.lastIndexOf(":") + 1)));
+    return [{ n: m[1]!, decision: said.length === 1 ? said[0]![1] : "", body }];
+  });
+}
+
+/** needs.md (clarify.md): each ask has a labelled case, today's result with a source, one decision; what is not certain is asked. */
+function lintNeeds(I: string): string[] {
+  const doc = text(P(I, "needs")), probs: string[] = [];
+  if (!doc) return ["needs.md is missing (clarify.md, templates/needs.md)"];
+  const needs = needsOf(doc), asked = new Set<string>(), sources = section(doc, "Nguồn", "Sources") ?? "";
+  if (!needs.length) return ["needs.md: no ask of the form `## 1 · <ask>: <decision>` (templates/needs.md)"];
+  for (const [, list] of finditer(String.raw`\((?:mục|items?)\s+(\d+(?:\s*(?:,|và|and)\s*\d+)*)`, section(doc, "Câu hỏi", "Questions") ?? "", "i"))
+    for (const n of findall(String.raw`\d+`, list!)) asked.add(n);
+  for (const { n, decision, body } of needs) {
+    const line = (...names: string[]): string => splitlines(body).find((l) => names.some((x) => l.startsWith(`- **${x}:**`))) ?? "";
+    const wants = line("Muốn", "Wants"), today = line("Hôm nay", "Today"), next = line("Sẽ làm", "Next");
+    if (words(body).length > 160) WARNINGS.push(`${n}: ${words(body).length} words; a person reads one ask in half a minute (about 120 words): leave the detail to answers/ and the sources`);
+    const lost = /CHƯA HIỂU|NOT UNDERSTOOD/.test(wants), guess = /ĐOÁN|GUESS/.test(wants);
+    if (!decision) probs.push(`${n}: the heading ends with one decision: hướng dẫn, thiết lập, sửa lỗi, làm mới or hỏi lại (an ask that needs two is two asks)`);
+    for (const [name, l] of [["Muốn", wants], ["Hôm nay", today], ["Sẽ làm", next]]) if (!l || /<[^>\s][^>]*>/.test(l.replace(/`[^`]*`/g, ""))) probs.push(`${n}: \`${name}\` is missing or still holds a placeholder`);
+    if (wants && !lost && !guess && !/RÕ|CLEAR/.test(wants)) probs.push(`${n}: the case has no label (RÕ, ĐOÁN or CHƯA HIỂU)`);
+    if (lost && decision && decision !== "ask") probs.push(`${n}: CHƯA HIỂU, and still a decision: nothing is built from an ask nobody understood; ask, or split off the part that is clear`);
+    if ((lost || guess || decision === "ask") && !asked.has(n)) probs.push(`${n}: not certain, and no question names it (\`(mục ${n}, <who> trả lời) …\` under Câu hỏi)`);
+    const cites = findall(String.raw`\[(\d+(?:\s*,\s*\d+)*)\]`, today).flatMap((c) => findall(String.raw`\d+`, c));
+    if (today && !cites.length && !search(String.raw`(?:chưa biết|not known)\s*:\s*\S`, today, "i")) probs.push(`${n}: \`Hôm nay\` has no source [n]; nothing found: \`chưa biết: <where you looked>\``);
+    for (const c of cites) if (!search(String.raw`^\s*${c}[.)]\s+\S`, sources, "m")) probs.push(`${n}: source [${c}] is not in the list under Nguồn`);
+  }
+  return probs;
+}
+
+/** With a needs.md, the intent names the asks it serves (`needs.md#2` in its notes), and only asks that lead to a change. */
+function servedProblems(I: string, doc: string): string[] {
+  const needs = needsOf(text(P(I, "needs")));
+  if (!needs.length) return [];
+  const probs: string[] = [], cited = [...new Set(findall(String.raw`\bneeds\.md#(\d+)`, doc))], open = lintNeeds(I).length;
+  if (open) probs.push(`needs.md has ${open} problem(s): \`lint needs\` first`);
+  if (!cited.length) probs.push("Notes: no note says which ask of needs.md this intent serves (`needs.md#<n>`)");
+  for (const c of cited) {
+    const need = needs.find((x) => x.n === c);
+    if (!need) probs.push(`needs.md#${c}: there is no such ask`);
+    else if (need.decision !== "add" && need.decision !== "fix") probs.push(`needs.md#${c}: decided as "${need.decision}" there, so it gets no intent. New evidence: change needs.md first`);
+  }
+  return probs;
+}
+
 function lintIntent(I: string): string[] {
   const doc = text(P(I, "intent")), disc = text(P(I, "discovery")), probs: string[] = [];
   if (!doc) return ["intent.md is missing"];
@@ -346,6 +401,7 @@ function lintIntent(I: string): string[] {
   if (head.length < 2 || !head[0]!.startsWith("# ") || !head[1]!.startsWith("Status:") || head.length > 3 || (head[2] && !ASK_LINE.test(head[2])))
     probs.push("Header: before the first section only the title, one `Status:` line and one line `**Cần bạn:** …` (templates/intent.md)");
   if (layout2(I)) probs.push(...framingProblems(doc));
+  probs.push(...servedProblems(I, doc));
   const page = pageOf(doc), approved = search(String.raw`^Status:\s*approved`, doc, "mi") !== null;
   if (page) {
     probs.push(...pageProblems(page));
@@ -937,10 +993,11 @@ const hasLine = (lines: string[], n: number): boolean => n >= 1 && n <= lines.le
 function sourceProblems(I: string, src: string, pack: string | null, where: string): string[] {
   const probs: string[] = [];
   let found = false;
-  for (const [, f, n] of finditer(String.raw`\b(intent|discovery-web|discovery|decisions|raw|req|spec)\.md:(\d+)`, src)) {
+  for (const [, f, n] of finditer(String.raw`\b(needs|intent|discovery-web|discovery|decisions|raw|req|spec)\.md:(\d+)`, src)) {
     found = true;
     if (!hasLine(splitlines(text(P(I, CITE[f!] ?? "req"))), int(n!))) probs.push(`${where}: ${f}.md:${n} is not a line with content`);
   }
+  if (search(String.raw`\bneeds\.md#\d+`, src)) found = true; // lint intent checks the number
   for (const d of findall(String.raw`\bD-\d+\b`, src)) {
     found = true;
     if (!search(String.raw`\b${d}\b`, text(P(I, "decisions")))) probs.push(`${where}: ${d} is not in decisions.md`);
@@ -1476,7 +1533,7 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const lints: Record<string, (I: string) => string[] | Promise<string[]>> = {
-    discovery: (I) => lintDiscovery(I, values(argv, "--pack")[0] ?? null), intent: lintIntent, req: lintReq, concept: lintConcept, spec: lintSpec,
+    discovery: (I) => lintDiscovery(I, values(argv, "--pack")[0] ?? null), needs: lintNeeds, intent: lintIntent, req: lintReq, concept: lintConcept, spec: lintSpec,
     pack: (I) => lintPack(I, argv.includes("--verify"), values(argv, "--repo"), argv.includes("--offline"), today),
   };
   if (cmd !== "lint" || folder === undefined || !Object.hasOwn(lints, kind!)) {

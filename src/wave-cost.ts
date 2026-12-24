@@ -18,7 +18,7 @@ type Rates = [input: number, output: number, cacheRead: number];
 const SKILL = path.dirname(HERE);
 const load = (file: string): any => JSON.parse(fs.readFileSync(path.join(SKILL, file), "utf8"));
 const ROLES: string[] = Object.keys(load("roles.json"));
-const NOW = new Map<string, string>(Object.entries<any>(load("roles.json")).flatMap(([role, v]) => (v.was ?? []).map((old: string): [string, string] => [old, role]))); // names up to 6.5.1
+const NOW = new Map<string, string>(Object.entries<any>(load("roles.json")).flatMap(([role, v]) => (v.was ?? []).map((old: string): [string, string] => [old, role]))); // earlier names
 // USD per 1M tokens: input, output, cache read. Cache write = 1.25 x input. Unknown model → opus row.
 const RATES: Record<string, Rates> = load("policy.json").api_usd_per_million;
 

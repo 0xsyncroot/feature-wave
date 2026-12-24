@@ -143,6 +143,36 @@ test("an upgrade that ships a new path finds your own file there", async (t) => 
   });
 });
 
+test("no role of ours is left behind by an upgrade", async (t) => {
+  const KIT = path.dirname(SOLO), roles = JSON.parse(read(path.join(KIT, ".claude/skills/feature-wave/roles.json"))), known = read(path.join(KIT, "legacy-files.txt")).split("\n");
+  const old = Object.values<any>(roles).flatMap((r) => r.was ?? []) as string[];
+  assert.deepEqual(old.filter((n) => !known.includes(`agents/${n}.md`)), [], "a renamed role belongs in tools/legacy-files.txt too");
+  const seeded = (name: string): string => {
+    const d = target(name);
+    fw(SOLO, d);
+    for (const n of old) put(path.join(d, `agents/${n}.md`), `---\nname: ${n}\ndescription: 'A role of Feature Wave.'\n---\n`);
+    put(path.join(d, "agents/my-agent.md"), "mine");
+    return d;
+  };
+  const left = (d: string): string[] => fs.readdirSync(path.join(d, "agents")).filter((f) => !fs.existsSync(path.join(KIT, ".claude/agents", f))).sort();
+  await t.test("with the record of the last install", () => {
+    const d = seeded("old-roles"), list = path.join(d, MANIFEST), state = JSON.parse(read(list));
+    for (const n of old) state.files[`agents/${n}.md`] = "0";
+    put(list, JSON.stringify(state));
+    exited(fw(SOLO, d), 0);
+    assert.deepEqual(left(d), ["my-agent.md"]);
+  });
+  await t.test("without it, by the text of the file", () => {
+    const d = seeded("old-roles-lost");
+    fs.rmSync(path.join(d, MANIFEST));
+    put(path.join(d, "agents/test-engineer.md"), "my own tester");
+    put(path.join(d, "agents/qa-engineer.md"), read(path.join(d, "agents/qa-engineer.md")) + "\nan older text\n");
+    exited(fw(SOLO, d), 0);
+    assert.deepEqual(left(d), ["my-agent.md", "test-engineer.md"], "a file that is not ours stays");
+    assert.ok(!read(path.join(d, "agents/qa-engineer.md")).includes("an older text"));
+  });
+});
+
 test("an existing CLAUDE.md with mixed newlines", async (t) => {
   const d = target("user-md"), md = path.join(d, "CLAUDE.md");
   const orig = Buffer.from("\ufeff" + USER_TEXT + "mixed LF line\nend");
@@ -335,7 +365,7 @@ test("skills deleted by hand", async (t) => {
   await t.test("the hooks in the agent files pass in silence once the skill folder is gone", () => {
     const cmds = walk(d).filter((f) => f.endsWith(".md"))
       .flatMap((f) => [...read(path.join(d, f)).split("\n---")[0]!.matchAll(/^\s+command: '(.+)'$/gm)].map((m) => m[1]!));
-    assert.ok(cmds.length >= 8, `only ${cmds.length} hooks`);
+    assert.ok(cmds.length >= 7, `only ${cmds.length} hooks`);
     for (const cmd of new Set(cmds)) {
       const h = hookCommand(cmd, { ...process.env, CLAUDE_CONFIG_DIR: d });
       assert.deepEqual([h.code, h.stdout + h.stderr], [0, ""], cmd);

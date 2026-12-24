@@ -1,6 +1,6 @@
 ---
 name: task-brief
-description: 'Intake step that runs BEFORE any build/test skill. Turns a raw request (short, multi-ask, vague adjectives, pasted text, images, links) into a grounded task brief (task.md: goal, every ask verbatim → acceptance criteria or non-goal, quality bar made measurable, keep-working list, open decisions, route), checks it with a deterministic lint and an independent fresh-context judge, asks the user only what changes the build, records the decision source, then dispatches to the right path — do it directly (still test-first), feature-wave or acceptance-testing. feature-wave and acceptance-testing call it automatically when their argument is not an approved task.md. Triggers: "/task-brief", "viết lại prompt", "chuẩn hoá yêu cầu", "đánh giá prompt", "brief", "làm rõ yêu cầu trước khi làm", "intake". Not for one-line questions or chat.'
+description: 'Intake step that runs BEFORE any build/test skill. Turns a raw request (short, multi-ask, vague adjectives, pasted text, images, links) into a grounded task brief (task.md: goal, every ask verbatim → acceptance criteria or non-goal, quality bar made measurable, keep-working list, open decisions, route), checks it with a deterministic lint and an independent fresh-context judge, asks the user only what changes the build, records the decision source, then dispatches to the right path — do it directly (still test-first), feature-wave or acceptance-testing. feature-wave and acceptance-testing call it automatically when their argument is not an approved task.md. Triggers: "/task-brief", "viết lại prompt", "chuẩn hoá yêu cầu", "đánh giá prompt", "brief", "làm rõ yêu cầu trước khi làm", "phiếu khách gửi", "customer ticket", "intake". Not for one-line questions or chat.'
 argument-hint: <raw request> [--manual] [--dry-run] [--no-judge] [--to direct|feature-wave|acceptance-testing]
 allowed-tools: Read Glob Grep Edit Write Bash Agent SendMessage AskUserQuestion Skill
 ---
@@ -20,6 +20,7 @@ Reference files: [`rubric.md`](rubric.md) — the 10 judged dimensions (+ design
 ```
 I0 Init    slug · brief.mjs init → raw request (verbatim; the path it prints) + task.md
 I1 Capture asks A1..An as verbatim fragments of raw.md
+I1a Need?   can you say what each person needs and what the software will do about it? no → clarify.md → needs.md
 I1b Front?  Phase A test (below) → yes: dispatch feature-wave --front now, skip I2–I7
 I2 Ground  ≤3 cheap probes: paths exist, current state, project rules
 I3 Compile task.md (template) — route proposal (direct · feature-wave · acceptance-testing)
@@ -30,7 +31,7 @@ I7 Record  LEAD auto: <route> for clear, authorized work. USER only for actual s
 I8 Dispatch direct | Skill(feature-wave) | Skill(acceptance-testing)   [--dry-run: stop after I7]
 ```
 
-Budget: I0–I4 ≤ ~10 lead tool calls (batch shell commands — init + capture + probes fit in 2–3 calls), one judge, ≤2 revise rounds. The intake must cost far less than the work it routes.
+Budget: I0–I4 ≤ ~10 lead tool calls (batch shell commands — init + capture + probes fit in 2–3 calls), one judge, ≤2 revise rounds. The intake must cost far less than the work it routes. Finding out what an unclear request means (I1a) is outside this budget: it is research the work needs anyway, and Phase A reuses it.
 
 ## I0 Init
 
@@ -52,13 +53,17 @@ Split `raw.md` into asks. One ask = one thing the user would check at hand-over.
 - One clause, one row. A sentence that lists several demands separated by commas ("bỏ logic db từ mongo sang postgress, convert data chính, bỏ data lịch sử") gives one row per demand, because each is checked separately at hand-over.
 - Multi-ask paragraphs are normal. 3–8 asks is typical. A single ask is fine.
 
+## I1a Need test (before any route)
+
+For each ask, finish this sentence from the request alone: *"<who> needs <what they will have>, for example <one real case>, and the software will <explain, set, fix, add>."* A complaint, a customer's ticket or a row of a sheet often stops you at the example, or at the verb: "the total is still wrong" may be a fault, a setting nobody switched on, a rule nobody built, or a question. Not every ask finished, two endings that lead to different work, or a list of asks from one customer → follow [clarify.md](../feature-wave/clarify.md) now: it reads the wiki, the code, the help pages and the web, puts each case through today's software and writes `needs.md`, one page the person can check. Then route by its decisions: explain and set → the steps, in the report · fix → I2 · add → I1b with `Front: yes` · ask → a question; the other asks go on. Never route, brief or build an ask nobody understood, and never take the solution nearest to its words. Every ask finished → I1b, no page.
+
 ## I1b Phase A test
 
-Phase A (feature-wave `front.md`: intent → Gate 1 → requirement + prototype → Gate 2) owns discovery, questions and approval when ANY holds: a new or changed user journey or screen flow; a business rule change whose meaning is not settled by the request; an XY-shaped request (it names a means, the goal is unclear); the user asks for intent, concept or prototype; or the installed edition's gates.md widens the trigger. Then set `Front: yes` in the header of task.md (every brief carries `Front: yes|no`), keep `STATUS: DRAFT`, and dispatch `Skill({ skill: "feature-wave", args: "--front .wave/<slug>" })` immediately. Do not compile ACs, run the judge or ask questions here; Phase A does it once, and compiles task.md after Gate 2. Not Phase A (bug fix restoring intended behavior, refactor or migration without behavior change, style/copy tweak on an existing pattern, test-only, fully specified change) → continue with I2.
+Phase A (feature-wave `front.md`: intent → Gate 1 → requirement + prototype → Gate 2) owns discovery, questions and approval when ANY holds: a new or changed user journey or screen flow; a business rule change whose meaning is not settled by the request; an XY-shaped request (it names a means, the goal is unclear); the user asks for intent, concept or prototype; or the installed edition's gates.md widens the trigger. Then set `Front: yes` in the header of task.md (every brief carries `Front: yes|no`), keep `STATUS: DRAFT`, and dispatch `Skill({ skill: "feature-wave", args: "--front .wave/<slug>" })` immediately. Do not compile ACs, lint, run the judge or ask questions here; Phase A does it once, and compiles task.md after Gate 2. Not Phase A (an ask decided in I1a as explain, set or fix, bug fix restoring intended behavior, refactor or migration without behavior change, style/copy tweak on an existing pattern, test-only, fully specified change) → continue with I2.
 
 ## I2 Ground (facts only, ≤3 tool calls)
 
-Look just enough to make the brief true: do the named paths exist, what is the current behaviour, which project rules apply (repo `CLAUDE.md`). If the work touches UI, also find the design source: a design link/file in the request, or the repo's design system (tailwind/theme config, tokens, `components/ui`, a style guide). Use 1–2 `codegraph explore` calls where `.codegraph/` exists, otherwise `ls`/grep. Reproduce a reported bug only if it takes one command. Write facts with `file:line` under **Current state**. No researchers here; no design. Feature-wave's research comes later and may refine every line.
+Look just enough to make the brief true: do the named paths exist, what is the current behaviour, which project rules apply (repo `CLAUDE.md`). If the work touches UI, also find the design source: a design link/file in the request, or the repo's design system (tailwind/theme config, tokens, `components/ui`, a style guide). Use 1–2 `codegraph explore` calls where `.codegraph/` exists, otherwise `ls`/grep. Reproduce a reported bug only if it takes one command. Write facts with `file:line` under **Current state**. No researchers here; no design. What an ask means is settled before (I1a), never guessed from these probes. Feature-wave's research comes later and may refine every line.
 
 ## I3 Compile
 

@@ -1,4 +1,4 @@
-# Test implementation & execution (T3–T5) — for test-engineer
+# Test implementation & execution (T3–T5) — `qa-engineer`, job `run`
 
 ## Contents
 - 1 Setup once per repo

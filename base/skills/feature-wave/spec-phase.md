@@ -19,11 +19,11 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 ## Research
 
 - Map first yourself (1–2 `codegraph explore` calls or a grep) so researchers only get real unknowns. One researcher per open UNKNOWN row, at most policy.json `plan.researchers_max`. Skip resolved questions; no UNKNOWN row, no researcher.
-- A question about how the business or the product works (not the code) goes to a plain agent as one whole question ([ask-sources.md](ask-sources.md)), with no slice and no format.
+- A question about how the business or the product works (not the code) goes out as one whole question ([ask-sources.md](ask-sources.md)), with no slice.
 - Slices do not overlap: architecture & data flow · data model & migration risk · API/contract surface & callers · deps & integrations · edge cases & failure modes · tests & CI · conventions/prior art · runtime/ops. Pick only the ones with open questions.
 - Each brief has four parts: **objective questions** (2–4, about how the code is, not what to build — a researcher who knows the target design returns opinions), boundaries (paths, read-only, ~25 tool calls), the 3–5 project rules that matter, output path.
 - Output: `research/<key>.md` ≤120 lines — facts with `file:line`, constraints, risks, unknowns, 5–10 key files. No recommendations. Message to the lead ≤300 words.
-- Spawn unnamed (`general-purpose`, prompts.md "Research"), all in one message. Read each file once when its notification arrives; do not re-derive what it already proved.
+- Spawn all in one message (`general-purpose`, prompts.md "Research"). Two or more are a team: they tell each other what touches the other's slice. One alone is a plain subagent. Read each file once when its notification arrives; do not re-derive what it already proved.
 
 ## Clarify
 
@@ -146,7 +146,7 @@ Every document after Gate 2 is an agent's copy of what the person approved, and 
 1. `wave check-spec` prints `Chain: task.md <fp> · req.md <fp> · prototype.html <fp> · spec.md <fp> · plan.md <fp>`. Give the reviewer that line.
 2. The lead saves the answer unchanged at `W/evidence/review/fidelity-r<n>.md`: a row per ask and rule (`same`, `narrowed`, `widened`, `changed`, `missing`), a row per invented behaviour, the findings (blocker or minor), the gaps table, the `Chain:` line, the verdict. A blocker is a drift, an invention, or an approved word no check is aimed at. A gap is a wrong build that passes a check aimed at the right thing (`Wrong build: …`).
 3. Fix each blocker in the derived file, then run a new round. When the approved file itself is wrong, reopen Gate 2 (front.md) or `wave rebrief`: never bend the approved file to match the plan.
-4. Do not fix gaps in the plan and do not run a round for them: there is always one more wrong build to name. Give the table to the test-engineer and to the owner of the stage as a hint. The test cases, designed from the spec and reviewed on their own, are what has to catch a wrong build.
+4. Do not fix gaps in the plan and do not run a round for them: there is always one more wrong build to name. Give the table to the qa-engineer who designs the cases and to the owner of the stage as a hint. The test cases, designed from the spec and reviewed on their own, are what has to catch a wrong build.
 5. Minor findings stay in the review. Fix them together with a change that needs a new round anyway: any edit to spec or plan changes the `Chain:` line.
 6. Start, verify and close refuse until the newest round cites the current `Chain:` line, has a row for every ask and rule, and passes with every row `same` and no blocker. A change to spec or plan during the build therefore gets a new round before the next verify.
 

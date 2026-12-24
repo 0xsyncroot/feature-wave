@@ -193,6 +193,10 @@ function legacyPatterns(): string[] {
 
 const shippedBefore = (rel: string, patterns: string[]): boolean => patterns.some((p) => fnmatch(rel, p));
 
+/** Without the install record a role file shows by its text whose it is: every one of ours names a skill of this package. */
+const roleOfOurs = (target: string, rel: string): boolean =>
+  /^agents\/[^/]+\.md$/.test(rel) && isFile(under(target, rel)) && /feature[- ]wave|acceptance-testing|task-brief/i.test(readLf(under(target, rel)));
+
 // ---------------------------------------------------------------- platform
 
 /** The operating system in words, such as "Windows 11 (build 22631)" or "Ubuntu 24.04.1 LTS (WSL)". */
@@ -578,7 +582,7 @@ function planInstall(target: string, a: Options): Plan {
   };
   const conflicts: string[] = [];
   // The manifest names every file of ours. Installs before 5.1 left none: there the skill folders and the paths shipped then are ours.
-  const ours = (rel: string): boolean => manifest.has(rel) || pre.has(rel) || (!manifest.size && prior && (rel.startsWith("skills/") || shippedBefore(rel, patterns)));
+  const ours = (rel: string): boolean => manifest.has(rel) || pre.has(rel) || (!manifest.size && prior && (rel.startsWith("skills/") || shippedBefore(rel, patterns) || roleOfOurs(target, rel)));
   for (const [rel, src] of files) {
     const fresh = fsha(src)!, cur = fsha(under(target, rel));
     plan.files.set(rel, fresh);
@@ -610,6 +614,7 @@ function planInstall(target: string, a: Options): Plan {
       if (shippedBefore(rel, patterns)) plan.remove.push({ rel, why: "shipped by an older version" });
       else plan.left.push(rel);
     }
+    for (const rel of patterns.filter((p) => p.startsWith("agents/") && !files.has(p) && !shipped.has(fold(p)) && roleOfOurs(target, p))) plan.remove.push({ rel, why: "shipped by an older version" });
   }
   if (!a.keepLegacy) {
     for (const rel of legacyPresent(target)) {

@@ -17,17 +17,19 @@ Use exact types from roles.json and job titles in descriptions. W is the absolut
 - `solution-architect`, performance advice — "Solution Architect · <flow>". Send the workload, baseline, latest profiles, sample sizes and environment. Request ranked evidence and a minimal follow-up experiment. The lead or assigned engineer runs measurements and writes `W/evidence/checks/perf-<stage>.md` (`W/evidence/`) with `Budget:`, `Measured:`, `Result: PASS` and `Snapshot: <sig>` of the measured build.
 - `ux-designer`, review — "UX Designer · <flow>". Request a Markdown review ending in Verdict: PASS or Verdict: REVISE. Save at `W/evidence/review/design.md` (`W/review/`).
 
-## Research (when the plan has UNKNOWN rows) — all in ONE message, unnamed
+## Research (when the plan has UNKNOWN rows) — all in ONE message; two or more are a team, one alone goes without `name`
 
 ```
 Agent({ subagent_type: "general-purpose", run_in_background: true, model: "sonnet",
-  description: "Researcher · <key>",
-  prompt: `Repo <repo>. Slice: <key>. Answer as facts, do not propose designs.
+  name: "research-<key>", description: "Researcher · <key>",
+  prompt: `We are about to <the request in one line, and why it matters>. You have not seen our conversation; everything you need is here.
+Repo: <absolute path>, <what the product is, which folder holds what, branch, uncommitted work of others>. Its rules: <AGENTS.md or CLAUDE.md>. Slice: <key>. Answer as facts, do not propose designs.
 Questions: 1) <how does X flow from A to B?> 2) <which files define Y?> 3) <what covers Z?>
 Boundaries: read-only except your file, no installs, migrations or git changes; paths <dirs>, ~25 tool calls. Out of scope: <neighbouring slices>; something important there gets one line.
-Evidence: path:line or the exact command and output for every fact. Comments and docs are claims to check against code, config or runtime. Indexed repo: codegraph explore "<2–6 exact names>" before grep. Probes: read-only, timeout 60, nothing left running.
+Evidence: path:line or the exact command and output for every fact. Comments and docs are claims to check against code, config or runtime. Indexed repo: the tool codegraph_explore with projectPath <path> (or codegraph explore "<names>" in the shell) gives the source of a function and its callers; it matches names, not sentences: find 2–6 exact names with grep first. Probes: read-only, timeout 60, nothing left running.
 Project rules that matter here: <3–5 rules>.
-Already known (do not re-derive): <facts the lead verified>.
+Already known (do not re-derive): <facts the lead verified, with file:line>.
+<Two or more:> Also at work: <name> on <slice>, … Write to them directly (SendMessage) when you find what touches their slice, and settle a contradiction with file:line. At most three messages each.
 Write <W>/plan/research/<key>.md, at most 120 lines: Answers (one per question: fact · evidence) · Constraints the code enforces · Risks observed · Unknowns the code cannot answer · Key files (5–10) · Cross-slice notes.
 Last message, at most 300 words: the path, each answer in one line, any blocking unknown.` })   (<W>/research/ before 5.3)
 ```
@@ -110,7 +112,7 @@ Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed 
 
 ## Testing (every wave: designed from the plan while the build runs) — see the acceptance-testing skill
 
-Spawn templates for `test-engineer` (jobs `design` and `run`) and `qa-engineer` (mission `cases`) live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the plan `W/plan/plan.md` (`W/spec.md` before 5.3; ACs, stage plan, Risks, Project rules), the behaviour spec `W/spec/spec.md` (each R-n and its scenarios), `W/task.md`, `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
+Spawn templates for `qa-engineer` (jobs `design`, `review` and `run`) live in `~/.claude/skills/acceptance-testing/SKILL.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the plan `W/plan/plan.md` (`W/spec.md` before 5.3; ACs, stage plan, Risks, Project rules), the behaviour spec `W/spec/spec.md` (each R-n and its scenarios), `W/task.md`, `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
 
 ## Fix or resume
 

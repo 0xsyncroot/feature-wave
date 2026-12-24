@@ -1,4 +1,4 @@
-# Paths Feature Wave shipped before 5.1 (4.2.4, 4.4, 5.0.0 solo and enterprise), relative to the Claude config dir.
+# Paths Feature Wave shipped before 5.1 (4.2.4, 4.4, 5.0.0 solo and enterprise) and every role file it has dropped since, relative to the Claude config dir.
 # The installer removes a file in the skill dirs on upgrade only when it matches a line here (fnmatch) or the old manifest.
 # Anything else (your notes, .git, venvs, reports) is reported and left in place.
 skills/*/evals/*
@@ -17,6 +17,7 @@ agents/performance-engineer.md
 agents/security-engineer.md
 agents/solution-architect.md
 agents/test-designer.md
+agents/test-engineer.md
 agents/test-executor.md
 agents/test-reviewer.md
 agents/ui-ux-designer.md

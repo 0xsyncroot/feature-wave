@@ -15,7 +15,7 @@ Missing configuration never stops a wave, and the person is never asked to paste
 
 ## Paths
 
-- `I` = intent directory. Default: `I` = `W` = `.wave/<slug>/` (git-excluded). Only when the project CLAUDE.md names an `Intents repo` that already exists, `I` = `<Intents repo>/<slug>/`. Never create the intents repo or any new folder outside `.wave/` yourself: no `intents/` folder in a product repo unless the team created and named it. Files in `I`: raw.md, discovery.md, decisions.md, intent.md, req.md, prototype.html, ref/, review/, GATES.md.
+- `I` = intent directory. Default: `I` = `W` = `.wave/<slug>/` (git-excluded). Only when the project CLAUDE.md names an `Intents repo` that already exists, `I` = `<Intents repo>/<slug>/`. Never create the intents repo or any new folder outside `.wave/` yourself: no `intents/` folder in a product repo unless the team created and named it. Files in `I`: raw.md, needs.md (only after clarify.md), discovery.md, decisions.md, intent.md, req.md, prototype.html, ref/, review/, GATES.md.
 - `W` = build ledger = `.wave/<slug>/` in the directory Claude was started in: task.md, wave.json, `GATES.md` (live gate record, template [templates/GATES.md](templates/GATES.md)) and, when `I` is the intents repo, a one-line `raw.md`: `See: <path to I>/raw.md`.
 
 ## Roles
@@ -46,7 +46,7 @@ Business or policy questions the agent cannot settle after front.md A1–A3 beco
 
 Before committing: replace personal data and secrets in raw.md with placeholders (`<customer A>`, `<phone>`); keep the original only in `W/` (git-excluded). `ref/` screenshots come from staging, seeded or mock accounts. Prototypes use mock data only.
 
-**What goes into the intents repo.** Only what someone needs after the wave: raw.md (what was asked), intent.md, decisions.md, req.md, prototype.html with `canvas/` when it was drawn there, `ref/` (pictures these files point to) and GATES.md. `phase-a.mjs kept I` prints the ones that exist; add those by name, never the whole folder. discovery.md, discovery-web.md, answers/, the storyboard with places/, and review/ are working material: they stay on this machine, uncommitted, and nobody reads them once the wave is closed. That is why a note in intent.md and a source in req.md name the original (code file:line, URL, the person's words), not only a line of discovery.md. A reviewer's verdict and the findings still open go into the PR text.
+**What goes into the intents repo.** Only what someone needs after the wave: raw.md (what was asked), needs.md when there is one (each ask, what the software does today, what will be done about it), intent.md, decisions.md, req.md, prototype.html with `canvas/` when it was drawn there, `ref/` (pictures these files point to) and GATES.md. `phase-a.mjs kept I` prints the ones that exist; add those by name, never the whole folder. discovery.md, discovery-web.md, answers/, the storyboard with places/, and review/ are working material: they stay on this machine, uncommitted, and nobody reads them once the wave is closed. That is why a note in intent.md and a source in req.md name the original (code file:line, URL, the person's words), not only a line of discovery.md. A reviewer's verdict and the findings still open go into the PR text.
 
 ## Gate 1 — intent (PO)
 

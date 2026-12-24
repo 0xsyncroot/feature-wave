@@ -26,22 +26,22 @@ Terms used everywhere (ISTQB): **test basis** (what tests are derived from: ACs,
 
 | Agent | Spawn | Does | Never |
 |---|---|---|---|
-| `test-engineer`, job `design` | unnamed, handoff ID `td-<slug>` | test analysis + design → `test-basis.md`, `testcases.yml`; fixes review findings | edit product code, run the app for results |
-| `qa-engineer`, mission `cases` | unnamed, background | independent review of the test cases → `reviews/review-r<n>.md` APPROVE/REVISE | edit test cases |
-| `test-engineer`, job `run` | unnamed, handoff ID `tx-<surface>`, ≤2 | automation (`tests/*.spec.ts`), runs, evidence, defect reports, confirmation + regression runs | fix product code, weaken an expected result |
+| `qa-engineer`, job `design` | unnamed, handoff ID `td-<slug>` | test analysis + design → `test-basis.md`, `testcases.yml`; fixes review findings | edit product code, run the app for results |
+| another `qa-engineer`, job `review` | unnamed, background | independent review of the test cases → `reviews/review-r<n>.md` APPROVE/REVISE | edit test cases |
+| `qa-engineer`, job `run` | unnamed, handoff ID `tx-<surface>`, ≤2 | automation (`tests/*.spec.ts`), runs, evidence, defect reports, confirmation + regression runs | fix product code, weaken an expected result |
 
-Default to ordinary subagents. Use actual agent IDs to resume them. The lead supplies current lint output and indexed code maps to the reviewer and saves its report unchanged at <Q>/reviews/review-r<n>.md each round. The test lead may do a role itself when it is ≤ ~20 min of work. Reviewer ≠ designer, always. Tokens: missions ≤40 lines of pointers, returns ≤6 lines, one task per agent, stop agents as soon as their result is verified (same levers as feature-wave).
+Default to ordinary subagents. Use actual agent IDs to resume them. The lead supplies current lint output and indexed code maps to the reviewer and saves its report unchanged at <Q>/reviews/review-r<n>.md each round. The test lead may do a role itself when it is ≤ ~20 min of work. One job title, a new agent for each job: whoever wrote the cases never reviews them. Tokens: missions ≤40 lines of pointers, returns ≤6 lines, one task per agent, stop agents as soon as their result is verified (same levers as feature-wave).
 
 Mission templates (≤40 lines, pointers only; `Q` = `.qa/<slug>` absolute):
 
 ```
-Agent({ subagent_type: "test-engineer", run_in_background: true, description: "Design tests <slug>",
+Agent({ subagent_type: "qa-engineer", run_in_background: true, description: "Design tests <slug>",
   prompt: `Job: design. Test run <slug> (mode <wave|standalone>). Run dir: <Q>. Test basis: <wave: task.md asks + plan/plan.md ACs + spec/spec.md R-n scenarios + K-n + PR-n + RISK-n | user ask verbatim + git diff <BASE>..HEAD>.
 Surfaces/roles/viewports: <…>. Project rules that matter: <3–5 from CLAUDE.md>. Stage order: <S1, S2…>.
 Write <Q>/test-basis.md + <Q>/testcases.yml; lint to 0 errors. Handoff: <Q>/handoff/td-<slug>.md.` })
 Agent({ subagent_type: "qa-engineer", run_in_background: true, description: "Review tests <slug>",
-  prompt: `Mission: cases. Review <Q>/testcases.yml round <n> against <test basis paths>. Read <lint and impact evidence> and return the complete Markdown report.` })
-Agent({ subagent_type: "test-engineer", run_in_background: true, description: "Run tests <surface>",
+  prompt: `Job: review. Review <Q>/testcases.yml round <n> against <test basis paths>. Read <lint and impact evidence> and return the complete Markdown report.` })
+Agent({ subagent_type: "qa-engineer", run_in_background: true, description: "Run tests <surface>",
   prompt: `Job: run. Test run <slug>, surface <surface>. TCs: <ids | --grep | "stage Sn P0">. App: <urls/ports, running or start cmd>.
 Run ids from <next id>. Defects → <W/build/inbox/<owner>.md (W/inbox/ before 5.3) | <Q>/defects only>. Handoff: <Q>/handoff/tx-<surface>.md.` })
 ```
@@ -82,9 +82,9 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 
 ```
 - [ ] T0 Init       qa.mjs init <slug> [--wave <slug>]; profile ok; exit criteria written; BASE recorded
-- [ ] T1 Design     test-engineer: test-basis.md + testcases.yml (qa.mjs writes testcases.md); qa.mjs lint → 0 errors
-- [ ] T2 Review     qa-engineer → APPROVE (≤2 rounds; then the lead rules); cases status=ready
-- [ ] T3 Implement  test-engineer: specs tagged @TC-id; dry run on what exists (per stage in wave mode)
+- [ ] T1 Design     qa-engineer: test-basis.md + testcases.yml (qa.mjs writes testcases.md); qa.mjs lint → 0 errors
+- [ ] T2 Review     another qa-engineer → APPROVE (≤2 rounds; then the lead rules); cases status=ready
+- [ ] T3 Implement  qa-engineer: specs tagged @TC-id; dry run on what exists (per stage in wave mode)
 - [ ] T4 Execute    qa.mjs start → smoke (all P0) → qa.mjs start → full run → qa.mjs collect; failures → BUG-n (reproduced twice)
 - [ ] T5 Fix loop   fix lands → qa.mjs select → qa.mjs start → confirmation + regression run → collect; repeat
 - [ ] T6 Complete   exit criteria met (or user-accepted deviations) → qa.mjs report → stop all agents
