@@ -178,7 +178,7 @@ export function recommend(a: RouteOptions): void {
     a.coupled ? ["solo", "Sequential or shared edits"]
       : a.repeated && a.workflows_available && a.items > 1 ? ["dynamic-workflow", "Many items of one kind that need no talk: combine and verify the outputs"]
         : (a.items > 1 || (a.specialist && !a.read_only)) && !a.review && ((a.teams_available && a.interactive) || teamsHere())
-          ? ["agent-teams", a.read_only ? "Researchers on their own sources who tell each other what they find" : "Whoever builds is a team member: own files, direct talk with the others and the test engineers"]
+          ? ["agent-teams", a.read_only ? "Researchers who need what the others find; for questions that do not touch each other send plain subagents" : "Whoever builds is a team member: own files, direct talk with the others and the test engineers"]
           : a.items > 1 ? ["parallel-subagents", a.review ? "Reviewers judge apart from each other" : "Independent tasks, batch within policy limits"]
             : a.specialist ? ["subagent", "Isolated specialist context"] : ["solo", "One bounded task"];
   print(dumps(dict({ strategy: choice, reason: why })));

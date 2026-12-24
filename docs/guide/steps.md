@@ -33,12 +33,12 @@ What each step reads, what it writes and who checks it. The examples use one req
 **2. Work out the need, when the request does not say it**
 
 - When: for one of the asks nobody can finish "<who> needs <what>, for example <one real case>, and the software will <explain, set, fix, add>", or a customer sent a list of asks
-- Reads: `raw.md`; the wiki, the code (CodeGraph when indexed), the help pages and the web, one agent on each, as a team that talks: what do these words mean in this work, and what does the software do with this case today? The lead tells each of them everything it needs to search: the product and its other names, the repo and what lives where, how CodeGraph answers, where the wiki starts, and which source counts when two disagree
+- Reads: `raw.md`; the wiki, the code (CodeGraph when indexed), the help pages and the web, looked up by the lead, one agent or a team as in step 3: what do these words mean in this work, and what does the software do with this case today? The lead tells an agent everything it needs to search: the product and its other names, the repo and what lives where, how CodeGraph answers, where the wiki starts, and which source counts when two disagree
 - Writes: `needs.md`: per ask the case, labelled clear, guess or not understood; today's result with its source; one decision (explain, set, fix, add, ask). `lint needs` refuses a decision on an ask nobody understood and a guess without a question. Only `add`, or a fix that changes behaviour, goes on to the steps below; the guide is `clarify.md`
 
 **3. Ask how the job is done today**
 
-- Reads: The team's wiki (a folder of .md files or an MCP server), help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague; one agent per source reads it by the project's own rules (CLAUDE.md, MCP tools). Two or more are an agent team: they pass on the names of screens and functions, and settle where the sources disagree
+- Reads: The team's wiki (a folder of .md files or an MCP server), help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague; they are answered by the project's own rules (CLAUDE.md, MCP tools). A small change in code at hand the lead looks up itself; a question one source answers goes to one agent; when one source needs what another knows, one agent per source works as an agent team: they pass on the names of screens and functions, and settle where the sources disagree. A prompt that leaves out the request, a place to look or the index of the repo brings the lead a hint
 - Writes: One answer with sources per question in `answers/`; a script refuses a wave without them
 
 **4. Research today's product**
@@ -153,7 +153,7 @@ Feedback on the prototype goes down the chain from the highest file it touches: 
 <details>
 <summary><strong>The prompts the agent answers (shortened)</strong></summary>
 
-Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First put one agent on each source, as a team that talks, with whole questions and everything they need to know to search. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
+Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First put whole questions to the sources: yourself when the change is small, else through an agent, or a team that talks when one source needs what another knows. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
 
 The page of `intent.md`: "You have done the research. The person who decides has not: they know their work, not this project, and they have a few minutes: about 600 words in Vietnamese, 450 in English. Write what they need to say 'yes, that is it' or 'no, this line is wrong'. First answer five questions, one sentence each. What does it cost whom today? What will they be able to do? Where does it still go wrong if we build exactly what was asked? What did we assume that only this person can confirm? What must they decide? Open with what you need from them. Say each thing once. Take out what they would not miss when deciding; cut repetition, never meaning. Mark last: bold for the five answers, italic in quotes for somebody's own words, 🔴 for a line where being wrong costs money, data, health or a right."
 

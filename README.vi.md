@@ -54,7 +54,7 @@ Agent bạn nói chuyện cùng là **lead**. Lead lập plan, tự giải quy�
 
 - **Tự làm,** khi các file dính chặt vào nhau.
 - **Gọi một subagent,** khi chỉ có một việc và không cần bàn với ai: tra một chỗ hoặc soát lỗi độc lập. Làm xong, subagent trả kết quả về cho lead. Agent soát lỗi luôn là subagent, đứng ngoài team mà nó chấm.
-- **Lập agent team,** để các agent nhắn thẳng cho nhau, không cần qua lead. Mọi agent viết code hoặc viết test đều ở trong team: mỗi agent viết code giữ file của mình và cùng thống nhất chỗ nối, còn Test Engineer hỏi thẳng người viết code. Lúc tìm hiểu từ hai nguồn trở lên cũng vậy: một agent đọc wiki, một agent đọc code, một agent đọc trang trợ giúp; bên wiki biết tên màn hình, bên code cần đúng tên đó mới tìm ra. Trang này gọi agent viết code là **builder**.
+- **Lập agent team,** để các agent nhắn thẳng cho nhau, không cần qua lead. Mọi agent viết code hoặc viết test đều ở trong team: mỗi agent viết code giữ file của mình và cùng thống nhất chỗ nối, còn Test Engineer hỏi thẳng người viết code. Lúc tìm hiểu cũng lập team, nếu nguồn này cần thứ nguồn kia biết: một agent đọc wiki, một agent đọc code, một agent đọc trang trợ giúp; bên wiki biết tên màn hình, bên code cần đúng tên đó mới tìm ra. Trang này gọi agent viết code là **builder**.
 - **Chạy workflow,** khi kiểm tra một phần vừa làm xong. Script gọi các agent soát lỗi theo trình tự định sẵn, rồi gọi thêm agent khác kiểm lại xem lỗi có thật không.
 
 Agent soát lỗi không bao giờ là agent đã viết phần đó. Phần việc có đạt hay không cũng do script quyết định, không phải agent.
@@ -158,7 +158,7 @@ Bạn nhận được một trang `needs.md`. Dò từng dòng phiếu của mì
 ### Agent làm lần lượt thế nào
 
 1. **Chép lại yêu cầu** vào `raw.md`, đúng nguyên văn.
-2. **Tự tìm hiểu trước khi hỏi.** Agent đọc wiki của đội, code, trang trợ giúp và mở thử màn đang chạy. Mỗi nguồn có một agent đọc, cả nhóm nhắn cho nhau khi thấy điều bên kia cần hoặc thấy hai nguồn nói trái nhau. Câu trả lời nào cũng phải kèm nguồn (`answers/`). Phần tổng hợp nằm trong `discovery.md`: hôm nay sản phẩm chạy thế nào, còn điều gì chưa biết.
+2. **Tự tìm hiểu trước khi hỏi.** Agent đọc wiki của đội, code, trang trợ giúp và mở thử màn đang chạy. Việc nhỏ thì lead tự xem. Hỏi một nguồn là đủ thì giao một agent. Phải ghép nhiều nguồn mới ra câu trả lời thì mỗi nguồn một agent, cả nhóm nhắn cho nhau khi thấy điều bên kia cần hoặc thấy hai nguồn nói trái nhau. Câu trả lời nào cũng phải kèm nguồn (`answers/`). Phần tổng hợp nằm trong `discovery.md`: hôm nay sản phẩm chạy thế nào, còn điều gì chưa biết.
 3. **Rà xem còn hổng chỗ nào.** Agent chấm mười mảng, như chức năng, dữ liệu, cách dùng, bảo mật, tình huống lỗi, xem mảng nào đã rõ, mảng nào còn thiếu. Cách rà này mượn từ bước `clarify` của [Spec Kit](https://github.com/github/spec-kit).
 4. **Phân loại những điều chưa biết.** Tra được thì tra tiếp. Chuyện nhỏ, đổi lại dễ thì agent tự chọn và ghi lý do. Chỉ quyết định nghiệp vụ mới đem đi hỏi.
 5. **Hỏi cho dễ trả lời.** Câu hỏi nói rõ đã tìm ở đâu, có những lựa chọn nào, mỗi lựa chọn được gì mất gì, và agent nghiêng về phương án nào. Ai trả lời điều gì đều ghi vào `decisions.md`. Nếu đội dùng repo intent, câu trả lời trong phiên chỉ là đề xuất, PO chốt khi merge.

@@ -23,7 +23,7 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 - Slices do not overlap: architecture & data flow · data model & migration risk · API/contract surface & callers · deps & integrations · edge cases & failure modes · tests & CI · conventions/prior art · runtime/ops. Pick only the ones with open questions.
 - Each brief has four parts: **objective questions** (2–4, about how the code is, not what to build — a researcher who knows the target design returns opinions), boundaries (paths, read-only), the 3–5 project rules that matter, output path.
 - Output: `research/<key>.md` ≤120 lines — facts with `file:line`, constraints, risks, unknowns, 5–10 key files. No recommendations. Message to the lead ≤300 words.
-- Spawn all in one message (`general-purpose`, prompts.md "Research"). Two or more are a team: they tell each other what touches the other's slice. One alone is a plain subagent. Read each file once when its notification arrives; do not re-derive what it already proved.
+- Spawn all in one message (`general-purpose`, prompts.md "Research"). A team when one needs what another finds: they tell each other what touches the other's slice. Otherwise plain subagents. Read each file once when its notification arrives; do not re-derive what it already proved.
 
 ## Clarify
 
