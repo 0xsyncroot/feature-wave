@@ -107,3 +107,29 @@ test("a team mission says which teammate has handed over", () => {
   has(prompt("b-web"), "items.py · handed over, may be gone: read ");
   lacks(prompt("b-api"), "handed over");
 });
+
+test("a team member that says DONE goes on while its own files say otherwise, once per handoff", () => {
+  const p = atWork(), idle = (name: string, cwd = p.root.dir): [number | null, string] => {
+    const r = node(WAVE, ["idle"], { cwd: p.root.dir, input: JSON.stringify({ hook_event_name: "TeammateIdle", teammate_name: name, cwd }) });
+    assert.equal(r.stdout, "");
+    return [r.code, r.stderr];
+  };
+  const note = (text: string, s: number): void => { p.w.write("handoff/b-api.md", text); at(p.w.at("handoff/b-api.md"), s); };
+  assert.deepEqual(idle("b-api"), [0, ""], "nothing said yet: it may be waiting for an answer");
+  p.w.write("tasks/S1-b-api.md", "- [x] T1 [AC-1] items.py\n- [ ] T2 [AC-1] items.py: the empty list\n");
+  note("STATUS: WAITING ON b-web\n", 1);
+  assert.deepEqual(idle("b-api"), [0, ""]);
+  note("STATUS: DONE\nEVIDENCE:\n", 2);
+  const [code, said] = idle("b-api");
+  assert.equal(code, 2, "2 sends the member back to work");
+  has(said, "1 open task(s), the first: - [ ] T2 [AC-1] items.py: the empty list");
+  has(said, "nothing under EVIDENCE");
+  assert.deepEqual(idle("b-api"), [0, ""], "told once: a second time the lead decides");
+  note("STATUS: DONE\nEVIDENCE:\n- AC-1: `node t.js` → exit 0\n", 3);
+  has(idle("b-api-2")[1], "T2", "a replacement keeps its owner");
+  p.w.write("tasks/S1-b-api.md", "- [x] T1 [AC-1] items.py\n- [ ] T2 skipped: the caller never sends one\n");
+  note("STATUS: DONE\nEVIDENCE:\n- AC-1: `node t.js` → exit 0\n", 4);
+  assert.deepEqual(idle("b-api"), [0, ""]);
+  for (const x of [idle("somebody"), idle("b-api", "/no/such/place"), idle("../b-api")]) assert.deepEqual(x, [0, ""]);
+  for (const input of ["", "{}", "no json"]) assert.equal(node(WAVE, ["idle"], { cwd: p.root.dir, input }).code, 0);
+});

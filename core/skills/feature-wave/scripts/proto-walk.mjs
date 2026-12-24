@@ -4,7 +4,7 @@
 // node proto-walk.mjs --init .wave/<slug>/evidence/review/proto-check.json --walks .qa/<slug>/walks.json      drafts one walk per screen and state
 // node proto-walk.mjs --walks .qa/<slug>/walks.json --out .qa/<slug>/evidence/walks/ [--only W-confirm|P-confirm] [--build http://127.0.0.1:3000]
 //
-// walks.json (drafted by --init from what proto-check found; the qa-engineer fills `open`, adds data steps and the spec's scenarios):
+// walks.json (drafted by --init from what proto-check found; the test-engineer fills `open`, adds data steps and the spec's scenarios):
 // { "prototype": ".wave/<slug>/concept/prototype.html",
 //   "build": "http://127.0.0.1:3000", "storage": ".qa/.auth/user.json",      // storage: Playwright storageState, optional
 //   "viewport": [390, 844],

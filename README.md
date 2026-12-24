@@ -43,8 +43,8 @@ Keep the original fee on every finalized invoice.
 The agent you talk to is the **lead**. It plans, settles technical questions itself, and picks one of four ways for each piece of work:
 
 - **Alone,** when the files hang together.
-- **A subagent,** for one thing nobody needs to talk about: a single lookup, code by one builder, or a review. It hands back a result.
-- **An agent team,** when two or more work on parts that touch, and write to each other directly. While finding out: one reads the wiki, one the code, one the help pages; the first knows what a screen is called, the second needs that name to search. While building: each owns their files, and they settle how the parts fit.
+- **A subagent,** for one thing nobody needs to talk about: a single lookup or a review. It hands back a result. Whoever reviews is always a subagent, apart from the team whose work it judges.
+- **An agent team,** whose members write to each other directly. For whoever builds or tests: each builder owns their files, they settle how the parts fit, and the test engineer asks them directly. And for finding out from two or more sources: one reads the wiki, one the code, one the help pages; the first knows what a screen is called, the second needs that name to search.
 - **A workflow,** to check each finished part, called a **stage**. A script starts the reviewers, then another agent tries to refute what they found.
 
 Whoever checks never wrote the work they judge. A script, not an agent, decides whether a stage may pass.
@@ -400,7 +400,7 @@ How the techniques look on the shipping example:
 
 ### How it is challenged
 
-![A QA engineer writes cases from the approved rules, a script checks coverage, another QA engineer tries to prove the cases weak, then they run on the real app. Defects are repaired and tested again.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-5-qa.svg)
+![A test engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. Defects are repaired and tested again.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-5-qa.svg)
 
 **When a case fails,** the tester reproduces it twice and writes a defect report with the steps and the evidence. The builder repairs it. Then the failed case runs again, together with the cases the repair could affect. The tester never changes the product and never softens an expected result.
 
@@ -411,7 +411,7 @@ At the end a script lists what went wrong or was corrected in the wave. The agen
 ## Good to know
 
 - **Scripts check form and sources, not truth.** Independent reviewers judge the content, and a person tries the result.
-- **Agent teams are experimental in Claude Code.** Set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` to use them. Without them the same agents run as plain subagents, and the lead passes messages on.
+- **Agent teams are experimental in Claude Code.** The installer asks once whether to switch them on (`npx feature-wave --teams` does it without asking); `npx feature-wave check` says whether they are on. Without them the same agents run as plain subagents and the lead passes messages on.
 - **Approval is as strong as your Git server.** Turn on branch protection for the intents repo; the skill cannot enforce it.
 - **The evidence is still small.** What was measured, and what was not: [known limits](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md#known-limits).
 

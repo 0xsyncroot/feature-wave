@@ -19,7 +19,7 @@ A question names no page, file, keyword or expected answer: those steer the agen
 The agent has seen neither the request nor this conversation. What the prompt leaves out, it does not know: it searches the wrong repo, takes an old page for today, or asks CodeGraph a sentence and gets noise. Fill in every part from what you check now (`ls`, the README, `git log -1`, is there a `.codegraph/`), not from memory. A part that does not exist says so ("no code here"), so nobody goes looking. The answers folder is `answers/` beside discovery.md (`wave paths SLUG`).
 
 ```
-Agent({ subagent_type: "general-purpose", model: "sonnet", run_in_background: true,
+Agent({ subagent_type: "general-purpose", run_in_background: true,
   name: "<source or topic>", description: "Ask: <the job in 3–5 words>",
   prompt: `<Who> wrote to us, word for word: "<the request>". I have to decide <what the answer is for: whether to explain, set, fix or build>. You have not seen our conversation; everything you need is here.
 

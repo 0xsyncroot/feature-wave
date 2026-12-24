@@ -17,7 +17,7 @@ test("specialist routing", () => {
     p.cli("assign", "S1", "b-api", "items.py", "--role", role);
     has(p.w.read("BRIEF.md"), info.title);
     p.cli("start", "S1");
-    const call: Json = JSON.parse(p.cli("mission", "S1", "b-api"));
+    const call = p.agentCall();
     assert.equal(call.subagent_type, role);
     assert.ok(!("name" in call));
     p.cli("reopen", "S1", "--reason", "test next role");
@@ -33,7 +33,7 @@ test("named team", () => {
   assert.equal(JSON.parse(p.cli("mission", "S1", "b-api")).name, "b-api");
 });
 
-test("two or more builders are a team when the session has Agent Teams; one builder is not", () => {
+test("whoever builds is a team member when the session has Agent Teams, also a builder alone", () => {
   const p = new Project(), on = { ...process.env, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1", CLAUDE_CODE_ENTRYPOINT: "cli" };
   p.init();
   const mission = (env: NodeJS.ProcessEnv, owner = "b-api"): Json => {
@@ -42,7 +42,14 @@ test("two or more builders are a team when the session has Agent Teams; one buil
     return { ...JSON.parse(r.stdout), said: r.stderr };
   };
   p.cli("start", "S1");
-  assert.ok(!("name" in mission(on)), "one builder has nobody to talk to");
+  assert.ok(!("name" in mission(process.env)));
+  assert.ok(!("team" in p.state()), "a session without teams leaves no trace of one");
+  const alone = mission(on);
+  assert.equal(p.state().team, true, "wave diff and close then read the handoffs for who changed what");
+  assert.equal(alone.name, "b-api", "a builder alone is in the team: the test engineers work beside it");
+  has(alone.prompt, "the only builder at work now");
+  has(alone.prompt, "The test engineers of this wave are in the team");
+  has(alone.prompt, "writes no file");
   p.cli("reopen", "S1", "--reason", "a second builder");
   p.cli("assign", "S1", "web", "web/page.ts", "--role", "frontend-engineer");
   p.cli("start", "S1");
@@ -50,6 +57,7 @@ test("two or more builders are a team when the session has Agent Teams; one buil
   assert.equal(m.name, "b-api");
   has(m.prompt, "- web · Frontend Engineer · S1 · web/page.ts");
   has(m.prompt, "SendMessage");
+  has(m.prompt, "The test engineers of this wave are in the team");
   lacks(m.prompt, "- b-api ·");
   const next = node(WAVE, ["next", "check-wave"], { cwd: p.root.dir, env: on });
   assert.equal(JSON.parse(next.stdout)[0].strategy, "agent-teams");
@@ -81,7 +89,7 @@ test("a wave started before 6.6.0 keeps working: older agent names mean today's"
   const d = p.state();
   d.stages.S1.dispatch = { "b-api": { role: "wave-builder", mode: "auto" } };
   p.setState(d);
-  assert.equal(JSON.parse(p.cli("mission", "S1", "b-api")).subagent_type, "software-engineer");
+  assert.equal(p.agentCall().subagent_type, "software-engineer");
   assert.match(p.cli("resume"), /b-api · Software Engineer/);
   // several older agents may be one today: each old name leads to exactly one, and none is still an agent
   const roles: Json = JSON.parse(read(path.join(SKILL, "roles.json"))), old = Object.values<Json>(roles).flatMap((v) => v.was ?? []);
@@ -89,7 +97,7 @@ test("a wave started before 6.6.0 keeps working: older agent names mean today's"
   assert.deepEqual(old.filter((name: string) => roles[name]), []);
   d.stages.S1.dispatch = { "b-api": { role: "database-engineer", mode: "auto" } };
   p.setState(d);
-  assert.equal(JSON.parse(p.cli("mission", "S1", "b-api")).subagent_type, "backend-engineer");
+  assert.equal(p.agentCall().subagent_type, "backend-engineer");
 });
 
 test("a project's own agent of the same name is announced, not hidden", () => {
@@ -341,6 +349,10 @@ test("routes", () => {
     ["--items 2 --teams-available --interactive --review", "parallel-subagents"],
     ["--items 20 --repeated", "parallel-subagents"],
     ["--items 20 --repeated --workflows-available", "dynamic-workflow"],
+    ["--items 3 --repeated --workflows-available", "dynamic-workflow"], // how many are "many" is the lead's call, not a number of the script
+    ["--specialist --teams-available --interactive", "agent-teams"], // one builder is a team member too
+    ["--specialist --teams-available --interactive --read-only", "subagent"], // whoever judges or looks up stays apart
+    ["--specialist --teams-available --interactive --review", "subagent"],
   ] as const) {
     const r = node(WAVE, ["route", ...args.split(" ").filter(Boolean)], { cwd: p.root.dir });
     if (r.code) throw Error(r.out);

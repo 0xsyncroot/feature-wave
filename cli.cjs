@@ -23,14 +23,16 @@ Options
   --adopt            replace your own files at paths the package ships (saved; put back by uninstall).
   --keep-legacy      leave 4.x leftovers and hooks in place.
   --no-claude-md     never touch CLAUDE.md.
+  --teams            settings.json: switch Claude Code's Agent Teams on and add two hooks for their members.
+  --no-teams         leave settings.json alone and do not ask. Without either flag a terminal is asked once.
 
-The installer only changes the files it installed (listed with sha256 in feature-wave-version.json) and the text
-between <!-- feature-wave:start --> and <!-- feature-wave:end --> in CLAUDE.md. Everything it overwrites or
+The installer only changes the files it installed (listed with sha256 in feature-wave-version.json), the text
+between <!-- feature-wave:start --> and <!-- feature-wave:end --> in CLAUDE.md, and what --teams adds to settings.json. Everything it overwrites or
 removes is saved in <target>/backups/feature-wave-<stamp>/ first; an error rolls the change back.
 Needs Node 20 or later.`
 
 const COMMANDS = ['install', 'upgrade', 'check', 'doctor', 'uninstall', 'restore']
-const FLAGS = ['--dry-run', '--force', '--adopt', '--keep-legacy', '--no-claude-md', '--clean-legacy']
+const FLAGS = ['--dry-run', '--force', '--adopt', '--keep-legacy', '--no-claude-md', '--teams', '--no-teams', '--clean-legacy']
 
 function parse(argv) {
   const out = { edition: null, pass: [] }

@@ -227,29 +227,36 @@ function assign(st: Dict, a: Values): void {
   if (a.owner !== "lead") st.init("dispatch", new Dict()).set(a.owner, dict({ role: a.role ?? "software-engineer", mode: a.team ? "team" : a.no_team ? "subagent" : "auto" }));
 }
 
-/** What a builder in a team needs to know about the others: who owns what, and how an interface changes. */
+/** What a builder in a team needs to know about the others: who owns what, how an interface changes, and who tests beside it. */
 function teamLines(w: string, d: Dict, peers: [string, string, string, string[]][]): string {
   const over = new Set([...new Set(peers.map(([sid]) => sid))].flatMap((sid) => seats(w, d, sid).filter((s) => s.state === "done" || s.state === "repaired").map((s) => `${sid} ${s.owner}`)));
+  const testers = "The test engineers of this wave are in the team when the lead named them (`td-…` designs the cases, `tx-…` runs them): answer what they ask about data, accounts and how to reach a screen, " +
+    "and repair a defect they send you as you would a finding. What a case expects comes from the requirement, never from you. ";
+  const files = "Name every file you changed under `Files:` in your handoff, by its path from the project folder and also when it is outside your list: nothing else records what a team member writes. An agent of your own runs in the foreground: a team member cannot start one in the background.";
+  if (!peers.length) return "\nYou are a member of this wave's team and the only builder at work now. Write to a member directly with SendMessage (load it with ToolSearch when it is not listed). " + testers + files;
   return "\nYour team. They work at the same time; write to them directly with SendMessage (load it with ToolSearch when it is not listed):\n" +
     peers.map(([sid, name, role, files]) => `- ${name} · ${ROLES().at(role).at("title")} · ${sid} · ${files.slice(0, 6).join(", ")}${files.length > 6 ? ` (+${files.length - 6})` : ""}${over.has(`${sid} ${name}`) ? ` · handed over, may be gone: read ${path.join(P(w, "handoff"), `${name}.md`)}, ask the lead` : ""}`).join("\n") +
     `\nBuild against ${P(w, "contracts")}/. An interface has to change: agree the exact text with the teammates it touches. The one whose files serve the interface sends it to the lead, who edits the contract; then all of you follow it. ` +
     "Write what you agree into your own handoff at once, one line `Agreed with <name>: <exact text>`: messages are gone when the session closes. " +
-    "Tell a teammate as soon as something it waits for works, with the file or command that shows it. Never edit a teammate's file. " +
-    "Name every file you changed under `Files:` in your handoff, by its path from the project folder and also when it is outside your list: nothing else records what a team member writes.";
+    "Tell a teammate as soon as something it waits for works, with the file or command that shows it. Never edit a teammate's file. " + testers + files;
 }
+
+/** A builder may start agents of its own (Claude Code allows three levels). No hook and no handoff covers what such an agent writes. */
+const LOOKUPS = "\nAn agent you start yourself only looks things up and writes no file: you are the one writer of your files.";
 
 function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void {
   check(d.at("running").includes(sid), "Start stage first");
   ready(w, d, sid);
   check(st.at("owners").has(owner) && owner !== "lead", "Expected an assigned agent owner");
   const job: Dict = st.get("dispatch", new Dict()).get(owner, dict({ role: "software-engineer", mode: "legacy" })), role: string = job.at("role");
-  const team = inTeam(d, st, owner), peers = teammates(d, st).filter(([, name]) => name !== owner);
+  const team = inTeam(st, owner), peers = teammates(d, st).filter(([, name]) => name !== owner);
   const call = dict({
     subagent_type: role, run_in_background: true, description: ROLES().at(role).at("title") + " · " + sid + " · " + owner,
-    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + (team && peers.length ? teamLines(w, d, peers) : "") + takeOver(w, d, sid, owner) + learned(w) + missionScreens(w, sid),
+    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + LOOKUPS + (team ? teamLines(w, d, peers) : "") + takeOver(w, d, sid, owner) + learned(w) + missionScreens(w, sid),
   });
   if (team || job.at("mode") === "legacy") call.set("name", owner);
-  else if (peers.length && job.at("mode") === "auto") eprint("Agent Teams are not on in this session (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1, not print mode): plain subagents, the lead passes messages on.");
+  else if (job.at("mode") === "auto") eprint("Agent Teams are not on in this session (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 in the settings' env, not print mode): a plain subagent, the lead passes messages on.");
+  if (team && !truthy(d.get("team"))) { d.set("team", true); persist(w, d, `mission ${sid} ${owner} (agent team)`); } // scope.ts hasTeam
   print(dumps(call, { ascii: false, indent: 2 }));
 }
 

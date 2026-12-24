@@ -72,8 +72,8 @@ export function qaDesign(d: Dict): { qa: string; why: null } | { qa: null; why: 
   let qs: string[];
   try { qs = qaSlugs(slug); } catch (e) { if (e instanceof Refusal) return { qa: null, why: e.message }; throw e; }
   if (!qs.length) {
-    return { qa: null, why: `no test cases: qa.mjs init ${slug} --wave ${slug}, then design (qa-engineer), ` +
-      "qa.mjs lint and a review by another qa-engineer (acceptance-testing T0–T2)" };
+    return { qa: null, why: `no test cases: qa.mjs init ${slug} --wave ${slug}, then design (test-engineer), ` +
+      "qa.mjs lint and an independent qa-engineer (acceptance-testing T0–T2)" };
   }
   const why: string[] = [];
   for (const q of qs) {

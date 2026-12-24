@@ -4,9 +4,9 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Parser, type Values } from "./lib/args.js";
-import { die, fullmatch, ljust, print, repr, resolve, run } from "./lib/py.js";
+import { die, fullmatch, ljust, eprint, print, repr, resolve, run } from "./lib/py.js";
 import { builders, check, L, layout, LAYOUT, maintenanceNotice, POL, ROLES, ROOT, sameNameNotice, scoped, setRoot, stray } from "./wave/base.js";
-import { guard } from "./wave/guard.js";
+import { guard, idle } from "./wave/guard.js";
 import { operate } from "./wave/commands.js";
 import { uatState } from "./wave/report.js";
 import { checkouts, elsewhere, home, overlaps, upwards } from "./wave/trees.js";
@@ -38,8 +38,8 @@ function parser(): Parser {
     .add("--limit", { help: "why a lower P0 level is the best possible here" });
   add("assign", "replace one owner’s concrete path list", true).add("owner")
     .add("--role", { choices: builders(), help: "implementation agent type, defaults to software-engineer" })
-    .add("--team", { action: "true", help: "always a named teammate; by default two or more builders form a team when the session has Agent Teams" })
-    .add("--no-team", { action: "true", help: "always a plain subagent" })
+    .add("--team", { action: "true", help: "always a named teammate; by default every builder is one when the session has Agent Teams" })
+    .add("--no-team", { action: "true", help: "always a plain subagent; say why in STATUS" })
     .add("files", { nargs: "+" });
   add("mission", "print the registered Agent routing and ownership for a running stage", true).add("owner");
   add("approve", "record actual user sample or design approval", true).add("--quote", quote).add("--sample", { nargs: "+" }).add("--review");
@@ -58,7 +58,8 @@ function parser(): Parser {
     .add("--lead", { help: "the new approach the lead takes, different from the ones that failed" })
     .add("--evidence", { help: "with --lead: a fresh, independent diagnosis saved in the wave" })
     .add("--quote", { help: "the person's words" });
-  ap.sub("guard", "hook: adds a hint to a mission that seems to forbid tests and to a workflow that writes product code; stops nothing (reads the hook input)");
+  ap.sub("guard", "hook: adds a hint to a mission that seems to forbid tests, a workflow that writes product code and a reviewer called with a name, which puts it in the team; stops nothing (reads the hook input)");
+  ap.sub("idle", "hook: a team member that says DONE while its task list or handoff says otherwise goes on, once per handoff (reads the hook input)");
   add("next", "JSON actions from current evidence");
   add("build-id", "fingerprint verified build before full QA");
   add("diff", "print the product diff since BASE (tracked + untracked, without .wave/.qa) for reviewers");
@@ -157,6 +158,11 @@ function command(): void {
     if (hint) print(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: hint } }));
     return;
   }
+  if (cmd === "idle") {
+    const why = idle(fs.readFileSync(0, "utf8"));
+    if (why) { eprint(why); die(2); } // 2: the member goes on, with this text
+    return;
+  }
   if (cmd === "route") return recommend(a as RouteOptions);
   if (cmd === "roles") {
     print("Engineering Manager / Tech Lead · main conversation");
@@ -186,7 +192,7 @@ function command(): void {
     for (const x of stray(w)) print(`  stray          W/${x}`);
     return;
   }
-  if (["mission", "next", "build-id", "check-spec", "diff", "files"].includes(cmd)) return operate(w, a);
+  if (["next", "build-id", "check-spec", "diff", "files"].includes(cmd)) return operate(w, a);
   locked(path.join(w, ".wave-lock"), cmd, () => {
     operate(w, a);
   });

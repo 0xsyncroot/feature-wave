@@ -1,4 +1,4 @@
-# Test case review (T2) — `qa-engineer`, job `review`
+# Test case review (T2) — for qa-engineer
 
 ISTQB static testing of testware. The reviewer did not write the cases. It reads `test-basis.md`, `testcases.yml`, the test basis sources (spec/ASKS/diff) and the code only where an impact claim needs checking. It never edits the cases.
 

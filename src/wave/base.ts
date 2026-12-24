@@ -21,7 +21,7 @@ export const POL = settings("policy.json");
 export const ROLES = settings("roles.json");
 export const LAYOUT = settings("layout.json");
 export const builders = (): string[] => [...ROLES()].filter(([, v]) => v.at("kind") === "builder").map(([k]) => k);
-/** The name an agent has now. `was` in roles.json holds its earlier names (up to 6.8.0), still found in ledgers and transcripts of that time. */
+/** The name an agent has now. `was` in roles.json holds its names up to 6.5.1, still found in ledgers and transcripts of that time. */
 export const jobOf = (role: string): string => ROLES().has(role) ? role : [...ROLES()].find(([, v]) => (v.get("was", []) as string[]).includes(role))?.[0] ?? role;
 const SKILLS = parent(parent(HERE));
 export const BRIEF = path.join(SKILLS, "task-brief", "scripts", "brief.mjs");

@@ -17,7 +17,6 @@ agents/performance-engineer.md
 agents/security-engineer.md
 agents/solution-architect.md
 agents/test-designer.md
-agents/test-engineer.md
 agents/test-executor.md
 agents/test-reviewer.md
 agents/ui-ux-designer.md

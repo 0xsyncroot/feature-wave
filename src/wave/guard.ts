@@ -1,8 +1,9 @@
-/** The hook that reads missions and workflows during a build and adds a hint. It never stops a call. */
+/** The hooks of a build: a hint beside a mission, a workflow or a reviewer sent into the team, which stops nothing, and one second look when a team member goes idle. */
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { search, strip } from "../lib/py.js";
-import { builders, jobOf, layout, P, setRoot } from "./base.js";
+import { builders, jobOf, layout, P, ROLES, setRoot } from "./base.js";
+import { teamsHere } from "./stages.js";
 import { upwards } from "./trees.js";
 import { type Dict, exists, isDir, isFile, loads, read, truthy } from "./values.js";
 
@@ -15,19 +16,24 @@ function touched(w: string): number {
   }
   return last;
 }
-/** The wave being built on its own right now, or null: the newest one, approved, not manual, not closed. */
-function building(cwd: string): string | null {
+/** The wave this folder works on, in any phase and mode, or null: the newest one, touched within a day, not closed. */
+function current(cwd: string): string | null {
   const root = upwards(cwd).find((p) => isDir(path.join(p, ".wave")));
   if (!root) return null;
   setRoot(root);
   const all = fs.readdirSync(path.join(root, ".wave"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(root, ".wave", e.name));
   const [w, when] = all.map((x): [string, number] => [x, touched(x)]).sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
-  if (!w || Date.now() - when > DAY || layout(w) !== "2" || !isFile(P(w, "task"))) return null;
+  if (!w || Date.now() - when > DAY) return null;
+  const book = path.join(w, "wave.json");
+  return exists(book) && truthy((loads(read(book)) as Dict).get("closed")) ? null : w;
+}
+/** Is this wave being built on its own right now: approved, not manual? */
+function building(w: string): boolean {
+  if (layout(w) !== "2" || !isFile(P(w, "task"))) return false;
   const task = read(P(w, "task"));
-  if (!search(String.raw`^STATUS:\s*APPROVED\b`, task, "m") || !search(String.raw`^Route:\s*feature-wave\b`, task, "m") || search("^Review: manual$", task, "m")) return null;
-  if (!exists(path.join(w, "wave.json"))) return w; // Gate 2 passed, the spec and the plan are being written
-  const d: Dict = loads(read(path.join(w, "wave.json")));
-  return truthy(d.get("closed")) || d.get("review_mode") === "manual" ? null : w;
+  if (!search(String.raw`^STATUS:\s*APPROVED\b`, task, "m") || !search(String.raw`^Route:\s*feature-wave\b`, task, "m") || search("^Review: manual$", task, "m")) return false;
+  if (!exists(path.join(w, "wave.json"))) return true; // Gate 2 passed, the spec and the plan are being written
+  return (loads(read(path.join(w, "wave.json"))) as Dict).get("review_mode") !== "manual";
 }
 
 const NOT = String.raw`(?:\b(?:do not|don['’]?t|never|must not|no need to|ko|k)|không|đừng|khỏi|cấm)\s+(?:cần |được |phải |the )?`;
@@ -61,11 +67,24 @@ function workflowHint(x: Record<string, unknown>): string | null {
 /** Words cannot tell a wrong ban from a good reason; `wave verify` looks at whether the tests ran. */
 function missionHint(tool: string, x: Record<string, unknown>): string | null {
   const text = [x.prompt, x.message, x.script, ...strings(x.args)].filter((s) => typeof s === "string").join("\n");
-  if (tool === "Agent" && (NO_TESTS.includes(jobOf(String(x.subagent_type))) || /^\W*Job:\s*(?:design|review)\b/m.test(text))) return null; // a QA engineer who writes or reviews cases runs none
+  if (tool === "Agent" && (NO_TESTS.includes(jobOf(String(x.subagent_type))) || /^\W*(?:Job:\s*design|Mission:\s*cases)\b/m.test(text))) return null; // whoever writes or reviews cases runs none
   const s = heldTest(text);
   return s && `This mission went out and may hold back a test: "${s}". Nothing was stopped; ignore this if it is not a ban.\n` +
     "If another run has the test (in progress, a shared tree, a batch run), send the agent one line: `Tests run by: <who> → <result file>`. Otherwise tell it to run the checks of its files: `wave verify` refuses the stage without them.\n" +
     "Leaving a test out is the person's decision: ask them.";
+}
+
+/**
+ * A reviewer called with a `name` in a session with Agent Teams joins the team, where the one it judges can write to it.
+ * Without Agent Teams a name is only a label. The same roles also propose (a screen, a contract), which is no judgement.
+ */
+function memberHint(x: Record<string, unknown>): string | null {
+  const role = jobOf(String(x.subagent_type)), info = ROLES().get(role) as Dict | undefined;
+  if (typeof x.name !== "string" || !x.name.trim() || !["review", "verification"].includes(info?.get("kind") as string) || !teamsHere()) return null;
+  const name = x.name.trim().slice(0, 60);
+  return `The ${info!.at("title")} went out with \`name: "${name}"\` and is now a member of the agent team, where the builders it judges can write to it. ` +
+    `If it judges anything (code, test cases, a plan, a screen, the build), stop it (TaskStop, task_id "${name}"), send the same call again without \`name\`, and use only the report of the new one. ` +
+    "If it only proposes and somebody else will judge, leave it.";
 }
 
 /** The PreToolUse hook: the hint Claude reads beside the result, or null. The call always goes out under Claude Code's own rules. */
@@ -73,7 +92,43 @@ export function guard(input: string): string | null {
   try {
     const call = JSON.parse(input) as { tool_name?: string; cwd?: string; tool_input?: Record<string, unknown> };
     const tool = call.tool_name ?? "", x = call.tool_input ?? {};
-    if (!["Agent", "SendMessage", "Workflow"].includes(tool) || !call.cwd || !building(call.cwd)) return null;
-    return [tool === "Workflow" ? workflowHint(x) : null, missionHint(tool, x)].filter(Boolean).join("\n") || null;
+    if (!["Agent", "SendMessage", "Workflow"].includes(tool) || !call.cwd) return null;
+    const w = current(call.cwd);
+    if (!w) return null;
+    return [tool === "Agent" ? memberHint(x) : null, ...(building(w) ? [tool === "Workflow" ? workflowHint(x) : null, missionHint(tool, x)] : [])].filter(Boolean).join("\n") || null;
+  } catch { return null; }
+}
+
+/**
+ * The TeammateIdle hook (in settings.json: no hook of a skill or an agent file runs for a team member). A member that says
+ * STATUS: DONE while its own files say otherwise goes on, once per handoff it writes. Only that is certain: a member that
+ * waits, asks or has not begun may go idle, and `wave verify` stays the check that holds.
+ */
+export function idle(input: string): string | null {
+  try {
+    const call = JSON.parse(input) as { cwd?: string; teammate_name?: string }, owner = (call.teammate_name ?? "").replace(/-(?:fix|\d+)$/, "");
+    const root = call.cwd && upwards(call.cwd).find((p) => isDir(path.join(p, ".wave")));
+    if (!root || !/^[\w-]+$/.test(owner)) return null;
+    setRoot(root);
+    const at: [string, string][] = fs.readdirSync(path.join(root, ".wave"), { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((e) => {
+      const w = path.join(root, ".wave", e.name), j = path.join(w, "wave.json");
+      if (!isFile(j)) return [];
+      const d: Dict = loads(read(j));
+      return truthy(d.get("closed")) ? [] : (d.at("running") as string[]).filter((sid) => !d.at("verified").has(sid) && d.at("stages").at(sid).at("owners").has(owner)).map((sid): [string, string] => [w, sid]);
+    });
+    if (at.length !== 1) return null; // nobody's, or two waves know this name
+    const [w, sid] = at[0]!, note = path.join(P(w, "handoff"), `${owner}.md`), list = path.join(P(w, "progress"), `${sid}-${owner}.md`);
+    if (!isFile(note) || !search(String.raw`^STATUS:\s*DONE\b`, read(note), "m")) return null;
+    const open = isFile(list) ? read(list).split("\n").filter((l) => /^\s*- \[ \]/.test(l) && !l.includes("skipped:")) : [];
+    const proof = search(String.raw`^\W*EVIDENCE\W*(.*)`, read(note), "ms"), said = [
+      ...(open.length ? [`${list} has ${open.length} open task(s), the first: ${strip(open[0]!).slice(0, 140)}`] : []),
+      ...(proof && /[\p{L}\p{N}]/u.test(proof[1]!) ? [] : [`${note} has nothing under EVIDENCE`]),
+    ];
+    if (!said.length) return null;
+    const seen = path.join(P(w, "scratch"), `idle-${sid}-${owner}`), when = String(fs.statSync(note).mtimeMs);
+    if (isFile(seen) && read(seen) === when) return null; // told already, and nothing new since: the lead decides
+    fs.mkdirSync(path.dirname(seen), { recursive: true });
+    fs.writeFileSync(seen, when);
+    return `Your handoff says STATUS: DONE, but:\n- ${said.join("\n- ")}\nFinish it, or write what is true (IN PROGRESS, WAITING ON <who>, BLOCKED <why>; a task that is not needed: skipped: <reason>). Then report to the lead.`;
   } catch { return null; }
 }

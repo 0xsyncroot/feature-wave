@@ -24,6 +24,12 @@
     "kind": "review",
     "scope": "Review screens for hierarchy, accessibility, content extremes and user flows. Propose flows and states for a new interface when asked."
   },
+  "test-engineer": {
+    "title": "Test Engineer",
+    "was": ["test-designer", "test-executor"],
+    "kind": "test",
+    "scope": "Design the acceptance cases from requirements and impact, automate them, run them on the real product and file defects."
+  },
   "backend-engineer": {
     "title": "Backend Engineer",
     "was": ["database-engineer"],
@@ -58,9 +64,9 @@
   },
   "qa-engineer": {
     "title": "QA Engineer",
-    "was": ["wave-auditor", "test-reviewer", "test-engineer", "test-designer", "test-executor"],
+    "was": ["wave-auditor", "test-reviewer"],
     "kind": "verification",
-    "scope": "Verify the actual build against each criterion on the running app. Design, review and run the test cases, and file defects."
+    "scope": "Verify the actual build against each criterion and run real P0 flows. Review the test cases before they run."
   },
   "security-engineer": {
     "title": "Security Engineer",
