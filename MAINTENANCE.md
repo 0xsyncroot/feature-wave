@@ -602,7 +602,7 @@ Two remarks of the owner on 6.9.0: research felt forced into an agent team, and 
 - **A lead that follows the guide writes a full prompt.** The hint is for the one that does not. No run has shown yet that it helps.
 - **Limits of the hint.** It says nothing without a wave folder, for an agent a workflow starts, or when Phase A runs in another repo (`See:` in raw.md).
 
-## Answer first, then one stop for what is left (2026-12-24)
+## Answer first, then one stop for what is left (6.10.0, 2026-12-24)
 
 The owner on 6.9.1: on the way to the intent the agent asks before it has understood, asks things its own research could answer, and asks the same matter again.
 
@@ -635,7 +635,7 @@ The owner on 6.9.1: on the way to the intent the agent asks before it has unders
 - **Tuned on what it was tried on.** The first two products showed the need for the rule about what the business sells, the third the need for the rule about silence. No product has tried the final text for the first time.
 - The page without its questions had 547 to 593 words in three runs, against 666 to 716 before. The aim of 450 was not reached.
 
-## Clarify first, forms after (2026-12-24)
+## Clarify first, forms after (6.10.0, 2026-12-24)
 
 The owner: a raw request with one line, "make this request clear from the wiki and the code", gives more than the process does, though the process has a step for exactly that. It did. Measured on the three products above: that line against the first stop of the process, one run each, blind judges with the hidden answers and a copy of the program to run.
 
@@ -683,7 +683,7 @@ The facts are counted anew by each judge from both texts together, so the second
 
 A note on the tests: the clock of WSL2 can step back by more than half a second, so two install tests that sorted backups by time failed now and then. They find the new backup by comparing the list before and after.
 
-## One flow, as deep as the feature is big (2026-12-24)
+## One flow, as deep as the feature is big (6.10.0, 2026-12-24)
 
 **Cause.** The route was chosen by "small" and "no UI". A wrong label or a new filter became a wave: about 18 files and 34,000 words of guide in solo, about 30 files and 11 reviewers in enterprise. Only a fault with a known cause was light work, 2 files. In 42 real briefs 36 were waves; about 3 of them were simple. All six smaller waves that were looked at had been sent back once by a reviewer, so light work with something new in it keeps one fresh `qa-engineer`.
 
@@ -709,7 +709,7 @@ And two more with the four counts and the plan step:
 
 Similar advice elsewhere: BMAD ("Use the smallest amount of process that safely fits the change"), Kiro's quick spec, OpenSpec, Claude Code's best practices.
 
-## Fewer test cases, cut by use (2026-12-24)
+## Fewer test cases, cut by use (6.10.0, 2026-12-24)
 
 **Cause.** Nine real test folders held 1,079 live cases for 228 criteria: 84 to 175 per wave, 4.7 per criterion, 56% of them P0. Nothing was doubled word for word; the same behaviour was told as an ask, a criterion, a rule and a screen, and tested on the API and again in the browser. The guide asked for it: one case per scenario, a negative case per P0 criterion, "covers more than 3, split it", "more than 12 steps, split it", and a review that could only add (one set grew from 137 to 175 in nine rounds). No case had come from a defect. What overflowed after a repair was running again: 2,644 case runs, 39% of them a pass after a pass, because every fix ran all P0 cases.
 
