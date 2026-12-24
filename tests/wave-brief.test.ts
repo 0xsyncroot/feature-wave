@@ -1,9 +1,10 @@
 /** wave.mjs and brief.mjs: the approved brief, its change during the build, and the gates of the enterprise edition. */
 import * as assert from "node:assert/strict";
 import * as fs from "node:fs";
+import * as path from "node:path";
 import { test } from "node:test";
-import { BRIEF, has, node, type Ran } from "./lib.js";
-import { BRIEF_MD, P0_FULL, P0_SHORT, Project, specSha, sub } from "./wave-fixture.js";
+import { BRIEF, has, lacks, node, type Ran, WAVE } from "./lib.js";
+import { BRIEF_MD, ENT_SKILL, P0_FULL, P0_SHORT, Project, specSha, sub } from "./wave-fixture.js";
 
 const lint = (p: Project): Ran => node(BRIEF, ["lint", p.w.at("task.md"), "--final"], { cwd: p.root.dir });
 
@@ -135,4 +136,72 @@ test("enterprise po link and destructive", () => {
   p.cli("plan", "S1", "--ac", "AC-1");
   p.cli("assign", "S1", "b-api", "items.py");
   has(p.refused("start", "S1"), "destructive consent");
+});
+
+const entLint = (p: Project): Ran => node(path.join(ENT_SKILL, "../task-brief/scripts/brief.mjs"), ["lint", p.w.at("task.md"), "--final"], { cwd: p.root.dir });
+
+/** Direct work (task-brief/direct.md): four sections are the whole record, also for a change on a screen. */
+const DIRECT = `# Task brief
+STATUS: APPROVED (2026-12-01T08:00:00Z, LEAD auto: direct)
+Route: direct · Destructive: no
+UI: yes · Design: system src/ui
+Front: no
+Origin: user · Run: real
+## Goal
+Find an order by name.
+## Asks
+| A1 | "Preserve item order" | Search box on the order list screen | AC-1 |
+## Current state
+- The list has no search: items.py:1
+## Acceptance criteria
+AC-1 | When a name is typed on the order list screen, the list shall show the orders of that name only | verify: type "Lan" on the running program | P0
+`;
+
+test("direct work needs four sections, also on a screen", () => {
+  const p = new Project();
+  p.w.write("task.md", DIRECT);
+  const solo = lint(p);
+  assert.equal(solo.code, 0, solo.out);
+  has(solo.out, "no '## Plan'"); // no spec, always a plan
+  p.w.write("task.md", DIRECT + "## Plan\n- A box above the list in items.py:1, filters the rows already read; the list itself stays\n");
+  assert.ok(!lint(p).out.includes("no '## Plan'"));
+  p.w.write("task.md", sub(DIRECT, "Route: direct", "Route: feature-wave"));
+  has(lint(p).out, "missing section '## Keep working'");
+});
+
+test("the size of a feature is counted, not left as the template has it", () => {
+  const p = new Project(), at = (size: string): string => { p.w.write("task.md", sub(DIRECT, "Front: no", `Front: no\n${size}`)); return lint(p).out; };
+  has(at(""), "no 'Size:' line");
+  has(at("Size: adds <new screens> · changes <flows>"), "no 'Size:' line");
+  lacks(at("Size: adds 1 box · changes 0 flows · reaches 1 screen · wrong: nobody loses anything → deep: none"), "no 'Size:' line");
+});
+
+test("list --open names light work that was cut short, until it is handed over", () => {
+  const p = new Project(), open = (): string => node(WAVE, ["list", "--open"], { cwd: p.root.dir }).stdout;
+  p.w.write("task.md", DIRECT);
+  lacks(open(), "check-wave"); // nobody has begun to build
+  const begun = DIRECT + "\nChanged so far: `items.py`\n";
+  p.w.write("task.md", begun);
+  has(open(), "check-wave · light work, not handed over");
+  p.w.write("task.md", sub(begun, "Route: direct", "Done: 2026-12-24T10:00:00Z\nRoute: direct"));
+  lacks(open(), "check-wave");
+});
+
+test("enterprise: a changed value with nothing left to decide carries the PO's yes without Phase A", () => {
+  const p = new Project();
+  p.enterprise();
+  p.front("no", "LEAD auto: feature-wave");
+  p.w.edit("task.md", "LEAD auto: feature-wave", 'PO Lan in session: "đúng rồi, làm đi"');
+  assert.equal(entLint(p).code, 0, entLint(p).out);
+});
+
+test("enterprise direct work: a hint when no PO said yes, never a refusal", () => {
+  const p = new Project();
+  p.enterprise();
+  p.w.write("task.md", DIRECT);
+  const none = entLint(p);
+  assert.equal(none.code, 0, none.out);
+  has(none.out, "direct work without a PO's yes");
+  p.w.write("task.md", sub(DIRECT, "LEAD auto: direct", 'PO Lan in session: "ok, đúng rồi"'));
+  assert.ok(!entLint(p).out.includes("without a PO's yes"));
 });

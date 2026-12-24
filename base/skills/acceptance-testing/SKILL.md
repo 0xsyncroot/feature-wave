@@ -48,7 +48,7 @@ Run ids from <next id>. Defects → <W/build/inbox/<owner>.md (W/inbox/ before 5
 
 ## Intake
 
-The test basis starts from an approved task brief (`task.md`, task-brief skill): the user's asks verbatim (A-n → basis `ask`), ACs (AC-n → `ac`), quality bar (Q-n → `quality`, text = the measurable check), keep-working (K-n → `keep`), non-goals (out of scope). Wave mode: the wave's `task.md`, `plan/plan.md` (ACs, stages, Risks, Project rules → `rule` PR-n) and `spec/spec.md` (each `### R-n` → `spec` R-n, one case per scenario at least). `wave paths <slug>` prints them. Standalone without `--brief` and with a vague request → `Skill({ skill: "task-brief", args: "<request> --to acceptance-testing" })` first. UI work: the wave's design (`build/design/design.md`, `design/` before 5.3, or the provided design) is test basis too — every screen it names gets `visual:` expectations at the viewports it names.
+The test basis starts from an approved task brief (`task.md`, task-brief skill): the user's asks verbatim (A-n → basis `ask`), ACs (AC-n → `ac`), quality bar (Q-n → `quality`, text = the measurable check), keep-working (K-n → `keep`), non-goals (out of scope). Wave mode: the wave's `task.md`, `plan/plan.md` (ACs, stages, Risks, Project rules → `rule` PR-n) and `spec/spec.md` (each `### R-n` → `spec` R-n, every scenario a row of a table or a check in a flow). `wave paths <slug>` prints them. Standalone without `--brief` and with a vague request → `Skill({ skill: "task-brief", args: "<request> --to acceptance-testing" })` first. UI work: the wave's design (`build/design/design.md`, `design/` before 5.3, or the provided design) is test basis too — every screen it names gets `visual:` expectations at the viewports it names.
 
 ## Two modes
 
@@ -74,9 +74,9 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 - **Per-stage smoke = the stage's P0 TCs**, run right after its gate. Defects found there are fixed inside the stage, while the builder still has the context — the cheapest fix there is.
 - **Fail fast, file early:** smoke before full; `--max-failures`; each defect filed the moment it reproduces twice, so fixing starts while the run continues.
 - **Builders self-verify:** every BUG file carries the exact re-run command; a builder runs it before claiming fixed. This removes most reopen rounds.
-- **Selective re-runs:** `qa.mjs select` (confirmation + impact-based regression + P0) after each fix batch; the full suite runs once, on the hand-over build.
+- **Selective re-runs:** `qa.mjs select` (confirmation + impact-based regression) after each fix batch; the full suite runs once, on the hand-over build.
 - **Accuracy gates:** independent reviewer for the cases; reproduce-twice for defects; the lead looks at P0 evidence; no healing of expected results.
-- **Coverage gate:** `qa.mjs lint` — every basis item covered, P0 ACs have negative/security cases, changed files without an impact item are flagged.
+- **Coverage gate:** `qa.mjs lint` — every basis item covered, changed files without an impact item flagged, number of cases and share of P0 printed, a reason asked for above 12 (test-design.md §7).
 
 ## Workflow (copy into STATUS and tick)
 
@@ -98,17 +98,17 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 
 **T3–T5** — see `test-execution.md`. Smoke before sweep. A test that is green while the screen shows the defect is a FAIL. An executor may repair a locator or a wait ("healing"); it may never change an `expected` to make a test pass — that is a test-case change: designer edits, reviewer approves, change log line.
 
-**T5 fix loop.** For each fix: `qa.mjs select <slug> --since <fix-commit-or-BASE>` prints the TCs to re-run (the defect's TCs = confirmation; TCs whose impact items touch the changed files + all P0 = regression) and the `--grep` pattern. Register a new run (`qa.mjs start`), re-run, collect, update the BUG status. A defect reopened 3 times → stop routing it, tell the user with the evidence.
+**T5 fix loop.** For each fix: `qa.mjs select <slug> --since <fix-commit-or-BASE>` prints the TCs to re-run (the defect's TCs = confirmation; TCs whose impact items touch the changed files or that share a basis item = regression) and the `--grep` pattern. Register a new run (`qa.mjs start`), re-run, collect, update the BUG status. A defect reopened 3 times → stop routing it, tell the user with the evidence.
 
 **T6 Complete** — see `test-report.md`. `qa.mjs report <slug>` builds `report.html` (self-contained, evidence linked relatively). In wave mode the report includes the build summary from the wave's STATUS. Tell the user: verdict, counts, open defects, residual risks, report path.
 
 ## Exit criteria (defaults — edit in STATUS only with a reason)
 
 1. Every test basis item is covered by ≥1 `ready` TC (`qa.mjs lint` coverage 100%).
-2. 100% of P0 TCs PASS on every viewport they list (test point = TC × viewport), each in the latest registered run that covered it, on the final build; ≥95% of P1 PASS. A result for an older version of the case (steps, expected, viewports, data, role or surface changed) is stale: re-run it, never relabel it.
-3. 0 open defects of severity S1/S2. S3/S4 may stay open only as `deferred` with the user's verbatim OK in the defect's `user_ok:` field. A P0 ask or AC needs a `ready` negative or security case, and it must pass, whatever its own priority.
+2. 100% of P0 TCs PASS on every viewport they list (test point = TC × viewport), each in the latest registered run that covered it, on the final build; ≥95% of P1 PASS, and none of the failing ones covers a P0 criterion. A result for an older version of the case (steps, expected, viewports, data, role or surface changed) is stale: re-run it, never relabel it.
+3. 0 open defects of severity S1/S2. S3/S4 may stay open only as `deferred` with the user's verbatim OK in the defect's `user_ok:` field. What a P0 AC must refuse is shown by a passing case: the one its basis row names (`negative: "TC-… row 3"`), else its negative or security case, whatever its own priority.
 4. No unexplained console errors or HTTP 5xx during P0 flows.
-5. Every PASS has evidence (screenshot and/or DOM/DB/network excerpt) from the run that is reported, and every evidence file it names exists.
+5. Every PASS has evidence (screenshot and/or DOM/DB/network excerpt) from the run that is reported, and every evidence file it names exists. Every row of a case's `data:` table ran, one `test.step('row 1: …')` each.
 6. Final regression run (all `ready` TCs) after the last fix, on the build that will be handed over.
 
 ## Hard rules
@@ -116,12 +116,12 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 - Real app on its surface (browser, HTTP, job, CLI), real data paths. Unit tests (they live in the product repo) are not evidence for a TC. Mocks only for third parties the team does not control (and say so in the TC).
 - The oracle must not contain the answer: assert on what the user sees, the DB row the API wrote, the network response — not on the fixture you fed in.
 - Test data carries the profile's prefix and is cleaned up by the run that made it. Never touch real users' rows; never run against production unless the user says so for that run.
-- Identity in tests comes from a real session for that role (profile), never from a body field the product should ignore — that is itself a security TC.
+- Identity in tests comes from a real session for that role (profile), never from a body field the product should ignore — that is itself a thing to test.
 - Every defect: reproduced twice, exact steps, expected vs actual, evidence, severity, priority, owner. One defect per BUG file.
 - Never claim a PASS you did not observe in this run; flaky = run 3×, report the ratio, file it as a defect if it fails in product code.
 - `timeout` everything that can hang; own ports only; never `pkill -f` a pattern your own command contains; leave nothing running except what the user asked to keep.
 - macOS: ports → `lsof -nP -iTCP -sTCP:LISTEN`; `timeout` → `gtimeout` (`brew install coreutils`); no `setsid` → `nohup <cmd> > log 2>&1 &` + record `$!`.
 - Windows (Claude Code native runs commands in Git Bash): read [`windows.md`](windows.md) once per session — no `ss`/`pkill`/`setsid`, `taskkill //F //T //PID` for process trees.
 - STATUS.md is the source of truth after compaction or a new session: read it first, reconcile with `ListAgents` and `qa.mjs status`, then continue.
-- The project's CLAUDE.md rules are part of the test basis (e.g. audit-log row per self-mutation, owner-only gates, never-fabricate data) — they become TCs, not reviewer opinions.
+- The project's CLAUDE.md rules are part of the test basis (e.g. audit-log row per self-mutation, owner-only gates, never-fabricate data) — they become rows of the cases they touch, not reviewer opinions.
 - Report in the user's language.

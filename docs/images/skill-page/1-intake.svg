@@ -40,10 +40,10 @@
 <path d="M805 369V374Q805 384 815 384H816Q826 384 826 394V419" fill="none" stroke="#1c1b18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="30" y="421" width="288" height="72" rx="6" fill="#1c1b18"/>
 <text x="174" y="450.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="276">Direct</text>
-<text x="174" y="473.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="276">Small, reversible, local</text>
+<text x="174" y="473.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#dad8ce" data-width="276">Every step light</text>
 <path d="M174 494L174 520" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="30" y="522" width="288" height="71" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
-<text x="174" y="550.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="600" fill="#1c1b18" data-width="276">Failing test, then the fix</text>
+<text x="174" y="550.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="600" fill="#1c1b18" data-width="276">Short plan → build → quick test</text>
 <text x="174" y="573.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="276">No wave ledger</text>
 <rect x="356" y="421" width="288" height="72" rx="6" fill="#28584a"/>
 <text x="500" y="450.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="600" fill="#fffefa" data-width="276">Feature wave</text>
@@ -59,7 +59,7 @@
 <rect x="682" y="522" width="288" height="71" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="826" y="550.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="600" fill="#1c1b18" data-width="276">Design → run → report</text>
 <text x="826" y="573.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="276">No product edits</text>
-<text x="28" y="632" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#1c1b18">Enterprise requires 02–03 for UI changes. A non-UI fix restoring an existing rule can skip both.</text>
+<text x="28" y="632" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#1c1b18">Enterprise requires 02–03 for UI changes that are not direct. A fix restoring an existing rule can skip both.</text>
 <path d="M28 663L972 663" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="28" y="693" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">BRIEF REVIEW</text>
 <text x="970" y="693" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Only direct skips the separate brief judge. New behavior goes to discovery first.</text>

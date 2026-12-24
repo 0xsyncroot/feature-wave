@@ -96,6 +96,45 @@ test("a long sentence and an unknown word are hints, not refusals", () => {
   has(out, "PASS");
 });
 
+test("a question is asked only when nothing points to an answer: a hint, not a refusal", () => {
+  const said = (end: string, page = PAGE): string => {
+    const w = wave(page);
+    put(w.at("intent/discovery.md"), `# Discovery: x\n\n## Unknown log\n- U-1 · Mã giảm giá? · 5 decisions/pack: none ${end}\n`);
+    return w.lint();
+  };
+  for (const end of ["→ open", "→ assumption: có, because báo cáo cũng tính trước giảm giá", "→ person: <why>"]) {
+    has(said(end), "Q-1: U-1 does not end with `→ person:");
+    has(said(end), "PASS");
+  }
+  for (const end of ["→ person: không nguồn nào nhắc tới · tính sai thì trả lại tiền ship", "→ người quyết: không nguồn nào nhắc tới"]) lacks(said(end), "does not end with");
+  const ask = "- Câu 1 · Đơn dùng mã giảm giá còn 480.000đ có được miễn phí ship không?⁶\n  - (Đề xuất) Có: giống cách tính hôm nay\n  - Không: phải đổi cách tính của mọi đơn\n";
+  assert.ok(PAGE.includes(ask));
+  has(said("→ open", PAGE.replace(ask, [1, 2, 3, 4].map((n) => ask.replace("Câu 1", `Câu ${n}`)).join(""))), "4 open questions: more than three means the need is not understood yet");
+  lacks(said("→ open"), "open questions: more than three");
+});
+
+test("what was answered or asked in this wave or one beside it is named, not asked again", () => {
+  const w = tmp(), at = (...p: string[]): string => path.join(w, ".wave", ...p);
+  for (const slug of ["ship", "coupon", "stock"]) put(at(slug, "LAYOUT"), "2\n");
+  put(at("ship/intent/raw.md"), "miễn phí ship cho đơn từ 500k\n");
+  put(at("ship/intent/discovery.md"), "# Discovery: x\n\n## Unknown log\n- U-1 · Mã giảm giá? → person: không nguồn nào nhắc tới · tính sai thì trả lại tiền ship\n");
+  put(at("ship/intent/intent.md"), PAGE);
+  const lint = (): string => node(PHASE_A, ["lint", "intent", at("ship")]).out;
+  put(at("stock/intent/decisions.md"), "## Clarifications\n- Q: Kho nào giao đơn lẻ cho khách ở tỉnh? → A: kho 2 · D-1 · folded into: intent.md#Ràng buộc\n");
+  lacks(lint(), "instead of asking again");
+  put(at("coupon/intent/intent.md"), PAGE);
+  has(lint(), "Q-1 was asked in .wave/coupon/intent/intent.md too");
+  put(at("coupon/intent/decisions.md"), "## Clarifications\n### Session 2026-12-24\n- Q: Đơn có mã giảm giá còn 480.000đ thì có được miễn phí ship không? → A: không, tính theo tiền khách trả · D-3 · folded into: intent.md#Ràng buộc\n");
+  has(lint(), 'Q-1 was answered in .wave/coupon/intent/decisions.md:3: "không, tính theo tiền khách trả"');
+  has(lint(), "PASS");
+});
+
+test("a question that takes a minute to read is a hint", () => {
+  const out = wave(swap("  - Không: phải đổi cách tính của mọi đơn", `  - Không: ${"phải đổi cách tính của mọi đơn đã lập từ đầu năm tới giờ, ".repeat(8)}`)).lint();
+  matches(out, /Q-1: \d+ words; a question is decided fast/);
+  lacks(wave().lint(), "is decided fast");
+});
+
 test("bold, italic and the red mark each mean one thing; too many of them are a hint, not a refusal", () => {
   const cost = "Lúc thanh toán, chị thấy cộng thêm 15.000đ phí ship rồi thoát ra.¹", good = swap(cost, "Lúc thanh toán, **chị thấy cộng thêm 15.000đ phí ship** rồi thoát ra.¹");
   has(wave().lint(), "nothing is bold");

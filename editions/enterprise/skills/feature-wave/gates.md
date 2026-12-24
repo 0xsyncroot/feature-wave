@@ -29,7 +29,7 @@ Missing configuration never stops a wave, and the person is never asked to paste
 
 ## Phase A scope
 
-Phase A runs for every change a PO must sign off: any user-visible behaviour, journey or business-rule change (`Phase A scope` may narrow this). Every brief states `Front: yes|no`; `UI: yes` counts as user-visible. Bug fixes restoring documented behaviour, refactors without behaviour change and test-only work use `Front: no` and skip Gates 1–2; the automatic plan check still applies.
+Phase A runs for every change a PO must sign off: any user-visible behaviour, journey or business-rule change (`Phase A scope` may narrow this). Every brief states `Front: yes|no`. **Direct work** (SKILL.md "Routes") has one approval instead of two: the PO says yes to what was understood and its picture together, in the session or on a PR, `STATUS: APPROVED (<time>, PO <name> in session: "<words>")`; a fault or a wrong word needs none. **A changed value or rule with nothing left to decide, on screens that stay as they are** (a fee from 15,000 to 20,000) touches money, so it is a wave, but needs no Phase A: `Front: no`, the same one yes, and the plan, the tests and the checks of the wave in full. Bug fixes restoring documented behaviour, refactors without behaviour change and test-only work use `Front: no` and skip Gates 1–2; the automatic plan check still applies.
 
 ## Approvals
 
@@ -40,7 +40,7 @@ Phase A runs for every change a PO must sign off: any user-visible behaviour, jo
 
 ## Questions
 
-Business or policy questions the agent cannot settle after front.md A1–A3 become open questions in intent.md with owner `PO` (or the policy owner), each with its options as the intent template shows. At Gate 1 the agent also asks them in the session as AskUserQuestion cards (front.md A4), ≤4 per round. An answer given in the session is a proposal: record it in decisions.md as `REQUESTER (time): "<words>"`, mark that option in the PR, and let the PO confirm or change it in the PR review. The PO's merge decides; a session answer never closes a question on its own. With in-session approval, the PO's answer decides and is recorded as `PO <name> (time): "<words>"`.
+Few, and never on the way: front.md A3. Every open point gets the agent's own best answer first; only one that nothing points to, that is expensive to get wrong and that nobody answered before is a question. It stands in intent.md with owner `PO` (or the policy owner) and its options, as the intent template shows. The one stop is Gate 1: there the agent also asks all of them in the session, together on one AskUserQuestion card (front.md A4). An answer given in the session is a proposal: record it in decisions.md as `REQUESTER (time): "<words>"`, mark that option in the PR, and let the PO confirm or change it in the PR review. The PO's merge decides; a session answer never closes a question on its own. With in-session approval, the PO's answer decides and is recorded as `PO <name> (time): "<words>"`.
 
 ## Data in the intents repo
 

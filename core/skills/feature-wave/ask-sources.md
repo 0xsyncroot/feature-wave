@@ -6,7 +6,7 @@ Measured on two requests against a 444-page wiki, graded blind: agents given one
 
 ## Who looks
 
-Look yourself first: the word on the screen, the function behind it, one run in a temporary folder. Then go by what is still open, not by how many sources there are:
+This is for the prompt of [clarify.md](clarify.md) when the sources are too many or too large for one reader. Look yourself first: read what is small, run the program in a temporary folder. Then go by what is still open, not by how many sources there are:
 
 | Still open | Who looks |
 |---|---|
@@ -14,7 +14,7 @@ Look yourself first: the word on the screen, the function behind it, one run in 
 | Questions that one source each can answer | a plain subagent for each, without a `name`: they have nothing to tell each other |
 | A question for two sources or more, where one holds the names another must search for, or they may contradict each other | an agent team, one agent per source (section 3) |
 
-A wiki or a help site with many pages is not for your own quick look: see the measurement above. In doubt take the smaller way. When its answer names something only another source can explain, ask that source next, with what the first one found. Whoever looks writes `answers/q-<n>.md`, you too, and section 4 holds for your own answers as well.
+A wiki or a help site with many pages is not for your own quick look: see the measurement above. In doubt take the smaller way. When its answer names something only another source can explain, ask that source next, with what the first one found. An agent writes its answer to `answers/q-<n>.md`; what you found yourself stands in needs.md. Section 4 holds for your own answers as well.
 
 ## 1. Write the questions
 
@@ -24,7 +24,7 @@ Write each as the person would type it to a colleague: the whole job, then why y
 - **Q-2, the past (when a source keeps requests or decisions; a small change you answer yourself needs none, `n/a: small change`):** "What have customers or the team asked before about <subject>? What was built, is planned or was refused, why, and what does that mean for <the request>?"
 - **More, only for a separate job or source** the request also touches (another module, a regulation, an outside system). Four questions at most.
 
-A question names no page, file, keyword or expected answer: those steer the agent to what you already believe. What it may search, and how each source answers, stands apart, in the brief of section 2. The sources come from the project CLAUDE.md, the pack README and the MCP servers of this session: a repo, a folder of .md files, an MCP wiki, a help site. No source for a question → `n/a: <why>`, and the ladder of front.md A1 goes on.
+A question names no page, file, keyword or expected answer: those steer the agent to what you already believe. What it may search, and how each source answers, stands apart, in the brief of section 2. The sources come from the project CLAUDE.md, the pack README and the MCP servers of this session: a repo, a folder of .md files, an MCP wiki, a help site. No source for a question → `n/a: <why>`, and the places of front.md A1 go on.
 
 ## 2. Brief the agent like a colleague who starts today
 
@@ -68,13 +68,13 @@ One agent per source: one on the wiki, one on the code, one on the help pages an
 You work with <name>, who reads <the code>, and <name>, who reads <the help pages and the web>; you read <the wiki>. Write to each other directly with SendMessage: send the exact name of every button, setting and field you find, because they need it to search. When what you read contradicts what they found, say so with your source, and settle who is right and what shows it. At most three messages each. No answer yet: finish your part and note what is open.
 ```
 
-Each writes its own answer file, `q-1-wiki.md`, `q-1-code.md`. Stop them when the answers are in. A session without Agent Teams (print mode, or the setting is off) runs the same calls as subagents; what one finds and another needs, you pass on.
+Each writes its own answer file, `q-1-wiki.md`, `q-1-code.md`. Keep them until the open points of front.md A3 are settled: they still know what they read. Then stop them. A session without Agent Teams (print mode, or the setting is off) runs the same calls as subagents; what one finds and another needs, you pass on.
 
 Whoever reviews the result later is always a plain agent without a name: a reviewer who took part in the talk no longer judges it from outside.
 
 ## 4. Read the answers as a newcomer
 
-1. Could you do the job from Q-1's answer alone? A missing step, rule or exception → one follow-up to the same agent (`SendMessage`), again a whole question. One round, then the gap goes to the Unknown log.
+1. Could you do the job from Q-1's answer alone? A missing step, rule or exception → one follow-up to the same agent (`SendMessage`), again a whole question. What is still open then goes to the Unknown log of discovery.md, and back to the same agent once more together with the other open points (front.md A3).
 2. Open the cited source of each fact the design will rest on, and the page around it. An answer is a claim until then.
 3. Lay the answers side by side. Two disagree: send each the other's finding with its source and ask which holds and what shows it. Still open → the code and the running product settle it.
-4. Record in discovery.md `## Questions to the sources` one row per question, and carry the facts, with their original source, into the sections below it.
+4. Carry every fact, trap and fault into needs.md with its original source: what stays in answers/ reaches nobody. In discovery.md `## Questions to the sources` each question has one row.

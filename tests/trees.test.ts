@@ -144,6 +144,14 @@ test("two waves in one folder: each closes with its own files, whatever the othe
   assert.equal(git(main, "branch", "--show-current"), "work\n");
 });
 
+test("files begun as direct work belong to the wave it became", () => {
+  const { main } = repo(), a = new Project(main);
+  a.root.write("items.py", "items=[2,1] # begun directly");
+  a.w.write("task.md", a.w.read("task.md").replace("- Items are sorted in items.py:1", "- Items are sorted in items.py:1\nChanged so far: `items.py`"));
+  a.init();
+  assert.deepEqual(wave(main, "files", SLUG).stdout.split("\n").filter(Boolean), ["items.py"]);
+});
+
 test("a wave commits its own files out of a folder with other changes, staged ones too", () => {
   const { main } = repo(), a = new Project(main);
   a.init();

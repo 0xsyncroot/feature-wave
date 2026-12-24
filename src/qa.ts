@@ -53,7 +53,6 @@ const VAGUE = re(String.raw`\b(đúng|bình thường|ok|works?|correctly|proper
 const EXACT = re(String.raw`["“”'«»]|\d`);
 const CHECK_STEP = re(String.raw`^\s*(check|verify|ensure|test|validate|confirm|kiểm tra|xác nhận|đảm bảo)\b`, "i"); // a step acts; the check goes in expected
 const PLACEHOLDER_TC = re(String.raw`\bTBD\b|\?\?\?|\bTODO\b|<[a-z][^<>]*>|\.\.\.$`);
-const MAX_STEPS = 12; // a longer case has more than one objective: split it (test-design.md §6)
 const ANSI = re(String.raw`\x1b\[[0-9;]*m`);
 
 // ---------------------------------------------------------------- YAML
@@ -839,10 +838,20 @@ function cmdInit(a: Values): void {
 
 /** Basis item, its kind and priority, number of ready cases and of all cases, their types. */
 interface Row { id: unknown; kind: unknown; prio: unknown; ready: number; all: number; types: unknown[] }
-interface Lint { errors: string[]; warns: string[]; rows: Row[]; doc: Dict }
+interface Lint { errors: string[]; warns: string[]; rows: Row[]; doc: Dict; size: string }
 
-/** A P0 criterion or ask needs a negative or security case, unless it says why not. */
-const needsNegative = (b: Dict): boolean => ["ac", "ask"].includes(get(b, "kind")) && get(b, "priority") === "P0" && !txt(get(b, "negative", "")).startsWith("n/a");
+/** What shows the thing a P0 criterion must refuse, from its basis row: `negative: "TC-3 row 2"` names cases, `"n/a: <why>"` says there is
+ * nothing to refuse, anything else leaves it to the negative and security cases that cover the criterion (named: null). */
+function refusal(b: Dict): { asks: boolean; named: string[] | null } {
+  const says = strip(txt(get(b, "negative", "")));
+  if (get(b, "kind") !== "ac" || get(b, "priority") !== "P0" || /^n\/a\b/i.test(says)) return { asks: false, named: null };
+  const ids = [...finditer(TC_IN_TEXT, says)].map((m) => m[0]);
+  return { asks: true, named: ids.length ? ids : null };
+}
+/** The rows of a case's data table: its variants. A case without one is a single row. */
+const variants = (c: Dict): number => { const d = get(c, "data"); return Array.isArray(d) && d.every((r) => r instanceof Map) ? Math.max(d.length, 1) : 1; };
+/** Above these two figures lint asks why this change needs so many cases (test-design.md §7). */
+const MANY = 12, P0_SHARE = 0.4;
 const isNegative = (c: Dict): boolean => ["negative", "security"].includes(get(c, "type"));
 
 function lint(run: Run, spec: string | null = null, impl = false, ready = false): Lint {
@@ -896,8 +905,6 @@ function lint(run: Run, spec: string | null = null, impl = false, ready = false)
     if (isReady(c) && get(c, "priority") === "P0" && !yes(get(c, "preconditions")) && !yes(get(c, "data"))) {
       errors.push(`${cid}: ready P0 case needs preconditions or data (who, which records, which state) so anyone gets the same result`);
     }
-    if (list(c, "covers").length > 3) warns.push(`${cid}: covers ${list(c, "covers").length} items — one objective per case; split it`);
-    if (each(steps).length > MAX_STEPS) warns.push(`${cid}: ${each(steps).length} steps > ${MAX_STEPS} — split into cases with one objective each`);
     const kinds = new Set<string>();
     for (const e of list(c, "expected")) {
       const m = match(String.raw`^(\w+):\s*(\S.*)$`, txt(e));
@@ -931,13 +938,20 @@ function lint(run: Run, spec: string | null = null, impl = false, ready = false)
     rows.push({ id: bid, kind: get(b, "kind"), prio: get(b, "priority"), ready: rcov.length, all: cov.length, types: order(setOf(cov.map((c) => get(c, "type")))) });
     if (!cov.length) errors.push(`${name}: not covered by any case`);
     else if (ready && !rcov.length) errors.push(`${name}: no ready case covers it`);
-    if (needsNegative(b) && !(ready ? rcov : cov).some(isNegative)) {
-      errors.push(`${name}: P0 ${get(b, "kind")} has no ${ready ? "ready " : ""}negative/security case (or set negative: "n/a: <why>")`);
+    const no = refusal(b);
+    for (const tc of no.named ?? []) if (!live.some((c) => get(c, "id") === tc)) errors.push(`${name}: negative: names ${tc}, which is no live case`);
+    if (no.asks && !no.named && !(ready ? rcov : cov).some(isNegative)) {
+      warns.push(`${name}: what must this P0 criterion refuse, and which ${ready ? "ready " : ""}negative or security case or row shows it? Say so in its basis row: negative: "TC-… row 3" or "n/a: <why>"`);
     }
-    if (["impact", "keep"].includes(get(b, "kind")) && !cov.some((c) => get(c, "type") === "regression")) errors.push(`${name}: ${get(b, "kind")} item needs a regression case`);
+  }
+  const acs = [...bids.values()].filter((b) => get(b, "kind") === "ac").length, p0 = live.filter((c) => get(c, "priority") === "P0").length;
+  const each1 = acs ? live.length / acs : 0, share = live.length ? p0 / live.length : 0, why = join(run.dir, "test-basis.md");
+  const size = `${live.length} cases for ${acs} criteria (${each1.toFixed(1)} each), ${p0} of them P0 (${Math.round(share * 100)}%)`;
+  if ((live.length > MANY || live.length > 8 && share > P0_SHARE) && !(isFile(why) && search(String.raw`^\W*Size:\s*\S`, read(why), "m"))) {
+    warns.push(`${size}: more than one feature mostly needs. Were they cut by item, by screen or by expected line? Put them together as flows, rule tables and old flows, P0 only where a failure stops the hand-over; several features at once → say so in test-basis.md, one line \`Size: …\` (test-design.md §4, §7)`);
   }
   for (const [key, field] of [["surfaces", "surface"], ["roles", "role"]] as const) {
-    const used = setOf(live.map((c) => get(c, field)));
+    const used = setOf(live.flatMap((c) => [get(c, field), ...(variants(c) > 1 ? list(c, "data").map((r) => get(r, field)) : [])]));
     for (const v of list(doc, key)) if (!used.has(hash(v))) warns.push(`${key.slice(0, -1)} "${txt(v)}" is listed but no case uses it`);
   }
   const usedVp = setOf(live.flatMap((c) => list(c, "viewports")));
@@ -949,7 +963,7 @@ function lint(run: Run, spec: string | null = null, impl = false, ready = false)
   const more = waveDocs(run, doc, bids, live, ready, spec);
   errors.push(...more.errors);
   warns.push(...more.warns);
-  return { errors, warns, rows, doc };
+  return { errors, warns, rows, doc, size };
 }
 
 const SPEC_HEAD = re(String.raw`^#{2,4}\s*\**(R-\d+[a-z]?)\b`); // the same as phase-a.mjs (behaviour spec sections)
@@ -1016,8 +1030,8 @@ function waveDocs(run: Run, doc: Dict, bids: Dict, live: Dict[], ready: boolean,
     for (const [rid, { scenarios, line }] of rules) {
       if (!bids.has(rid)) { errors.push(`${rid} (${file}:${line}) is a rule of the behaviour spec but not a basis item (kind: spec)`); continue; }
       if (get(bids.get(rid), "kind") !== "spec") errors.push(`${rid}: kind must be spec (a rule of ${file}); project rules are PR-n`);
-      const n = live.filter((c) => covers(c, rid) && (isReady(c) || !ready)).length;
-      if (n < Math.max(scenarios, 1)) errors.push(`${rid}: ${scenarios} scenario(s) in ${file}:${line} but ${n} ${ready ? "ready " : ""}case(s) cover it — one case per scenario at least`);
+      const n = live.filter((c) => covers(c, rid) && (isReady(c) || !ready)).reduce((s, c) => s + Math.max(variants(c), list(c, "expected").length), 0); // a flow shows a scenario in a check, a table in a row
+      if (n < scenarios) warns.push(`${rid}: ${scenarios} scenarios in ${file}:${line} but ${n} ${ready ? "ready " : ""}data rows or checks in the cases that cover it: is every scenario shown by one?`);
     }
     for (const [bid, b] of bids) if (get(b, "kind") === "spec" && !rules.has(bid)) errors.push(`${txt(bid)}: kind spec but ${file} has no \`### ${txt(bid)}\` section`);
     const p = wavePlaces(run, doc, bids, live, ready);
@@ -1143,9 +1157,10 @@ function writeMap(run: Run, doc = run.doc(), errors: string[] = [], warns: strin
 
 function cmdLint(a: Values): number {
   const run = new Run(repoRoot(a.root), a.slug).need();
-  const { errors, warns, rows, doc } = lint(run, a.spec, a.impl, a.ready);
+  const { errors, warns, rows, doc, size } = lint(run, a.spec, a.impl, a.ready);
   const live = liveCases(doc);
   print(`testcases: ${live.length} live (${live.filter(isReady).length} ready) · basis: ${rows.length}`);
+  print(`size: ${size}`);
   print(`${ljust("basis", 9)} ${ljust("kind", 7)} ${ljust("prio", 4)} ${rjust("ready/all", 9)}  types`);
   for (const r of rows) print(`${pad(r.id, 9)} ${pad(or(r.kind, "?"), 7)} ${pad(or(r.prio, "?"), 4)} ${rjust(`${r.ready}/${r.all}`, 9)}  ${joined(", ", r.types.filter(yes))}`);
   for (const w of warns) print(`WARN  ${w}`);
@@ -1210,7 +1225,6 @@ function cmdSelect(a: Values): void {
   }
 
   if (!a.bug && !a.stage) {
-    for (const c of cases) if (get(c, "priority") === "P0") add(item(c, "id"), "P0 smoke");
     for (const [cid, e] of effective(run, doc)) if (["fail", "flaky", "blocked"].includes(e.status)) add(cid, `${e.status} in ${txt(e.run)}`);
   }
 
@@ -1300,6 +1314,9 @@ function playwrightRows(run: Run, file: string, unknown: string[]): Dict[] {
   let data: any;
   try { data = parseJson(read(file, true)); } catch (e) { if (isFault(e, "value")) die(`${file}: not valid JSON (${e.message})`); throw e; }
   const acc = new Map<string, { row: Dict; statuses: string[] }>();
+  const table = new Map(casesOf(run.doc()).map((c) => [hash(get(c, "id")), variants(c)]));
+  const titlesIn = (x: Dict): string[] => list(x, "steps").flatMap((s) => [txt(get(s, "title", "")), ...titlesIn(s)]);
+  const rowsIn = (x: Dict, want: number): number => new Set(titlesIn(x).map((s) => Number(/^row (\d+)\b/i.exec(s)?.[1])).filter((n) => n >= 1 && n <= want)).size; // named, so that what a row does inside is no row
   for (const sp of list(data, "suites").flatMap(specsOf)) {
     const tc = list(sp, "tags").map((t) => lstrip(str(t), "@")).find((t) => match(TC_ID, t)) || search(TC_IN_TEXT, str(get(sp, "title", "")))?.[0];
     if (!tc) { unknown.push(txt(get(sp, "title", "?"))); continue; }
@@ -1313,6 +1330,8 @@ function playwrightRows(run: Run, file: string, unknown: string[]): Dict[] {
       for (const res of list(t, "results")) {
         const st = get(res, "status");
         statuses.push(st === "passed" ? "pass" : st === "skipped" ? "skipped" : "fail");
+        const want = table.get(tc) ?? 1, ran = rowsIn(res, want);
+        if (want > 1 && st === "passed") { if (ran < want) row.set("rows", `${ran}/${want}`); else row.delete("rows"); }
         row.set("duration_ms", plus(row.get("duration_ms"), or(get(res, "duration"), 0)));
         let errs = list(res, "errors").map((e) => get(e, "message", ""));
         if (!errs.length && yes(get(res, "error"))) errs = [get(res.get("error"), "message", "")];
@@ -1393,6 +1412,7 @@ function cmdCollect(a: Values): void {
     print(`  ${ljust(r.get("status").toUpperCase(), 7)} ${txt(r.get("tc"))} [${txt(r.get("viewport"))}] ${yes(why) ? cut(splitlines(str(why))[0]!, 0, 120) : ""}`);
   }
   for (const r of rows) if (r.get("status") === "pass" && !yes(r.get("evidence")) && !yes(get(r, "notes"))) print(`  WARN pass without evidence: ${txt(r.get("tc"))} [${txt(r.get("viewport"))}]`);
+  for (const r of rows) if (r.get("status") === "pass" && yes(get(r, "rows"))) print(`  WARN ${txt(r.get("tc"))} [${txt(r.get("viewport"))}]: ${txt(r.get("rows"))} data rows ran: a row nobody ran is no pass. Loop over the rows of testcases.yml, one test.step('row 1: …') each`);
   const stray = order([...setOf(rows.map((r) => r.get("tc")))].filter((t) => !ready.has(t)));
   if (stray.length) print("  WARN results for TCs not ready in testcases.yml: " + joined(" ", stray));
   for (const t of unknown) print(`  WARN test without a TC id tag: ${t}`);
@@ -1436,10 +1456,14 @@ function evaluate(run: Run, doc: Dict): Verdict {
   const stale = order(live.map(id).filter((c) => statusOf(eff, c) === "stale"));
   const negOpen: string[] = []; // the negative/security case a P0 criterion requires must pass, whatever its own priority
   for (const b of basisOf(doc)) {
-    if (!needsNegative(b)) continue;
-    const negs = live.filter((c) => covers(c, get(b, "id")) && isNegative(c)).map(id);
-    if (negs.length && !negs.some((n) => statusOf(eff, n) === "pass" || off.has(n))) negOpen.push(`${txt(item(b, "id"))}: ${joined(", ", negs)}`);
+    const no = refusal(b), done = (n: unknown): boolean => statusOf(eff, n) === "pass" || off.has(n);
+    if (!no.asks) continue;
+    const negs = no.named ?? live.filter((c) => covers(c, get(b, "id")) && isNegative(c)).map(id);
+    if (negs.length && !(no.named ? negs.every(done) : negs.some(done))) negOpen.push(`${txt(item(b, "id"))}: ${joined(", ", negs)}`);
   }
+  const p0ac = basisOf(doc).filter((b) => get(b, "kind") === "ac" && get(b, "priority") === "P0").map((b) => get(b, "id"));
+  const below = live.filter((c) => get(c, "priority") !== "P0" && p0ac.some((ac) => covers(c, ac)) && statusOf(eff, id(c)) !== "pass" && !off.has(id(c))).map(id);
+  const short = passes.filter(([, r]) => yes(get(r, "rows"))).map(([cid, r]) => `${txt(cid)}[${txt(get(r, "viewport"))}] ${txt(get(r, "rows"))}`);
   const last = runs[runs.length - 1];
   const pending = run.pending();
   const lastRows: Dict[] = last ? each(item(run.results(last), "results")) : [];
@@ -1447,7 +1471,8 @@ function evaluate(run: Run, doc: Dict): Verdict {
   const missingLast = order(live.flatMap((c) => each(or(get(c, "viewports"), [null])).filter((vp) => (yes(vp) ? !have.has(repr([id(c), vp])) : !haveTc.has(id(c)))).map((vp) => (yes(vp) ? `${txt(id(c))}[${txt(vp)}]` : id(c)))));
   const crit: Criterion[] = [
     { name: "Bao phủ test basis (mọi mục có TC ready)", ok: covered === rows.length && !errors.length, value: `${covered}/${rows.length} mục; lint lỗi ${errors.length}` },
-    { name: "P0 PASS 100%", ok: p0 > 0 && p0 + o0 === p0n, value: `${p0}/${p0n}${here(o0)}` },
+    { name: "P0 PASS 100%", ok: p0 > 0 && p0 + o0 === p0n && !below.length, value: `${p0}/${p0n}${here(o0)}${below.length ? ` · ca khác của tiêu chí P0 chưa đạt: ${joined(", ", below)}` : ""}` },
+    { name: "Mọi dòng dữ liệu của ca đạt đều đã chạy", ok: !short.length, value: short.join(", ") || "đủ" },
     { name: "P1 PASS ≥ 95%", ok: p1n === o1 || p1 / (p1n - o1) >= 0.95, value: `${p1}/${p1n}${here(o1)}` },
     { name: "0 lỗi S1/S2 còn mở; S3/S4 mở phải được hoãn có đồng ý", ok: !blocking.length && !loose.length, value: `S1/S2 mở ${blocking.length} · S3/S4 chưa xử lý ${loose.length}` },
     { name: "Không lỗi console / 5xx trong luồng P0", ok: !noisy.length, value: joined(", ", noisy) || "0" },

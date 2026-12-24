@@ -7,7 +7,7 @@ Fill in every `<…>` and keep this block in the product's CLAUDE.md (or the org
 - Intents repo: <path to an existing repo or folder where the PO reviews intents> (remote: <git url>) · main branch: <main>. Leave it out and Phase A stays in `.wave/<slug>/`; the PO then approves in the session. The agent never creates this folder.
 - Systems we change: <repo path> — <what it is, e.g. the in-app AI assistant> · Systems we only read: <repo or docs path> — <owner team>. Phase A attaches a change only to a system we change, unless the PO decides otherwise.
 - Product pack or design system: <path> (materials and knowledge only, never scenarios)
-- Phase A scope: every user-visible behaviour, journey or business-rule change. Bug fixes restoring documented behaviour, refactors without behaviour change and test-only work skip Phase A; the automatic plan check still applies.
+- Phase A scope: every user-visible behaviour, journey or business-rule change that is not direct work (gates.md "Phase A scope"). Bug fixes restoring documented behaviour, refactors without behaviour change and test-only work skip Phase A; the automatic plan check still applies.
 - Standing authorization for the agent: create branches `intent/*`, `spec/*` in the intents repo and `feature/*` in child repos; commit on them; push those branches; open draft PRs. Destructive actions allowed on: <environments, e.g. dev and staging databases; or none>. Never merge, approve, push to protected branches, deploy, or edit CI/CD or secrets.
 
 ## Feature Wave — working rules

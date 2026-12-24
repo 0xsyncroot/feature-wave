@@ -1,6 +1,7 @@
 # Task brief: <slug>
 STATUS: DRAFT
 Route: direct | feature-wave | acceptance-testing · Destructive: no
+Size: adds <new screens, steps, tables, rules> · changes <flows that run today> · reaches <places that use it> · wrong: <who loses what> → deep: <steps, or none>
 Front: no
 UI: no · Design: n/a | provided <url/file> | system <token or component path> | needed
 Repo: <root> · Raw request: raw.md · Judge: judge/

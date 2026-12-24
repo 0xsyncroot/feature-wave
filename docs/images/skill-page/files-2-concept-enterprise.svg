@@ -12,7 +12,7 @@
 <text x="278" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">STEP  ·  WHO DOES IT</text>
 <text x="652" y="188" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#595851" letter-spacing="1.45">WRITES  ·  CHECKED BY</text>
 <rect x="28" y="200" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
-<text x="40" y="232" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">intent.md, discovery.md</text>
+<text x="40" y="232" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">intent.md, needs.md</text>
 <text x="40" y="254" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">decisions.md, UX patterns</text>
 <path d="M248 238L274 238" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="278" y="200" width="342" height="76" rx="6" fill="#1c1b18"/>
@@ -24,7 +24,7 @@
 <rect x="652" y="200" width="320" height="76" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.3" stroke-dasharray="5 5"/>
 <text x="666" y="232.5" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13.6" font-weight="600" fill="#1c1b18" data-width="296">concept/req.md</text>
 <g><rect x="667.5" y="243.5" width="13" height="9.9" rx="1.5" fill="none" stroke="#28584a" stroke-width="1.1"/><path d="M670.3 246.4L672.5 248.5L670.3 250.6" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M674.4 250.7L677.6 250.7" fill="none" stroke="#28584a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="690" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">lint req: every rule has a source</text>
+<text x="690" y="253.5" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13.8" font-weight="600" fill="#28584a" data-width="280">lint req: sources, no trap lost</text>
 <rect x="28" y="290" width="218" height="76" rx="6" fill="#f5f4ef" stroke="#d3cfc3" stroke-width="1.1"/>
 <text x="40" y="322" text-anchor="start" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#595851" data-width="198">concept/req.md</text>
 <text x="40" y="344" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851" data-width="198">design system, or controls</text>

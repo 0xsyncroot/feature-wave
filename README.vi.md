@@ -38,7 +38,20 @@ Chưa điền đủ cũng không sao, đến lúc cần agent sẽ hỏi.
 Hóa đơn đã chốt thì giữ nguyên phí ship cũ.
 ```
 
-Việc mới luôn bắt đầu bằng `/task-brief`, skill này tự chọn cách làm. Lỗi nhỏ đã rõ nguyên nhân thì sửa luôn: viết một test cho thấy lỗi, rồi sửa đến khi test đạt. Việc lớn hơn thì nó gọi skill `feature-wave` để mở một **wave**, tức là một đợt làm trọn vẹn cho một thay đổi, từ lúc tìm hiểu đến lúc test xong. Agent tìm được gì, quyết định gì, kiểm tra ra sao đều ghi lại thành file để bạn mở ra xem.
+Việc mới luôn bắt đầu bằng `/task-brief`, và việc nào cũng đi đúng một quy trình: **ý định → prototype → plan → build → test → bàn giao**. Mỗi bước làm nhiều hay ít là do tính năng lớn tới đâu. Agent làm rõ yêu cầu trước, rồi đếm từ code và cho bạn xem bốn con số:
+
+- **Thêm mới:** bao nhiêu màn hình, bước, bảng, quy tắc mới?
+- **Sửa:** bao nhiêu luồng và quy tắc đang chạy sẽ chạy khác đi?
+- **Ảnh hưởng:** bao nhiêu màn hình, phần mềm, nhóm người đang dùng chỗ sắp sửa?
+- **Làm sai thì mất gì:** có ai thiệt về tiền, dữ liệu, quyền hay thông tin riêng không?
+
+![Việc nào cũng qua ý định, prototype, plan, build, test, bàn giao. Bốn con số đếm từ code cho biết bước nào phải làm nhiều hơn: thêm mới, sửa, ảnh hưởng, và làm sai thì ai thiệt.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/routes-enterprise.svg)
+
+**Cả bốn đều nhỏ** (thêm ô tìm kiếm, thêm một cột, sửa lỗi đã rõ nguyên nhân) thì làm luôn. Bạn đọc vài dòng, xem màn hình trước và sau, PO gật một lần. Sửa lỗi hay sửa chữ sai thì khỏi cần duyệt. Agent viết plan mười dòng, làm, thử trên bản chạy thật rồi bàn giao.
+
+**Có số lớn** thì agent mở một **wave**, tức là một đợt làm trọn vẹn cho một thay đổi, từ lúc tìm hiểu đến lúc test xong. Agent tìm được gì, quyết định gì, kiểm tra ra sao đều ghi lại thành file để bạn mở ra xem. Chỉ những bước mà con số đó đòi hỏi mới phải làm nhiều hơn.
+
+Đang làm mà thấy việc lớn hơn lúc đếm thì chuyển sang wave, những gì bạn đã trả lời không bị hỏi lại.
 
 ### Icon
 
@@ -61,7 +74,7 @@ Agent soát lỗi không bao giờ là agent đã viết phần đó. Phần vi�
 
 ## Một wave chạy thế nào
 
-![Trước khi code: yêu cầu, làm rõ nếu yêu cầu còn mơ hồ, intent, Gate 1, requirement và prototype, Gate 2. Sau Gate 2: spec, plan, build, verify và close chạy tự động. Dưới mỗi khâu là các agent làm việc ở đó: build team gồm năm loại kỹ sư, stage check và các reviewer. Cuối cùng một người dùng thử.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-0-overview-enterprise.svg)
+![Trước khi code: yêu cầu, intent (làm rõ yêu cầu trước), Gate 1, requirement và prototype, Gate 2. Sau Gate 2: spec, plan, build, verify và close chạy tự động. Dưới mỗi khâu là các agent làm việc ở đó: build team gồm năm loại kỹ sư, stage check và các reviewer. Cuối cùng một người dùng thử.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-0-overview-enterprise.svg)
 
 Một wave đi qua năm luồng. PO duyệt hai luồng đầu, sau đó agent tự làm tới lúc có bản để người dùng thử.
 
@@ -81,7 +94,7 @@ Trong trang này, *yêu cầu* là câu bạn gõ lúc đầu, còn *requirement
 - **Gate 2:** PO bấm thử prototype, đọc các quy tắc rồi merge. Người phụ trách bảo mật hay thương hiệu trả lời phần của mình.
 - **Khi build xong:** một người trong đội tự tay dùng thử, rồi trả lời trên pull request là nhận hay trả lại.
 
-Người gõ lệnh thì trả lời thêm vài câu hỏi trong lúc agent tìm hiểu. Agent chỉ hỏi điều nó không tự tìm ra được. Người gõ lệnh cũng có thể chính là PO.
+Agent không hỏi lắt nhắt trong lúc tìm hiểu. Câu nào nó không tự trả lời được thì ghi sẵn vào `intent.md`, đến Gate 1 mới hỏi một lượt. Người gõ lệnh cũng có thể chính là PO.
 
 Trong lúc build cũng có thể có một câu hỏi: tài liệu của bạn đã ghi một quy định, ví dụ hợp đồng API, mà agent thấy cần nới ra. Agent phải hỏi, và giữ nguyên quy định đó cho đến khi có người đồng ý. Trong lúc chờ, nó làm tiếp các phần khác.
 
@@ -91,7 +104,7 @@ Có những việc agent không bao giờ làm: merge, duyệt thay người, tr
 
 ## Vì sao agent không làm lệch ý
 
-![raw.md, discovery.md và decisions.md là đầu vào của intent.md. Gate 1 khóa intent.md. Từ đó sinh ra req.md, storyboard.json rồi prototype.html. Gate 2 duyệt req.md và prototype.html cùng lúc. task.md và spec.md dựng từ hai file đó.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/chain.svg)
+![raw.md, needs.md và decisions.md là đầu vào của intent.md. Gate 1 khóa intent.md. Từ đó sinh ra req.md, storyboard.json rồi prototype.html. Gate 2 duyệt req.md và prototype.html cùng lúc. task.md và spec.md dựng từ hai file đó.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/chain.svg)
 
 Agent không được làm theo trí nhớ. Nó khẳng định điều gì thì điều đó phải có trong file, và mỗi file phải ghi rõ lấy từ file nào trước nó.
 
@@ -103,7 +116,7 @@ Một wave sinh ra khá nhiều file, nhưng không phải file nào cũng đán
 
 | Xong bước | Giữ lại | Chỉ dùng trong wave |
 |---|---|---|
-| **Gate 1** | `intent.md`: vấn đề cần giải quyết, đã được duyệt<br>`raw.md`: lời yêu cầu gốc<br>`needs.md` (nếu có): từng ý khách muốn gì, sẽ làm gì<br>`decisions.md`: ai quyết điều gì, vì sao<br>`GATES.md`: ai duyệt, lúc nào | `discovery.md`, `answers/`: ghi chép lúc tìm hiểu<br>`review/`: các bản soát lỗi |
+| **Gate 1** | `intent.md`: vấn đề cần giải quyết, đã được duyệt<br>`raw.md`: lời yêu cầu gốc<br>`needs.md`: yêu cầu đã làm rõ, kèm mọi điều đã tìm được<br>`decisions.md`: ai quyết điều gì, vì sao<br>`GATES.md`: ai duyệt, lúc nào | `discovery.md`, `answers/`: ghi chép lúc tìm hiểu<br>`review/`: các bản soát lỗi |
 | **Gate 2** | `req.md`: sản phẩm phải làm gì<br>`prototype.html`: bản bấm thử đã được duyệt<br>`ref/`: ảnh mà các file trên nhắc tới | `storyboard.json`, `places/`: nguyên liệu để script dựng prototype |
 | **Build** | Code và unit test, trong repo sản phẩm | `spec.md`, `plan.md`, `tasks.md`, ghi chú bàn giao, bằng chứng kiểm tra |
 | **Test** | Test case và test tự động trong `.qa/`, để wave sau chạy lại | Ảnh chụp và kết quả của từng lần chạy |
@@ -140,28 +153,26 @@ Người ta thường đưa sẵn cách làm thay vì nói vấn đề. "Miễn 
 
 Để tìm ra X, agent hỏi **khi nào** chứ không hỏi tại sao: lần gần nhất chuyện này xảy ra, người đó đang làm gì? Hỏi tại sao thì hay nhận lại đúng cách làm đã nêu. Đây là cách của [Shape Up](https://basecamp.com/shapeup/1.2-chapter-03).
 
-![Ghi yêu cầu vào raw.md, yêu cầu chưa rõ thì làm rõ trong needs.md, tìm hiểu vào discovery.md, chỉ hỏi điều tìm hiểu không trả lời được vào decisions.md, viết intent.md, rồi tới Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-1-intent-enterprise.svg)
+![Ghi yêu cầu vào raw.md, làm rõ yêu cầu trong needs.md, dò chỗ còn thiếu vào discovery.md, tự trả lời những chỗ còn trống vào decisions.md, viết intent.md kèm vài câu còn phải hỏi, rồi tới Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-1-intent-enterprise.svg)
 
-### Yêu cầu chưa rõ thì làm gì trước?
+### Việc đầu tiên: làm rõ yêu cầu
 
-Phiếu khách gửi thường chỉ có một câu, kiểu "số trên báo cáo vẫn sai". Đó có thể là lỗi, có thể do chưa bật một thiết lập, có thể phần mềm chưa làm được, cũng có thể khách chỉ cần được chỉ chỗ. Vội chọn cách làm lúc này thì hay chọn trúng cách giống chữ trong phiếu nhất, rồi bạn phải ngồi chỉ từng chỗ sai.
+Trước khi điền bất cứ mẫu nào, agent trả lời một câu hỏi đơn giản: nhìn từ wiki, code, phần mềm đang chạy và những gì đã quyết, yêu cầu này nghĩa là gì? Làm kỹ chỗ này thì các bước sau mới đúng.
 
-Vì vậy agent tìm hiểu cho ra nhu cầu trước, chưa viết intent vội:
+- **Xem từng ý thật ra là gì.** Phiếu khách gửi thường chỉ có một câu, kiểu "số trên báo cáo vẫn sai". Đó có thể là lỗi, có thể do chưa bật một thiết lập, có thể phần mềm chưa làm được, cũng có thể khách chỉ cần được chỉ chỗ. Nên agent kể mỗi ý thành một ca có thật: "Đơn 520.000đ, phí ship 15.000đ, trả tiền rồi hủy. Báo cáo tháng 7 phải ghi phí ship 0đ." Chỗ nào phải đoán thì ghi rõ là đoán, và vì sao đoán vậy. Sau đó dò sáu câu ai, cái gì, khi nào, ở đâu, vì sao, làm thế nào ([5W1H](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis)) để biết ca này còn thiếu gì.
+- **Đặt yêu cầu vào phần mềm hôm nay rồi đi thử từng bước** bằng dữ liệu thật ([fit–gap](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis)). Chỗ nào vỡ? Số nào ra sai? Màn hình nào sẽ nói một điều không đúng với khách?
+- **Quyết cho từng ý:** hướng dẫn, thiết lập, sửa lỗi, làm mới, hay hỏi lại. Phần mềm chưa làm được thì mới viết intent. Ý nào tìm mãi vẫn chưa hiểu thì thành câu hỏi, các ý khác cứ đi tiếp.
+- **Tìm được gì thì đưa ra hết.** Quy tắc, bẫy, lỗi đều nằm trong `needs.md`, kèm nguồn. Bạn nhận file này cùng với intent, và các bước sau cũng làm từ nó.
 
-- **Kể lại thành một ca có thật.** "Đơn 520.000đ, phí ship 15.000đ, trả tiền rồi hủy. Báo cáo tháng 7 phải ghi phí ship 0đ." Chỗ nào phải đoán thì ghi rõ là đoán. Sau đó dò sáu câu ai, cái gì, khi nào, ở đâu, vì sao, làm thế nào ([5W1H](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis)) để biết ca này còn thiếu gì.
-- **Chưa hiểu thì tự đi tìm, rồi mới hỏi.** Việc này do một agent team làm: người đọc wiki, người đọc code, người xem trang trợ giúp và tìm trên mạng. Họ nhắn nhau để đối chiếu.
-- **Đưa đúng ca đó vào phần mềm hôm nay** ([fit–gap](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis)). Nó ra số mấy, do thiết lập nào?
-- **Quyết cho từng ý:** hướng dẫn, thiết lập, sửa lỗi, làm mới, hay hỏi lại. Phần mềm chưa làm được thì mới viết intent. Ý nào vẫn chưa hiểu thì thành câu hỏi, các ý khác cứ đi tiếp.
-
-Bạn nhận được một trang `needs.md`. Dò từng dòng phiếu của mình trên đó, dòng nào hiểu sai thì nói. Yêu cầu vốn đã rõ thì bỏ qua bước này.
+Nguồn ít thì lead tự đọc. Nguồn nhiều thì giao cho một agent team: người đọc wiki, người đọc code, người xem trang trợ giúp và tìm trên mạng. Họ nhắn nhau để đối chiếu.
 
 ### Agent làm lần lượt thế nào
 
 1. **Chép lại yêu cầu** vào `raw.md`, đúng nguyên văn.
-2. **Tự tìm hiểu trước khi hỏi.** Agent đọc wiki của đội, code, trang trợ giúp và mở thử màn đang chạy. Việc nhỏ thì lead tự xem. Hỏi một nguồn là đủ thì giao một agent. Phải ghép nhiều nguồn mới ra câu trả lời thì mỗi nguồn một agent, cả nhóm nhắn cho nhau khi thấy điều bên kia cần hoặc thấy hai nguồn nói trái nhau. Câu trả lời nào cũng phải kèm nguồn (`answers/`). Phần tổng hợp nằm trong `discovery.md`: hôm nay sản phẩm chạy thế nào, còn điều gì chưa biết.
-3. **Rà xem còn hổng chỗ nào.** Agent chấm mười mảng, như chức năng, dữ liệu, cách dùng, bảo mật, tình huống lỗi, xem mảng nào đã rõ, mảng nào còn thiếu. Cách rà này mượn từ bước `clarify` của [Spec Kit](https://github.com/github/spec-kit).
-4. **Phân loại những điều chưa biết.** Tra được thì tra tiếp. Chuyện nhỏ, đổi lại dễ thì agent tự chọn và ghi lý do. Chỉ quyết định nghiệp vụ mới đem đi hỏi.
-5. **Hỏi cho dễ trả lời.** Câu hỏi nói rõ đã tìm ở đâu, có những lựa chọn nào, mỗi lựa chọn được gì mất gì, và agent nghiêng về phương án nào. Ai trả lời điều gì đều ghi vào `decisions.md`. Nếu đội dùng repo intent, câu trả lời trong phiên chỉ là đề xuất, PO chốt khi merge.
+2. **Làm rõ yêu cầu** trong `needs.md`, như trên.
+3. **Rà xem còn hổng chỗ nào.** Agent chấm mười mảng, như chức năng, dữ liệu, cách dùng, bảo mật, tình huống lỗi, xem mảng nào đã rõ, mảng nào còn thiếu. Nó xem cả trang trợ giúp, bài học của các wave trước và mở đúng màn sẽ thay đổi. Kết quả nằm trong `discovery.md`. Cách rà này mượn từ bước `clarify` của [Spec Kit](https://github.com/github/spec-kit).
+4. **Tự trả lời trước đã.** Còn trống chỗ nào, agent đọc lại những gì đã tìm được, rồi hỏi lại chính các researcher vừa đọc nguồn đó. Không nguồn nào nói thẳng thì xem có gì gợi ra câu trả lời không: bạn từng quyết thế nào, sản phẩm đang xử lý việc gần giống nhất ra sao, luật nói gì. Có căn cứ thì agent chọn luôn, ghi lại dựa vào đâu và để trên trang ở mục đang giả định. Bạn thấy sai thì chỉ cần nói một câu. Còn khi hai điều đã quyết trước đây kéo về hai phía thì agent không được tự chọn bên nào, phải hỏi.
+5. **Còn lại vài câu thì gom vào một lần hỏi.** Chỉ những câu không có gì gợi ra câu trả lời, mà chọn sai thì mất tiền, mất dữ liệu hoặc phải làm lại. Agent không ngắt bạn giữa chừng. Nó ghi các câu đó vào `intent.md` rồi dừng đúng một lần, nên bạn cứ chạy nhiều phiên cùng lúc, quay lại lúc nào thì trả lời lúc đó. Mỗi câu nêu agent đề xuất gì, dựa vào đâu, và các lựa chọn khác được gì mất gì. Còn hơn ba câu thì thường là chưa hiểu yêu cầu, agent quay lại tìm hiểu tiếp. Điều đã trả lời rồi, kể cả ở wave khác, thì không hỏi lại. Ai trả lời điều gì đều ghi vào `decisions.md`. Nếu đội dùng repo intent, câu trả lời trong phiên chỉ là đề xuất, PO chốt khi merge.
 6. **Viết `intent.md`.** File này để PO duyệt, nên chỉ nói vấn đề và kết quả mong muốn, bằng lời thường. Trước khi viết, lead phải tự trả lời năm câu: hiện nay ai mất gì, sau này họ làm được gì, làm đúng yêu cầu thì còn hỏng ở đâu, chúng tôi đang giả định điều gì, và PO phải quyết điều gì. Câu nào trên trang không giúp hiểu năm câu trả lời đó thì bỏ. Toàn bộ prompt nằm trong [Steps (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md).
 7. **Lọc cách làm ra khỏi `intent.md`.** Với mỗi câu, agent tự hỏi: giả sử làm theo một cách hoàn toàn khác, câu này còn đúng không? "Khách thoát ra khi thấy phí ship" vẫn đúng, nên giữ lại. "Tính lại phí mỗi khi giỏ hàng đổi" thì không, vì đó là một cách làm. Câu như vậy được chuyển vào `decisions.md`, để dành cho `req.md` ở luồng sau. Chỉ giữ lại cách làm mà người yêu cầu đã chốt, hoặc luật và hợp đồng bắt phải theo.
 
@@ -183,7 +194,7 @@ Bạn nhận được một trang `needs.md`. Dò từng dòng phiếu của mì
 >
 > #### Câu hỏi mở
 > **Đơn dùng mã giảm giá còn 480.000đ có được miễn phí ship không?**⁵
-> - (Đề xuất) Có: khách dùng mã không bỏ đơn vì phí ship, nhưng cửa hàng chịu phí cho cả đơn dưới 500.000đ.
+> - (Đề xuất) Có: khách dùng mã không bỏ đơn vì phí ship, nhưng cửa hàng chịu phí cho cả đơn dưới 500.000đ. Báo cáo bán hàng hiện cũng tính theo giá trước khi giảm.
 > - Không: cửa hàng chỉ chịu phí cho đơn từ 500.000đ, nhưng khách dùng mã có thể bỏ đơn.
 
 Mỗi kiểu chữ trên trang chỉ có một nghĩa. Dùng càng ít càng tốt, vì chỗ nào cũng nổi bật thì chẳng còn chỗ nào nổi bật:
@@ -244,7 +255,7 @@ Có ba file nghe khá giống nhau, nhưng mỗi file trả lời một câu h�
 R-2 · Khi tiền hàng đạt 500.000đ, hệ thống phải hiện phí ship 0đ.
       vd: 499.999đ → 15.000đ · 500.000đ → 0đ                          nguồn: intent.md:14
 R-4 · Nếu hóa đơn đã xuất trước thay đổi, thì hệ thống phải
-      hiện đúng phí ship đã lưu.                                      nguồn: discovery.md:9
+      hiện đúng phí ship đã lưu.                                      nguồn: needs.md:24
 ```
 
 4. **Không bịa.** Quy tắc nào cũng phải có nguồn. Con số, giới hạn, quyền hay câu chữ của sản phẩm thì phải tra hoặc hỏi. Quy tắc chứa con số do agent tự nghĩ ra sẽ bị script từ chối.
@@ -351,9 +362,17 @@ Agent đi theo bốn câu hỏi: điều gì phải đúng, điều gì có th�
 
 Ngoài ra, agent dò xem đoạn code vừa đổi còn được dùng ở những màn nào, để test cả các màn đó.
 
+**Test đúng và đủ, không tách vụn.** Một tính năng thường chỉ cần 3 đến 10 case. Case đi theo cách người ta dùng tính năng, không theo danh sách tiêu chí:
+
+- **Luồng dùng:** làm từ đầu đến cuối một việc, dọc đường kiểm luôn số tiền, trạng thái, thông báo và dữ liệu được lưu.
+- **Bảng quy tắc:** quy tắc nào có mức tiền, vai trò hay ngày tháng thì gom vào một bảng, mỗi giá trị là một dòng.
+- **Luồng cũ:** những việc đang chạy tốt mà thay đổi này có thể làm hỏng.
+
+Case nào không chỉ ra được "làm sai kiểu này thì chỉ mình nó phát hiện" thì bỏ.
+
 ![Test Engineer viết case từ quy tắc đã duyệt, script kiểm độ phủ, QA Engineer tìm cách chứng minh case yếu, rồi chạy trên app thật. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
 
-**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Builder sửa. Sau đó chạy lại case hỏng cùng những case có thể bị ảnh hưởng. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
+**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Builder sửa. Trước tiên phải xem test nào đáng lẽ đã bắt được lỗi này và sửa chính test đó. Chỉ thêm test mới khi chưa có test nào lo hành vi ấy, và test phải hỏng trên bản lỗi, đạt trên bản đã sửa. Sau đó chỉ chạy lại case hỏng cùng những case có thể bị ảnh hưởng; cả bộ chạy lại một lần trên bản cuối. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
 
 ## Luồng 5 · Giữ lại bài học
 

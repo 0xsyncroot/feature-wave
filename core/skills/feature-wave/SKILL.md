@@ -1,6 +1,6 @@
 ---
 name: feature-wave
-description: 'Ground intent, requirement and a clickable prototype first (Phase A; {{solo:both checkpoints self-checked by independent agents}}{{enterprise:the PO approves Gate 1 and Gate 2}}, plan checked by an agent), then autonomously plan, design, implement, repair and verify features, refactors, integrations and migrations in Claude Code. Route by risk, build in stages, collect real-app and design evidence, and resume from .wave/. Start from task-brief. Triggers include build feature, design and build, intent, prototype, concept, chia team and agent team. Route small reversible fixes to direct and test-only work to acceptance-testing.'
+description: 'Ground intent, requirement and a clickable prototype first (Phase A; {{solo:both checkpoints self-checked by independent agents}}{{enterprise:the PO approves Gate 1 and Gate 2}}, plan checked by an agent), then autonomously plan, design, implement, repair and verify features, refactors, integrations and migrations in Claude Code. Route by risk, build in stages, collect real-app and design evidence, and resume from .wave/. Start from task-brief. Triggers include build feature, design and build, intent, prototype, concept, chia team and agent team. Small, safe work goes direct, test-only work to acceptance-testing.'
 argument-hint: <feature or problem description> | --front .wave/<slug> | --brief .wave/<slug>/task.md [--manual]
 allowed-tools: Read Glob Grep Edit Write Bash Agent Workflow SendMessage ListAgents TaskStop AskUserQuestion EnterWorktree Skill
 hooks:
@@ -29,7 +29,7 @@ You are the Engineering Manager and Tech Lead. Own the outcome from intake throu
 
 ## Phase A · Agree before building
 
-With `--front .wave/<slug>` (task-brief marked `Front: yes`), or when a new user journey, a changed business behavior, an XY-shaped request or an explicit ask for intent/prototype reaches this skill, follow [front.md](front.md) first: discover → frame X/Y → only real questions → intent.md → Gate 1 → req.md → prototype.html → independent review → Gate 2 → compile task.md. Approvals and records follow [gates.md](gates.md) (this install's edition); **gates.md overrides every approval or autonomy rule in this file, autonomous.md and task-brief**{{enterprise:, including the automatic plan check for all feature-wave routes}}. Product materials come from [packs.md](packs.md). After Gate 2 continue below with the compiled brief and work autonomously. Never skip a gate that applies, never approve on behalf of a person, and never put product-specific rules into this skill.
+With `--front .wave/<slug>` (task-brief marked `Front: yes`), or when a new user journey, a changed business behavior, an XY-shaped request or an explicit ask for intent/prototype reaches this skill, follow [front.md](front.md) first: make the request clear (needs.md) → look for gaps → frame X/Y → only real questions → intent.md → Gate 1 → req.md → prototype.html → independent review → Gate 2 → compile task.md. Approvals and records follow [gates.md](gates.md) (this install's edition); **gates.md overrides every approval or autonomy rule in this file, autonomous.md and task-brief**{{enterprise:, including the automatic plan check for all feature-wave routes}}. Product materials come from [packs.md](packs.md). After Gate 2 continue below with the compiled brief and work autonomously. Never skip a gate that applies, never approve on behalf of a person, and never put product-specific rules into this skill.
 
 ## Names: Spec Kit ↔ Feature Wave
 
@@ -54,24 +54,28 @@ Run `node ~/.claude/skills/task-brief/scripts/brief.mjs lint <path> --final` for
 
 ### Routes
 
-Two routes, no size tiers. Choose by risk, the highest risk wins.
+One flow for every request: **intent → prototype → plan → build → test → hand over**. How deep each step goes follows from how big the feature is, and that is counted, not felt. Count once the request has been put into today's program (clarify.md), from the code (`codegraph explore`, callers, grep) and the running screens:
 
-| Route | When | What runs |
+| Count | Small | More: these steps go deep |
 |---|---|---|
-| direct | All hold: small, reversible, root cause known, a decisive check, no UI, no sample gate, no shared contract, no sensitive area (auth, permissions, billing, personal data, deletion, migration) | The lead writes the failing test (or names the decisive check) first, fixes, runs it again and reports both runs. No wave. |
-| feature-wave | Everything else | Each step below runs on its own condition, never on the size of the change. |
+| **Adds**: new screens, steps, tables or fields, rules | one control, column, option, wording or fault put right, on something that is there, with the product's own controls | intent, prototype, spec; a new table or field: plan |
+| **Changes**: flows and rules that run today and will run differently | none for anybody who does not use the new thing; for a fault, the cause is known | intent, prototype; test of the old flows |
+| **Reaches**: screens, jobs, programs and people that use what you touch | you opened each of them and it gets the same as before | plan (the contract first), one builder per program, test of each place |
+| **Costs when wrong**: who loses what if it is wrong for a week | nobody loses money, data, access or privacy, and nothing is stored, deleted or sent otherwise than today, so the old code undoes it | intent (who decides), plan (the way back), test, reviews |
 
-| Step | Runs when |
-|---|---|
-| Phase A: intent, req.md, prototype (front.md) | the brief says `Front: yes` (a changed journey, flow or business rule) |
-| Design gate (design-gate.md) | `UI: yes` |
-| Researchers | the plan's Reuse table has an UNKNOWN row; one researcher per open question |
-| Plan check by `solution-architect` | {{enterprise:every wave (gates.md)}}{{solo:the plan has a shared contract, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner; `wave start` refuses without its `Verdict: APPROVE`}} |
-| Fast lane (`wave init --fast`) | one lead-owned stage, no UI, no samples, no UNKNOWN row |
-| Test cases (acceptance-testing) | always: designed from the plan while the build runs; reviewed; each stage's P0 cases are its smoke before `wave verify`; the final run on the delivered build before close |
-| Code review by `code-reviewer` | always, for every stage that changes product code; a wave with one stage has one |
-| Security or performance review | the plan's `## Risks` names the stage (scripts force the line for sensitive or heavy files) |
-| Independent `qa-engineer` on the real app | always |
+Write the counts in task.md, one line, and tell them to the person in their words: `Size: adds 1 box · changes 0 flows · reaches 1 screen · wrong: nobody loses anything → light: all`.
+
+**All four small, and it can be tried on the running program here: route `direct`**, `../task-brief/direct.md`: the same steps in their lightest form, no spec, no wave. A count that grows on the way changes the route then.
+
+**Otherwise: route `feature-wave`**, and only the steps its counts name go deep:
+
+| Step | Light | Deep, and when |
+|---|---|---|
+| Intent, prototype, spec | what you understood in task.md; the real screen before and after; no spec | Phase A (front.md "When Phase A runs"): `intent.md`, `req.md`, `prototype.html` with the screens that change, `spec/spec.md` |
+| Look | the product's own controls | `UI: yes`: design gate (design-gate.md) |
+| Plan | one lead-owned stage, no UI, samples or UNKNOWN row: the smallest plan (`wave init --fast`) | the rest: `plan/plan.md`, `plan/tasks.md`; a researcher per UNKNOWN row of the Reuse table; check by `solution-architect`: {{enterprise:every wave (gates.md)}}{{solo:the plan has a shared contract, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner; `wave start` refuses without its `Verdict: APPROVE`}} |
+| Test | | every wave: cases designed while the build runs, reviewed, run on the delivered build (acceptance-testing); as many as the counts ask for, not more |
+| Check | | every wave: `code-reviewer` for a stage that changes product code, `qa-engineer` on the real app; security or performance review when the plan's `## Risks` names the stage (scripts force the line for sensitive or heavy files) |
 
 Waves started before 5.3 keep the tier they recorded and its rules.
 

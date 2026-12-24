@@ -63,7 +63,7 @@ const SECTIONS = ["Goal", "Asks", "Current state", "Acceptance criteria", "Quali
   "Keep working", "Non-goals", "Open decisions", "Assumptions", "Decisions", "Left to the build"];
 const ROUTES = ["direct", "feature-wave", "acceptance-testing"]; // 5.3: two build routes and test-only; no S/M/L tiers
 const LEGACY_TIERS = ["direct", "S", "M", "L", "-"]; // an old brief may still carry `· Tier: X ·`; it is read and ignored
-const BUDGET = new Map([["direct", 45], ["acceptance-testing", 100], ["feature-wave", 160]]);
+const BUDGET = new Map([["direct", 60], ["acceptance-testing", 100], ["feature-wave", 160]]);
 const ID_RE = re(String.raw`\b(AC|Q|C|K|NG)-\d+\b`);
 const PLACEHOLDER_RE = re(String.raw`<(…|\.\.\.|n|slug|root|one sentence[^>]*|observable[^>]*|fact|file:line|command[^>]*|`
   + String.raw`check with[^>]*|constraint|existing behaviour[^>]*|not in this task|reason|`
@@ -227,19 +227,19 @@ function conceptProblems(file: string, text: string): string[] {
   return hasRows ? errs : [...errs, "no acceptance criteria"];
 }
 
-/** Enterprise: Phase A needs the PO's Gate 2 merge; Front must be explicit; UI changes are Phase A. */
+/** Enterprise: Phase A needs the PO's Gate 2 merge; Front must be explicit; UI changes of a wave are Phase A (direct work: a hint, below). */
 function enterpriseFinal(route: string | null, front: boolean, frontYes: boolean, uiYes: boolean, status: string): string[] {
   const errs: string[] = [];
   if ((route === "feature-wave" || route === "direct") && !front) errs.push("--final (enterprise): add 'Front: yes|no' — Phase A scope must be explicit");
-  if (uiYes && !frontYes && route !== "acceptance-testing") errs.push("--final (enterprise): UI: yes is user-visible — Front: yes (Phase A, PO gates)");
+  if (uiYes && !frontYes && route === "feature-wave") errs.push("--final (enterprise): UI: yes is user-visible — Front: yes (Phase A, PO gates)");
   if (frontYes) {
     if (!(fullmatch(String.raw`APPROVED \([^,\n]+, PO [^:\n\"]+ merge (?:https?://\S+|[0-9a-f]{7,40})\)`, status)
         || fullmatch(String.raw`APPROVED \([^,\n]+, PO [^:\n"“]+ in session: ["“].+["”]\)`, status))) {
       errs.push("--final (enterprise): Phase A brief needs 'APPROVED (<time>, PO <name> merge <PR link or sha>)' as read on the Gate 2 PR,"
         + " or 'APPROVED (<time>, PO <name> in session: \"<words>\")' with no intents repo; never LEAD auto");
     }
-  } else if (route === "feature-wave" && !fullmatch(String.raw`APPROVED \([^,\n]+, LEAD auto: (?:feature-wave|[SML])\)`, status)) {
-    errs.push("--final (enterprise): Front: no feature-wave briefs use 'LEAD auto: feature-wave'; the plan self-check is recorded in W/GATES.md");
+  } else if (route === "feature-wave" && !fullmatch(String.raw`APPROVED \([^,\n]+, (?:LEAD auto: (?:feature-wave|[SML])|PO [^:\n"“]+ in session: ["“].+["”])\)`, status)) {
+    errs.push("--final (enterprise): Front: no feature-wave briefs use 'LEAD auto: feature-wave', or 'PO <name> in session: \"<words>\"' for a changed rule with nothing left to decide; the plan check is recorded in W/GATES.md");
   }
   return errs;
 }
@@ -322,7 +322,7 @@ function lint(file: string, final = false): [errs: string[], warns: string[]] {
     if (uiv === "yes" && !search(String.raw`(visual|screen|màn hình|viewport|390|1440|design|thiết kế|giao diện)`,
       [...part("Acceptance criteria"), ...part("Quality bar")].join("\n"), "i")) warns.push("UI: yes but no AC/Q names screens, viewports or the design");
   }
-  for (const s of SECTIONS) if (!sec.has(s)) errs.push(`missing section '## ${s}'`);
+  for (const s of route === "direct" ? SECTIONS.slice(0, 4) : SECTIONS) if (!sec.has(s)) errs.push(`missing section '## ${s}'`);
   const defined = new Set<string>();
   for (const [key, pre] of [["Acceptance criteria", "AC"], ["Quality bar", "Q"], ["Constraints", "C"], ["Keep working", "K"], ["Non-goals", "NG"]] as const) {
     for (const id of idRows(part(key), pre).keys()) defined.add(id);
@@ -411,6 +411,11 @@ function lint(file: string, final = false): [errs: string[], warns: string[]] {
   if (budget && lines > budget) warns.push(`${lines} non-empty lines > budget ${budget} for route ${route}`);
   if (search("^```", text, "m")) warns.push("code block in the brief — altitude: WHAT/WHY only, move HOW to the build");
   if (final) {
+    if ((route === "direct" || route === "feature-wave") && !search("^Size:[ \\t]*[^<\\s][^<\\n]*$", text, "m")) warns.push("no 'Size:' line: count what the feature adds, changes and reaches and who loses what when it is wrong; it decides how deep each step goes (feature-wave SKILL.md \"Routes\")");
+    if (route === "direct" && !sec.has("Plan")) warns.push("no '## Plan': where the change goes, the way chosen and why, what stays as it is, how it will be tried; write it before the first line of code (direct.md)");
+    if (EDITION === "enterprise" && route === "direct" && !/\bPO \S/.test(status ?? "")) {
+      warns.push("direct work without a PO's yes: right for a fault or a wrong word; something new or a changed rule needs one yes to what was understood and its picture (gates.md)");
+    }
     const front = search(String.raw`^\s*front:\s*(\S+)`, text, "mi");
     const frontYes = front !== null && front[1]!.toLowerCase().startsWith("yes");
     const uiYes = search(String.raw`^\s*UI:\s*yes`, text, "mi") !== null;

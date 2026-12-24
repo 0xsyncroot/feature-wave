@@ -114,7 +114,7 @@ test("qa case version, negative and deferral", () => {
   delete doc.basis[0].negative;
   doc.cases.push({ ...doc.cases[0], id: "TC-W-002", type: "negative", status: "draft" });
   q.write("testcases.yml", JSON.stringify(doc));
-  has(p.qaRefused("lint", "orders", "--ready"), "ready negative");
+  has(p.qa("lint", "orders", "--ready"), "what must this P0 criterion refuse, and which ready negative or security case or row shows it?");
 });
 
 test("close recomputes qa for every wave", () => {
@@ -211,7 +211,7 @@ test("new wave needs cases, review and smoke", () => {
   p.proof();
 });
 
-/** A case anyone can run and judge the same way: one objective, actions in steps, a checkable result, known data. */
+/** A case anyone can run and judge the same way: one goal, actions in steps, a checkable result, known data. */
 test("lint refuses unclear cases", () => {
   const p = new Project(), q = p.qaCase("clarity");
   const doc: Json = JSON.parse(q.read("testcases.yml")), c: Json = doc.cases[0];
@@ -227,7 +227,7 @@ test("lint refuses unclear cases", () => {
   matches(out, /^Cases: [0-9a-f]{12}/m);
 });
 
-/** qa lint: every `### R-n` of spec/spec.md is a basis item (kind spec) with a case per scenario; testcases.md is generated. */
+/** qa lint: every `### R-n` of spec/spec.md is a basis item (kind spec), each scenario a case or a data row; testcases.md is generated. */
 test("testcases from spec scenarios and map", () => {
   const p = new Project();
   p.w.write("LAYOUT", "2\n");
@@ -245,7 +245,11 @@ test("testcases from spec scenarios and map", () => {
   const write = (cases: Json[], basis: Json[] = [ac, rule]): void =>
     q.write("testcases.yml", JSON.stringify({ slug: SLUG, wave: SLUG, feature: "order", basis, cases, surfaces: ["web"], viewports: ["desktop"] }));
   write([oneCase(1, ["AC-1", "R-1"])]);
-  has(p.qaRefused("lint", SLUG), "R-1: 2 scenario(s)");
+  has(p.qa("lint", SLUG), "R-1: 2 scenarios in ");
+  write([{ ...oneCase(1, ["AC-1", "R-1"]), data: [{ list: "2,1" }, { list: "" }] }]); // a scenario is a row of a table …
+  lacks(p.qa("lint", SLUG), "R-1: 2 scenarios");
+  write([{ ...oneCase(1, ["AC-1", "R-1"]), expected: ["ui: 2,1 in that order", "ui: an empty list stays empty"] }]); // … or a check in a flow
+  lacks(p.qa("lint", SLUG), "R-1: 2 scenarios");
   write([oneCase(1, ["AC-1", "R-1"])], [ac]);
   has(p.qaRefused("lint", SLUG), "R-1 ("); // a rule of the behaviour spec must be a basis item
   write([oneCase(1, ["AC-1", "R-1"]), oneCase(2, ["R-1"])]);
@@ -256,4 +260,84 @@ test("testcases from spec scenarios and map", () => {
   q.write("testcases.md", map + "\nghi tay\n");
   has(p.qa("lint", SLUG), "edited by hand");
   lacks(q.read("testcases.md"), "ghi tay");
+});
+
+test("many cases ask for a reason, never for more cases", () => {
+  const p = new Project(), q = p.qaCase("orders", null, ["desktop"]);
+  const doc: Json = JSON.parse(q.read("testcases.yml")), one = doc.cases[0];
+  const write = (n: number, p0: number): string => {
+    doc.cases = Array.from({ length: n }, (_, i) => ({ ...one, id: `TC-W-${String(i + 1).padStart(3, "0")}`, title: `order of list ${i + 1}`, expected: [`ui: row ${i + 1}`], priority: i < p0 ? "P0" : "P1" }));
+    q.write("testcases.yml", JSON.stringify(doc));
+    return p.qa("lint", "orders");
+  };
+  lacks(write(3, 3), "more than one feature mostly needs"); // a small set is judged by nobody's figures
+  const out = write(12, 9);
+  has(out, "size: 12 cases for 1 criteria (12.0 each), 9 of them P0 (75%)");
+  has(out, "more than one feature mostly needs");
+  has(write(13, 1), "more than one feature mostly needs"); // however few of them are P0
+  lacks(write(12, 1), "more than one feature mostly needs");
+  write(13, 1);
+  q.write("test-basis.md", "# Test basis\nSize: the one criterion is a price table with twelve sources\n");
+  lacks(p.qa("lint", "orders"), "more than one feature mostly needs");
+});
+
+test("after a fix the defect's cases and their neighbours run, not every P0", () => {
+  const p = new Project(), q = p.qaCase("orders", null, ["desktop"]);
+  const doc: Json = JSON.parse(q.read("testcases.yml")), one = doc.cases[0];
+  doc.basis.push({ id: "AC-2", kind: "ac", text: "The total shall be shown", priority: "P0", negative: "n/a: fixture" });
+  doc.cases.push({ ...one, id: "TC-W-002", title: "total of a list", covers: ["AC-2"], expected: ["ui: total 3"] });
+  q.write("testcases.yml", JSON.stringify(doc));
+  q.mkdir("defects");
+  q.write("defects/BUG-001.md", "---\nid: BUG-001\nseverity: S2\nstatus: fixed\ntc: TC-W-001\ncovers: [AC-1]\n---\nwrong order\n");
+  const out = p.qa("select", "orders");
+  has(out, "TC-W-001");
+  lacks(out, "TC-W-002");
+});
+
+test("a data row nobody ran is no pass", () => {
+  const p = new Project(), q = p.qaCase("orders", null, ["desktop"]);
+  const doc: Json = JSON.parse(q.read("testcases.yml"));
+  doc.cases[0].data = [{ total: "499.999" }, { total: "500.000" }, { total: "500.001" }];
+  q.write("testcases.yml", JSON.stringify(doc));
+  const run = (id: string, rows: number[]): string => {
+    p.qa("start", "orders", "--run", id);
+    const steps = rows.map((n) => ({ title: `row ${n}: a total`, duration: 3, steps: [{ title: "submit", duration: 1 }, { title: "verify", duration: 1 }] }));
+    q.write(`runs/${id}/pw.json`, JSON.stringify({ suites: [{ specs: [{ title: "TC-W-001 prices", tags: ["TC-W-001"], tests: [{ projectName: "desktop",
+      results: [{ status: "passed", duration: 3, steps, attachments: [{ name: "db", contentType: "text/plain", body: Buffer.from("3 rows").toString("base64") }] }] }] }] }] }));
+    return p.qa("collect", "orders", "--run", id);
+  };
+  has(run("001", [1]), "1/3 data rows ran"); // what a row does inside is no further row
+  assert.equal(p.qaStatus("orders").ready, false);
+  has(run("002", [1, 1, 4]), "1/3 data rows ran"); // nor is the same row again, or one the table does not have
+  lacks(run("003", [1, 2, 3]), "data rows ran");
+  assert.equal(p.qaStatus("orders").ready, true);
+});
+
+test("the case a P0 criterion names for its refusal exists and passes; a failing P1 case of it counts too", () => {
+  const p = new Project(), q = p.qaCase("orders", null, ["desktop"]);
+  const doc: Json = JSON.parse(q.read("testcases.yml")), one = doc.cases[0];
+  const write = (): void => q.write("testcases.yml", JSON.stringify(doc));
+  doc.basis[0] = { ...doc.basis[0], kind: "ac", priority: "P0", negative: "TC-W-009 row 1" };
+  write();
+  has(p.qaRefused("lint", "orders"), "negative: names TC-W-009, which is no live case");
+  doc.basis[0].negative = "TC-W-002 row 1";
+  // twenty other cases, so that one failure stays inside the 5% of P1
+  doc.basis.push({ id: "AC-2", kind: "ac", text: "The total shall be shown", priority: "P1" });
+  doc.cases.push({ ...one, id: "TC-W-002", title: "another user's order", type: "security", priority: "P1", expected: ["net: 403"] });
+  for (let i = 3; i < 23; i++) doc.cases.push({ ...one, id: `TC-W-${String(i).padStart(3, "0")}`, title: `total ${i}`, covers: ["AC-2"], priority: "P1", expected: [`ui: total ${i}`] });
+  write();
+  const run = (id: string, failing: string[]): Json => {
+    p.qa("start", "orders", "--run", id);
+    q.write("shot.png", "x");
+    q.write(`runs/${id}/manual.yml`, JSON.stringify(doc.cases.map((c: Json) => ({ tc: c.id, viewport: "desktop", status: failing.includes(c.id) ? "fail" : "pass", evidence: ["shot.png"] }))));
+    p.qa("collect", "orders", "--run", id);
+    return p.qaStatus("orders");
+  };
+  assert.equal(run("001", ["TC-W-002"]).ready, false);
+  doc.basis[0].negative = "n/a: nothing to refuse";
+  write();
+  const st = run("002", ["TC-W-002"]);
+  assert.equal(st.ready, false);
+  has(st.criteria.find((c: Json) => !c.ok).value, "TC-W-002"); // 20 of 21 P1 cases pass, but this one shows a P0 criterion
+  assert.equal(run("003", ["TC-W-005"]).ready, true); // the 5% is for the rest
 });

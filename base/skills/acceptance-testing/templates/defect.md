@@ -12,6 +12,7 @@ found_run: r02-smoke
 build: <commit sha>
 environment: "<surface url>, chromium <ver>, viewport <name>, role <role>"
 fix_commit: ""
+test: ""             # "caught by TC-W-001, nothing added", "corrected TC-W-001" or "new <test>: <why none covered it>" · red <run or command> · green <the same>
 reopen_count: 0
 history:
   - "<ISO> new — found in r02-smoke by tx-web"

@@ -531,9 +531,10 @@ test("no skill or agent file you edited goes in silence", async (t) => {
     for (const rel of [front, role]) put(path.join(d, rel), read(path.join(d, rel)) + "\nmy edit\n");
     return d;
   };
-  /** Dry, then for real: both name the files; the newest backup holds them. */
+  /** Dry, then for real: both name the files; the backup it makes holds them. Its name does not say which is the newest: a computer's clock can step back. */
   const says = (d: string, args: string[], yours: string[], unsure: string[] = []): void => {
-    const pre = tree(d), was = Object.fromEntries([...yours, ...unsure].map((rel) => [rel, read(path.join(d, rel))]));
+    const pre = tree(d), backups = (): string[] => fs.existsSync(path.join(d, "backups")) ? fs.readdirSync(path.join(d, "backups")) : [], had = backups();
+    const was = Object.fromEntries([...yours, ...unsure].map((rel) => [rel, read(path.join(d, rel))]));
     for (const a of [[...args, "--dry-run"], args]) {
       const r = fw(SOLO, d, a);
       exited(r, 0);
@@ -542,8 +543,8 @@ test("no skill or agent file you edited goes in silence", async (t) => {
       assert.equal(r.out.includes("no record says whether they are yours"), unsure.length > 0, r.out);
       if (a.includes("--dry-run")) assert.deepEqual(tree(d), pre);
     }
-    const last = fs.readdirSync(path.join(d, "backups")).sort().at(-1)!;
-    for (const [rel, text] of Object.entries(was)) assert.equal(read(path.join(d, "backups", last, "files", rel)), text);
+    const [last] = backups().filter((n) => !had.includes(n));
+    for (const [rel, text] of Object.entries(was)) assert.equal(read(path.join(d, "backups", last!, "files", rel)), text);
   };
   await t.test("uninstall names them", () => says(edited("edit-uninstall"), ["uninstall"], [front, role]));
   await t.test("restore names them", () => says(edited("edit-restore"), ["restore"], [front, role]));

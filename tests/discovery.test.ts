@@ -157,6 +157,27 @@ describe("coverage of discovery.md", () => {
         else w.lint("discovery");
       });
     }
+    await t.test("an open point that nobody answered is a hint", () => {
+      const w = covered(cov);
+      has(w.lint("discovery"), "U-1 is still open: give it your own best answer first");
+      put(w.f, read(w.f).replaceAll("none → open", "none → assumption: every sheet, because the export writes them all"));
+      lacks(w.lint("discovery"), "is still open");
+      lacks(w.lint("discovery"), "Silence points to nothing");
+    });
+    await t.test("an assumption that rests on silence is a hint", () => {
+      for (const why of ["because the request names no limit", "because nobody has set one", "vì chị chưa nêu mức nào", "because lời yêu cầu cho chuyển mà không nêu mức, thêm sau dễ"]) {
+        const w = covered(cov);
+        put(w.f, read(w.f).replaceAll("none → open", `none → assumption: no limit, ${why}`));
+        has(w.lint("discovery"), "U-1: the reason given is that nobody said anything. Silence points to nothing");
+      }
+    });
+    await t.test("an assumption that names what speaks against it is a hint", () => {
+      const said = (end: string): string => { const w = covered(cov); put(w.f, read(w.f).replaceAll("none → open", `none → assumption: the holder goes first, ${end}`)); return w.lint("discovery"); };
+      for (const end of ["because decision 2 says so · against: decision 1 promises 24 hours", "vì chị chốt lo cho người ta trước; khác lời giữ 24 tiếng ngày 14/03", "because decision 2 says so · against: none, decision 1 keeps a reservation for 24 hours, which is something else"])
+        has(said(end), "U-1: something points the other way");
+      for (const end of ["because decision 2 says so · against: none found in wiki and decisions", "vì quyết định 2 · against: không có", "because decision 2 says so · against: wiki/gia.md says 30%, outdated since June"])
+        lacks(said(end), "points the other way");
+    });
     await t.test("a web search with no result passes", () => {
       const w = covered(coverage());
       put(w.f, read(w.f).replaceAll(web, '3 web: "import payroll" → no result ·'));

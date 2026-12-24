@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 640" width="1000" height="640">
+<title id="title">Tính năng này lớn tới đâu?</title>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="640" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">HÌNH 21 E</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">BẮT ĐẦU   /   ENTERPRISE</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Tính năng này lớn tới đâu?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Đếm từ code sau khi đã rõ yêu cầu. Con số nào lớn thì những bước đó phải làm nhiều hơn.</text>
+<rect x="211" y="134" width="119" height="40" rx="6" fill="#1c1b18"/>
+<text x="270.5" y="157.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#fffefa" data-width="107">Intent</text>
+<path d="M331 154L338 154" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="339" y="134" width="119" height="40" rx="6" fill="#1c1b18"/>
+<text x="398.5" y="157.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#fffefa" data-width="107">Prototype</text>
+<path d="M459 154L466 154" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="467" y="134" width="119" height="40" rx="6" fill="#1c1b18"/>
+<text x="526.5" y="157.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#fffefa" data-width="107">Plan</text>
+<path d="M587 154L594 154" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="595" y="134" width="119" height="40" rx="6" fill="#1c1b18"/>
+<text x="654.5" y="157.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#fffefa" data-width="107">Build</text>
+<path d="M715 154L722 154" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="723" y="134" width="119" height="40" rx="6" fill="#1c1b18"/>
+<text x="782.5" y="157.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#fffefa" data-width="107">Test</text>
+<path d="M843 154L850 154" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="851" y="134" width="119" height="40" rx="6" fill="#1c1b18"/>
+<text x="910.5" y="157.8" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#fffefa" data-width="107">Bàn giao</text>
+<text x="28" y="215" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#1c1b18">Cả bốn đều nhỏ</text>
+<text x="28" y="234" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">thêm một ô, một cột,</text>
+<text x="28" y="251" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">sửa một lỗi</text>
+<rect x="211" y="188" width="119" height="66" rx="6" fill="#e1ebe3"/>
+<text x="270.5" y="226" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">năm dòng</text>
+<rect x="339" y="188" width="119" height="66" rx="6" fill="#e1ebe3"/>
+<text x="398.5" y="217" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">màn hình</text>
+<text x="398.5" y="236" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">trước và sau</text>
+<rect x="467" y="188" width="119" height="66" rx="6" fill="#e1ebe3"/>
+<text x="526.5" y="226" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">mười dòng</text>
+<rect x="595" y="188" width="119" height="66" rx="6" fill="#e1ebe3"/>
+<text x="654.5" y="226" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">một agent</text>
+<rect x="723" y="188" width="119" height="66" rx="6" fill="#e1ebe3"/>
+<text x="782.5" y="217" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">test nhanh</text>
+<text x="782.5" y="236" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">trên bản chạy thật</text>
+<rect x="851" y="188" width="119" height="66" rx="6" fill="#e1ebe3"/>
+<text x="910.5" y="217" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">đã đổi gì,</text>
+<text x="910.5" y="236" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">đã thử gì</text>
+<text x="28" y="311" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#1c1b18">Thêm mới nhiều</text>
+<text x="28" y="330" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">màn hình, bước,</text>
+<text x="28" y="347" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">bảng, quy tắc mới</text>
+<rect x="211" y="284" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="270.5" y="322" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">intent.md</text>
+<rect x="339" y="284" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="398.5" y="313" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">trang</text>
+<text x="398.5" y="332" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">bấm thử được</text>
+<rect x="467" y="284" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="526.5" y="313" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">spec, dữ liệu,</text>
+<text x="526.5" y="332" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">tasks</text>
+<rect x="595" y="284" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="654.5" y="322" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">thêm builder</text>
+<rect x="723" y="284" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="782.5" y="313" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">mỗi luồng mới</text>
+<text x="782.5" y="332" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">một case</text>
+<rect x="851" y="284" width="119" height="66" rx="6" fill="#f5f4ef"/>
+<text x="28" y="385" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#1c1b18">Sửa nhiều</text>
+<text x="28" y="404" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">luồng và quy tắc</text>
+<text x="28" y="421" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">đang chạy</text>
+<rect x="211" y="358" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="270.5" y="387" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">ai thấy khác</text>
+<text x="270.5" y="406" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">và khác gì</text>
+<rect x="339" y="358" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="398.5" y="387" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">màn hình cũ</text>
+<text x="398.5" y="406" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">có phần sửa</text>
+<rect x="467" y="358" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="526.5" y="396" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">quy tắc bị vướng</text>
+<rect x="595" y="358" width="119" height="66" rx="6" fill="#f5f4ef"/>
+<rect x="723" y="358" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="782.5" y="387" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">chạy lại</text>
+<text x="782.5" y="406" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">các luồng cũ</text>
+<rect x="851" y="358" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="910.5" y="387" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">khác gì</text>
+<text x="910.5" y="406" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">so với hiện nay</text>
+<text x="28" y="459" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#1c1b18">Ảnh hưởng nhiều nơi</text>
+<text x="28" y="478" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">màn hình, phần mềm,</text>
+<text x="28" y="495" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">nhóm khác đang dùng</text>
+<rect x="211" y="432" width="119" height="66" rx="6" fill="#f5f4ef"/>
+<rect x="339" y="432" width="119" height="66" rx="6" fill="#f5f4ef"/>
+<rect x="467" y="432" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="526.5" y="461" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">chốt contract</text>
+<text x="526.5" y="480" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">trước</text>
+<rect x="595" y="432" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="654.5" y="461" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">mỗi phần mềm</text>
+<text x="654.5" y="480" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">một builder</text>
+<rect x="723" y="432" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="782.5" y="461" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">từng nơi</text>
+<text x="782.5" y="480" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">đang dùng nó</text>
+<rect x="851" y="432" width="119" height="66" rx="6" fill="#f5f4ef"/>
+<text x="28" y="533" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#1c1b18">Làm sai thì thiệt</text>
+<text x="28" y="552" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">tiền, dữ liệu đã lưu,</text>
+<text x="28" y="569" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" fill="#595851">quyền, thông tin riêng</text>
+<rect x="211" y="506" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="270.5" y="544" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">ai được quyết</text>
+<rect x="339" y="506" width="119" height="66" rx="6" fill="#f5f4ef"/>
+<rect x="467" y="506" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="526.5" y="544" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">cách quay lại</text>
+<rect x="595" y="506" width="119" height="66" rx="6" fill="#f5f4ef"/>
+<rect x="723" y="506" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="782.5" y="535" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">mức giới hạn,</text>
+<text x="782.5" y="554" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">vai trò, dữ liệu cũ</text>
+<rect x="851" y="506" width="119" height="66" rx="6" fill="#f6e3d9"/>
+<text x="910.5" y="535" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">cần theo dõi</text>
+<text x="910.5" y="554" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="14.2" font-weight="400" fill="#1c1b18">điều gì</text>
+<text x="28" y="276" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="600" fill="#a83e20">Số nào lớn thì làm thêm những ô trên dòng của nó:</text>
+<path d="M28 592L972 592" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="622" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">VÍ DỤ</text>
+<text x="970" y="622" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">Ô tìm đơn: thêm 1 ô, không sửa luồng nào, ảnh hưởng 1 màn hình, sai không ai thiệt.</text>
+</svg>

@@ -30,7 +30,7 @@ basis:                # what is tested — every item must be covered by >=1 cas
     evidence: "codegraph: ReportDialog ← ChatHeader (apps/web/components/chat/ChatHeader.tsx:88)"
     priority: P1
   - id: R-1
-    kind: spec        # a rule of the behaviour spec: at least one case per `- Kịch bản:` line of its section
+    kind: spec        # a rule of the behaviour spec: each `- Kịch bản:` line is a row of a table or a check in a flow
     text: "Free shipping from 500,000 in items for new orders"
     priority: P0
     source: ".wave/<slug>/spec/spec.md:12"
@@ -40,7 +40,7 @@ basis:                # what is tested — every item must be covered by >=1 cas
     priority: P1
     source: "CLAUDE.md"
 
-cases:
+cases:                # flows, rule tables, old flows (test-design.md §4); mostly 3 to 10 for one feature
   - id: TC-W-001
     title: "Owner sees 3 evidence thumbnails on the review"
     covers: [AC-1]

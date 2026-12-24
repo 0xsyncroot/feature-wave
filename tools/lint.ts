@@ -39,6 +39,7 @@ function pythonShown(root: string): string[] {
 
 /** Words of rules that are gone. Each came back once in some guide that nobody had updated. */
 const GONE: [RegExp, string][] = [
+  [/Every ĐOÁN and every CHƯA HIỂU has its question|guess without a question/i, "a guess with a reason is an assumption on the page; only what nothing points to is asked, front.md A3"],
   [/one question at a time|từng câu một/i, "independent questions go out together"],
   [/You stop at \d+ turns/, "builders have no turn limit"],
   [/explicit `--team`/, "whoever builds is a team member by default"],

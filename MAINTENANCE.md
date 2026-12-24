@@ -601,3 +601,139 @@ Two remarks of the owner on 6.9.0: research felt forced into an agent team, and 
 - **The choice was right before, too.** The agent of 6.9.0 had all five situations side by side and found the exception in `clarify.md`. It wrote that `ask-sources.md`, read alone, would send agents for the one-line change. So the gain shown is one rule instead of two, not better choices.
 - **A lead that follows the guide writes a full prompt.** The hint is for the one that does not. No run has shown yet that it helps.
 - **Limits of the hint.** It says nothing without a wave folder, for an agent a workflow starts, or when Phase A runs in another repo (`See:` in raw.md).
+
+## Answer first, then one stop for what is left (2026-12-24)
+
+The owner on 6.9.1: on the way to the intent the agent asks before it has understood, asks things its own research could answer, and asks the same matter again.
+
+**What was there.**
+
+- `clarify.md` and `lint needs` wanted a question for every guess.
+- The ten areas borrowed from Spec Kit's `clarify` could end only as a question or a `LEAD assumption`, and the reviewer called an assumption nobody had asked about a blocker. The other half of Spec Kit was missing: its `specify` marks a point for clarification only when "no reasonable default exists", at most three.
+- No step read the answers again with an open point in mind, or went back to the agent that had read the source.
+
+**What changed.**
+
+- **A3 answers first.** Each open point ends in one of three ways on its U-n line: `→ answer:` with a source, `→ assumption:` with what points to it, `→ person:` with why nothing does and what a wrong pick costs. `lint` hints at a point without an end, at a question whose point has another end, and at more than three questions.
+- **One stop.** What is left for the person stands in intent.md, and the agent stops once, at Gate 1. Solo does not stop when nothing is left. A first version asked on a card during the research, before the page was written. The owner refused it: several sessions run side by side, and each interruption holds one up.
+- **Never twice.** Before a question goes on the page, the lead looks at the answers of this wave and of the waves beside it. `lint intent` compares the words and names an answer or an open question that looks like the same matter. It is a hint; it does not know meaning.
+- **A question is decided in one reading:** our proposal with one reason the person recognises, then the other options with what each gives and costs. About 70 words, a hint from 100. The page without its questions aims at 450 words in Vietnamese, 340 in English (600 and 450 before), a hint from 500 and 390. What was decided earlier is named in one line.
+- **What the business sells, charges, pays or promises** is not read off the program. A trial run had picked the paid plan of a new feature from two precedents that disagreed.
+- Solo: two fresh readers try the page also when it holds a question for the user, because then somebody decides from it.
+- **Silence is no reason.** "Nobody named a limit" had been taken as a ground for "no limit". `lint discovery` hints at an assumption whose only reason is that nobody said anything.
+
+**Tried** on three invented products with hidden answers, written by an agent that did not see the change. Each holds one or two points only the owner can know. One run each, one agent alone, solo edition, up to Gate 1:
+
+| | 6.9.1 | New |
+|---|---|---|
+| First product, 1 owner's point | 0 questions, the point assumed wrongly | 1 question, the right one |
+| Second product, 1 owner's point | 2 questions, one of them answered by the sources | 1 question, the right one |
+| Third product, 2 owner's points | 1 question, the other point assumed wrongly | before "silence is no reason": the same. After it: 2 questions, both right |
+| Where the questions stood | in the conversation, before the page was written | on the page, one stop |
+
+- **The gain in number is small here.** 6.9.1 asked little on these products too; the owner's experience of many questions was not reproduced. What changed for certain is the place, and that no question was needless.
+- **Tuned on what it was tried on.** The first two products showed the need for the rule about what the business sells, the third the need for the rule about silence. No product has tried the final text for the first time.
+- The page without its questions had 547 to 593 words in three runs, against 666 to 716 before. The aim of 450 was not reached.
+
+## Clarify first, forms after (2026-12-24)
+
+The owner: a raw request with one line, "make this request clear from the wiki and the code", gives more than the process does, though the process has a step for exactly that. It did. Measured on the three products above: that line against the first stop of the process, one run each, blind judges with the hidden answers and a copy of the program to run.
+
+| Before the change | One line | The process |
+|---|---|---|
+| Points of the key told right | 39 of 45 | 35 of 45 |
+| Facts about today's program that change the work, all true | 43 of 47 | 19 of 47 |
+| Owner's points asked | 3 of 4 | 4 of 4 |
+| The developer would start from | 3 of 3 | 0 of 3 |
+
+**Why.**
+
+1. **Found and not told.** Of 44 points the process's text lacked, 27 stood in its working notes, many marked "for req.md". The page for the decision shuts out how the software works, and nothing else went to the person or was complete enough for the next step.
+2. **Never looked for** (17, mostly traps in the code). The clarifying step ran only for requests that read as unclear, and the intent step forbids thinking about a solution. So nobody put the request into today's program to see what breaks.
+3. The research began with forms: five search cells per unknown, ten areas, questions in files.
+
+**What changed.**
+
+- `clarify.md` is one prompt, given to every request before any other guide or form: what is each ask, which rules hold, and what happens when it is put into today's program with real data. Only a small fix whose cause is known skips it.
+- `needs.md` holds everything that was found, each thing once, the worst trap first, with whether this change deals with it. The person gets it together with `intent.md`. `lint needs` hints when an ask to build does not say what breaks or when it is done.
+- `discovery.md` only looks for gaps afterwards. The five cells are asked for only of what stays open.
+- `intent.md` keeps its six sections and its length, and now tells what today's program will do to somebody if nobody deals with it.
+- `req.md` starts from `needs.md`; `lint req` hints at rules and traps of it that no line cites.
+
+**After the change**, the same three products, and a fourth (d) that nobody had seen while the text was written:
+
+| | One line | The process |
+|---|---|---|
+| a, b, c: key rows right | 40 of 47 | 41 of 47 |
+| a, b, c: facts about today's program | 24 of 50 | 47 of 50 |
+| a, b, c: owner's points asked; needless questions | 3 of 4; 2 | 4 of 4; 0 |
+| a, b, c: the developer would start from | 0 of 3 | 3 of 3 |
+| d: key rows right, wrong, absent (18) | 15, 1, 1 | 16, 1, 0 |
+| d: owner's points asked | 1 of 2 | 1 of 2 |
+| d: the owner decides better from; the developer would start from | 0; 1 | 1; 0 |
+| Tokens for one run | 115,000 to 134,000 | 231,000 to 292,000 |
+
+The facts are counted anew by each judge from both texts together, so the second table's 50 are not the first one's 47.
+
+- **On the unseen product the lead is small.** The developer preferred the plain answer: one page with file and line at each rule, against 4,200 words with numbered sources at the end. So `needs.md` now has the source at the end of its line.
+- **Both guessed the same owner's point wrong** (goods reserved without a deposit). The process had seen both sayings of the owner, pulling apart, and picked the one it found stronger. The rule said that such a clash points to nothing, and it was not enough. `→ assumption` now names what speaks against it; a run with that wrote "none, that is about something else". So the words are quoted, in `discovery.md` and beside the assumption on the page, and `lint discovery` hints at it. That last wording is not measured: a further round on the same product would only fit the text to it.
+- **The reviewer is worth its cost.** The runs had none. A Business Analyst with the page of product d found four blockers the author had missed, two of them written rules in the wiki that speak against an assumption on the page. 202,000 tokens, five minutes.
+- **It is not cheaper.** The guide is still about 19,000 words for the lead to read.
+- Limits: one run for each cell, one agent alone in place of the team, invented products, the plain runs of a to c reused from the first round.
+
+A note on the tests: the clock of WSL2 can step back by more than half a second, so two install tests that sorted backups by time failed now and then. They find the new backup by comparing the list before and after.
+
+## One flow, as deep as the feature is big (2026-12-24)
+
+**Cause.** The route was chosen by "small" and "no UI". A wrong label or a new filter became a wave: about 18 files and 34,000 words of guide in solo, about 30 files and 11 reviewers in enterprise. Only a fault with a known cause was light work, 2 files. In 42 real briefs 36 were waves; about 3 of them were simple. All six smaller waves that were looked at had been sent back once by a reviewer, so light work with something new in it keeps one fresh `qa-engineer`.
+
+**Change.** Every request takes the same steps: intent, prototype, plan, build, test, hand-over. How deep each goes follows from four counts taken from the code once the request is clear: what the feature **adds**, what it **changes**, how many places it **reaches**, and who loses what when it is **wrong** (SKILL.md "Routes"). They stand in the `Size:` line of task.md; `brief.mjs` hints when it is missing. This is no return of S/M/L: there is no sum and no tier, each count names the steps it makes deeper. `direct` is the name for work with four small counts; `direct.md` holds its steps. The spec falls away there, the plan does not (the owner: "not in the dark"): ten lines before the first line of code. In enterprise the PO says yes once, and a changed value with nothing left to decide is a wave without Phase A.
+
+A light job writes `Changed so far:` when it starts to build and `Done:` when it is handed over; `wave list --open` names one that has the first line and not the second.
+
+**Tried** on a small invented shop program, one run each, with an earlier wording (five conditions, no plan step):
+
+| Request | Went | Result |
+|---|---|---|
+| A search box on the order list | direct | 326 s, 149,000 tokens, 35 lines of code, one test. The fresh QA found two faults in odd inputs; the same test was made stricter, none was added. Tried again by hand: every way of typing a name or a number found the right orders |
+| 15% off for groups of 30 and more | wave | The one-line change made an order that was already paid drop by 90,000 when its date moved. It was found before any code |
+
+And two more with the four counts and the plan step:
+
+| Request | Counted | Result |
+|---|---|---|
+| Another word for one order status | adds 0, changes 1 word, reaches 4 places, nobody loses anything | direct: 126 s, 141,000 tokens, one line of code, no new test, three lines tried. Each of the four places was opened; the stored key stayed |
+| The customer's phone number as a column in the order list | adds 1 column, changes 0 flows, reaches 1 screen, nobody loses anything | direct: 214 s, 138,000 tokens, three lines of code, no new test, three lines tried. The picture made before the code showed that the table gets too wide on a phone, and the person was told |
+
+**Not measured:** enterprise; a real project; how often light work turns out bigger on the way. A light job reads far less guide than a wave, but still costs about 140,000 tokens.
+
+Similar advice elsewhere: BMAD ("Use the smallest amount of process that safely fits the change"), Kiro's quick spec, OpenSpec, Claude Code's best practices.
+
+## Fewer test cases, cut by use (2026-12-24)
+
+**Cause.** Nine real test folders held 1,079 live cases for 228 criteria: 84 to 175 per wave, 4.7 per criterion, 56% of them P0. Nothing was doubled word for word; the same behaviour was told as an ask, a criterion, a rule and a screen, and tested on the API and again in the browser. The guide asked for it: one case per scenario, a negative case per P0 criterion, "covers more than 3, split it", "more than 12 steps, split it", and a review that could only add (one set grew from 137 to 175 in nine rounds). No case had come from a defect. What overflowed after a repair was running again: 2,644 case runs, 39% of them a pass after a pass, because every fix ran all P0 cases.
+
+**Change.** Cases are cut by how the feature is used, not by the list of items: flows from start to end with their checks on the way, one table per rule with values, the old flows the change can reach (test-design.md §4). Mostly three to ten for one feature. Each case, row and check has to name the wrong build that only it would catch. The review cuts first. `qa.mjs lint` asks for a reason above 12 cases and never for more of them. After a defect the test that should have caught it is corrected; a new one comes only when none covers the behaviour, red on the broken build and green on the fixed one. A repair runs the failed cases and their neighbours; everything runs once more on the final build.
+
+Two gaps this would have opened are closed by script: a row that nobody ran is no pass (`collect` counts the steps named `row 1`, `row 2`, …; counting every step let one row with steps of its own pass for three), and a failing case of a P0 criterion stops the hand-over whatever its own priority.
+
+**Measured** on one invented feature (extending a rental; seven criteria, nine approved rules with 15 scenarios). One Test Engineer per guide, one run each; one blind judge with 26 wrong builds, 18 written before the sets existed and 8 by the judge before opening them. By reading, not by running:
+
+| Guide | Cases | Runs of the final set | Wrong builds caught | Cases adding nothing |
+|---|---|---|---|---|
+| Before | 36 | 56 | 26 | 4 |
+| One case per behaviour (first repair) | 11 | 29 | 24 | 0 |
+| By use | 7 | 24 | 26 | 0 |
+
+The judge would automate and keep the seven, and would rather have the 36 on the day of a release: there each red case names one behaviour. Reading the sets, the judge saw six more wrong builds that only some of them catch; the seven missed four of those, so "the middle of a range" and "something half done" were added to the list of what often breaks. That addition is not measured. Designing cost about the same in tokens with each guide (210,000 to 224,000).
+
+**Replayed on paper** on two real folders, by the analyst who knows them; a defect counts only when the check follows from what was known before it was found:
+
+| | Cases | P0 | Real defects a check would show |
+|---|---|---|---|
+| A (seven features) | 175 → 30 | 55% → 33% | 23 of 28, all four serious ones |
+| C (five features) | 84 → 23 | 35% after | 8 of 10, two of three serious ones |
+
+Of the seven lost, five are trivial: four with no requirement line behind the expected result, one missing note. The other two gave §4 two sentences: a refusal flow goes on until the person has got past it, and one refused value is tried on the screen when the screen has an input of its own. An earlier replay of the first repair claimed 28 of 28 and 9 of 10; it did not ask what was known before the defect, so it does not count.
+
+**Not measured:** a whole real wave designed and run this way; a second designer; the two added sentences.

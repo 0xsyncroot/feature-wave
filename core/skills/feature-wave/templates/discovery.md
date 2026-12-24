@@ -1,15 +1,16 @@
 # Discovery: <slug>
+What was found stands in needs.md. These tables show that nothing was forgotten; a fact that stands there is named (`needs.md:<n>`), not repeated.
 Pack: <pack path, or none> · Help sites searched: <every domain, from the pack README and the product's own links>
 
 ## Person and moment
 - Who: <the person the request is for, in its words> · Moment: <first use | routine run | after <event> | …> · Source: raw.md:<line>
 
 ## Questions to the sources
-One whole question per row, answered by you, an agent or a team (ask-sources.md "Who looks"). Q-1: the whole job today. Q-2: what was asked, built or refused before.
+One whole question per row. Answer: `needs.md` when you looked yourself, `answers/q-<n>.md` when an agent did. Q-1: the whole job today. Q-2: what was asked, built or refused before.
 | ID | Question, as asked | Source | Answer |
 |---|---|---|---|
-| Q-1 | To <the job, start to end>, what has to be done? <…> | <wiki folder, MCP server, help site> | answers/q-1.md |
-| Q-2 | What was asked before about <subject>, and what became of it? | <…> | <answers/q-2.md, or n/a: no source keeps it> |
+| Q-1 | To <the job, start to end>, what has to be done? <…> | <wiki folder, MCP server, help site> | <needs.md, or answers/q-1.md> |
+| Q-2 | What was asked before about <subject>, and what became of it? | <…> | <needs.md, answers/q-2.md, or n/a: no source keeps it> |
 
 ## Attach candidates
 Where the change could live. C-1 is where that person is at that moment; then every other system or feature that reaches the same goal. The repo you run in is not evidence.
@@ -38,11 +39,11 @@ Every pack lesson that shares terms with the request (`phase-a.mjs lint discover
 - <who reads, who writes, which systems feed or consume the data, what fails>
 
 ## Coverage
-Rate each category after the ladder. Clear: sources settle it. Partial: some facts, a gap left. Missing: nothing found yet. A Partial or Missing category goes back up the ladder first (`research: <rung, what>`); only what the ladder cannot settle gets a U-n below and becomes `question: U-n` or `LEAD assumption: U-n` (front.md A3). Evidence: file:line, help page URL or discovery.md line; for Missing, what was searched.
+Rate each category for this request only, once needs.md is written. Clear: sources settle it, or `not touched: <why>`. Partial: some facts, a gap left. Missing: nothing found yet. A Partial or Missing category goes back to the places of front.md A1 first (`research: <where, what>`); only what they cannot settle gets a U-n below and becomes `LEAD assumption: U-n` or `question: U-n` (front.md A3). Evidence: needs.md or discovery.md line, file:line, help page URL; for Missing, what was searched.
 | # | Category | Rating | Evidence | Next |
 |---|---|---|---|---|
 | 1 | Functional scope & behaviour | <Clear, Partial or Missing> | <…> | — |
-| 2 | Domain & data model | <…> | <…> | <research: … / question: U-n / LEAD assumption: U-n> |
+| 2 | Domain & data model | <…> | <…> | <research: … / LEAD assumption: U-n / question: U-n> |
 | 3 | Interaction & UX flow | <…> | <…> | <…> |
 | 4 | Non-functional (performance, scale, reliability, security, privacy) | <…> | <…> | <…> |
 | 5 | Integration & external dependencies | <…> | <…> | <…> |
@@ -53,4 +54,4 @@ Rate each category after the ladder. Clear: sources settle it. Partial: some fac
 | 10 | Misc / placeholders | <…> | <…> | <…> |
 
 ## Unknown log
-- U-1 · <question> · 1 request: <…> · 2 code: <paths or symbols searched> · 3 web: <queries; every product name tried> · 4 app: <screen, or n/a: reason> · 5 decisions/pack: <…> → open
+- U-1 · <question> · 1 request: <…> · 2 code: <paths or symbols searched> · 3 web: <queries; every product name tried> · 4 app: <screen, or n/a: reason> · 5 decisions/pack: <…> → <answer: … (<source>) / assumption: <our pick>, because <what points to it> · against: <the words that pull the other way, quoted, or none> / person: <why nothing points to an answer> · <what a wrong pick costs>>

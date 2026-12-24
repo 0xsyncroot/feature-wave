@@ -124,7 +124,11 @@ function list(awaiting: boolean, open: boolean): void {
       const name = nameOf(w), j = path.join(w, "wave.json");
       if (seen.has(name)) continue; // the main checkout keeps a copy of a closed wave
       if (!exists(j)) { // before `wave init`; in the main checkout that may be an old brief nobody went on with
-        if (open && at !== main && isFile(path.join(w, "task.md"))) { seen.add(name); print(`${name} · being prepared${where}`); }
+        const task = path.join(w, "task.md"), text = open && isFile(task) ? read(task) : "";
+        if (/^Route:\s*direct\b/m.test(text) && /^Changed so far:/m.test(text)) { // no ledger: the brief says that building began, and when it was handed over
+          seen.add(name);
+          if (!/^Done:/m.test(text)) print(`${name} · light work, not handed over · go on from ${task}`);
+        } else if (text && at !== main) { seen.add(name); print(`${name} · being prepared${where}`); }
         continue;
       }
       seen.add(name);

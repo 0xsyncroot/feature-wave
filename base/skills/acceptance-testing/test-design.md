@@ -6,12 +6,12 @@ ISTQB: *analysis* decides **what** to test (test basis → basis items), *design
 - 1 Test basis by mode
 - 2 Basis items and IDs
 - 3 Impact analysis (affected features)
-- 4 What to test — category checklist
+- 4 Which cases
 - 5 Techniques
 - 6 Writing a test case
 - 7 Priorities and size
 - 8 Designing in parallel with the build
-- 9 Changing cases after review
+- 9 Changing cases, and what a defect adds
 
 ## 1 Test basis by mode
 
@@ -32,10 +32,10 @@ Every item gets one row in `basis:` with `id`, `kind`, `text` (verbatim where th
 | `ask` | `A-n` | ASKS.md items / the user's own scenarios, verbatim |
 | `keep` | `K-n` | keep-working list: existing behaviour that must not break |
 | `impact` | `IMP-n` | impact analysis (§3), with `changed:` paths and `reaches:` entry points |
-| `spec` | `R-n` (same number as spec/spec.md) | each rule of the behaviour spec; at least one case per `- Kịch bản:` line of its section (the limit, just past it, the messages and permissions it names); `qa.mjs lint` counts them |
+| `spec` | `R-n` (same number as spec/spec.md) | each rule of the behaviour spec; every `- Kịch bản:` line of its section is a row of a table or a check in a flow (the limit, just past it, the messages and permissions it names) |
 | `rule` | `PR-n` | project rules that apply to this feature (CLAUDE.md: audit-log row per self-mutation, owner-only gates, identity from session, never-fabricate, UI style guide…). `R-n` before 5.3: it now names the spec's rules |
 | `quality` | `Q-n` | the brief's quality bar, as the measurable check it names |
-| `place` | `P-<id>` (the place id in `concept/storyboard.json`) | each place of the approved prototype; at least one case and one walk (below); `walk: "n/a: <why>"` when the build has no way to open it |
+| `place` | `P-<id>` (the place id in `concept/storyboard.json`) | each place of the approved prototype; one walk (below), run by the case that passes through it; `walk: "n/a: <why>"` when the build has no way to open it |
 | `risk` | `RISK-n` | product risks you found (likelihood × impact high) that no AC states: concurrency, double submit, data migration of old rows, timezone, offline. In a wave, read the gaps table of `.wave/<slug>/evidence/review/fidelity-r<n>.md` first: each row names a wrong build your data should tell apart from the right one |
 
 **Prototype walks.** The prototype approved at Gate 2 is a second reference next to the rules: it shows the order, the wording, the defaults and the controls that a sentence leaves open. The method (what must stay, what is judged, what is free) is in `<feature-wave skill>/prototype-use.md`.
@@ -44,7 +44,7 @@ Every item gets one row in `basis:` with `id`, `kind`, `text` (verbatim where th
 3. Add walks for spec scenarios the prototype can show (a second item, a limit reached). Seed the build with the prototype's own data; `mask` only for data that cannot be seeded, never for a word, a limit or a result of a rule.
 When prototype and spec.md disagree, stop and ask the lead: do not pick one. A walk proves nothing about stored data, permissions, other users or speed; the R-n cases do.
 
-User scenarios beat invented ones: every `ask` with a scenario gets a TC that replays it word for word.
+User scenarios beat invented ones: a flow of an `ask` with a scenario replays it word for word.
 
 ## 3 Impact analysis (affected features)
 
@@ -52,7 +52,7 @@ Goal: list every existing user-facing entry point the change can alter, with evi
 
 1. **Changed set.** Wave: the stage plan's owned paths + contracts (planned) — refresh with `git diff --name-only <BASE>` as stages land. Standalone: `git diff --name-only <BASE>..HEAD` (+ uncommitted).
 2. **Trace to entry points.** For each changed symbol: `codegraph callers <symbol>` (or `codegraph explore "<symbol>"`: exact names only, it matches words, not questions) → follow callers up to a route/page/screen/API handler/cron job. Without `.codegraph/`, use grep for imports. Shared packages (DTOs, shared helpers, api-client, db schema) fan out to every app that imports them — check each app.
-3. **Data impact.** Migrations, backfills, changed enums or defaults: old rows must still display and behave (a TC with pre-existing data, not only fresh data).
+3. **Data impact.** Migrations, backfills, changed enums or defaults: old rows must still display and behave (a flow or a row with data from before the change, not only fresh data).
 4. **Write IMP items**, one per entry point group:
    ```yaml
    - id: IMP-3
@@ -67,18 +67,21 @@ Goal: list every existing user-facing entry point the change can alter, with evi
 5. **Screens approved in earlier waves.** For each screen the change touches, run the earlier wave's `.qa/<old slug>/walks.json` against the new build. A Must difference the new spec names → `"skip": "replaced by <wave> P-x"` on that walk; any other is a regression.
 6. `changed:` entries are path prefixes or globs; `qa.mjs select` uses them to pick regression TCs after each fix, and warns about changed files no IMP covers — so keep them accurate.
 
-## 4 What to test — category checklist
+## 4 Which cases
 
-Walk this list for every P0/P1 basis item; write a TC where it applies, skip silently where it does not.
+Do not go down the list of basis items: an ask, its criterion, its rule and its screen are mostly one thing told four times, and a case for each is how one feature gets a hundred. Start from how the feature is used. Three kinds, in this order:
 
-- **Functional / business rule:** the happy path end-to-end as the user would do it; each rule branch (decision table); lifecycle states and forbidden transitions (state transition); limits (0, 1, max, max+1); defaults; persistence after reload; URL/view state survives reload and back.
-- **UI:** each listed viewport; empty / loading / error / long text / Vietnamese diacritics / very large numbers; exact copy text (quote it); one primary action per screen; no overflow or clipped text; disabled vs enabled states; focus and keyboard reach for the main controls; dark mode if the product has it; consistency with the project style guide.
-- **Negative:** invalid input classes; missing required fields; double submit; back/refresh mid-flow; expired session; server error where it can be provoked without mocks; slow network only if the spec talks about it.
-- **Security (from the project rules):** acting on another user's object by changing the id in the URL/body (IDOR) → 403/404, no data; role without permission (guest, non-owner, suspended); identity fields in the body ignored; user text rendered without HTML injection; junk ids → 404, not 500; rate limits if the spec sets them.
-- **Data:** the DB row written matches what the user entered; audit-log row with the right action/actor; nothing written on a rejected request; cleanup/retention rules; no PII or fabricated values shown.
-- **Regression:** every IMP and K item: the old flow still works with old and new data.
-- **Cross-surface:** the same object shows the same state on web / admin / mobile where the feature spans them.
-- **Observability of failure:** P0 flows end with no console errors and no 5xx in the network log.
+1. **Flows.** What does somebody do with this feature, from start to end, and what do they have then? One case per goal, on the running program, the way the person does it, with an example in which the new rule changes the result. On its way it looks at everything that must be true: the state, the amounts, the message, what the next person sees, what is stored. A refusal the person can run into is a flow too, and goes on until they have got past it. A second way to the same goal (staff form, import, job) is a flow only when it runs other code.
+2. **Rule tables.** A rule whose result depends on values (price, limit, role, date) is one case with a row for each example: the normal value, both sides of a limit, each combination that gives another result. Rules with the same action and the same kind of result share one table. Take the cheapest entry that runs the real program (API, command, job), and do not run the rows again in the browser, except one refused value where the screen has an input of its own. What no screen offers but somebody can send (another user's id, a role without the button) is a row here.
+3. **What was there before.** One case per old flow this change can reach (K-n, IMP-n), with old data where the change reads old rows. Typecheck, the project's own tests and searches in the code are together one case.
+
+**Then** go through the basis items and note in `covers:` which case shows each one. One is not shown → a further check in a flow, or a row in a table; a new case only when neither can show it.
+
+**What stays.** For each case, row and check: which wrong build would only this one catch? None → out. A builder's test of the same rule is no reason: yours comes from the requirement (in one real run 9 of 28 defects sat in rules the builders had tests for). What often breaks, take what this change makes likely: the value just past a limit, the middle of a range and not only its end, something half done (part paid, part returned), a forbidden transition, double submit, two people at once, another user's object, a role without permission, old rows, long or empty text, loading and error state, reload and back.
+
+**Is it cut too fine?** One feature mostly ends with three to ten cases; there is no minimum, a small rule may need two. Many more: it was cut by items, by screens or by expected lines, so put it together again; or it is several features. A flow goes on after a failed check (soft assertions), and `qa.mjs collect` says when fewer rows ran than the table has, so putting things together hides nothing.
+
+**What you leave out on purpose** stands in `test-basis.md` under `Left out`, one line each with why, and in your last message: the lead tells the person.
 
 ## 5 Techniques (ISTQB black-box + experience-based)
 
@@ -102,10 +105,9 @@ Fields follow the test case specification of ISO/IEC/IEEE 29119-3 (formerly IEEE
 - a step that checks instead of acting (`Check …`, `Verify …`, `Kiểm tra …`): act in `steps`, assert in `expected`;
 - a placeholder (`TBD`, `???`, `TODO`, `<value>`) in title, steps, expected or preconditions; `{name}` defined in `data:` is fine;
 - a ready P0 case with no `preconditions:` or `data:` (who, which records, which state);
-- (warning) more than 3 covered items: one objective per case.
 The reviewer judges what lint cannot: that the case tests what the requirement says, and that a person reading `testcases.md` understands it.
 
-- One objective per TC. ≤12 steps; longer → split. Data-driven variants of the same flow → one TC with a `data:` table, the spec loops over it.
+- One goal per TC: a flow with its checks on the way, or one rule with its table. A long flow stays one case; split it only where the second half can start without the first. A `data:` table → the spec loops over it.
 - Steps in user language with the exact UI text the user clicks (`Click "Gửi báo cáo"`). Paths/ids as placeholders `{listing}` defined in `data:`/`preconditions:`.
 - `expected:` lines start with a kind: `ui:` `url:` `net:` `db:` `audit:` `console:` `file:` `visual:`. Each is observable and specific: quoted text, a number, a row predicate. Banned without a quote or number: "đúng", "bình thường", "ok", "works", "correctly", "properly", "as expected", "hiển thị đầy đủ".
 - The oracle comes from the requirement, not from the code: never copy the implementation's current output as the expected value.
@@ -116,10 +118,9 @@ The reviewer judges what lint cannot: that the case tests what the requirement s
 
 ## 7 Priorities and size
 
-- **P0**: happy path of every P0 AC/ask; the key negative and security case of each; regression of P0 features the change reaches.
-- **P1**: other ACs, other IMP/K regressions, data and audit checks.
-- **P2**: cosmetic, rare edges, exploratory.
-- No quota. Coverage, not count, is the gate: typically 2–5 TCs per P0 AC and ≥1 per IMP/K/R item. Duplicates (same steps, same expected) are removed, not counted.
+- **P0**: when it fails there is no hand-over: money, lost data, access to what is not yours, or a main path with no way round. Decide it for the case: a P0 criterion does not make its cases P0. Each stage has at least one, its main path. A flow over several stages belongs to the last one it needs; a stage that only prepares has the rule table or the API call that shows it works.
+- **P1**: everything else that was asked for or must keep working. **P2**: cosmetic, rare edges, exploratory.
+- The size follows from §4. `qa.mjs lint` prints the number of cases and the share of P0. Above 12 cases, or above 8 with more than 4 in 10 P0: put them together, or write the reason in `test-basis.md`, one line `Size: <several features, or what makes this one larger>`.
 
 ## 8 Designing in parallel with the build (wave mode)
 
@@ -129,6 +130,10 @@ The reviewer judges what lint cannot: that the case tests what the requirement s
 - A testability gap (control with no accessible name, no way to seed a state) → `build/inbox/lead.md` (`inbox/lead.md` before 5.3); never ask builders directly and never design around it silently.
 - After each plan or spec change: `qa.mjs lint <slug>` (it reads the linked wave's task.md, plan and spec/spec.md) lists ACs added/removed/reworded and rules short of cases; update basis + cases, add a `changes:` line to each touched TC, then the lead stamps the test cases in the trace chain (`wave trace <slug> testcases --reason …`, or `--no-change`).
 
-## 9 Changing cases after review
+## 9 Changing cases, and what a defect adds
+
+**After a defect or a complaint**, first look for the case, row or unit test that should have caught it, and correct that one (cite the requirement line). A case or a test that found the defect did its work: nothing is added. Write a new one only when none covers the behaviour: one per cause, a row before a case, at the level where the cause sits. It counts when the same command was red on the broken build and green on the fixed one. Is the fix already in? The owner of the code takes the fixed line out, sees red and puts it back.
+
+**After review:**
 
 Edit in place, append to the TC's `changes:` list `"<ISO> <who>: <what> — <why>"`, set `status: draft` again if `expected` changed, and send only the changed IDs to the reviewer. Any change to what a case tests changes the `Cases:` line, so the old APPROVE no longer counts: the reviewer writes a new round citing the new line. `testcases.md` is regenerated by every `qa.mjs lint`; `wave verify` refuses a map older than the yml or edited by hand.

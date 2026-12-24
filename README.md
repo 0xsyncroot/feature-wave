@@ -28,7 +28,18 @@ npx feature-wave --edition enterprise
 Keep the original fee on every finalized invoice.
 ```
 
-`task-brief` picks the route. A small fix with a known cause is done directly, with a failing test first. Everything else becomes a **wave**: one scoped change with a brief, a plan, checks on the working build and a record of the result.
+Every request goes the same way: **intent → prototype → plan → build → test → hand over**. How much each step needs follows from how big the feature is. `task-brief` makes the request clear first, then counts from the code and shows you the numbers:
+
+- **Adds:** how many new screens, steps, tables and rules?
+- **Changes:** how many flows and rules that run today will run differently?
+- **Reaches:** how many screens, programs and people use what is touched?
+- **Hurts when wrong:** who loses money, data, access or privacy?
+
+![Every request goes through intent, prototype, plan, build, test and hand-over. Four counts from the code say how deep each step goes: what the feature adds, what it changes, how many places it reaches, and who loses what when it is wrong.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/routes-enterprise.svg)
+
+**All four small** (a search box, a new column, a fault whose cause is known): it is done directly. You read a few lines and see the screen before and after. The product owner says yes once; a fault or a wrong word needs no approval. The agent writes a plan of ten lines, builds, tries it on the real program and hands over.
+
+**One of them big:** the work becomes a **wave**, one scoped change with its files in one folder. Only the steps that count asks for get more. Small work that grows on the way moves on to a wave, and what was answered is not asked again.
 
 ### Icons
 
@@ -51,7 +62,7 @@ Whoever checks never wrote the work they judge. A script, not an agent, decides 
 
 ## How a wave runs
 
-![Before code: request, clarifying it when it is unclear, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. Under each step stand the agents that work in it: the build team of five kinds of engineer, the stage check, the reviewers. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-0-overview-enterprise.svg)
+![Before code: request, intent (the request made clear first), Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. Under each step stand the agents that work in it: the build team of five kinds of engineer, the stage check, the reviewers. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-0-overview-enterprise.svg)
 
 | Part | What happens | What you can open | Who passes it |
 |---|---|---|---|
@@ -79,7 +90,7 @@ The agent delivers draft pull requests. It never merges, approves, deploys, or e
 
 ## How the files hold each other
 
-![raw.md, discovery.md and decisions.md feed intent.md. Gate 1 freezes it. req.md is built from the frozen intent, storyboard.json from req.md, and a script generates prototype.html. Gate 2 approves req.md and prototype.html together. task.md and spec.md are built from those two.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/chain.svg)
+![raw.md, needs.md and decisions.md feed intent.md. Gate 1 freezes it. req.md is built from the frozen intent, storyboard.json from req.md, and a script generates prototype.html. Gate 2 approves req.md and prototype.html together. task.md and spec.md are built from those two.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/chain.svg)
 
 The agent may not work from memory. Everything it claims sits in a file, and each file rests on the one above.
 
@@ -91,7 +102,7 @@ A wave writes many files, and not all of them are worth keeping. A file stays wh
 
 | After | Stays | Used during the wave only |
 |---|---|---|
-| **Gate 1** | `intent.md`: the problem to solve, approved<br>`raw.md`: the request as it was given<br>`needs.md`, when there is one: what each ask means and what is done about it<br>`decisions.md`: who decided what, and why<br>`GATES.md`: who approved, and when | `discovery.md`, `answers/`: research notes<br>`review/`: the reviews |
+| **Gate 1** | `intent.md`: the problem to solve, approved<br>`raw.md`: the request as it was given<br>`needs.md`: the request made clear, with everything that was found<br>`decisions.md`: who decided what, and why<br>`GATES.md`: who approved, and when | `discovery.md`, `answers/`: research notes<br>`review/`: the reviews |
 | **Gate 2** | `req.md`: what the product must do<br>`prototype.html`: the approved version to click through<br>`ref/`: the pictures these files point to | `storyboard.json`, `places/`: what the script builds the prototype from |
 | **Build** | Code and unit tests, in the product repo | `spec.md`, `plan.md`, `tasks.md`, hand-over notes, evidence of the checks |
 | **Test** | Test cases and automated tests in `.qa/`, for later waves to run again | Screenshots and results of each run |
@@ -118,36 +129,36 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 
 **The question at Gate 1: did we understand the problem and the goal?** No solution is discussed yet.
 
-![Intent: record the request in raw.md, work out an unclear need in needs.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
+![Intent: record the request in raw.md, make it clear in needs.md, look for gaps into discovery.md, answer the open points into decisions.md, write intent.md with the few questions that are left, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
 
 ### The files
 
 | File | What it holds | Rule |
 |---|---|---|
 | `raw.md` | Your request as you gave it, who it is for and at what moment | Never reworded |
-| `needs.md` | Only when a request is unclear: each ask told as one real case, what the software does with it today, and what will be done | An ask nobody understands gets a question, never an intent |
-| `answers/` | How the job is done today, from the team's wiki, help pages and earlier requests | One whole question per agent, each answer with sources |
-| `discovery.md` | Facts about today's product, ten areas rated clear, partial or missing, and what is still unknown | Every fact names a source, such as `checkout/fees.ts:22` |
+| `needs.md` | The request made clear: each ask as one real case, the rules that hold already, what breaks when it meets today's program, what the agent chose, how you see that it works | Everything that was found stands here, with its source |
+| `answers/` | Only when the sources are many: what each agent found in the wiki, the code or the help pages | One whole question per agent, each answer with sources |
+| `discovery.md` | The check for gaps: ten areas rated clear, partial or missing, where the change could live, and what is still unknown | Every fact names a source, such as `checkout/fees.ts:22` |
 | `decisions.md` | Every answer and every choice, with who made it | Rows are added, never changed |
 | `intent.md` | The problem and the wanted result, on one page | Plain words, no solution; the notes at its end cite the files above |
 
 ### How the agent gets there
 
-**First, when the request is unclear: what does this person need?** A customer's ticket often says "the total is still wrong" and nothing more. That may be a fault, a setting nobody switched on, something new, or only a question. Picking a solution now means picking the one nearest to the words. So the agent works it out before it writes an intent:
+**First: make the request clear.** Before any form is filled in, the agent answers one plain question: what does this request mean, seen from the wiki, the code, the running program and what was decided before? How good everything after it gets is decided here.
 
-- **It tells the ask as one real case.** "An order of ₫520,000 with ₫15,000 shipping, paid, then cancelled: the July report should show ₫0 shipping." What it had to guess is marked as a guess. Then who, what, when, where, why and how ([5W1H](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis)) show what the case still lacks.
-- **It looks for what it does not understand** before it asks anybody. The lead looks up something small itself. When the answer is spread over the wiki, the code, the help pages and the web, an agent team does it, one agent for each, and they compare what they find.
-- **It puts that case through today's software** ([fit–gap](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis)). What comes out, and by which setting?
+- **It finds out what each ask really is.** A customer's ticket often says "the total is still wrong" and nothing more. That may be a fault, a setting nobody switched on, something new, or only a question. So each ask is told as one real case: "An order of ₫520,000 with ₫15,000 shipping, paid, then cancelled: the July report should show ₫0 shipping." What it had to guess is marked as a guess. Who, what, when, where, why and how ([5W1H](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis)) show what the case still lacks.
+- **It puts the request into today's program and walks through it,** with real data ([fit–gap](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis)). What breaks? Which number comes out wrong? What would a screen say that is not true?
 - **It decides each ask:** explain, set, fix, add, or ask. Only what the software cannot do yet gets an intent. An ask nobody understands becomes a question, and the others go on.
+- **It keeps nothing back.** Rules, traps and faults go into `needs.md` with their source. You get that file together with the intent, and the next steps are built from it.
 
-You get one page, `needs.md`, on which you find each of your rows and say "yes" or "no, this one is wrong". A request that is already clear skips this.
+The lead does this itself when it can read the sources itself. When they are many, an agent team reads them, one agent for each, and they compare what they find.
 
 **Then, for the intent:**
 
-1. **Research first.** It reads the wiki, the code, the help pages and the running screen before it asks anything.
+1. **Look for gaps.** Ten areas, the lessons of earlier waves, the help pages and the real screen: what does `needs.md` not say yet?
 2. **Separate the problem from the means.** "Free shipping from ₫500,000" is a means. The problem behind it may be that buyers leave when they see the fee.
-3. **Send every unknown to the right place.** A fact goes back to research. A choice that is easy to undo is made by the agent, with a reason. A business decision becomes a question.
-4. **Ask only what is left.** A business question becomes an open question with an owner, usually the product owner. It shows what was searched and offers options with their consequences, the recommended one first. Answers given in the session are proposals until the product owner confirms them.
+3. **Answer the open points itself.** It reads what it found once more and asks the same researchers again. When no source says it, something often points to it: what was decided before, how the product treats the nearest similar thing, a law. The agent takes that answer, and the page shows it as an assumption with its reason, so the product owner can change it with one word. When two earlier decisions pull apart, nothing points to an answer: it asks, also when one of them looks stronger.
+4. **Keep the few that are left for one stop.** A question is left only when nothing points to an answer and a wrong pick would cost money, data or a rebuild. The agent does not interrupt anybody while it works. It writes these questions into `intent.md`, each with a proposal, one reason and the other options, and stops once, at Gate 1, with all of them. More than three usually means the need is not understood yet, and it goes back to research. Nothing is asked twice: it looks first at what was answered in this wave and in the others. Answers given in the session are proposals until the product owner confirms them.
 5. **Write `intent.md`.** The product owner approves this file. So it states the problem and the wanted result in plain words, and no solution. Ideas for a solution that come up on the way go into `decisions.md` and wait there for `req.md`.
 
    The lead writes the page as the answer to a [fixed prompt](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/steps.md). It asks five things: what does it cost whom today, what will they be able to do, where does the request still fail when it is built as asked, what did we assume, what must be decided. What explains none of the five answers is cut. A shortened, invented example:
@@ -167,8 +178,8 @@ You get one page, `needs.md`, on which you find each of your rows and say "yes" 
 > We assume, and you can change: **shipping is free only within the country**, because the shop does not sell abroad today.⁴
 >
 > #### Open question
-> **An order that falls to ₫480,000 after a discount: is its shipping free?**⁵
-> - (Recommended) Yes: buyers with a code do not leave over the fee, but the shop pays for some orders below ₫500,000.
+> **An order falls to ₫480,000 after a discount. Is its shipping still free?**⁵
+> - (Recommended) Yes: buyers with a code do not leave over the fee, but the shop pays for some orders below ₫500,000. Today's sales report also counts an order before its discount.
 > - No: the shop pays only from ₫500,000, but buyers with a code may leave.
 
 Each mark on the page has one meaning, and there are few of them, because the more is marked, the less stands out:
@@ -202,7 +213,8 @@ The order of thinking is: **person and moment → problem → what exists today 
 | When, not why | To find the problem, the agent looks for the last time it really happened: what was the person doing at that moment? | [Shape Up](https://basecamp.com/shapeup/1.2-chapter-03) |
 | No solution in the intent | Every sentence is asked: would it still be true with a completely different solution? If not, it moves to `req.md`, unless the person settled it or a law or contract forces it | [NASA](https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/): "state the problem not the solution"; the question is ours |
 | Coverage scan | Ten areas are rated, so a gap shows before the build and not after | [Spec Kit](https://github.com/github/spec-kit), `clarify` |
-| Try to refute | The reviewer searches for an answer to each open question itself | Our own rule |
+| Best answer first | A gap with a reasonable answer becomes an assumption that says what it rests on. Only a gap without one becomes a question | [Spec Kit](https://github.com/github/spec-kit), `specify`: ask only when "no reasonable default exists", at most three |
+| Try to refute | The reviewer searches itself whether something answers a question, or speaks against an assumption | Our own rule |
 
 ### How it is challenged
 
@@ -252,7 +264,7 @@ Without an intents repo, the product owner approves by a reply in the session, r
 R-2 · When the item subtotal reaches ₫500,000, the system shall show a shipping fee of ₫0.
       e.g. ₫499,999 → ₫15,000 · ₫500,000 → ₫0                              source: intent.md:14
 R-4 · If an invoice was issued before the change, then the system shall
-      show the fee it stored.                                              source: discovery.md:9
+      show the fee it stored.                                              source: needs.md:24
 ```
 
 4. **Never invent a number, a limit, a permission or product wording.** The agent looks it up or asks. A script refuses a rule that the agent decided alone and that sets a number.
@@ -397,6 +409,8 @@ How the techniques look on the shipping example:
 | Decision table | Above or below the limit × order new or already invoiced |
 | State transition | A cart passes the limit, then an item is removed |
 | Old data | An invoice issued before the change |
+
+**Few cases, each with a job.** One feature mostly needs three to ten. They follow the way the feature is used, not the list of criteria: a **flow** from start to end that checks everything on its way, one **table** for a rule with values, and the **old flows** the change can reach. A case stays only if somebody can name the wrong build that it alone would catch. When a defect is found, the agent first corrects the test that should have caught it. A new test is allowed only when none covers the behaviour, and it must fail on the broken build and pass on the fixed one. After a fix, only the failed cases and their neighbours run; the whole set runs once more on the final build.
 
 ### How it is challenged
 

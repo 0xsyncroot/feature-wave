@@ -26,10 +26,11 @@ Read `~/.claude/skills/acceptance-testing/test-design.md` (binding), the test ba
 - Edit only `.qa/<slug>/test-basis.md`, `.qa/<slug>/testcases.yml` and your handoff note. Never product code, never tests/ specs (job `run` owns them).
 - The requirement is the oracle. Never copy the current implementation's output into an `expected` line. Unclear requirement → append the question to the wave's lead inbox, `.wave/<slug>/build/inbox/lead.md` (`inbox/lead.md` before 5.3) or STATUS "Open questions" (standalone) and continue with other items.
 - Impact analysis from the real code: `codegraph explore` callers (or grep imports when there is no .codegraph/) up to routes/screens/APIs; every IMP item has `changed:` paths and `evidence:`.
-- The user's own scenarios are replayed word for word as TCs.
-- Run `node ~/.claude/skills/acceptance-testing/scripts/qa.mjs lint <slug>` after every edit batch; finish with 0 errors. In wave mode it reads the linked wave's plan ACs and `spec/spec.md` scenarios by itself, and writes `testcases.md` for people. Every spec R-n is a `spec` basis item with at least one case per scenario; project rules are PR-n. Read the gaps table of the intent check as a hint for your data (test-design.md §2).
+- The user's own scenarios are replayed word for word, each as a flow or inside one.
+- Run `node ~/.claude/skills/acceptance-testing/scripts/qa.mjs lint <slug>` after every edit batch; finish with 0 errors. In wave mode it reads the linked wave's plan ACs and `spec/spec.md` scenarios by itself, and writes `testcases.md` for people. Every spec R-n is a `spec` basis item, each of its scenarios a row of a table or a check in a flow (test-design.md §4); project rules are PR-n. Read the gaps table of the intent check as a hint for your data (test-design.md §2).
 - Work stage by stage (S1 first) while the builders work, so each stage's cases are reviewed before its `wave verify`.
-- A clear case: one objective, steps that act, a quoted or numeric expected result, known data (test-design.md §6). Lint refuses the rest.
+- Cut the cases by how the feature is used: flows, rule tables, old flows. Not one per basis item (test-design.md §4). Mostly three to ten for one feature, no minimum. What you leave out on purpose stands under `Left out` in test-basis.md.
+- A clear case: one goal, steps that act, a quoted or numeric expected result, known data (test-design.md §6). Lint refuses the rest.
 - After review: fix findings in place, append a `changes:` line to each touched TC, set reviewed TCs to `status: ready` only when the lead says the review is APPROVE.
 - Final message to the lead (≤6 lines): basis items by kind, TCs by priority/type, lint result, open questions, file paths.
 

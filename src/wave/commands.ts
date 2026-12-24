@@ -79,7 +79,8 @@ function initialize(w: string, a: Values): Dict {
     const base = gitState(ROOT).get("base");
     if (isCommit(base)) d.set("base", base);
   }
-  d.set("preexisting", hashes(changedFiles(d) ?? [])); // dirty before the wave: not its change
+  const begun = findall("`([^`]+)`", search(String.raw`Changed so far:(.*)$`, text, "m")?.[1] ?? ""); // direct work that became this wave
+  d.set("preexisting", hashes([...(changedFiles(d) ?? [])].filter((f) => !begun.includes(f)))); // dirty before the wave: not its change
   return d;
 }
 
