@@ -7,7 +7,7 @@ Edition: **solo**. One developer is requester, product owner and tech lead, work
 ## Paths and records
 
 - `I` = `W` = `.wave/<slug>/` in the directory Claude was started in (a product parent without Git is fine; inside a Git repo add `.wave/` to `.git/info/exclude`, never to a tracked file).
-- Files: `raw.md`, `discovery.md` (web facts included), `decisions.md`, `intent.md`, `req.md`, `prototype.html`, `ref/`, `review/`. No GATES.md, no questions file, no gate messages on disk.
+- Files: `raw.md`, `needs.md` (only after clarify.md), `discovery.md` (web facts included), `decisions.md`, `intent.md`, `req.md`, `prototype.html`, `ref/`, `review/`. No GATES.md, no questions file, no gate messages on disk.
 - Gate results are one line each in decisions.md: `G-1 · <time> · LEAD self-check · review/intent-r<n>.md PASS` and `G-2 · <time> · LEAD self-check · proto-check PASS, review/design-r<n>.md PASS, review/concept-r<n>.md PASS`. Resume reads the last lines of decisions.md (front.md "Resume").
 
 ## Flow

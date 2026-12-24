@@ -81,7 +81,7 @@ test("a Windows path is refused too", () => {
 test("the registered command passes when the skill is gone", () => {
   const R = repo();
   const files = fs.readdirSync(AGENTS).filter((f) => f.endsWith(".md") && read(path.join(AGENTS, f)).includes("wave-guard.sh"));
-  assert.ok(files.length >= 7, `only ${files.length} agent files register the hook`);
+  assert.ok(files.length >= 6, `only ${files.length} agent files register the hook`);
   for (const f of files) {
     const cmd = /command: '(.+)'/.exec(read(path.join(AGENTS, f)))?.[1];
     assert.ok(cmd, f);

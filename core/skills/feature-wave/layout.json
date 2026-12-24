@@ -3,6 +3,7 @@
   "1": {
     "task": "task.md",
     "raw": "raw.md",
+    "needs": "needs.md",
     "discovery": "discovery.md",
     "discovery_web": "discovery-web.md",
     "answers": "answers",
@@ -43,6 +44,7 @@
   "2": {
     "task": "task.md",
     "raw": "intent/raw.md",
+    "needs": "intent/needs.md",
     "discovery": "intent/discovery.md",
     "discovery_web": "intent/discovery-web.md",
     "answers": "intent/answers",
@@ -98,6 +100,7 @@
   ],
   "kept": [
     "raw",
+    "needs",
     "intent",
     "decisions",
     "req",

@@ -53,15 +53,15 @@ Trong hình, **mỗi robot là một agent**. Dấu trên ngực robot cho biế
 Agent bạn nói chuyện cùng là **lead**. Lead lập plan, tự giải quyết các câu hỏi kỹ thuật và chọn cách làm cho từng phần việc:
 
 - **Tự làm,** khi các file dính chặt vào nhau.
-- **Gọi một subagent,** khi chỉ có một việc: tìm hiểu, viết code hoặc soát lỗi. Làm xong, subagent trả kết quả về cho lead.
-- **Lập agent team,** khi có từ hai agent viết code trở lên. Mỗi agent giữ file của mình và nhắn cho nhau để thống nhất chỗ nối. Trang này gọi agent viết code là **builder**.
+- **Gọi một subagent,** khi chỉ có một việc và không cần bàn với ai: tra một chỗ, một mình viết code, hoặc soát lỗi độc lập. Làm xong, subagent trả kết quả về cho lead.
+- **Lập agent team,** khi có từ hai agent trở lên làm những phần liên quan tới nhau. Các agent nhắn thẳng cho nhau, không cần qua lead. Lúc tìm hiểu, một agent đọc wiki, một agent đọc code, một agent đọc trang trợ giúp: bên wiki biết tên màn hình, bên code cần đúng tên đó mới tìm ra. Lúc viết code, mỗi agent giữ file của mình và cùng thống nhất chỗ nối. Trang này gọi agent viết code là **builder**.
 - **Chạy workflow,** khi kiểm tra một phần vừa làm xong. Script gọi các agent soát lỗi theo trình tự định sẵn, rồi gọi thêm agent khác kiểm lại xem lỗi có thật không.
 
 Agent soát lỗi không bao giờ là agent đã viết phần đó. Phần việc có đạt hay không cũng do script quyết định, không phải agent.
 
 ## Một wave chạy thế nào
 
-![Trước khi code: yêu cầu, intent, Gate 1, requirement và prototype, Gate 2. Sau Gate 2: spec, plan, build, verify và close chạy tự động. Dưới mỗi khâu là các agent làm việc ở đó: build team gồm năm loại kỹ sư, stage check và các reviewer. Cuối cùng một người dùng thử.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-0-overview-enterprise.svg)
+![Trước khi code: yêu cầu, làm rõ nếu yêu cầu còn mơ hồ, intent, Gate 1, requirement và prototype, Gate 2. Sau Gate 2: spec, plan, build, verify và close chạy tự động. Dưới mỗi khâu là các agent làm việc ở đó: build team gồm năm loại kỹ sư, stage check và các reviewer. Cuối cùng một người dùng thử.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-0-overview-enterprise.svg)
 
 Một wave đi qua năm luồng. PO duyệt hai luồng đầu, sau đó agent tự làm tới lúc có bản để người dùng thử.
 
@@ -103,7 +103,7 @@ Một wave sinh ra khá nhiều file, nhưng không phải file nào cũng đán
 
 | Xong bước | Giữ lại | Chỉ dùng trong wave |
 |---|---|---|
-| **Gate 1** | `intent.md`: vấn đề cần giải quyết, đã được duyệt<br>`raw.md`: lời yêu cầu gốc<br>`decisions.md`: ai quyết điều gì, vì sao<br>`GATES.md`: ai duyệt, lúc nào | `discovery.md`, `answers/`: ghi chép lúc tìm hiểu<br>`review/`: các bản soát lỗi |
+| **Gate 1** | `intent.md`: vấn đề cần giải quyết, đã được duyệt<br>`raw.md`: lời yêu cầu gốc<br>`needs.md` (nếu có): từng ý khách muốn gì, sẽ làm gì<br>`decisions.md`: ai quyết điều gì, vì sao<br>`GATES.md`: ai duyệt, lúc nào | `discovery.md`, `answers/`: ghi chép lúc tìm hiểu<br>`review/`: các bản soát lỗi |
 | **Gate 2** | `req.md`: sản phẩm phải làm gì<br>`prototype.html`: bản bấm thử đã được duyệt<br>`ref/`: ảnh mà các file trên nhắc tới | `storyboard.json`, `places/`: nguyên liệu để script dựng prototype |
 | **Build** | Code và unit test, trong repo sản phẩm | `spec.md`, `plan.md`, `tasks.md`, ghi chú bàn giao, bằng chứng kiểm tra |
 | **Test** | Test case và test tự động trong `.qa/`, để wave sau chạy lại | Ảnh chụp và kết quả của từng lần chạy |
@@ -140,12 +140,25 @@ Người ta thường đưa sẵn cách làm thay vì nói vấn đề. "Miễn 
 
 Để tìm ra X, agent hỏi **khi nào** chứ không hỏi tại sao: lần gần nhất chuyện này xảy ra, người đó đang làm gì? Hỏi tại sao thì hay nhận lại đúng cách làm đã nêu. Đây là cách của [Shape Up](https://basecamp.com/shapeup/1.2-chapter-03).
 
-![Ghi yêu cầu vào raw.md, tìm hiểu vào discovery.md, chỉ hỏi điều tìm hiểu không trả lời được vào decisions.md, viết intent.md, rồi tới Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-1-intent-enterprise.svg)
+![Ghi yêu cầu vào raw.md, yêu cầu chưa rõ thì làm rõ trong needs.md, tìm hiểu vào discovery.md, chỉ hỏi điều tìm hiểu không trả lời được vào decisions.md, viết intent.md, rồi tới Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/files-1-intent-enterprise.svg)
+
+### Yêu cầu chưa rõ thì làm gì trước?
+
+Phiếu khách gửi thường chỉ có một câu, kiểu "số trên báo cáo vẫn sai". Đó có thể là lỗi, có thể do chưa bật một thiết lập, có thể phần mềm chưa làm được, cũng có thể khách chỉ cần được chỉ chỗ. Vội chọn cách làm lúc này thì hay chọn trúng cách giống chữ trong phiếu nhất, rồi bạn phải ngồi chỉ từng chỗ sai.
+
+Vì vậy agent tìm hiểu cho ra nhu cầu trước, chưa viết intent vội:
+
+- **Kể lại thành một ca có thật.** "Đơn 520.000đ, phí ship 15.000đ, trả tiền rồi hủy. Báo cáo tháng 7 phải ghi phí ship 0đ." Chỗ nào phải đoán thì ghi rõ là đoán. Sau đó dò sáu câu ai, cái gì, khi nào, ở đâu, vì sao, làm thế nào ([5W1H](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis)) để biết ca này còn thiếu gì.
+- **Chưa hiểu thì tự đi tìm, rồi mới hỏi.** Việc này do một agent team làm: người đọc wiki, người đọc code, người xem trang trợ giúp và tìm trên mạng. Họ nhắn nhau để đối chiếu.
+- **Đưa đúng ca đó vào phần mềm hôm nay** ([fit–gap](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis)). Nó ra số mấy, do thiết lập nào?
+- **Quyết cho từng ý:** hướng dẫn, thiết lập, sửa lỗi, làm mới, hay hỏi lại. Phần mềm chưa làm được thì mới viết intent. Ý nào vẫn chưa hiểu thì thành câu hỏi, các ý khác cứ đi tiếp.
+
+Bạn nhận được một trang `needs.md`. Dò từng dòng phiếu của mình trên đó, dòng nào hiểu sai thì nói. Yêu cầu vốn đã rõ thì bỏ qua bước này.
 
 ### Agent làm lần lượt thế nào
 
 1. **Chép lại yêu cầu** vào `raw.md`, đúng nguyên văn.
-2. **Tự tìm hiểu trước khi hỏi.** Agent đọc wiki của đội, code, trang trợ giúp và mở thử màn đang chạy. Mỗi câu hỏi được giao trọn cho một subagent, trả lời xong phải kèm nguồn (`answers/`). Phần tổng hợp nằm trong `discovery.md`: hôm nay sản phẩm chạy thế nào, còn điều gì chưa biết.
+2. **Tự tìm hiểu trước khi hỏi.** Agent đọc wiki của đội, code, trang trợ giúp và mở thử màn đang chạy. Mỗi nguồn có một agent đọc, cả nhóm nhắn cho nhau khi thấy điều bên kia cần hoặc thấy hai nguồn nói trái nhau. Câu trả lời nào cũng phải kèm nguồn (`answers/`). Phần tổng hợp nằm trong `discovery.md`: hôm nay sản phẩm chạy thế nào, còn điều gì chưa biết.
 3. **Rà xem còn hổng chỗ nào.** Agent chấm mười mảng, như chức năng, dữ liệu, cách dùng, bảo mật, tình huống lỗi, xem mảng nào đã rõ, mảng nào còn thiếu. Cách rà này mượn từ bước `clarify` của [Spec Kit](https://github.com/github/spec-kit).
 4. **Phân loại những điều chưa biết.** Tra được thì tra tiếp. Chuyện nhỏ, đổi lại dễ thì agent tự chọn và ghi lý do. Chỉ quyết định nghiệp vụ mới đem đi hỏi.
 5. **Hỏi cho dễ trả lời.** Câu hỏi nói rõ đã tìm ở đâu, có những lựa chọn nào, mỗi lựa chọn được gì mất gì, và agent nghiêng về phương án nào. Ai trả lời điều gì đều ghi vào `decisions.md`. Nếu đội dùng repo intent, câu trả lời trong phiên chỉ là đề xuất, PO chốt khi merge.
@@ -338,9 +351,9 @@ Agent đi theo bốn câu hỏi: điều gì phải đúng, điều gì có th�
 
 Ngoài ra, agent dò xem đoạn code vừa đổi còn được dùng ở những màn nào, để test cả các màn đó.
 
-![Test Engineer viết case từ quy tắc đã duyệt, script kiểm độ phủ, QA Engineer tìm cách chứng minh case yếu, rồi chạy trên app thật. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
+![QA Engineer viết case từ quy tắc đã duyệt, script kiểm độ phủ, một QA Engineer khác tìm cách chứng minh case yếu, rồi chạy trên app thật. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
 
-**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Builder sửa. Sau đó chạy lại case hỏng cùng những case có thể bị ảnh hưởng. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
+**Khi một case hỏng,** QA Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Builder sửa. Sau đó chạy lại case hỏng cùng những case có thể bị ảnh hưởng. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
 
 ## Luồng 5 · Giữ lại bài học
 

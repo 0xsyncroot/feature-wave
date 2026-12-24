@@ -17,15 +17,15 @@ Agents, one job each:
 | `business-analyst` | checks the requirements at every step: brief, intent, rules with their prototype, spec and plan against what was approved |
 | `solution-architect` | challenges the plan before the build; advises on architecture and performance |
 | `ux-designer` | reviews screens and flows; proposes them for a new interface |
-| `test-engineer` | designs the test cases, automates and runs them |
 | `backend-engineer`, `frontend-engineer`, `mobile-engineer`, `devops-engineer`, `software-engineer` | build; the last one takes what the others do not cover |
-| `code-reviewer`, `qa-engineer`, `security-engineer` | check a stage; the QA engineer also reviews the test cases |
+| `qa-engineer` | writes the test cases, reviews those of another, runs them on the real app and checks each stage |
+| `code-reviewer`, `security-engineer` | review the code of a stage; the second one when the plan names a risk |
 
 The Researcher is Claude Code's own `general-purpose` agent. Whoever reviews is a fresh agent that did not write or propose what it reads, also when both carry the same title.
 
 Scripts: `wave` (ledger CLI), `phase-a.mjs`, `proto-gen.mjs`, `proto-check.mjs`, `design-compare.mjs`, `brief.mjs`, `qa.mjs`.
 
-Agent sources live in two folders: `core/agents/` holds the business analyst (the Phase A checks); `base/agents/` holds the other 11. The build merges both into `.claude/agents/`.
+Agent sources live in two folders: `core/agents/` holds the business analyst (the Phase A checks); `base/agents/` holds the other 10. The build merges both into `.claude/agents/`.
 
 ## Product knowledge
 
@@ -36,7 +36,7 @@ UI controls, CSS, settled UX patterns and help-site facts with sources belong in
 - **Measured once, on a small sample.** A blind replay (2026-12-21) ran 3 requests on a synthetic shop app, each with Spec Kit's commands and with Feature Wave 5.2 solo, scored against hidden answers. Research was even (21 vs 20 of 22 existing rules kept). The no-question rule lost: it guessed 4 of 8 owner-only decisions wrong, Spec Kit asked and got 7 of 8. 5.3 asks those decisions. The prototype and independent reviewers were not part of that replay, and the build-phase gates have not yet run on a real wave.
 - Scripts check structure and sources, not truth. A well-formed file can still be wrong; that is what the independent reviewers and the QA engineer are for.
 - A plan that says it changes a written rule is refused when it names nobody who allowed it. A plan that changes one without saying so is not seen by the script; the reviewers of the stage get every changed line of the documents the plan cites, and of `CLAUDE.md`, and judge it.
-- Agent Teams are an experimental feature of Claude Code (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, not in print mode, stopped when the session closes). Without them the builders are plain subagents and the lead passes messages on. Members that stopped are replaced from disk (`wave resume`); what they said to each other and did not write down is lost.
+- Agent Teams are an experimental feature of Claude Code (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, not in print mode, stopped when the session closes). Without them researchers and builders are plain subagents and the lead passes messages on. Members that stopped are replaced from disk (`wave resume`); what they said to each other and did not write down is lost.
 - Claude Code features are not held back. A hook only adds a hint: when a workflow writes code (`wave verify` still needs the handoff and task list of an owner), and when a mission seems to forbid tests. Whether a question to a person was needed is judged by the lead; no script checks it.
 - Sessions in one folder are kept apart by the file lists of their waves and by a record of which session wrote a file (`.wave/touched.log`, filled by the Write and Edit hook). A shell command, an agent type outside this package and a member of an agent team leave no record. For a team the handoffs say who changed what, which is the builder's own word. A changed file that nothing accounts for is asked about at close; only a file another wave has in work, changed by a shell command of a wave without a team, is passed over and named. A test that breaks because of another session's half-done file has to be recognised by the lead.
 - Builders have the tools of the session, MCP servers included. That a mail, payment or publishing tool needs the person's word is a rule in their instructions; what enforces it is Claude Code's own permission prompt. In `bypassPermissions` mode that prompt is gone, except for tools under an `ask` rule: put the tools that send, pay or publish there (`permissions.ask` in your settings, `mcp__<server>__<tool>`). [Permission modes](https://code.claude.com/docs/en/permission-modes)
@@ -57,6 +57,9 @@ UI controls, CSS, settled UX patterns and help-site facts with sources belong in
 | People approve only what agents cannot judge | Playbook | Gates 1 and 2 only; the plan gate is an agent |
 | Research record before asking | GitHub Spec Kit, AWS AI-DLC | Five-rung unknown log; a question needs the code searched and the web queries with what they found |
 | Coverage scan, then questions | Spec Kit `clarify` | Ten-area table in `discovery.md`; questions on a card, recommended option first |
+| What the words leave out, blur or bend is found before anything is built | [IREB, requirements elicitation handbook](https://gasq.org/files/content/gasq/downloads/certification/IREB/advanced_level_elicitation_handbook_en_v2.1.pdf) | An unclear ask is told as one real case in `needs.md`, labelled clear, guess or not understood |
+| Who, what, when, where, why, how (5W1H): what does the case still lack? | [Accedia, 5W1H in business analysis](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis) | A check of each case in `needs.md`; a hole becomes a question for the research. It shows what is missing, not what is misunderstood |
+| Fit–gap: the need against what the software does today | [Microsoft, fit-gap analysis](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis) | The same case put through today's software, then one decision per ask: explain, set, fix, add, ask |
 | Requirements checklist | Spec Kit `checklist` | `spec/checklists/requirements.md` on the behaviour spec, linted |
 | Tasks derived from the plan, parallel marks | Spec Kit `tasks` | `plan/tasks.md` with `[P]`; one builder per group |
 | Ask when it happened, not why it is wanted | [Shape Up](https://basecamp.com/shapeup/1.2-chapter-03) | The real moment told in `intent.md` |
