@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The GitHub settings of this repository that no file in it can switch on. Needs `gh`, signed in as an admin.
+# The GitHub settings of this repository that no file in it can switch on. Needs `jq`, and `gh` signed in as an admin.
 #   tools/repo-settings.sh            show what it would send, change nothing
 #   tools/repo-settings.sh --apply    send it; safe to run again
 # Run it after the workflows are on main: the branch rule waits for the check "CI passed".
@@ -43,4 +43,14 @@ if [ -n "$id" ]; then
   send "branch rule for main (update)" -X PUT "repos/$repo/rulesets/$id" --input .github/rulesets/main.json
 else
   send "branch rule for main (new)" -X POST "repos/$repo/rulesets" --input .github/rulesets/main.json
+fi
+
+# GitHub blocks pull_request_target in public repositories. This policy allows it for label.yml and no other workflow.
+api="X-GitHub-Api-Version: 2026-03-10"
+policy=.github/rulesets/label-workflow.json
+id=$(gh api -H "$api" "repos/$repo/actions/policies" --jq ".policies[] | select(.name == $(jq .name "$policy")) | .id")
+if [ -n "$id" ]; then
+  send "Actions policy for label.yml (update)" -H "$api" -X PUT "repos/$repo/actions/policies/$id" --input "$policy"
+else
+  send "Actions policy for label.yml (new)" -H "$api" -X POST "repos/$repo/actions/policies" --input "$policy"
 fi

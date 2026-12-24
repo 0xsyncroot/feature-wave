@@ -4,6 +4,10 @@ updates:
     directories: [/, /.github/playwright]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 } # a bad release is usually withdrawn within days
+    # A new major version is moved by hand: it can break the scripts, and @types/node stays at the oldest Node we support.
+    # Security fixes are not held back by this.
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
     groups:
       npm: { patterns: ["*"] }
   - package-ecosystem: github-actions
