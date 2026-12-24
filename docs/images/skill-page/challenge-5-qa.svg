@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 744" width="1000" height="744">
 <title id="title">How the tests are challenged</title>
-<desc id="description">The test designer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. A defect goes to the builder and is tested again.</desc>
+<desc id="description">The Test Engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. A defect goes to the builder and is tested again.</desc>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
 <rect x="0" y="0" width="1000" height="744" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE C5</text>
@@ -29,8 +29,8 @@
 <path d="M300 250L356 250" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M632 250L688 250" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M832 298V316Q832 324 824 324H171Q163 324 163 316V300" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
-<rect x="182.3" y="310" width="631.3" height="28" rx="0" fill="#faf9f5"/>
-<text x="498" y="330" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Weak or missing case: the analyst changes it. 2 rounds, then the lead rules.</text>
+<rect x="155.7" y="310" width="684.7" height="28" rx="0" fill="#faf9f5"/>
+<text x="498" y="330" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Weak or missing case: the Test Engineer changes it. 2 rounds, then the lead rules.</text>
 <text x="28" y="370" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">WHAT IT TRIES TO PROVE WRONG</text>
 <text x="512" y="370" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">SENT BACK WHEN</text>
 <rect x="28" y="382" width="460" height="39" rx="5" fill="#f5f4ef"/>

@@ -5,7 +5,7 @@ Pack: <pack path, or none> · Help sites searched: <every domain, from the pack 
 - Who: <the person the request is for, in its words> · Moment: <first use | routine run | after <event> | …> · Source: raw.md:<line>
 
 ## Questions to the sources
-One whole question per row, each answered by its own agent (ask-sources.md). Q-1: the whole job today. Q-2: what was asked, built or refused before.
+One whole question per row, answered by one agent per source, who talk to each other (ask-sources.md). Q-1: the whole job today. Q-2: what was asked, built or refused before.
 | ID | Question, as asked | Source | Answer |
 |---|---|---|---|
 | Q-1 | To <the job, start to end>, what has to be done? <…> | <wiki folder, MCP server, help site> | answers/q-1.md |

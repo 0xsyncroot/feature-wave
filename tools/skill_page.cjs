@@ -16,8 +16,8 @@ const JOBS={
  'Business Analyst':'<path d="M5.5 2.5H14L19 7.5V21.5H5.5ZM8.6 14 11.2 16.6 15.8 11.4"/>',
  'Solution Architect':'<rect x="8" y="2.5" width="8" height="6" rx="1"/><rect x="2.5" y="15.5" width="7" height="6" rx="1"/><rect x="14.5" y="15.5" width="7" height="6" rx="1"/><path d="M12 8.5V12M6 15.5V12H18V15.5"/>',
  'UX Designer':'<path d="M3 21 4.4 15.6 16.2 3.8Q17.6 2.6 19 3.8L20.2 5Q21.4 6.4 20.2 7.8L8.4 19.6ZM14 6 18 10M4.4 15.6 8.4 19.6"/>',
- 'Test Engineer':'<path d="M8.5 2.5H15.5M10 2.5V9L4.6 18.6Q3.4 21.5 6.4 21.5H17.6Q20.6 21.5 19.4 18.6L14 9V2.5M7.4 15H16.6"/>',
  'Code Reviewer':'<circle cx="10.5" cy="10.5" r="8"/><path d="M16.4 16.4 21.8 21.8M8.8 7.8 6.4 10.5 8.8 13.2M12.2 7.8 14.6 10.5 12.2 13.2"/>',
+ 'Test Engineer':'<path d="M8.5 2.5H15.5M10 2.5V9L4.6 18.6Q3.4 21.5 6.4 21.5H17.6Q20.6 21.5 19.4 18.6L14 9V2.5M7.4 15H16.6"/>',
  'QA Engineer':'<path d="M8.5 4H4.5V21.5H19.5V4H15.5M8.5 2.3H15.5V6H8.5ZM8.4 13.6 11 16.2 15.8 11"/>',
  'Security Engineer':'<path d="M12 2.2 20 5.2V11.5Q20 18.6 12 21.8 4 18.6 4 11.5V5.2ZM8.6 11.8 11 14.2 15.6 9.4"/>',
  'Backend Engineer':'<rect x="3" y="3" width="18" height="7.5" rx="2"/><rect x="3" y="13.5" width="18" height="7.5" rx="2"/><circle cx="7.4" cy="6.7" r="1.2" *//><circle cx="7.4" cy="17.2" r="1.2" *//>',
@@ -119,8 +119,8 @@ function key(){
  const way=(x,y,k,t,m,w)=>{if(k)mark(k,x+13,y,'muted',.85);else rect(x+3,y-7,20,14,'none',3,'light',1.3,true);text(x+33,y+4.5,t,13,'muted',600,'start');text(x+33+wide(t,13,true)+9,y+4.5,m,12.4,'light',400,'start','sans',0,w)}
  way(14,24,'lead','Lead','plans, decides',100);way(14,50,'person','Person','approves',90);way(14,76,'script','Script','only checks',90);way(14,102,null,'Dashed','the plan picks',80)
  const names=(x,w,rows,jobs)=>jobs.forEach((q,i)=>text(x+Math.floor(i/rows)*w,52+(i%rows)*24,q,12.8,'muted',400,'start','sans',0,w-2))
- way(222,24,'sub','Subagent','one agent does one job',190);names(226,146,3,['Researcher','Business Analyst','Solution Architect','UX Designer','Test Engineer'])
- way(520,24,'team','Agent team','agents who talk to each other',170);names(524,148,3,BUILDERS)
+ way(204,24,'sub','Subagent','one agent does one job',190);names(208,146,3,['Business Analyst','Solution Architect','UX Designer'])
+ way(450,24,'team','Agent team','agents who talk to each other',170);names(454,132,3,['Researcher',...BUILDERS,'Test Engineer'])
  way(826,24,'flow','Workflow','by a script',60);names(830,142,3,['Code Reviewer','QA Engineer','Security Engineer'])
  add('</svg>');fs.writeFileSync(assets+'/key.svg',a.join('\n')+'\n')
 }
@@ -469,28 +469,29 @@ function trace(){
 }
 trace()
 function collaboration(){
- open('orchestration','13','How the lead divides the work','How a wave runs   /   Who works','The lead chooses how to execute each group of tasks. Coupled work stays together, whoever builds or tests is in the agent team, and one workflow checks each built stage.',860,
+ open('orchestration','13','How the lead divides the work','How a wave runs   /   Who works','The lead chooses how to execute each group of tasks. Coupled work stays together, whoever builds or tests is in the agent team, and so are two or more researchers, and one workflow checks each built stage.',876,
  'You talk to the lead. For each piece of work it picks one of four ways to get it done.')
  node(500,143,457,65,'The lead looks at the work','Which parts can go on at once? Which must wait?','ink',18,16.5)
  const xs=[141,380,620,859]
  pathline('M141 263V242Q141 231 152 231H848Q859 231 859 242V263','ink')
  rule(500,209,500,231,'ink',1.7)
  for(const x of xs)arr(x,242-(x===380||x===620?11:0),x,263)
- ;[['lead','Lead alone','One bounded task|or tightly coupled files'],['sub','Subagent','One question or|one review: result back'],['team','Agent team','Whoever builds or tests,|talking to each other'],['flow','Workflow','A script starts the checkers|and challenges findings']].forEach(([k,t,s],i)=>{
+ ;[['lead','Lead alone','One bounded task|or tightly coupled files'],['sub','Subagent','One lookup or|one review: result back'],['team','Agent team','Whoever builds or tests,|and two or more researchers'],['flow','Workflow','A script starts the checkers|and challenges findings']].forEach(([k,t,s],i)=>{
   rect(xs[i]-112,265,224,128,'ink',6);mark(k,xs[i],290,'white',1.2)
   text(xs[i],328,t,18,'white',600);lines(xs[i],351,s,14.6,'#dad8ce',19,400,'middle','sans',212);arr(xs[i],394,xs[i],416)
  })
- ;[['writes the documents','plans, decides, asks|the person, commits'],['Research and advice','Researcher|Business Analyst|Solution Architect|UX Designer'],['Build and test team','Backend Engineer|Frontend Engineer|Mobile Engineer|DevOps Engineer|Software Engineer|Test Engineer'],['Stage check','Code Reviewer|QA Engineer|Security Engineer|(if the plan names|a security risk)']].forEach(([t,s],i)=>{
-  rect(xs[i]-112,418,224,202,'white',6,i===2?'muted':'stroke',1.35,i===2)
+ ;[['writes the documents','plans, decides, asks|the person, commits'],['Review and advice','Business Analyst|Solution Architect|UX Designer'],['Research, build, test','Researcher|Backend Engineer|Frontend Engineer|Mobile Engineer|DevOps Engineer|Software Engineer|Test Engineer'],['Stage check','Code Reviewer|QA Engineer|Security Engineer|(if the plan names|a security risk)']].forEach(([t,s],i)=>{
+  rect(xs[i]-112,418,224,218,'white',6,i===2?'muted':'stroke',1.35,i===2)
   text(xs[i],444,t,15.6,'ink',600)
-  s.split('|').forEach((w,k)=>JOBS[w]?text(xs[i]-80,470+k*23.5,w,14.2,'ink',400,'start','sans',0,210):text(xs[i],470+k*23.5,w,14.6,'muted',400,'middle','sans',0,212))
+  const gap=s.split('|').length>6?22.6:23.5
+  s.split('|').forEach((w,k)=>JOBS[w]?text(xs[i]-80,470+k*gap,w,14.2,'ink',400,'start','sans',0,210):text(xs[i],470+k*23.5,w,14.6,'muted',400,'middle','sans',0,212))
  })
- text(xs[2],611,'picked by the plan',13.6,'burn',600)
- pathline('M141 621V631Q141 641 153 641H847Q859 641 859 631V621','ink');rule(380,621,380,641,'ink',1.7);rule(620,621,620,641,'ink',1.7)
- arr(500,642,500,662)
- node(500,664,624,72,'Progress is written to files','Close the session, and the next one goes on from there.','green',18.3,16.5)
- text(28,774,'Whoever reviews is a fresh agent: it did not write or propose what it reads.',16.4,'muted',400,'start','sans',0,944)
- foot(804,'Fallback','Without agent teams or workflows the same agents run as plain subagents.')
+ text(xs[2],627,'picked by the plan',13.6,'burn',600)
+ pathline('M141 637V647Q141 657 153 657H847Q859 657 859 647V637','ink');rule(380,637,380,657,'ink',1.7);rule(620,637,620,657,'ink',1.7)
+ arr(500,658,500,678)
+ node(500,680,624,72,'Progress is written to files','Close the session, and the next one goes on from there.','green',18.3,16.5)
+ text(28,790,'Whoever reviews is a fresh agent: it did not write or propose what it reads.',16.4,'muted',400,'start','sans',0,944)
+ foot(820,'Fallback','Without agent teams or workflows the same agents run as plain subagents.')
  close()
 }
 collaboration()
@@ -603,10 +604,10 @@ function contests(solo){
 contests(true);contests(false)
 function contestQa(){
  contest('challenge-5-qa','C5','How the tests are challenged','Flow 4  /  Both editions',
-  'The test designer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. A defect goes to the builder and is tested again.',
+  'The Test Engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. A defect goes to the builder and is tested again.',
   'A test that cannot fail proves nothing. So the cases are challenged before they run.',
-  {by:'sub',author:['Test Engineer','cases from the approved|rules, never from the code'],script:['qa.mjs lint','every rule and scenario|has a case'],who:[['QA Engineer','did not write the cases,|did not write the code']],
-   back:'Weak or missing case: the analyst changes it. 2 rounds, then the lead rules.',
+  {by:'team',author:['Test Engineer','cases from the approved|rules, never from the code'],script:['qa.mjs lint','every rule and scenario|has a case'],who:[['QA Engineer','did not write the cases,|did not write the code']],
+   back:'Weak or missing case: the Test Engineer changes it. 2 rounds, then the lead rules.',
    rows:[['Where does the expected result come from?','It was copied from what the code does'],['Would two people reach the same verdict?','The expected result is vague'],['Does the check only read back its own data?','It would pass on a broken product'],['Who else uses the code that changed?','An affected screen or caller has no case'],['What about old data, other roles, limits?','Only the happy path is tested']],
    gate:['Run on the real app   /   a script computes the result','Defect: reproduced twice, repaired by the builder, tested again together with what the repair touches.','green'],
    foot:['Finished','All key cases pass on the final build, at every listed screen size.']})
@@ -754,28 +755,28 @@ function newproof(){
 newproof()
 
 // How a wave runs: for each part, the files a step reads (left) and writes (right), and the check on what it writes.
-// A row: reads · step · who does it (symbol, names) · writes · who checks it (symbol, how) · true when the plan of the wave decides who.
+// A row: reads · step · who does it (symbol, names) · writes · who checks it (symbol, how) · true when the plan of the wave decides who · true for a side step most waves skip.
 function fileflow(id,no,title,cat,desc,lead,rows,gate,after){
- const top=200,pitch=90,tall=6,extra=rows.some(r=>r[7])?tall:0,h=top+rows.length*pitch+extra+(gate?96:0)+86
+ const top=200,pitch=90,more=r=>r[7]?6:r[8]?19:0,extra=rows.reduce((s,r)=>s+more(r),0),h=top+rows.length*pitch+extra+(gate?96:0)+86
  let below=0
  open(id,no,title,cat,desc,h,lead)
  shift(-44)
  label(28,188,'Reads','muted');label(278,188,'Step  ·  who does it','muted');label(652,188,'Writes  ·  checked by','muted')
  const mono=s=>/[./<]/.test(s.split(/[ ,]/)[0])
- rows.forEach(([reads,step,kind,who,writes,by,chk,slot],i)=>{
-  const y=top+i*pitch+below,rh=slot?76+tall:76,m=y+rh/2
-  if(slot)below=tall
+ rows.forEach(([reads,step,kind,who,writes,by,chk,slot,side],i)=>{
+  const add=more(rows[i]),y=top+i*pitch+below,rh=76+add,m=y+rh/2
+  below+=add
   rect(28,y,218,rh,'fade',6,'stroke',1.1)
   const rl=reads.split('|'),ry=m-(rl.length-1)*11+5
   rl.forEach((r,k)=>text(40,ry+k*22,r,mono(r)?13:14,'muted',400,'start',mono(r)?'mono':'sans',0,198))
   arr(248,m,274,m)
-  rect(278,y,342,rh,'ink',6)
+  if(side)rect(278,y,342,rh,'none',6,'stroke',1.4,true);else rect(278,y,342,rh,'ink',6)
   if(slot)rect(340,y+6,274,rh-12,'none',5,'sg',1.4,true)
-  mark(kind,306,m,'white',1.12);if(!slot)pathline('M334 '+(y+12)+'V'+(y+rh-12),'muted',1)
+  mark(kind,306,m,side?'light':'white',1.12);if(!slot)pathline('M334 '+(y+12)+'V'+(y+rh-12),side?'stroke':'muted',1)
   const wl=who.split('|'),bots=wl.filter(w=>titled(w,'start')).length,lead=bots>1?23:19,sy=m-(slot?2:wl.length)*lead/2+(bots>1?6:4)
-  text(350,sy,step,16.6,'white',600,'start','sans',0,258)
+  text(350,sy,step,16.6,side?'muted':'white',600,'start','sans',0,258)
   if(slot)BUILDERS.forEach((j,k)=>{const x=350+(k%3)*88,Y=sy+22+Math.floor(k/3)*19;badge(j,x+7,Y-4.6,8.6);text(x+20,Y,j.split(' ')[0],13,'#dad8ce',400,'start','sans',0,67)})
-  else wl.forEach((w,k)=>text(350,sy+21+k*lead,w,14,'#dad8ce',400,'start','sans',0,258))
+  else wl.forEach((w,k)=>text(350,sy+21+k*lead,w,14,side?'light':'#dad8ce',400,'start','sans',0,258))
   arr(622,m,648,m)
   rect(652,y,320,rh,'white',6,'stroke',1.3,true)
   const ol=writes.split('|'),cy=m-ol.length*10.5+5
@@ -793,10 +794,11 @@ function fileflow(id,no,title,cat,desc,lead,rows,gate,after){
 function fileflows(solo){
  const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise',S=solo?' S':' E'
  fileflow('files-1-intent-'+ed,'W1'+S,'Intent: which files it reads and writes','How a wave runs  /  '+E,
-  'Record the request, research the product, ask only what research cannot settle, write intent.md and pass Gate 1.',
+  'Record the request, work out an unclear need, research the product, ask only what research cannot settle, write intent.md and pass Gate 1.',
   'Folders as in a wave started with 5.3 (wave paths SLUG prints them). Older waves keep flat files.',
   [['the request, images|earlier messages','Record the request','lead','the lead alone','intent/raw.md',null,'who it is for, at what moment'],
-   ['intent/raw.md|wiki, pack, code, help, app','Research today’s product','sub','Researcher|one agent per whole question','intent/answers/|intent/discovery.md, ref/','script','lint discovery: questions, 10 areas'],
+   ['intent/raw.md|wiki, code, help, web','Unclear? Find the need','team','Researcher|one per source, they talk|by 5W1H, a real case, fit–gap','intent/needs.md','script','lint needs: case, source, decision',false,true],
+   ['intent/raw.md, needs.md|wiki, pack, code, help, app','Research today’s product','team','Researcher|one per source, they talk','intent/answers/|intent/discovery.md, ref/','script','lint discovery: questions, 10 areas'],
    ['intent/discovery.md|code and web searches','Ask what research cannot settle','person',solo?'you, on a card with options':'the PO, at Gate 1','intent/decisions.md','script','lint: each question shows the search'],
    ['raw.md, discovery.md|decisions.md','Write the intent','lead','the lead alone','intent/intent.md','sub','Business Analyst, after lint']],
   solo?['Gate 1   /   independent reviewer passes intent.md','The intent is then frozen: a new goal is a new request.','green']
@@ -819,10 +821,10 @@ function fileflows(solo){
    ['spec/spec.md, task.md|plan/research/','Plan the build','lead','contracts, stages, screens of each','plan/plan.md','sub',solo?'Solution Architect, for a risky plan':'Solution Architect, on every plan'],
    ['plan/plan.md|spec/spec.md','Split into tasks','lead','[P] = no shared file','plan/tasks.md','script','check-spec: owned files, no clash'],
    ['task.md, req.md|spec.md, plan.md','Check against the intent','sub','Business Analyst','evidence/review/fidelity-r<n>.md','script','start refuses on any drift'],
-   ['plan.md, spec.md|prototype.html','Design the test cases','sub','Test Engineer|while the build runs','.qa/<slug>/testcases.yml|.qa/<slug>/walks.json','sub','QA Engineer, after qa.mjs lint'],
+   ['plan.md, spec.md|prototype.html','Design the test cases','team','Test Engineer|while the build runs','.qa/<slug>/testcases.yml|.qa/<slug>/walks.json','sub','QA Engineer, after qa.mjs lint'],
    ['plan/tasks.md, BRIEF.md','Build team','team','','product code, unit tests|build/handoff/, build/tasks/','script','a failing check first for each P0',true],
    ['the running build|.qa/<slug>/testcases.yml','Stage check','flow','Code Reviewer, QA Engineer|Security Engineer, for a risk','evidence/  (read INDEX.md first)|.qa/<slug>/runs/  (smoke)','script','wave verify: P0 cases, screens'],
-   ['.qa/<slug>/testcases.yml|the finished build','Final run','sub','Test Engineer','.qa/<slug>/report.html','script','qa.mjs: result from the runs'],
+   ['.qa/<slug>/testcases.yml|the finished build','Final run','team','Test Engineer','.qa/<slug>/report.html','script','qa.mjs: result from the runs'],
    ['all of the above','Retro and close','lead','the lead alone','retro.md, report.md|living spec','script','wave close: final run on this build']],
   ['A person tries the build','Only their own words accept or return it.','human'],
   ['Limit','Scripts check form and sources. Reviewers and the QA Engineer judge whether the content is right.'])
@@ -857,6 +859,13 @@ function beside(cx,cy,jobs){
  jobs.forEach((j,i)=>link(span(L,cy,to[i],cy,14,12),j,'ask'))
  mark('lead',L,cy+1,'light',.85);jobs.forEach((j,i)=>badge(j,to[i],cy,SMALL))
 }
+/** A team of two beside the lead: they write to each other, there and back. `other`: a subagent on the lead's other side. */
+function pair(cx,cy,job,other){
+ const [a,b,L]=other?[-62,-26,16]:[-42,-6,38]
+ link('M'+n(cx+a+4)+' '+n(cy-10)+'Q'+n(cx+(a+b)/2)+' '+n(cy-21)+' '+n(cx+b-4)+' '+n(cy-10),job,'say');link('M'+n(cx+b-4)+' '+n(cy+12)+'Q'+n(cx+(a+b)/2)+' '+n(cy+21)+' '+n(cx+a+4)+' '+n(cy+12),job,'say')
+ link(span(cx+L,cy,cx+b,cy,14,12),job,'ask');if(other)link(span(cx+L,cy,cx+62,cy,14,12),other,'ask')
+ mark('lead',cx+L,cy+1,'light',.85);badge(job,cx+a,cy,SMALL);badge(job,cx+b,cy,SMALL);if(other)badge(other,cx+62,cy,SMALL)
+}
 /** More subagents, in a row under the lead. */
 function under(cx,cy,jobs){
  const x=i=>cx+(i-(jobs.length-1)/2)*32,Y=cy+27
@@ -877,10 +886,10 @@ function fan(cx,cy){
 function waveOverview(solo){
  const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise',R='Business Analyst',U='UX Designer'
  open('files-0-overview-'+ed,'W0'+(solo?' S':' E'),'How a wave runs, and who works in each step','How a wave runs  /  '+E,
-  'Before code: intent, then requirement and prototype, each passing a gate. After Gate 2: behaviour spec, plan, tasks and test cases, build, verify and close run automatically. Small badges under each step show who works in it: the lead alone, subagents beside or under the lead, the build team of five engineers as a ring, the stage check as a script that starts three checkers and then a second look. The lines run the way the work goes: from step to step, out from the lead to the subagents and back, round the build team, and from the script through its checkers.',908,
+  'Before code: intent, then requirement and prototype, each passing a gate. A pale side branch from the request to the intent marks an agent team that clarifies a request nobody can act on yet; most waves do not need it. After Gate 2: behaviour spec, plan, tasks and test cases, build, verify and close run automatically. Small badges under each step show who works in it: the lead alone, subagents beside or under the lead, two researchers who write to each other, the build team of five engineers as a ring, the stage check as a script that starts three checkers and then a second look. The lines run the way the work goes: from step to step, out from the lead to the subagents and back, round the build team, and from the script through its checkers.',908,
   solo?'Independent reviewers pass both gates. You answer only business questions research cannot settle.'
       :'The product owner approves both gates. Everything after Gate 2 is automatic.')
- shift(-152)
+ shift(-124)
  add(RUN)
  const X=[113,306.5,500,693.5,887],W=162,g=solo?'green':'human'
  const step=(cx,y,t,u,tone,ph,who,file)=>{
@@ -892,13 +901,16 @@ function waveOverview(solo){
  const person=(x,y)=>mark('person',x,y,'light',.85),lead=(x,y)=>mark('lead',x,y+1,'light',.85)
  const pass=(...jobs)=>(x,y)=>jobs.forEach((j,i)=>badge(j,x+(i-(jobs.length-1)/2)*28,y,SMALL))
  const helped=(...jobs)=>(x,y)=>beside(x,y,jobs)
- label(28,298,'Before code','muted')
+ label(28,268,'Before code','muted')
  ;[['Request','your words','ink',person,'intent/raw.md'],
-   ['Intent','research, then ask','ink',solo?helped('Researcher'):helped('Researcher',R),'discovery.md|intent.md'],
+   ['Intent','research, then ask','ink',(x,y)=>pair(x,y,'Researcher',solo?null:R),'discovery.md|intent.md'],
    ['Gate 1',solo?'reviewer passes':'PO merges',g,solo?pass(R):person,null],
    ['Requirement','rules, screens, flow','ink',solo?lead:helped(R,U),'req.md|prototype.html'],
    ['Gate 2',solo?'reviewers pass':'PO tries and merges',g,solo?pass(R,U):person,null]]
  .forEach(([t,u,tone,who,file],i)=>{step(X[i],308,t,u,tone,36,who,file);if(i<4)run('M'+(X[i]+W/2+1)+' 335H'+(X[i+1]-W/2-2))})
+ // not a step of the flow: a side branch for a request nobody can act on yet
+ add('<g fill="none" stroke="'+C.light+'" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="4 4"><path d="M80 307V299Q80 291 88 291H102"/><path d="M316 291H332Q340 291 340 299V306" marker-end="url(#ar-light)"/><rect x="102" y="279" width="214" height="23" rx="11.5"/></g>')
+ mark('team',119,290.5,'light',.72);text(133,295,'if unclear: clarify → needs.md',12.4,'light',400,'start','sans',0,176)
  run('M887 402V442Q887 454 875 454H125Q113 454 113 466V471','green')
  rect(16,474,968,264,'mint',10)
  label(28,500,'Auto   /   after Gate 2','green')

@@ -39,15 +39,15 @@ Keep the original fee on every finalized invoice.
 The agent you talk to is the **lead**. It plans, settles technical questions itself, and picks one of four ways for each piece of work:
 
 - **Alone,** when the files hang together.
-- **A subagent,** for one job that hands back a result: research or a review. Whoever reviews is always a subagent, apart from the team whose work it judges.
-- **An agent team,** for whoever builds or tests. Each builder owns their files, they settle with each other how the parts fit, and the test engineer asks them directly.
+- **A subagent,** for one thing nobody needs to talk about: a single lookup or a review. It hands back a result. Whoever reviews is always a subagent, apart from the team whose work it judges.
+- **An agent team,** whose members write to each other directly. For whoever builds or tests: each builder owns their files, they settle how the parts fit, and the test engineer asks them directly. And for finding out from two or more sources: one reads the wiki, one the code, one the help pages; the first knows what a screen is called, the second needs that name to search.
 - **A workflow,** to check each finished part, called a **stage**. A script starts the reviewers, then another agent tries to refute what they found.
 
 Whoever checks never wrote the work they judge. A script, not an agent, decides whether a stage may pass.
 
 ## How a wave runs
 
-![Before code: request, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. Under each step stand the agents that work in it: the build team of five kinds of engineer, the stage check, the reviewers. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-0-overview-solo.svg)
+![Before code: request, clarifying it when it is unclear, intent, Gate 1, requirement and prototype, Gate 2. After Gate 2: behaviour spec, plan and tasks, build, verify and close run automatically. Under each step stand the agents that work in it: the build team of five kinds of engineer, the stage check, the reviewers. A person then tries the build.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-0-overview-solo.svg)
 
 | Part | What happens | What you can open | Who passes it |
 |---|---|---|---|
@@ -83,7 +83,7 @@ A wave writes many files, and not all of them are worth keeping. A file stays wh
 
 | After | Stays | Used during the wave only |
 |---|---|---|
-| **Gate 1** | `intent.md`: the problem to solve<br>`raw.md`: the request as it was given<br>`decisions.md`: who decided what, and why | `discovery.md`, `answers/`: research notes<br>`review/`: the reviews |
+| **Gate 1** | `intent.md`: the problem to solve<br>`raw.md`: the request as it was given<br>`needs.md`, when there is one: what each ask means and what is done about it<br>`decisions.md`: who decided what, and why | `discovery.md`, `answers/`: research notes<br>`review/`: the reviews |
 | **Gate 2** | `req.md`: what the product must do<br>`prototype.html`: the version you can click through<br>`ref/`: the pictures these files point to | `storyboard.json`, `places/`: what the script builds the prototype from |
 | **Build** | Code and unit tests, in the product repo | `spec.md`, `plan.md`, `tasks.md`, hand-over notes, evidence of the checks |
 | **Test** | Test cases and automated tests in `.qa/`, for later waves to run again | Screenshots and results of each run |
@@ -110,19 +110,31 @@ Why a separate agent: [Anthropic found](https://www.anthropic.com/engineering/ha
 
 **The question at Gate 1: did we understand the problem and the goal?** No solution is discussed yet.
 
-![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
+![Intent: record the request in raw.md, work out an unclear need in needs.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
 
 ### The files
 
 | File | What it holds | Rule |
 |---|---|---|
 | `raw.md` | Your request as you gave it, who it is for and at what moment | Never reworded |
+| `needs.md` | Only when a request is unclear: each ask told as one real case, what the software does with it today, and what will be done | An ask nobody understands gets a question, never an intent |
 | `answers/` | How the job is done today, from the team's wiki, help pages and earlier requests | One whole question per agent, each answer with sources |
 | `discovery.md` | Facts about today's product, ten areas rated clear, partial or missing, and what is still unknown | Every fact names a source, such as `checkout/fees.ts:22` |
 | `decisions.md` | Every answer and every choice, with who made it | Rows are added, never changed |
 | `intent.md` | The problem and the wanted result, on one page | Plain words, no solution; the notes at its end cite the files above |
 
 ### How the agent gets there
+
+**First, when the request is unclear: what does this person need?** A customer's ticket often says "the total is still wrong" and nothing more. That may be a fault, a setting nobody switched on, something new, or only a question. Picking a solution now means picking the one nearest to the words. So the agent works it out before it writes an intent:
+
+- **It tells the ask as one real case.** "An order of ₫520,000 with ₫15,000 shipping, paid, then cancelled: the July report should show ₫0 shipping." What it had to guess is marked as a guess. Then who, what, when, where, why and how ([5W1H](https://accedia.com/insights/blog/using-the-5w-1h-method-for-software-business-analysis)) show what the case still lacks.
+- **It looks for what it does not understand** before it asks anybody. An agent team does this: one agent for the wiki, one for the code, one for the help pages and the web, and they compare what they find.
+- **It puts that case through today's software** ([fit–gap](https://learn.microsoft.com/en-us/training/modules/fit-gap-analysis/4-analysis)). What comes out, and by which setting?
+- **It decides each ask:** explain, set, fix, add, or ask. Only what the software cannot do yet gets an intent. An ask nobody understands becomes a question, and the others go on.
+
+You get one page, `needs.md`, on which you find each of your rows and say "yes" or "no, this one is wrong". A request that is already clear skips this.
+
+**Then, for the intent:**
 
 1. **Research first.** It reads the wiki, the code, the help pages and the running screen before it asks anything.
 2. **Separate the problem from the means.** "Free shipping from ₫500,000" is a means. The problem behind it may be that buyers leave when they see the fee.
@@ -385,7 +397,7 @@ At the end a script lists what went wrong or was corrected in the wave. The agen
 ## Good to know
 
 - **Scripts check form and sources, not truth.** Independent reviewers judge the content, and a person tries the result.
-- **Agent teams are experimental in Claude Code.** The installer asks once whether to switch them on (`npx feature-wave --teams` does it without asking); `npx feature-wave check` says whether they are on. Without them builders and test engineers are plain subagents and the lead passes their messages on.
+- **Agent teams are experimental in Claude Code.** The installer asks once whether to switch them on (`npx feature-wave --teams` does it without asking); `npx feature-wave check` says whether they are on. Without them the same agents run as plain subagents and the lead passes messages on.
 - **The evidence is still small.** What was measured, and what was not: [known limits](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md#known-limits).
 
 Working with a product owner? The [enterprise edition](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) puts the intent and the prototype on pull requests for approval. A machine holds one edition at a time.

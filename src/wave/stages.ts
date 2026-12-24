@@ -170,15 +170,16 @@ export function strategy(d: Dict, st: Dict): string {
 }
 
 export interface RouteOptions {
-  items: number; coupled: boolean; specialist: boolean; dialogue: boolean; interactive: boolean; teams_available: boolean; read_only: boolean; repeated: boolean; workflows_available: boolean;
+  items: number; coupled: boolean; specialist: boolean; dialogue: boolean; interactive: boolean; teams_available: boolean; read_only: boolean; review: boolean; repeated: boolean; workflows_available: boolean;
 }
 export function recommend(a: RouteOptions): void {
   check(a.items >= 1, "Positive item count required");
   const [choice, why] =
     a.coupled ? ["solo", "Sequential or shared edits"]
       : a.repeated && a.workflows_available && a.items > 1 ? ["dynamic-workflow", "Many items of one kind that need no talk: combine and verify the outputs"]
-        : (a.items > 1 || a.specialist) && !a.read_only && ((a.teams_available && a.interactive) || teamsHere()) ? ["agent-teams", "Whoever builds is a team member: own files, direct talk with the others and the test engineers"]
-          : a.items > 1 ? ["parallel-subagents", "Independent tasks, batch within policy limits"]
+        : (a.items > 1 || (a.specialist && !a.read_only)) && !a.review && ((a.teams_available && a.interactive) || teamsHere())
+          ? ["agent-teams", a.read_only ? "Researchers on their own sources who tell each other what they find" : "Whoever builds is a team member: own files, direct talk with the others and the test engineers"]
+          : a.items > 1 ? ["parallel-subagents", a.review ? "Reviewers judge apart from each other" : "Independent tasks, batch within policy limits"]
             : a.specialist ? ["subagent", "Isolated specialist context"] : ["solo", "One bounded task"];
   print(dumps(dict({ strategy: choice, reason: why })));
 }

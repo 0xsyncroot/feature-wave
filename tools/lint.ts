@@ -19,11 +19,11 @@ const DOMAIN = re(String.raw`\b(payroll|salary|excel|bảng lương|tiền lươ
 // Optional local list of private product and project names (one per line, git-ignored): tools/private-terms.txt
 const TERMS = path.join(path.dirname(fileURLToPath(import.meta.url)), "private-terms.txt");
 const PRIVATE = fs.existsSync(TERMS) ? readText(TERMS).split("\n").map((t) => t.trim()).filter((t) => t && !t.startsWith("#")) : [];
-const BUDGET: Record<string, number> = { "SKILL.md": 92, "front.md": 130, "prototype.md": 45, "prototype-use.md": 40, "prototype-canvas.md": 30, "packs.md": 50, "gates.md": 80 };
+const BUDGET: Record<string, number> = { "SKILL.md": 92, "front.md": 130, "prototype.md": 45, "prototype-use.md": 40, "prototype-canvas.md": 30, "packs.md": 50, "gates.md": 80, "clarify.md": 45 };
 // Files carried from the 3.x base keep their own history; only the files written for Phase A must be free of domain words.
 const PHASE_A = [
-  "SKILL.md", "front.md", "prototype.md", "prototype-use.md", "prototype-canvas.md", "packs.md", "gates.md", "design-gate.md", "ask-sources.md",
-  "templates/intent.md", "templates/req.md", "templates/decisions.md", "templates/prototype-shell.html", "templates/kit-runtime.js",
+  "SKILL.md", "front.md", "prototype.md", "prototype-use.md", "prototype-canvas.md", "packs.md", "gates.md", "design-gate.md", "ask-sources.md", "clarify.md",
+  "templates/needs.md", "templates/intent.md", "templates/req.md", "templates/decisions.md", "templates/prototype-shell.html", "templates/kit-runtime.js",
   "scripts/proto-check.mjs", "scripts/proto-kit.mjs", "scripts/proto-walk.mjs", "scripts/proto-draft.mjs", "scripts/proto-canvas.mjs", "scripts/req-read.mjs",
   "default-ui/tokens.css", "default-ui/components.css", "default-ui/components.md", "default-ui/STANDARD.md", "default-ui/fonts.css", "default-ui/fonts/OFL.txt",
   "default-ui/icons/icons.json", "default-ui/icons/LICENSE.txt", "scripts/default-ui.mjs", "scripts/wave-guard.sh",
@@ -49,7 +49,7 @@ const GONE: [RegExp, string][] = [
   [/detached trial tree/, "a trial builds in a worktree (side-by-side.md)"],
   [/`wave ask\b|worktree\.md/, "removed in 6.5.0"],
   [/(?:by|the) agent team (?:checks|reviews|audits)|(?:done|checked) by the agent team/, "those who judge are independent agents, never the team that builds"],
-  [/(?<![\w-])(?:brief-judge|intent-reviewer|ui-ux-designer|performance-engineer|database-engineer|game-developer|wave-(?:critic|researcher|builder|design-reviewer|auditor)|test-(?:designer|executor|reviewer))(?![\w-])/, "renamed or merged into another role in 6.6.0 (`was` in roles.json)"],
+  [/(?<![\w-])(?:brief-judge|intent-reviewer|ui-ux-designer|performance-engineer|database-engineer|game-developer|wave-(?:critic|researcher|builder|design-reviewer|auditor)|test-(?:designer|executor|reviewer))(?![\w-])/, "renamed or merged into another role (`was` in roles.json)"],
   [/one-off scripts go in `work/, "scripts go to .qa/<slug>/probes/"],
 ];
 export function goneRules(files: string[], name: (f: string) => string): string[] {

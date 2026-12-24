@@ -67,7 +67,7 @@ function workflowHint(x: Record<string, unknown>): string | null {
 /** Words cannot tell a wrong ban from a good reason; `wave verify` looks at whether the tests ran. */
 function missionHint(tool: string, x: Record<string, unknown>): string | null {
   const text = [x.prompt, x.message, x.script, ...strings(x.args)].filter((s) => typeof s === "string").join("\n");
-  if (tool === "Agent" && NO_TESTS.includes(jobOf(String(x.subagent_type)))) return null;
+  if (tool === "Agent" && (NO_TESTS.includes(jobOf(String(x.subagent_type))) || /^\W*(?:Job:\s*design|Mission:\s*cases)\b/m.test(text))) return null; // whoever writes or reviews cases runs none
   const s = heldTest(text);
   return s && `This mission went out and may hold back a test: "${s}". Nothing was stopped; ignore this if it is not a ban.\n` +
     "If another run has the test (in progress, a shared tree, a batch run), send the agent one line: `Tests run by: <who> → <result file>`. Otherwise tell it to run the checks of its files: `wave verify` refuses the stage without them.\n" +

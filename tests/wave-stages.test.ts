@@ -345,12 +345,14 @@ test("routes", () => {
     ["--items 5 --coupled", "solo"],
     ["--items 2 --dialogue --teams-available", "parallel-subagents"],
     ["--items 2 --teams-available --interactive", "agent-teams"],
-    ["--items 2 --teams-available --interactive --read-only", "parallel-subagents"],
+    ["--items 2 --teams-available --interactive --read-only", "agent-teams"],
+    ["--items 2 --teams-available --interactive --review", "parallel-subagents"],
     ["--items 20 --repeated", "parallel-subagents"],
     ["--items 20 --repeated --workflows-available", "dynamic-workflow"],
     ["--items 3 --repeated --workflows-available", "dynamic-workflow"], // how many are "many" is the lead's call, not a number of the script
     ["--specialist --teams-available --interactive", "agent-teams"], // one builder is a team member too
     ["--specialist --teams-available --interactive --read-only", "subagent"], // whoever judges or looks up stays apart
+    ["--specialist --teams-available --interactive --review", "subagent"],
   ] as const) {
     const r = node(WAVE, ["route", ...args.split(" ").filter(Boolean)], { cwd: p.root.dir });
     if (r.code) throw Error(r.out);

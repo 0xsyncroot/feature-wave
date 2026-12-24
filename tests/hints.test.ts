@@ -120,7 +120,9 @@ test("other missions pass", () => {
     const r = send(R, "Agent", { subagent_type: "software-engineer", prompt: s });
     assert.deepEqual([r.code, r.out], [0, ""], s);
   }
-  assert.equal(send(R, "Agent", { subagent_type: "test-engineer", prompt: "Design only, do not run tests." }).code, 0);
+  for (const [role, job] of [["test-engineer", "Job: design"], ["qa-engineer", "Mission: cases"]] as const)
+    assert.equal(warned(R, "Agent", { subagent_type: role, prompt: `${job}. Test run demo.\nDo not run the tests.` }), "", job);
+  assert.notEqual(warned(R, "Agent", { subagent_type: "test-engineer", prompt: "Job: run. Test run demo.\nDo not run the tests." }), "");
   assert.equal(send(tmp(), "Agent", { subagent_type: "qa-engineer", prompt: "do not run tests" }).code, 0, "no wave");
 });
 

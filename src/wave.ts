@@ -24,7 +24,7 @@ function parser(): Parser {
   ap.sub("roles", "list job titles, agent types and responsibilities");
   ap.sub("policy", "print limits and modes");
   const route = ap.sub("route", "recommend execution for one work group, pass confirmed capabilities only").add("--items", { int: true, default: 1 });
-  for (const o of ["coupled", "specialist", "dialogue", "interactive", "teams-available", "read-only", "repeated", "workflows-available"]) route.add("--" + o, { action: "true" });
+  for (const o of ["coupled", "specialist", "dialogue", "interactive", "teams-available", "read-only", "review", "repeated", "workflows-available"]) route.add("--" + o, { action: "true" });
   add("init", "initialize from an approved task.md in .wave/slug")
     .add(["--fast", "--solo"], { dest: "solo", nargs: "+", metavar: "FILE", help: "fast lane: registers S1 with the lead as owner (no UI, samples or unknowns); wave start S1 after test design" })
     .add("--manual", { action: "true", help: "require actual user acceptance per stage" })

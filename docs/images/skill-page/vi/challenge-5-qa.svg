@@ -28,7 +28,7 @@
 <path d="M300 250L356 250" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M632 250L688 250" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <path d="M832 298V316Q832 324 824 324H171Q163 324 163 316V300" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)" stroke-dasharray="5 6"/>
-<rect x="182.3" y="310" width="631.3" height="28" rx="0" fill="#faf9f5"/>
+<rect x="155.7" y="310" width="684.7" height="28" rx="0" fill="#faf9f5"/>
 <text x="498" y="330" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" fill="#a83e20">Case yếu hoặc thiếu thì Test Engineer sửa. Sau 2 vòng, lead quyết.</text>
 <text x="28" y="370" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">REVIEWER TỰ HỎI</text>
 <text x="512" y="370" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">TRẢ VỀ KHI</text>

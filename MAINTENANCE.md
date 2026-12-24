@@ -453,7 +453,8 @@ Each line has the colour of the agent it belongs to.
 | Way | Who | Why not another way |
 |---|---|---|
 | Agent team | Every builder, also one alone, and the test engineers (`td-…`, `tx-…`) | They make things that must fit: an interface, test data, a defect and its repair |
-| Plain subagent | Whoever judges (code, security, QA, plan, intent, screens), a lookup, research | A team member gets messages from the one it judges; a lookup returns once and needs no talk |
+| Agent team | Two or more researchers, one per source | One finds the name the other needs to search; contradictions are settled between them ("Finding out is team work" below) |
+| Plain subagent | Whoever judges (code, security, QA, plan, intent, screens), a single lookup | A team member gets messages from the one it judges; a lookup returns once and needs no talk |
 | Workflow | The checks of one built stage; many items of one kind | Fixed steps on one build, results in one form, no step lost |
 
 - `inTeam` (`src/wave/stages.ts`) no longer asks for a second builder: `auto` means a team member whenever the session has Agent Teams. `--no-team` is the one way out and wants a reason in STATUS.
@@ -499,3 +500,59 @@ The input names the lead's `session_id`, so `.wave/touched.log` counts a member'
 
 - A builder alone as a team member, and a test engineer as a member, with a real model. The owner saw teams of builders work (6.1.0); these two are new.
 - The two hooks on native Windows, and with members in split panes.
+## The need before the intent (2026-12-24)
+
+Reported by a user: a customer's request is often too raw to tell whether the software needs a fix, a setting, something new or only an explanation. The agents chose the solution nearest to the words, and the user had to correct each one.
+
+**What was there.** The search ladder (wiki, code, help, web) stood in Phase A step A1, so it ran only after a request had been classed as a feature or a flow change. An unclear one could go to a route with three quick lookups.
+
+**What was added.** `clarify.md`, called by task-brief step I1a before any route: say each ask back as one case, find out what it means, put the case through today's software, decide per ask (explain, set, fix, add, ask back), show one page `needs.md`. Only "add" leads to an intent. `phase-a.mjs lint needs` checks the page; `lint intent` refuses an intent for an ask that was explained, set or not understood.
+
+**Measured on real tickets with known outcomes**, the key written before the runs, one run each, the last two rounds scored by the author of the change:
+
+| Round | Without the step | With it |
+|---|---|---|
+| 7 rows of one sheet, a fresh reader looks for 8 answers | 6 intents, 1 of 8 found at once | one page and 2 intents, 6 of 8 |
+| 6 tickets, 2 points each | 9 of 12; one intent holding six unrelated asks | 9 of 12; one page and 1 intent |
+| 7 tickets, 2 points each: the two missed before and five others, after the fix below | not run | 12 of 14; the two missed before went from 1 of 4 points to 4 of 4 |
+
+- **The step did not make the answers more accurate at first.** In the second round it sorted the work better and was right as often. Both misses had one root: the customer's "it is wrong" and "it is missing" were taken as facts. Hence the two traps in step 3, and "fix" only for a fault that was seen or found in the code.
+- **Old pages mislead.** One agent read an old help page and called a feature missing that had shipped four months before; the answer key had the same mistake. Hence "newest page and release notes".
+- **It costs time.** The six tickets took 32 minutes with the step and 24 without; the last round took 13 and 22 minutes for four and three tickets.
+- One ticket of the last round was scored by the current help page, because the feature had shipped after the key's source was written.
+- The other slip of that round: the software already blocked the wrong entry and named the item, and the agent still proposed a new screen aid. Hence the last sentence of "add" in step 4; written after the round, not tried again.
+- Not shown: how it does with a product owner in a real week, with the running software at hand, or on a second product. The tickets came from one product, and only its wiki and help pages could be read.
+
+## Finding out is team work, and the prompt carries the surroundings (2026-12-24)
+
+Two requests of the user: the mechanism goes where it fits, so research is an agent team as soon as two or more look; and whoever searches the wiki, the code or CodeGraph gets a prompt as full as the user would type it.
+
+**What was there.** "Building with two or more people is an agent team" (6.1.0) had been written as if it were the only place for a team; research always went to lone subagents. The prompt in `ask-sources.md` said `Source: <folder>` and nothing about CodeGraph, so its quality hung on the lead.
+
+**What changed.** One agent per source (wiki, code, help pages and web), as a team that passes on names and settles contradictions. A plain subagent is for one thing nobody needs to talk about, and for every reviewer. `wave route --read-only` with two or more now says `agent-teams`; `--review` gives subagents. The prompt names the request word for word, the case, the product, the repo and what lives where, how CodeGraph answers, where the wiki starts, which source counts, and what is known.
+
+**Tried** on two requests about code, keys of ten facts written first, one run each, scored by the author of the change:
+
+| Prompt | Small repo | Large repo (2,495 files, indexed) | Beyond the key |
+|---|---|---|---|
+| Two lines and the folder | 9 | 10 | little; no advice what to do |
+| Full, one agent | 10 | 10 | ran the program; each way the person may have gone, with its sign; a decision |
+| Full, a team of two (documents, code) | not run | 10 | the real app hides the switch the code offers, so the advice changed; two wrong places in the documents, settled between them |
+
+- **The full prompt did not find many more facts of the key.** The model finds those from two lines as well. The gain is in what can be decided from the answer. Two requests and one run each are too few for more than that.
+- **A list of sources can narrow the search.** The lone agent with the full prompt missed the report of the real app, because its folder was not in the list; the agent with two lines found it. Hence "where to begin, not a fence".
+- **Cost:** 150,000 and 243,000 tokens for the short prompts, 168,000 and 317,000 for the full ones, 500,000 for the team of two; two to five minutes each.
+- Named agents wrote to each other directly in the desktop app. Print mode was not tried.
+
+## One QA Engineer, and no old role left behind (2026-12-24)
+
+> **Taken back the same day, before a release: Test Engineer and QA Engineer are two roles again.** The owner looked at it once more after the team-first change and decided for two. Since then the two differ in where they work, not only in the moment: the Test Engineer writes and runs cases inside the agent team, the QA Engineer judges from outside it and has no `Edit`. With one title, a `name` on the call could be right or wrong, and `wave guard` could not tell which. The pictures show the difference now. What stays from this section: the upgrade that removes dropped roles, `needs.md` as a side branch, 5W1H.
+
+- **What was wrong.** The pictures showed a Test Engineer among the subagents and a QA Engineer in the workflow, and the owner could not tell them apart. Both test; what differs is the moment. Two titles had been kept so that the author of the cases does not review them, but 6.6.0 had already settled that independence comes from a fresh run, not from another title.
+- **Now.** `qa-engineer` has four jobs, one per mission: `design`, `review`, `run`, `stage`. Whoever wrote the cases does not review them; the guide starts another agent for that. The text of each job is the one it had. 12 roles: the Researcher and 11 files.
+- **Given up.** The checker of a stage could not use `Edit`; the author of the cases needs it, so the role has it now. It had `Write` and `Bash` before. A changed file changes the snapshot, and `wave verify` refuses an audit of another snapshot.
+- **Older waves:** `test-engineer`, `test-designer` and `test-executor` are in `was` of `qa-engineer`. `tools/lint.ts` refuses the names in guides.
+- **Upgrades.** The record of the last install already removed dropped roles. Without that record (`feature-wave-version.json` lost) the installer took `qa-engineer.md` for a file of the user's and stopped, and it left dropped roles where they were. Now a role file whose text names a skill of this package counts as ours; `tools/legacy-files.txt` lists the names to look for, and a test compares it with every `was`. A file of the same name that does not mention the package stays. Everything removed is in the backup.
+- **Tried** in temporary folders: 5.4.0 (22 role files) and 6.8.0, solo and enterprise, with and without the record, and with a role file edited by hand: 11 files left each time. A user's own `test-engineer.md` stayed. The joined role was not run by an agent.
+- The overview pictures show the clarifying of an unclear request (`needs.md`) as a pale side branch from the request to the intent. A first version drew it as a step like the others; the owner refused it, because most waves do not take it.
+- **5W1H** joined step 1 of `clarify.md` on the owner's question: a check of what a case still lacks (where and why were missing from "a person, a moment, what goes in, what should come out"). It is a common questioning technique without one agreed source; the page cited is a product owner's account, not a standard. It shows holes, not misunderstandings. Not tried on a ticket.

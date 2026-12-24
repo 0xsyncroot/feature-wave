@@ -16,12 +16,12 @@ What each step reads, what it writes and who checks it. The examples use one req
 
 ## 1. Intent: did we understand the problem?
 
-![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
+![Intent: record the request in raw.md, work out an unclear need in needs.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
 
 <details>
 <summary>The same picture for the solo edition</summary>
 
-![Intent: record the request in raw.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
+![Intent: record the request in raw.md, work out an unclear need in needs.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
 
 </details>
 
@@ -30,42 +30,48 @@ What each step reads, what it writes and who checks it. The examples use one req
 - Reads: Your words, attachments, earlier messages
 - Writes: `raw.md`: who it is for and at what moment
 
-**2. Ask how the job is done today**
+**2. Work out the need, when the request does not say it**
 
-- Reads: The team's wiki (a folder of .md files or an MCP server), help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague; each goes to its own agent, all at once, which reads the source by the project's own rules (CLAUDE.md, MCP tools)
+- When: for one of the asks nobody can finish "<who> needs <what>, for example <one real case>, and the software will <explain, set, fix, add>", or a customer sent a list of asks
+- Reads: `raw.md`; the wiki, the code (CodeGraph when indexed), the help pages and the web, one agent on each, as a team that talks: what do these words mean in this work, and what does the software do with this case today? The lead tells each of them everything it needs to search: the product and its other names, the repo and what lives where, how CodeGraph answers, where the wiki starts, and which source counts when two disagree
+- Writes: `needs.md`: per ask the case, labelled clear, guess or not understood; today's result with its source; one decision (explain, set, fix, add, ask). `lint needs` refuses a decision on an ask nobody understood and a guess without a question. Only `add`, or a fix that changes behaviour, goes on to the steps below; the guide is `clarify.md`
+
+**3. Ask how the job is done today**
+
+- Reads: The team's wiki (a folder of .md files or an MCP server), help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague; one agent per source reads it by the project's own rules (CLAUDE.md, MCP tools). Two or more are an agent team: they pass on the names of screens and functions, and settle where the sources disagree
 - Writes: One answer with sources per question in `answers/`; a script refuses a wave without them
 
-**3. Research today's product**
+**4. Research today's product**
 
 - Reads: Matching lessons from earlier waves, the product's capability list, the code (CodeGraph when indexed), help pages, the running screen
 - Writes: `discovery.md` (each fact with its source), `discovery-web.md`, screenshots in `ref/`
 
-**4. Separate the problem from the means**
+**5. Separate the problem from the means**
 
 - Reads: `raw.md`, `discovery.md`
 - Writes: The problem (X) and the means the request names (Y)
 
-**5. Rate ten areas**
+**6. Rate ten areas**
 
 - Reads: `discovery.md`
 - Writes: A coverage table: scope, data, flow, non-functional, integrations, edge cases, constraints, terms, completion, placeholders; each clear, partial or missing, with evidence
 
-**6. Settle unknowns**
+**7. Settle unknowns**
 
 - Reads: `discovery.md`, the code, the web, the running product
 - Writes: Researchable: back to research. Reversible: the agent decides and gives a reason. Business, only after the search is written down (code searched, web queries and what they found): asked with options, recommended one first, independent questions together. Recorded in `decisions.md`
 
-**7. Write the intent**
+**8. Write the intent**
 
 - Reads: The template and the files above
 - Writes: `intent.md`: a page in plain words for the person who approves (problem, outcome, journey, affected users and systems, constraints, open questions), with no solution on it, and a table of notes for the agents: the real problem, the means the request names, a case where they are built and the problem stays, each with its source. `req.md` must answer that case. An idea for a solution goes to `decisions.md` and waits there for `req.md`
 
-**8. Check, then Gate 1**
+**9. Check, then Gate 1**
 
 - Reads: `intent.md` and its sources; two fresh agents read only the page (enterprise)
 - Writes: `evidence/review/intent-r<n>.md`, `evidence/review/reader-r<n>.md`, the gate record
 
-**9. Freeze**
+**10. Freeze**
 
 - Reads: `intent.md`
 - Writes: Its fingerprint in the `Built from:` line of `req.md`
@@ -147,7 +153,7 @@ Feedback on the prototype goes down the chain from the highest file it touches: 
 <details>
 <summary><strong>The prompts the agent answers (shortened)</strong></summary>
 
-Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First give each source one whole question through its own agent. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
+Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First put one agent on each source, as a team that talks, with whole questions and everything they need to know to search. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
 
 The page of `intent.md`: "You have done the research. The person who decides has not: they know their work, not this project, and they have a few minutes: about 600 words in Vietnamese, 450 in English. Write what they need to say 'yes, that is it' or 'no, this line is wrong'. First answer five questions, one sentence each. What does it cost whom today? What will they be able to do? Where does it still go wrong if we build exactly what was asked? What did we assume that only this person can confirm? What must they decide? Open with what you need from them. Say each thing once. Take out what they would not miss when deciding; cut repetition, never meaning. Mark last: bold for the five answers, italic in quotes for somebody's own words, 🔴 for a line where being wrong costs money, data, health or a right."
 
@@ -237,7 +243,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 **14. Stuck, or a choice to make** · Lead
 
 - Writes: the decision, with its reason, in the Decisions of `plan/plan.md`; an answer of the person word for word in `STATUS.md`
-- Checked by: Nobody. The lead looks it up first (CodeGraph, the wave's files, the wiki through its own agent, the running product) and decides what can be undone. What belongs to a person goes out as an AskUserQuestion card with options: access, money, something irreversible, scope, a business rule the sources do not settle, a new visual direction, leaving a test out
+- Checked by: Nobody. The lead looks it up first (CodeGraph, the wave's files, the wiki and other sources through agents, the running product) and decides what can be undone. What belongs to a person goes out as an AskUserQuestion card with options: access, money, something irreversible, scope, a business rule the sources do not settle, a new visual direction, leaving a test out
 
 **15. The environment cannot run a test** · Lead
 
