@@ -57,14 +57,14 @@ For a given stage, a depends-on relationship determines which work must already 
 
 ![The original request is separated into asks. Visible behavior enters intent and prototype. Routine changes are scoped and linted. Direct fixes and test-only work have separate exits.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/1-intake.svg)
 
-The `task-brief` skill captures each original ask. A new journey or an open business decision goes to discovery before the final brief is compiled. A documented non-UI fix can start with a grounded brief. In Enterprise, marking UI work requires Phase A on a build brief. An isolated, reversible edit without UI or shared contracts can go directly to the lead. A test-only request goes to `acceptance-testing` and grants no authority to edit the product.
+The `task-brief` skill captures each original ask. A new journey or an open business decision goes to discovery before the final brief is compiled. A documented non-UI fix can start with a grounded brief. In Enterprise, UI work that is not direct requires Phase A. An isolated edit that putting the code back undoes goes directly to the lead, also on a screen. A test-only request goes to `acceptance-testing` and grants no authority to edit the product.
 
-There are two routes and no size tiers. Each step of a wave runs on its own condition.
+One flow and no size tiers: intent, prototype, plan, build, test, hand-over. How deep each step goes follows from four counts taken from the code: what the feature adds, changes and reaches, and who loses what when it is wrong. `direct` is the name for work with four small counts, `feature-wave` for the rest; there only the steps its counts name go deep.
 
 | Route | When | What runs |
 |---|---|---|
-| direct | Small, reversible, root cause known, a decisive check; no UI, sample gate, shared contract or sensitive area | The lead writes the failing test first, fixes it and reports both runs. No wave. |
-| feature-wave | Everything else | The steps below, each on its own condition. |
+| direct | Adds one control, column, option or wording to something that is there; changes no flow for anybody else; everybody it reaches gets the same as before; wrong for a week costs nobody money, data, access or privacy; it can be tried here | What was understood, a picture where seeing helps, a short plan, build (a fault: failing test first), a quick test on the running program, hand-over. No wave. |
+| feature-wave | Everything else | The same steps, deep where a count asks for it. |
 
 | Step | Runs when |
 |---|---|

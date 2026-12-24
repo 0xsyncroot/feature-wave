@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 744" width="1000" height="744">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" viewBox="0 0 1000 790" width="1000" height="790">
 <title id="title">How the tests are challenged</title>
 <desc id="description">The Test Engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. A defect goes to the builder and is tested again.</desc>
 <defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
-<rect x="0" y="0" width="1000" height="744" rx="12" fill="#faf9f5"/>
+<rect x="0" y="0" width="1000" height="790" rx="12" fill="#faf9f5"/>
 <text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">FIGURE C5</text>
 <text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">FLOW 4  /  BOTH EDITIONS</text>
 <text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">How the tests are challenged</text>
@@ -18,8 +18,8 @@
 <text x="163" y="275.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="258">rules, never from the code</text>
 <rect x="360" y="204" width="270" height="92" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="495" y="233.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="258">qa.mjs lint</text>
-<text x="495" y="256.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">every rule and scenario</text>
-<text x="495" y="275.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">has a case</text>
+<text x="495" y="256.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">every rule covered, a reason</text>
+<text x="495" y="275.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#595851" data-width="258">when there are many cases</text>
 <g><rect x="367.7" y="212.4" width="14.7" height="11.2" rx="1.7" fill="none" stroke="#1c1b18" stroke-width="1.3"/><path d="M370.8 215.6L373.3 218L370.8 220.4" fill="none" stroke="#1c1b18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M375.4 220.5L379.1 220.5" fill="none" stroke="#1c1b18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g>
 <rect x="692" y="204" width="280" height="92" rx="6" fill="#f6e3d9"/>
 <g><path d="M778.9 216.6V215" stroke="#3b8a35" stroke-width="1.6" stroke-linecap="round"/><path fill-rule="evenodd" fill="#3b8a35" d="M775.1 216.5H782.8q2.6 0 2.6 2.6V221.6q0 2.6 -2.6 2.6H775.1q-2.6 0 -2.6 -2.6V219.1q0 -2.6 2.6 -2.6ZM775.2 220.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM780.3 220.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z"/><rect x="769.2" y="225.3" width="19.4" height="13.9" rx="3.5" fill="#deebdd" stroke="#3b8a35" stroke-width="1.3"/><g transform="translate(773.3 226.7) scale(0.465)" fill="none" stroke="#3b8a35" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4H4.5V21.5H19.5V4H15.5M8.5 2.3H15.5V6H8.5ZM8.4 13.6 11 16.2 15.8 11"/></g></g>
@@ -34,37 +34,42 @@
 <text x="28" y="370" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">WHAT IT TRIES TO PROVE WRONG</text>
 <text x="512" y="370" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">SENT BACK WHEN</text>
 <rect x="28" y="382" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="407" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Where does the expected result come from?</text>
+<text x="42" y="407" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Which wrong build does only this case catch?</text>
 <path d="M490 401L508 401" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
 <rect x="512" y="382" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="407" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">It was copied from what the code does</text>
+<text x="526" y="407" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">None: the case is folded or dropped</text>
 <rect x="28" y="428" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="453" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Would two people reach the same verdict?</text>
+<text x="42" y="453" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Where does the expected result come from?</text>
 <path d="M490 447L508 447" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
 <rect x="512" y="428" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="453" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">The expected result is vague</text>
+<text x="526" y="453" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">It was copied from what the code does</text>
 <rect x="28" y="474" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="499" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Does the check only read back its own data?</text>
+<text x="42" y="499" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Would two people reach the same verdict?</text>
 <path d="M490 493L508 493" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
 <rect x="512" y="474" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="499" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">It would pass on a broken product</text>
+<text x="526" y="499" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">The expected result is vague</text>
 <rect x="28" y="520" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="545" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Who else uses the code that changed?</text>
+<text x="42" y="545" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Does the check only read back its own data?</text>
 <path d="M490 539L508 539" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
 <rect x="512" y="520" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="545" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">An affected screen or caller has no case</text>
+<text x="526" y="545" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">It would pass on a broken product</text>
 <rect x="28" y="566" width="460" height="39" rx="5" fill="#f5f4ef"/>
-<text x="42" y="591" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">What about old data, other roles, limits?</text>
+<text x="42" y="591" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Who else uses the code that changed?</text>
 <path d="M490 585L508 585" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
 <rect x="512" y="566" width="460" height="39" rx="5" fill="#f6e3d9"/>
-<text x="526" y="591" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Only the happy path is tested</text>
-<path d="M500 610L500 635" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
-<rect x="28" y="638" width="944" height="64" rx="6" fill="#28584a"/>
-<text x="500" y="663.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="932">Run on the real app   /   a script computes the result</text>
-<text x="500" y="686.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#eaf4f1" data-width="932">Defect: reproduced twice, repaired by the builder, tested again together with what the repair touches.</text>
-<g><rect x="49.9" y="660.8" width="24.2" height="18.4" rx="2.8" fill="none" stroke="#fffefa" stroke-width="2.1"/><path d="M55.1 666.1L59.2 670L55.1 673.9" fill="none" stroke="#fffefa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M62.7 674.1L68.7 674.1" fill="none" stroke="#fffefa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
-<path d="M28 720L972 720" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="28" y="750" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">FINISHED</text>
-<text x="970" y="750" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">All key cases pass on the final build, at every listed screen size.</text>
+<text x="526" y="591" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">An affected screen or caller has no case</text>
+<rect x="28" y="612" width="460" height="39" rx="5" fill="#f5f4ef"/>
+<text x="42" y="637" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">What about old data, other roles, limits?</text>
+<path d="M490 631L508 631" fill="none" stroke="#a83e20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<rect x="512" y="612" width="460" height="39" rx="5" fill="#f6e3d9"/>
+<text x="526" y="637" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16.2" font-weight="400" fill="#1c1b18" data-width="436">Only the happy path is tested</text>
+<path d="M500 656L500 681" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="28" y="684" width="944" height="64" rx="6" fill="#28584a"/>
+<text x="500" y="709.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="932">Run on the real app   /   a script computes the result</text>
+<text x="500" y="732.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#eaf4f1" data-width="932">Defect: reproduced twice, repaired by the builder, tested again together with what the repair touches.</text>
+<g><rect x="49.9" y="706.8" width="24.2" height="18.4" rx="2.8" fill="none" stroke="#fffefa" stroke-width="2.1"/><path d="M55.1 712.1L59.2 716L55.1 719.9" fill="none" stroke="#fffefa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M62.7 720.1L68.7 720.1" fill="none" stroke="#fffefa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M28 766L972 766" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="796" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">FINISHED</text>
+<text x="970" y="796" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">All key cases pass on the final build, at every listed screen size.</text>
 </g>
 </svg>

@@ -11,8 +11,8 @@
 <text x="178" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Yêu cầu, nguyên văn lời bạn</text>
 <path d="M178 210L178 234" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="350" y="140" width="300" height="70" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
-<text x="500" y="167.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="288">discovery.md</text>
-<text x="500" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Điều tìm được, kèm nguồn</text>
+<text x="500" y="167.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="288">needs.md</text>
+<text x="500" y="191.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#595851" data-width="288">Yêu cầu đã làm rõ, có nguồn</text>
 <path d="M500 210L500 234" fill="none" stroke="#1c1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
 <rect x="672" y="140" width="300" height="70" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
 <text x="822" y="167.9" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#1c1b18" data-width="288">decisions.md</text>

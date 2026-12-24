@@ -16,12 +16,12 @@ What each step reads, what it writes and who checks it. The examples use one req
 
 ## 1. Intent: did we understand the problem?
 
-![Intent: record the request in raw.md, work out an unclear need in needs.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
+![Intent: record the request in raw.md, make it clear in needs.md, look for gaps into discovery.md, answer the open points into decisions.md, write intent.md with the few questions that are left, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-enterprise.svg)
 
 <details>
 <summary>The same picture for the solo edition</summary>
 
-![Intent: record the request in raw.md, work out an unclear need in needs.md, research into discovery.md, ask only what research cannot settle into decisions.md, write intent.md, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
+![Intent: record the request in raw.md, make it clear in needs.md, look for gaps into discovery.md, answer the open points into decisions.md, write intent.md, stop once when questions are left, then Gate 1.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/files-1-intent-solo.svg)
 
 </details>
 
@@ -30,36 +30,37 @@ What each step reads, what it writes and who checks it. The examples use one req
 - Reads: Your words, attachments, earlier messages
 - Writes: `raw.md`: who it is for and at what moment
 
-**2. Work out the need, when the request does not say it**
+**2. Make the request clear**
 
-- When: for one of the asks nobody can finish "<who> needs <what>, for example <one real case>, and the software will <explain, set, fix, add>", or a customer sent a list of asks
-- Reads: `raw.md`; the wiki, the code (CodeGraph when indexed), the help pages and the web, looked up by the lead, one agent or a team as in step 3: what do these words mean in this work, and what does the software do with this case today? The lead tells an agent everything it needs to search: the product and its other names, the repo and what lives where, how CodeGraph answers, where the wiki starts, and which source counts when two disagree
-- Writes: `needs.md`: per ask the case, labelled clear, guess or not understood; today's result with its source; one decision (explain, set, fix, add, ask). `lint needs` refuses a decision on an ask nobody understood and a guess without a question. Only `add`, or a fix that changes behaviour, goes on to the steps below; the guide is `clarify.md`
+- Before any form: the agent answers one plain prompt (`clarify.md`): make this request clear from the wiki, the code, the running program and what was decided before, for the person who asked and for the one who builds it tomorrow. Only a small fix whose cause is known skips this. Then the agent counts how big the feature is, from the code: what it adds, what it changes, how many places it reaches, who loses what when it is wrong. All four small: done directly, with five lines, a picture before and after, a plan of ten lines, build, quick test, hand-over. Otherwise the steps below, each as deep as the counts ask for
+- Reads: `raw.md`, the wiki, the decisions, the code; and it runs the program, puts the request into it with real data and tries the case next to it, the moment before and after a limit, and what somebody does next
+- Writes: `needs.md`: per ask one real case, labelled clear, guess or not understood; today's result with its source; one decision (explain, set, fix, add, ask). For an ask to build also: how it will feel to use, the rules that hold already, what breaks when it meets today's program, what the agent chose and why, and which case shows that it works. Nothing that was found stays behind in notes: the person gets this file together with the intent, and `req.md` is built from it
+- Checked: `lint needs` refuses a decision on an ask nobody understood, and a guess that names neither what points to it nor a question. Only `add`, or a fix that changes behaviour, goes on to the steps below
 
-**3. Ask how the job is done today**
+**3. Send others to read, when the sources are many**
 
-- Reads: The team's wiki (a folder of .md files or an MCP server), help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague; they are answered by the project's own rules (CLAUDE.md, MCP tools). A small change in code at hand the lead looks up itself; a question one source answers goes to one agent; when one source needs what another knows, one agent per source works as an agent team: they pass on the names of screens and functions, and settle where the sources disagree. A prompt that leaves out the request, a place to look or the index of the repo brings the lead a hint
-- Writes: One answer with sources per question in `answers/`; a script refuses a wave without them
+- Reads: A large wiki (a folder of .md files or an MCP server), several repos, help sites, earlier requests. The lead writes two to four whole questions, as a person would ask a colleague, and tells each agent everything it needs: the product and its other names, the repo and what lives where, how CodeGraph answers, where the wiki starts, and which source counts when two disagree. A question one source answers goes to one agent; when one source needs what another knows, one agent per source works as an agent team: they pass on the names of screens and functions, and settle where the sources disagree. A prompt that leaves out the request, a place to look or the index of the repo brings the lead a hint
+- Writes: One answer with sources per question in `answers/`; the lead carries every fact, trap and fault into `needs.md`
 
-**4. Research today's product**
+**4. Look for gaps**
 
-- Reads: Matching lessons from earlier waves, the product's capability list, the code (CodeGraph when indexed), help pages, the running screen
-- Writes: `discovery.md` (each fact with its source), `discovery-web.md`, screenshots in `ref/`
+- Reads: `needs.md`, matching lessons from earlier waves, the product's capability list, help pages, the real screen: what is not said yet?
+- Writes: What it finds into `needs.md`; `discovery.md` keeps where the change could live and who is affected, `discovery-web.md` the exact words of the help pages, `ref/` the screenshots
 
 **5. Separate the problem from the means**
 
-- Reads: `raw.md`, `discovery.md`
+- Reads: `raw.md`, `needs.md`
 - Writes: The problem (X) and the means the request names (Y)
 
 **6. Rate ten areas**
 
-- Reads: `discovery.md`
+- Reads: `needs.md`, `discovery.md`
 - Writes: A coverage table: scope, data, flow, non-functional, integrations, edge cases, constraints, terms, completion, placeholders; each clear, partial or missing, with evidence
 
 **7. Settle unknowns**
 
 - Reads: `discovery.md`, the code, the web, the running product
-- Writes: Researchable: back to research. Reversible: the agent decides and gives a reason. Business, only after the search is written down (code searched, web queries and what they found): asked with options, recommended one first, independent questions together. Recorded in `decisions.md`
+- Writes: Each open point ends in one of three ways, in `discovery.md` and `decisions.md`. A source states it, after the same researchers were asked again: an answer. Something points to it (an earlier decision, the nearest similar thing in the product, a law): an assumption that says so, names what speaks against it, and stands on the page. Two earlier decisions that pull apart point to nothing. Nothing points to it and a wrong pick is expensive: an open question in `intent.md`, with a proposal and options. Nobody is asked on the way: the wave stops once, at Gate 1, for all of them, and never asks what was answered in this wave or another. More than three questions send the agent back to research
 
 **8. Write the intent**
 
@@ -76,7 +77,7 @@ What each step reads, what it writes and who checks it. The examples use one req
 - Reads: `intent.md`
 - Writes: Its fingerprint in the `Built from:` line of `req.md`
 
-Example facts in `discovery.md`:
+Example facts in `needs.md`:
 
 > The shipping fee is a flat ₫15,000 · `checkout/fees.ts:22`
 > An invoice stores the fee at the time it is issued · `billing/invoice.ts:48`
@@ -96,7 +97,7 @@ A script checks the form of both files: the person and moment, the entry point, 
 
 **1. Write the requirement**
 
-- Reads: `intent.md`, `discovery.md`, the living spec, the code that applies today's rules, help pages, the product's UX patterns and terms, `decisions.md`
+- Reads: `intent.md`, `needs.md` with every rule and trap found, `discovery.md`, the living spec, the code that applies today's rules, help pages, the product's UX patterns and terms, `decisions.md`
 - Writes: `req.md`: options, screens and links, rules, states, affected systems, each with its source
 
 **2. Look up missing facts**
@@ -142,7 +143,7 @@ A script checks the form of both files: the person and moment, the entry point, 
 The intent says what problem; the requirement says what the product will do and how it is used, never how it is built. Rules are one testable sentence each:
 
 > R-2 · When the item subtotal reaches ₫500,000, the system shall show a shipping fee of ₫0. · source: intent.md:14
-> R-4 · If an invoice was issued before the change, then the system shall show the fee it stored. · source: discovery.md:9
+> R-4 · If an invoice was issued before the change, then the system shall show the fee it stored. · source: needs.md:24
 
 A rule with a formula gets a small calculation in the storyboard, so the prototype computes from what the reviewer types: three items at ₫150,000 show ₫450,000.
 
@@ -153,9 +154,9 @@ Feedback on the prototype goes down the chain from the highest file it touches: 
 <details>
 <summary><strong>The prompts the agent answers (shortened)</strong></summary>
 
-Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First put whole questions to the sources: yourself when the change is small, else through an agent, or a team that talks when one source needs what another knows. Separate the real problem from any means the request names. Settle every unknown you can by research; ask only what changes the build, with options. Write intent.md, every fact with its source."
+Intent: "Read the request in raw.md. Before asking anything, find out how the product works today where this request lands. First put whole questions to the sources: yourself when the change is small, else through an agent, or a team that talks when one source needs what another knows. Separate the real problem from any means the request names. Give every open point your own best answer first, and say what it rests on; leave to the person only what nothing points to and a wrong pick makes expensive; those few stand on the page, for one stop. Write intent.md, every fact with its source."
 
-The page of `intent.md`: "You have done the research. The person who decides has not: they know their work, not this project, and they have a few minutes: about 600 words in Vietnamese, 450 in English. Write what they need to say 'yes, that is it' or 'no, this line is wrong'. First answer five questions, one sentence each. What does it cost whom today? What will they be able to do? Where does it still go wrong if we build exactly what was asked? What did we assume that only this person can confirm? What must they decide? Open with what you need from them. Say each thing once. Take out what they would not miss when deciding; cut repetition, never meaning. Mark last: bold for the five answers, italic in quotes for somebody's own words, 🔴 for a line where being wrong costs money, data, health or a right."
+The page of `intent.md`: "You have done the research. The person who decides has not: they know their work, not this project, and they have two minutes between other things: about 450 words in Vietnamese, 340 in English, the open questions not counted. Write what they need to say 'yes, that is it' or 'no, this line is wrong'. First answer five questions, one sentence each. What does it cost whom today? What will they be able to do? Where does it still go wrong if we build exactly what was asked? What did we assume that only this person can confirm? What must they decide? Open with what you need from them. Say each thing once. Take out what they would not miss when deciding; cut repetition, never meaning. Mark last: bold for the five answers, italic in quotes for somebody's own words, 🔴 for a line where being wrong costs money, data, health or a right."
 
 Requirement: "Read the approved intent.md and write the requirement for adding it to the existing product. Ground every part in how the product works today. End every option, rule and state with its source. Describe any concern, especially where policies contradict each other."
 
@@ -210,7 +211,8 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 **7. Test cases, while the build runs** · Test Engineer, QA Engineer (acceptance-testing)
 
 - Writes: `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads
-- Checked by: `qa.mjs lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set
+- How they are cut: by how the feature is used, not by the list of criteria: flows from start to end, one table per rule with values, the old flows the change can reach. Mostly three to ten cases for one feature; each stays only if a wrong build can be named that no other would catch
+- Checked by: `qa.mjs lint`: every rule covered, no vague or unrunnable case, a reason asked for above 12 cases; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set
 
 **8. Changes during the build** · Lead
 
@@ -300,7 +302,7 @@ A lesson passes three tests: its event cost a repair, a block, a return or a cor
 ```
 .wave/<slug>/
   task.md  wave.json  STATUS.md  ASKS.md  BRIEF.md  report.md  LAYOUT
-  intent/     raw.md  answers/  discovery.md  decisions.md  intent.md  ref/
+  intent/     raw.md  needs.md  answers/  discovery.md  decisions.md  intent.md  ref/
   concept/    req.md  canvas/  storyboard.json  places/  prototype.html   Phase A, approved at Gate 2
   spec/       spec.md  checklists/                                  after Gate 2: each rule in build detail
   plan/       plan.md  tasks.md  research/  contracts/  history/

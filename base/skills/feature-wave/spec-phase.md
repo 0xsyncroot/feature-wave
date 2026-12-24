@@ -29,7 +29,7 @@ Distilled from 13 real waves (2026-09/10) plus Spec Kit, Kiro, superpowers, Huma
 
 - Intent was settled by the approved `task.md` (task-brief). Never re-ask what it records under Decisions, Non-goals or Assumptions.
 - After research, list the choices that would change architecture, data model, tests or UX and that the code cannot answer.
-- For unresolved consequential exceptions only, ask ≤4 in ONE AskUserQuestion (the tool's limit). Each: the decision as a question, recommended option first with "(Recommended)", one line on why it matters. Never ask what the code or the earlier conversation answers.
+- For unresolved consequential exceptions only, ask ≤4 in ONE AskUserQuestion (the tool's limit). Each: the decision as a question, recommended option first with "(Recommended)", one line on why it matters. Never ask what the code, the earlier conversation or decisions.md of this or another wave answers.
 - Record each answer verbatim: a product answer in task.md Decisions, a technical one in the plan's Technical decisions, as `USER (time): "<words>"`. Choose reversible defaults as LEAD before asking. Only ask the material exceptions in CLAUDE.md. Leave unanswered material decisions and permissions blocked, continue independent work. No open blocker in a stage that starts.
 
 ## Behaviour spec (waves with layout 2 and Phase A)
@@ -123,7 +123,7 @@ Spec Kit's `tasks` step, done by the lead after the plan and before the plan che
 - Phases in this order: setup → foundation (contracts, schema, shared types: blocks the rest) → one phase per stage in plan order, smallest usable slice first → polish (docs, cleanup). Tests come before the code they check for P0 rules and bug fixes.
 - `[P]` = touches no file another task of its stage touches and needs no unfinished task. Tasks on the same file run in order, never `[P]`.
 - Each `[P]` group with its own files is one builder (one owner in `wave plan`); the skill sets no other limit on how many run at once.
-- Every scenario of `spec/spec.md` maps to at least one task that tests it.
+- Every scenario of `spec/spec.md` is tested: as a row or a check in the test cases, or by the test of a task when only the code can show it. A task does not repeat a row of the test cases for its own sake.
 
 `wave check-spec` refuses: no tasks.md, a stage without tasks, a task without a registered `[Sn]` or a file path, a file no owner of that stage owns, and a `[P]` task that shares a file with another task of its stage.
 
@@ -156,7 +156,7 @@ The QA engineer at verify and the person at the end check the build against the 
 
 ## Test cases, alongside the build
 
-Every wave, as soon as the plan is final and the intent check passes: `qa.mjs init <slug> --wave <slug>`, then acceptance-testing T1–T2 (test-design.md) while the builders work. The cases come from task.md (asks, AC-n sentences, K-n), the plan's Verification rows, Risks and Project rules check (PR-n), and every `### R-n` of spec/spec.md with at least one case per scenario; the gaps of the intent check are hints for their data. `qa.mjs lint` checks the count and the clarity rules and prints `Cases: <12 hex>`; an independent `qa-engineer` approves citing that line. qa.mjs writes `.qa/<slug>/testcases.md`, the map a person reads, stamped with the same fingerprint. `wave verify` refuses a stage until its cases are ready and reviewed on the current set, the map is current, and its P0 cases pass.
+Every wave, as soon as the plan is final and the intent check passes: `qa.mjs init <slug> --wave <slug>`, then acceptance-testing T1–T2 (test-design.md) while the builders work. The cases come from task.md (asks, AC-n sentences, K-n), the plan's Verification rows, Risks and Project rules check (PR-n), and every `### R-n` of spec/spec.md, each scenario a row of a table or a check in a flow (test-design.md §4); the gaps of the intent check are hints for their data. `qa.mjs lint` checks coverage and the clarity rules and prints `Cases: <12 hex>`; an independent `qa-engineer` approves citing that line. qa.mjs writes `.qa/<slug>/testcases.md`, the map a person reads, stamped with the same fingerprint. `wave verify` refuses a stage until its cases are ready and reviewed on the current set, the map is current, and its P0 cases pass.
 
 ## Changes during the build
 

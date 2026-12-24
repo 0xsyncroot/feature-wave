@@ -49,7 +49,7 @@ test('TC-W-003 owner sees report evidence thumbnails', { tag: ['@TC-W-003', '@P0
 - A case that covers a prototype place (`P-<id>`) runs its walks: `execFileSync('node', ['<feature-wave skill>/scripts/proto-walk.mjs', '--walks', '.qa/<slug>/walks.json', '--only', 'W-<id>', '--build', baseURL, '--out', '.qa/<slug>/evidence/walks/'])` inside its `test()`; exit 1 (a `MUST` difference) fails the case. `review` differences do not fail it: look at the picture, then write one `accept` line `{"has", "why"}` in walks.json or file a defect; `qa.mjs status` stays open until none is left. A `MUST` is accepted only with a `why` citing the line that approved it (`spec.md:<n>`), which the lead writes, not the executor. Attach the side-by-side `W-<id>.png`. `prototype: step … (the walk itself is wrong)` is a walk to fix, not a defect. Never add an `accept` line to get green.
 - Data: seed in `beforeAll`/`beforeEach` with the prefix, clean in `afterAll` even on failure. Tests must not depend on each other's data or order. Use production-length text in fixtures (long court names, long notes): short fixture text hid a real layout overflow for a whole release.
 - **When the environment cannot run a case** (no database, no emulator, a service that is not there): try to repair it, then record a `blocked` row in `manual.yml` with `actual:` (what you tried and what it answered), `needs:` (what must be there) and an evidence file. The case is then *not run here*: neither pass nor failure, listed first in the report and the hand-off. Never fake it. Without all three it counts as a failure, and so does a case that failed the last time it ran. In a wave the lead adds `wave limit` for the stage.
-- Data-driven TC: loop over `data` rows inside the spec, `test.step('<row>')` per row.
+- Data-driven TC: loop over the `data` rows read from `testcases.yml`, one `test.step('<row>')` per row with soft assertions, so one failing row does not hide the next. `qa.mjs collect` counts the steps: fewer than the rows of the table is no pass.
 
 ## 4 Healing rules
 
@@ -101,7 +101,7 @@ Speed levers (use them; record which in STATUS):
   ```
 - Mobile lane (Android emulator): `adb exec-out screencap -p > evidence/<TC>/<step>.png`, `adb shell uiautomator dump` for the node tree (assert on text/enabled from the dump, not on the picture alone), `adb shell input tap/text`. iOS simulator only if the profile says it exists. The installed build must be the hand-over build — record its version.
 - **Looking at screenshots (context cost).** Every image you Read stays in your context for every later turn. The `shot()` files (full page) are evidence for the report and for humans; do not Read them. Prove each P0 result from the DOM first: the TC's `ui:` text, role and state in the ariaSnapshot, plus a layout check (`toBeInViewport`, bounding boxes not overlapping or overflowing). Read an image only when (a) the TC failed or is flaky, (b) the TC has a `visual:` expectation, or (c) the DOM cannot show the result (canvas, video, generated image). Then take a viewport shot at the TC's viewport (`page.screenshot({ fullPage: false })`, ≤1440 px wide) into `runs/<id>/peek/`, Read it once, and write what you saw into the result. One image per TC per run. A green assertion with a broken screen is still a FAIL; the layout check is how you catch it without an image.
-- Something odd outside any TC (exploratory observation) → note it in `inbox/lead.md` with repro steps; the lead adds a TC and reproduces before any BUG is filed.
+- Something odd outside any TC (exploratory observation) → note it in `inbox/lead.md` with repro steps; the lead has it reproduced before any BUG is filed; a row or case is added only for required behaviour that none covers (test-design.md §9).
 
 ## 7 Defect reports
 
@@ -115,11 +115,11 @@ Template `templates/defect.md` → `.qa/<slug>/defects/BUG-<nnn>.md`. Fields fol
 
 ## 8 Fix loop: confirmation + regression
 
-1. A builder/dev marks the fix (wave: inbox `RESOLVED by …: <commit or files>`; the builder already re-ran the TC command from the BUG file — required before claiming fixed).
+1. A builder/dev marks the fix (wave: inbox `RESOLVED by …: <commit or files>`; the builder already re-ran the TC command from the BUG file — required before claiming fixed). The BUG file's `test:` line says which test was corrected or added, and its red and green run (test-design.md §9).
 2. Lead/executor: `qa.mjs select <slug> --since <BASE-or-last-retest-commit>` → TC list + reasons + `--grep` pattern:
    - **confirmation**: TCs of every `fixed`/`reopened` BUG;
-   - **regression**: TCs covering IMP items whose `changed:` match files changed since the given revision, TCs sharing a basis item with the confirmation TCs, and all P0;
-   - **warning**: changed files no IMP covers → the designer adds IMP items before the run.
+   - **regression**: TCs covering IMP items whose `changed:` match files changed since the given revision, TCs sharing a basis item with the confirmation TCs, and what failed or was blocked last time. Not all P0: the stage smoke and the final run hold those;
+   - **warning**: changed files no IMP covers → the designer adds the IMP item before the run and says which case reaches it already; a new row or case only when none does.
 3. Register a new run (`qa.mjs start`), run, collect, set each BUG `closed` (pass, evidence) or `reopened` (fail, new evidence, `reopen_count+1`). `reopen_count` 3 → the lead: a fresh diagnosis and another approach. The person only for what belongs to them (feature-wave autonomous.md "Settle it yourself").
 4. Batch: one retest run per fix batch, not per bug, unless a P0 blocks everything.
 5. Final: when no S1/S2 is open → one full run of all ready TCs on the hand-over build → `qa.mjs report`.

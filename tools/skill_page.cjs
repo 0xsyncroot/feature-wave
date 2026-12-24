@@ -237,10 +237,10 @@ function route(){
  arr(545,313,641,313);arr(805,220,805,272)
  pathline('M805 353V372Q805 384 793 384H186Q174 384 174 396V419','ink',1.7,true)
  arr(500,384,500,419);pathline('M805 369V374Q805 384 815 384H816Q826 384 826 394V419','ink',1.7,true)
- ;[[174,'Direct','Small, reversible, local','Failing test, then the fix','No wave ledger'],[500,'Feature wave','A change that needs stages','Plan → tests → build → verify','Each step on its own condition'],[826,'Test only','Existing product under test','Design → run → report','No product edits']].forEach(([cx,b,c,d,e],i)=>{
+ ;[[174,'Direct','Every step light','Short plan → build → quick test','No wave ledger'],[500,'Feature wave','A change that needs stages','Plan → tests → build → verify','Each step on its own condition'],[826,'Test only','Existing product under test','Design → run → report','No product edits']].forEach(([cx,b,c,d,e],i)=>{
    node(cx,421,288,72,b,c,i===1?'green':'ink',19,16);arr(cx,494,cx,520);node(cx,522,288,71,d,e,'paper',17.5,16)
  })
- text(28,632,'Enterprise requires 02–03 for UI changes. A non-UI fix restoring an existing rule can skip both.',18,'ink',400,'start')
+ text(28,632,'Enterprise requires 02–03 for UI changes that are not direct. A fix restoring an existing rule can skip both.',18,'ink',400,'start')
  foot(663,'Brief review','Only direct skips the separate brief judge. New behavior goes to discovery first.')
  close()
 }
@@ -514,9 +514,9 @@ function resumed(){
 resumed()
 // How the documents before the build rest on each other, and where they are locked.
 function chain(){
- open('chain','20','How the files hold each other','How a wave runs   /   Documents','raw.md, discovery.md and decisions.md feed intent.md. Gate 1 freezes it. req.md is built from the frozen intent, storyboard.json from req.md, and a script generates prototype.html. Gate 2 approves req.md and prototype.html together. task.md and spec.md are built from those two.',716,'Each level is built from the one above. After each gate, the next file names exactly what was approved.')
+ open('chain','20','How the files hold each other','How a wave runs   /   Documents','raw.md, needs.md and decisions.md feed intent.md. Gate 1 freezes it. req.md is built from the frozen intent, storyboard.json from req.md, and a script generates prototype.html. Gate 2 approves req.md and prototype.html together. task.md and spec.md are built from those two.',716,'Each level is built from the one above. After each gate, the next file names exactly what was approved.')
  const xs=[178,500,822]
- ;[['raw.md','The request, as you gave it'],['discovery.md','Facts, each with its source'],['decisions.md','Answers and choices, word for word']].forEach(([a,b],i)=>{node(xs[i],140,300,70,a,b,'paper',18,16);arr(xs[i],210,xs[i],234)})
+ ;[['raw.md','The request, as you gave it'],['needs.md','The request made clear, with sources'],['decisions.md','Answers and choices, word for word']].forEach(([a,b],i)=>{node(xs[i],140,300,70,a,b,'paper',18,16);arr(xs[i],210,xs[i],234)})
  box(28,237,944,62,'intent.md','The problem, the goal and the journey. Every fact cites a line above.','ink',19,16.5)
  arr(500,299,500,323)
  box(28,326,944,50,'Gate 1   /   the intent is approved and frozen','','human',18)
@@ -531,6 +531,23 @@ function chain(){
  close()
 }
 chain()
+/** Where a request goes: done directly, or a wave. */
+function routes(solo){
+ const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise',W=125,X=[211,339,467,595,723,851],c=i=>X[i]+W/2-3
+ open('routes-'+ed,'21'+(solo?' S':' E'),'How big is this feature?','Get started   /   '+E,'Every request goes through intent, prototype, plan, build, test and hand-over. Four counts from the code say how deep each step goes: what the feature adds, what it changes, how many places it reaches, and who loses what when it is wrong.',640,'Counted from the code, once the request is clear. Each count says which steps need more.')
+ ;['Intent','Prototype','Plan','Build','Test','Hand over'].forEach((s,i)=>{box(X[i],134,W-6,40,s,'','ink',16,14);if(i<5)arr(X[i]+W-5,154,X[i+1]-1,154)})
+ const row=(y,name,sub,fill,cells)=>{text(28,y+27,name,17,'ink',700,'start');sub.split('|').forEach((s,k)=>text(28,y+46+k*17,s,14,'muted',400,'start'))
+  cells.forEach((s,i)=>{rect(X[i],y,W-6,66,s?fill:'fade',6);if(s){const q=s.split('|');q.forEach((v,k)=>text(c(i),y+(q.length>1?29:38)+k*19,v,14.2,'ink'))}})}
+ row(188,'Small on all four','one box, one column,|one fault','mint',['five lines','screen before|and after','ten lines','one agent','quick test|on the real app','what changed,|what was tried'])
+ row(284,'Adds a lot','new screens, steps,|tables, rules','peach',['intent.md','page to|click through','spec, data,|tasks','more builders','a case for|each new flow',''])
+ row(358,'Changes a lot','flows and rules|that run today','peach',['who gets what|that is different','the old screens|with the change','rules it breaks','','the old flows|once more','what is different|from today'])
+ row(432,'Reaches far','other screens,|programs, teams','peach',['','','the contract|first','one builder|per program','every place|that uses it',''])
+ row(506,'Hurts when wrong','money, stored data,|access, privacy','peach',['who decides','','the way back','','limits, roles,|old data','what to|watch'])
+ text(28,276,'A count is big: add what its row says.',14.5,'burn',600,'start')
+ foot(592,'Example','A search box adds 1 box, changes 0 flows, reaches 1 screen, nobody loses anything: all small.')
+ close()
+}
+routes(false);routes(true)
 // One figure per flow: who writes, which script refuses, which independent agent challenges, and the way back.
 function contest(id,no,title,cat,desc,lead,c){
  const top=204,hh=c.who.length>1?108:92,ry=top+hh+86,rp=46,h=ry+c.rows.length*rp+176
@@ -606,9 +623,9 @@ function contestQa(){
  contest('challenge-5-qa','C5','How the tests are challenged','Flow 4  /  Both editions',
   'The Test Engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. A defect goes to the builder and is tested again.',
   'A test that cannot fail proves nothing. So the cases are challenged before they run.',
-  {by:'team',author:['Test Engineer','cases from the approved|rules, never from the code'],script:['qa.mjs lint','every rule and scenario|has a case'],who:[['QA Engineer','did not write the cases,|did not write the code']],
+  {by:'team',author:['Test Engineer','cases from the approved|rules, never from the code'],script:['qa.mjs lint','every rule covered, a reason|when there are many cases'],who:[['QA Engineer','did not write the cases,|did not write the code']],
    back:'Weak or missing case: the Test Engineer changes it. 2 rounds, then the lead rules.',
-   rows:[['Where does the expected result come from?','It was copied from what the code does'],['Would two people reach the same verdict?','The expected result is vague'],['Does the check only read back its own data?','It would pass on a broken product'],['Who else uses the code that changed?','An affected screen or caller has no case'],['What about old data, other roles, limits?','Only the happy path is tested']],
+   rows:[['Which wrong build does only this case catch?','None: the case is folded or dropped'],['Where does the expected result come from?','It was copied from what the code does'],['Would two people reach the same verdict?','The expected result is vague'],['Does the check only read back its own data?','It would pass on a broken product'],['Who else uses the code that changed?','An affected screen or caller has no case'],['What about old data, other roles, limits?','Only the happy path is tested']],
    gate:['Run on the real app   /   a script computes the result','Defect: reproduced twice, repaired by the builder, tested again together with what the repair touches.','green'],
    foot:['Finished','All key cases pass on the final build, at every listed screen size.']})
 }
@@ -794,20 +811,21 @@ function fileflow(id,no,title,cat,desc,lead,rows,gate,after){
 function fileflows(solo){
  const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise',S=solo?' S':' E'
  fileflow('files-1-intent-'+ed,'W1'+S,'Intent: which files it reads and writes','How a wave runs  /  '+E,
-  'Record the request, work out an unclear need, research the product, ask only what research cannot settle, write intent.md and pass Gate 1.',
+  'Record the request, make it clear by putting it into today\'s program, look for gaps, answer the open points, write intent.md with the few questions that are left, stop once for them and pass Gate 1.',
   'Folders as in a wave started with 5.3 (wave paths SLUG prints them). Older waves keep flat files.',
   [['the request, images|earlier messages','Record the request','lead','the lead alone','intent/raw.md',null,'who it is for, at what moment'],
-   ['intent/raw.md|wiki, code, help, web','Unclear? Find the need','team','Researcher|one per source, they talk|by 5W1H, a real case, fit–gap','intent/needs.md','script','lint needs: case, source, decision',false,true],
-   ['intent/raw.md, needs.md|wiki, pack, code, help, app','Research today’s product','team','Researcher|or the lead alone, when small','intent/answers/|intent/discovery.md, ref/','script','lint discovery: questions, 10 areas'],
-   ['intent/discovery.md|code and web searches','Ask what research cannot settle','person',solo?'you, on a card with options':'the PO, at Gate 1','intent/decisions.md','script','lint: each question shows the search'],
-   ['raw.md, discovery.md|decisions.md','Write the intent','lead','the lead alone','intent/intent.md','sub','Business Analyst, after lint']],
+   ['intent/raw.md, decisions|wiki, code, running app','Make the request clear','team','Researcher|or the lead: a case, tried in the app','intent/needs.md','script','lint needs: case, source, what breaks'],
+   ['intent/needs.md|help, pack, earlier waves','Look for gaps','lead','ten areas, lessons, screens','intent/needs.md|intent/discovery.md, ref/','script','lint discovery: 10 areas, unknowns'],
+   ['needs.md, discovery.md|the same researchers again','Answer the open points','lead','a source says it, or|something points to one answer','intent/discovery.md, decisions.md','script','lint: how each open point ended'],
+   ['needs.md, discovery.md|decisions.md','Write the intent','lead','the lead alone, with the few|questions nothing answers','intent/intent.md','sub','Business Analyst, after lint'],
+   ...(solo?[['the page, all questions at once','Questions left? One stop','person','you, whenever you come back','intent/decisions.md','script','lint: nothing is asked twice',false,true]]:[])],
   solo?['Gate 1   /   independent reviewer passes intent.md','The intent is then frozen: a new goal is a new request.','green']
       :['Gate 1   /   the product owner merges the intent PR','The intent is then frozen: a new goal is a new request.','human'],
   ['Next','req.md and the prototype are built from the approved intent.md.'])
  fileflow('files-2-concept-'+ed,'W2'+S,'Requirement and prototype: what the product will do','How a wave runs  /  '+E,
   'Write req.md, draw the screens with Claude Design or on real controls, generate prototype.html, review both and pass Gate 2.',
   'req.md says what the product does, at the depth a prototype needs. Never how it is built.',
-  [['intent.md, discovery.md|decisions.md, UX patterns','Write the requirement','lead','options, screens, rules, states','concept/req.md','script','lint req: every rule has a source'],
+  [['intent.md, needs.md|decisions.md, UX patterns','Write the requirement','lead','options, screens, rules, states','concept/req.md','script','lint req: sources, no trap lost'],
    ['concept/req.md|design system, or controls','Draw with Claude Design','lead','else on the draft of a script','canvas/, places/, storyboard.json',null,'every screen, link, rule, state'],
    ['concept/storyboard.json','Generate the prototype','script','proto-gen, never by hand','concept/prototype.html','script','proto-check clicks every state'],
    ['req.md, prototype.html|discovery.md','Two independent reviews','sub','UX Designer|Business Analyst','evidence/review/*.md','script','lint concept: reviews match the files']],
@@ -886,7 +904,7 @@ function fan(cx,cy){
 function waveOverview(solo){
  const ed=solo?'solo':'enterprise',E=solo?'Solo':'Enterprise',R='Business Analyst',U='UX Designer'
  open('files-0-overview-'+ed,'W0'+(solo?' S':' E'),'How a wave runs, and who works in each step','How a wave runs  /  '+E,
-  'Before code: intent, then requirement and prototype, each passing a gate. A pale side branch from the request to the intent marks an agent team that clarifies a request nobody can act on yet; most waves do not need it. After Gate 2: behaviour spec, plan, tasks and test cases, build, verify and close run automatically. Small badges under each step show who works in it: the lead alone, subagents beside or under the lead, two researchers who write to each other, the build team of five engineers as a ring, the stage check as a script that starts three checkers and then a second look. The lines run the way the work goes: from step to step, out from the lead to the subagents and back, round the build team, and from the script through its checkers.',908,
+  'Before code: intent, then requirement and prototype, each passing a gate. The intent step first makes the request clear in needs.md, with the program of today running, and then writes intent.md from it. After Gate 2: behaviour spec, plan, tasks and test cases, build, verify and close run automatically. Small badges under each step show who works in it: the lead alone, subagents beside or under the lead, two researchers who write to each other, the build team of five engineers as a ring, the stage check as a script that starts three checkers and then a second look. The lines run the way the work goes: from step to step, out from the lead to the subagents and back, round the build team, and from the script through its checkers.',908,
   solo?'Independent reviewers pass both gates. You answer only business questions research cannot settle.'
       :'The product owner approves both gates. Everything after Gate 2 is automatic.')
  shift(-124)
@@ -903,14 +921,11 @@ function waveOverview(solo){
  const helped=(...jobs)=>(x,y)=>beside(x,y,jobs)
  label(28,268,'Before code','muted')
  ;[['Request','your words','ink',person,'intent/raw.md'],
-   ['Intent','research, then ask','ink',(x,y)=>pair(x,y,'Researcher',solo?null:R),'discovery.md|intent.md'],
+   ['Intent','clarify, then ask once','ink',(x,y)=>pair(x,y,'Researcher',solo?null:R),'needs.md|intent.md'],
    ['Gate 1',solo?'reviewer passes':'PO merges',g,solo?pass(R):person,null],
    ['Requirement','rules, screens, flow','ink',solo?lead:helped(R,U),'req.md|prototype.html'],
    ['Gate 2',solo?'reviewers pass':'PO tries and merges',g,solo?pass(R,U):person,null]]
  .forEach(([t,u,tone,who,file],i)=>{step(X[i],308,t,u,tone,36,who,file);if(i<4)run('M'+(X[i]+W/2+1)+' 335H'+(X[i+1]-W/2-2))})
- // not a step of the flow: a side branch for a request nobody can act on yet
- add('<g fill="none" stroke="'+C.light+'" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="4 4"><path d="M80 307V299Q80 291 88 291H102"/><path d="M316 291H332Q340 291 340 299V306" marker-end="url(#ar-light)"/><rect x="102" y="279" width="214" height="23" rx="11.5"/></g>')
- mark('team',119,290.5,'light',.72);text(133,295,'if unclear: clarify → needs.md',12.4,'light',400,'start','sans',0,176)
  run('M887 402V442Q887 454 875 454H125Q113 454 113 466V471','green')
  rect(16,474,968,264,'mint',10)
  label(28,500,'Auto   /   after Gate 2','green')
@@ -954,6 +969,6 @@ function vietnamese(ids){
  }
  if(missing.length)throw new Error('No Vietnamese in tools/figures.vi.txt for:\n'+[...new Set(missing)].join('\n'))
 }
-vietnamese(['key','files-0-overview-enterprise','chain','files-1-intent-enterprise','challenge-1-intent-enterprise','files-2-concept-enterprise','challenge-2-req-enterprise','challenge-3-prototype-enterprise','files-3-build-enterprise','challenge-4-build-enterprise','orchestration','resume','challenge-5-qa'])
+vietnamese(['key','routes-enterprise','files-0-overview-enterprise','chain','files-1-intent-enterprise','challenge-1-intent-enterprise','files-2-concept-enterprise','challenge-2-req-enterprise','challenge-3-prototype-enterprise','files-3-build-enterprise','challenge-4-build-enterprise','orchestration','resume','challenge-5-qa'])
 
 if(process.env.FW_WRITE_INDEX)fs.writeFileSync(path.join(root,'figures.json'),JSON.stringify(figs,null,2))

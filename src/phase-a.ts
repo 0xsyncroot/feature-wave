@@ -13,7 +13,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { domainToASCII, fileURLToPath } from "node:url";
 import {
-  cut, dumps, escape, exists, finditer, findall, fullmatch, isDir, isFile, len, match, mkdirs, node, partition, print, re, relTo,
+  cut, dumps, escape, exists, finditer, findall, fullmatch, isDir, isFile, len, listdir, match, mkdirs, node, partition, print, re, relTo,
   resolve, resplit, rstrip, run, search, sh, sha256, sorted, splitlines, stem, str, strftime, strip, sub, walk, words, writeText,
 } from "./lib/py.js";
 import { ASK_LINE, entryOf, framingOf, isVietnamese, pageHints, pageOf, pageProblems, printOf, shown } from "./intent-page.js";
@@ -157,6 +157,27 @@ function bigrams(s: string): Set<string> {
 }
 const common = (x: Set<string>, y: Set<string>): number => { let n = 0; for (const w of x) if (y.has(w)) n++; return n; };
 
+/** Words two questions share, as a part of the shorter one: the same matter asked in other words still shares most of them. */
+function alike(a: string, b: string): boolean {
+  const ws = (s: string): Set<string> => new Set(findall(String.raw`[\p{L}\p{N}]+`, s.toLowerCase()).filter((w) => len(w) > 1));
+  const x = ws(a), y = ws(b), n = common(x, y);
+  return n >= 4 && n / Math.min(x.size, y.size) >= 0.7;
+}
+
+/** Questions answered in this wave or a wave beside it (decisions.md, Clarifications), and those another wave has on its page now. */
+function askedElsewhere(I: string): { q: string; where: string; answer: string }[] {
+  const beside = path.dirname(path.resolve(I)), own = path.basename(path.resolve(I));
+  const waves = path.basename(beside) === ".wave" ? sorted(listdir(beside).filter((n) => isDir(at(beside, n)))) : [own];
+  return waves.flatMap((w) => {
+    const W = at(beside, w), name = (key: string): string => (w === own ? "" : `.wave/${w}/`) + path.relative(W, P(W, key)).split(path.sep).join("/");
+    const said = splitlines(text(P(W, "decisions"))).flatMap((l, i) => {
+      const m = match(String.raw`^- Q:\s*(.+?)\s*→\s*A:\s*(.+?)(?:\s·\s.*)?$`, l);
+      return m ? [{ q: m[1]!, where: `${name("decisions")}:${i + 1}`, answer: m[2]! }] : [];
+    });
+    return w === own ? said : [...said, ...questions(text(P(W, "intent"))).map((q) => ({ q: q.line, where: name("intent"), answer: "" }))];
+  });
+}
+
 /** Pack lesson rows (lessons.md line numbers) that share ≥2 word pairs with the request. */
 function matchingLessons(raw: string, pack: string): number[] {
   const req = bigrams(raw), hits: number[] = [];
@@ -178,7 +199,7 @@ function lintDiscovery(I: string, pack: string | null): string[] {
   if (!doc) return ["discovery.md is missing"];
   const pm = section(doc, "Person and moment");
   if (pm === null || !search(String.raw`Who:\s*\S`, pm) || !search(String.raw`Moment:\s*\S`, pm))
-    probs.push("Person and moment: needs `Who: …` and `Moment: …` from the request (front.md A1 rung 1)");
+    probs.push("Person and moment: needs `Who: …` and `Moment: …` from the request (front.md A1)");
   const cand = section(doc, "Attach candidates");
   if (cand === null) probs.push("Attach candidates: section missing (templates/discovery.md)");
   else {
@@ -205,7 +226,7 @@ function lintDiscovery(I: string, pack: string | null): string[] {
       if (!seen.includes(host)) probs.push(`Web: help site ${host} from the pack README was not searched (no page from it in discovery)`);
   }
   for (const m of finditer(String.raw`^- (U-\d+) · (.*)$`, doc, "m")) {
-    for (const k of RUNGS) {
+    if (settled(m[2]!) !== "answer") for (const k of RUNGS) { // an answer names its source; proof of the search is for what stays open
       const v = strip(search(String.raw`· ${k} [^·:]*:\s*([^·]*)`, " · " + m[2])?.[1] ?? "");
       if (!v || v.startsWith("<") || fullmatch(String.raw`n/a\.?`, v, "i")) probs.push(`${m[1]}: rung ${k} is empty or n/a without a reason`);
       else if (k === "2" && !(search(String.raw`\b[\w.-]+\.[A-Za-z0-9]{1,5}\b`, v) || search(PATH, v) || search("`[^`]+`", v)))
@@ -214,6 +235,9 @@ function lintDiscovery(I: string, pack: string | null): string[] {
         && !(search("[\"“`][^\"”`]{3,}[\"”`]", v) && (search(URL_, v) || search(String.raw`\b(no result|0 result|không có kết quả)`, v, "i"))))
         probs.push(`${m[1]}: rung 3 (web) needs the queries in quotes and what they found: a URL, or \`no result\``);
     }
+    if (layout2(I) && !settled(m[2]!)) WARNINGS.push(`${m[1]} is still open: give it your own best answer first, \`→ answer: …\`, \`→ assumption: <pick>, because <what points to it>\` or \`→ person: <why nothing points to an answer> · <what a wrong pick costs>\` (front.md A3)`);
+    else if (layout2(I) && contrary(m[2]!)) WARNINGS.push(`${m[1]}: something points the other way (${cut(contrary(m[2]!), 0, 70)}) and you picked all the same. Two sayings of the person, or two precedents, that pull apart point to nothing: leave it to the person when a wrong pick costs money, data or a right. If you keep the pick, the page quotes those words beside it (front.md A3)`);
+    else if (layout2(I) && restsOnSilence(m[2]!)) WARNINGS.push(`${m[1]}: the reason given is that nobody said anything. Silence points to nothing: name what does, or leave it to the person when a wrong pick costs money, data or a right (front.md A3)`);
   }
   if (layout2(I)) probs.push(...questionProblems(I, doc), ...coverageProblems(doc, new Set(findall(String.raw`^- (U-\d+) ·`, doc, "m"))));
   return probs;
@@ -235,9 +259,9 @@ function questionProblems(I: string, doc: string): string[] {
       probs.push(`${qid}: write the whole question as it was asked, in plain words, not keywords (ask-sources.md 1)`);
     if (match(String.raw`n/a\s*:\s*[^<\s]`, answer, "i")) continue;
     const name = nameOf(words(answer)[0] ?? "");
-    const f = at(P(I, "answers"), name);
+    const f = name === "needs.md" ? P(I, "needs") : at(P(I, "answers"), name);
     if (!name || answer.includes("<") || !strip(text(f)))
-      probs.push(`${qid}: no answer file in ${LAYOUT[layout2(I) ? "2" : "1"]!.answers}/: write down who found what, yourself or an agent (ask-sources.md "Who looks"), or \`n/a: <reason>\``);
+      probs.push(`${qid}: no answer file in ${LAYOUT[layout2(I) ? "2" : "1"]!.answers}/: write down who found what, an agent there, you in needs.md, or \`n/a: <reason>\``);
   }
   if (!seen.has("Q-1")) probs.push("Questions to the sources: Q-1 (how the whole job is done today) is missing");
   return probs;
@@ -251,6 +275,27 @@ const COVERAGE = ["Functional scope & behaviour", "Domain & data model", "Intera
 const RATINGS = new Map([["clear", "Clear"], ["rõ", "Clear"], ["partial", "Partial"], ["một phần", "Partial"], ["missing", "Missing"], ["thiếu", "Missing"]]);
 const NEXT = re(String.raw`^(?:research|nghiên cứu|question|câu hỏi|LEAD assumption|giả định)\b\s*:?\s*\S`, "i");
 const ASKED = re(String.raw`^(?:question|câu hỏi|LEAD assumption|giả định)\b`, "i");
+
+/** An assumption whose only reason is that nobody said anything: silence points to nothing (front.md A3). */
+function restsOnSilence(line: string): boolean {
+  const why = search(String.raw`→\s*(?:assumption|giả định)\s*:.*?(?:because|\bvì)\s+(.*)$`, line, "i")?.[1] ?? "";
+  return !!match(String.raw`[^,;.]*(?:(?:không|chưa)\s+(?:ai\s+)?(?:nêu|nói|nhắc|đặt|có\s+(?:mục|quy định|quyết định))|nobody|no one|no setting|(?:does|did) not (?:say|name|mention)|names no|not mentioned)`, why.split("·")[0]!, "i");
+}
+
+/** What the line itself names against its own pick, in `· against: …` or in passing ("khác lời …"); "" when nothing, or when it says that this is out of date. */
+function contrary(line: string): string {
+  const why = search(String.raw`→\s*(?:assumption|giả định)\s*:.*?(?:because|\bvì)\s+(.*)$`, line, "i")?.[1] ?? "";
+  const named = strip(search(String.raw`·\s*(?:against|ngược lại)\s*:\s*(.*)$`, why, "i")?.[1] ?? "");
+  const rest = named.replace(/^(?:none|nothing|n\/a|không (?:có|thấy|gì)|chưa thấy)(?!\p{L})[^,;:(]*[,;:(]?\s*/iu, "");
+  if (named) return !rest || rest.startsWith("<") || match(String.raw`.*(?:outdated|cũ rồi|đã cũ|bản cũ)`, rest, "i") ? "" : rest;
+  return search(String.raw`(?:(?:khác|trái|ngược)(?:\s+với)?\s+(?:lời|mục|quyết định|điều|câu|D-\d)|unlike |contrary to ).*$`, why, "i")?.[0] ?? "";
+}
+
+/** How an open point ended (front.md A3): the lead answers it, assumes something with a reason, or leaves it to the person. */
+function settled(line: string): "answer" | "assumption" | "person" | null {
+  const m = search(String.raw`→\s*(?:(answer|trả lời)|(assumption|giả định)|(person|người quyết))\s*:\s*[^\s<]`, line, "i");
+  return !m ? null : m[1] ? "answer" : m[2] ? "assumption" : "person";
+}
 
 /**
  * discovery.md `## Coverage`: one row per category with a rating and its evidence; a Partial or Missing row names its next
@@ -290,6 +335,7 @@ function coverageProblems(doc: string, units: Set<string>): string[] {
   return probs;
 }
 
+const QUESTION_WORDS = 100;
 interface Question { id: string; line: string; options: string[] }
 function questions(doc: string): Question[] {
   const body = section(doc, "Câu hỏi", "Open questions", "Questions") ?? "";
@@ -339,7 +385,7 @@ function counterProblems(I: string, doc: string): string[] {
   });
 }
 
-/** What the software will do about an ask (clarify.md 4). Only `add` and `fix` can lead to an intent. */
+/** What the software will do about an ask (clarify.md "Decide each ask"). Only `add` and `fix` can lead to an intent. */
 const DECISIONS: [RegExp, string][] = [[/hướng dẫn|\bexplain\b/i, "explain"], [/thiết lập|\bset\b/i, "set"], [/sửa lỗi|\bfix\b/i, "fix"], [/làm mới|\badd\b/i, "add"], [/hỏi lại|\bask\b/i, "ask"]];
 interface Need { n: string; decision: string; body: string }
 
@@ -353,6 +399,12 @@ function needsOf(doc: string): Need[] {
   });
 }
 
+/** What the one who builds, and the one who decides, miss most when it is not told (measured 2026-12-24). */
+const PARTS: [RegExp, string, string][] = [
+  [/^\*\*\s*(?:Đặt vào phần mềm hôm nay|Put into today)/im, "Đặt vào phần mềm hôm nay thì", "go through the request in today's program with real data and say what breaks, or that nothing does"],
+  [/^\*\*\s*(?:Đạt khi|Done when)/im, "Đạt khi", "say which case, with which numbers, shows that it works"],
+];
+
 /** needs.md (clarify.md): each ask has a labelled case, today's result with a source, one decision; what is not certain is asked. */
 function lintNeeds(I: string): string[] {
   const doc = text(P(I, "needs")), probs: string[] = [];
@@ -364,13 +416,16 @@ function lintNeeds(I: string): string[] {
   for (const { n, decision, body } of needs) {
     const line = (...names: string[]): string => splitlines(body).find((l) => names.some((x) => l.startsWith(`- **${x}:**`))) ?? "";
     const wants = line("Muốn", "Wants"), today = line("Hôm nay", "Today"), next = line("Sẽ làm", "Next");
-    if (words(body).length > 160) WARNINGS.push(`${n}: ${words(body).length} words; a person reads one ask in half a minute (about 120 words): leave the detail to answers/ and the sources`);
+    const top = words([wants, today, next].join(" ")).length;
+    if (top > 160) WARNINGS.push(`${n}: its first three lines have ${top} words; a person reads them in half a minute (about 120 words): the detail stands in the parts below them`);
+    if (decision === "add") for (const [re, name, why] of PARTS) if (!re.test(body)) WARNINGS.push(`${n}: no part "${name}": ${why}`);
     const lost = /CHƯA HIỂU|NOT UNDERSTOOD/.test(wants), guess = /ĐOÁN|GUESS/.test(wants);
     if (!decision) probs.push(`${n}: the heading ends with one decision: hướng dẫn, thiết lập, sửa lỗi, làm mới or hỏi lại (an ask that needs two is two asks)`);
     for (const [name, l] of [["Muốn", wants], ["Hôm nay", today], ["Sẽ làm", next]]) if (!l || /<[^>\s][^>]*>/.test(l.replace(/`[^`]*`/g, ""))) probs.push(`${n}: \`${name}\` is missing or still holds a placeholder`);
     if (wants && !lost && !guess && !/RÕ|CLEAR/.test(wants)) probs.push(`${n}: the case has no label (RÕ, ĐOÁN or CHƯA HIỂU)`);
     if (lost && decision && decision !== "ask") probs.push(`${n}: CHƯA HIỂU, and still a decision: nothing is built from an ask nobody understood; ask, or split off the part that is clear`);
-    if ((lost || guess || decision === "ask") && !asked.has(n)) probs.push(`${n}: not certain, and no question names it (\`(mục ${n}, <who> trả lời) …\` under Câu hỏi)`);
+    if ((lost || decision === "ask") && !asked.has(n)) probs.push(`${n}: not understood, and no question names it (\`(mục ${n}, <who> trả lời) …\` under Câu hỏi)`);
+    else if (guess && !asked.has(n) && !search(String.raw`(?:^|[\s*,;:(])(?:vì|because)\s+[^\s<]`, wants, "i")) probs.push(`${n}: a guess says what points to it (\`**ĐOÁN** vì …\`); when nothing does and the other reading leads to different work, a question names it`);
     const cites = findall(String.raw`\[(\d+(?:\s*,\s*\d+)*)\]`, today).flatMap((c) => findall(String.raw`\d+`, c));
     if (today && !cites.length && !search(String.raw`(?:chưa biết|not known)\s*:\s*\S`, today, "i")) probs.push(`${n}: \`Hôm nay\` has no source [n]; nothing found: \`chưa biết: <where you looked>\``);
     for (const c of cites) if (!search(String.raw`^\s*${c}[.)]\s+\S`, sources, "m")) probs.push(`${n}: source [${c}] is not in the list under Nguồn`);
@@ -378,10 +433,29 @@ function lintNeeds(I: string): string[] {
   return probs;
 }
 
+/** Lines of needs.md, in the asks this intent serves, with a rule that holds or something that breaks when the request meets today's program. */
+function foundLines(I: string, intent: string): number[] {
+  const served = new Set(findall(String.raw`\bneeds\.md#(\d+)`, intent)), out: number[] = [];
+  let ask = false, part = false;
+  splitlines(text(P(I, "needs"))).forEach((l, i) => {
+    if (l.startsWith("## ")) { ask = served.has(match(String.raw`## +(\d+)\s*·`, l)?.[1] ?? ""); part = false; }
+    else if (/^\*\*[^*]+\*\*/.test(l)) part = FOUND.test(l);
+    else if (ask && part && match(String.raw`(?:[-*]|\d+\.)\s+[^\s<]`, l)) out.push(i + 1);
+  });
+  return out;
+}
+const FOUND = /^\*\*\s*(?:Quy tắc đã có|Đặt vào phần mềm hôm nay|Rules that hold|Put into today)/i;
+/** `needs.md:12`, or 12 inside `needs.md:10-14`, also in a list `needs.md:10, 12`. */
+const cites = (doc: string, n: number): boolean => finditer(String.raw`\bneeds\.md:([\d\s,–-]+)`, doc).some((m) =>
+  m[1]!.split(",").some((x) => { const [a, b] = x.split(/[–-]/).map((v) => Number(v.trim()) || 0); return n === a || (!!b && n >= a! && n <= b); }));
+
 /** With a needs.md, the intent names the asks it serves (`needs.md#2` in its notes), and only asks that lead to a change. */
 function servedProblems(I: string, doc: string): string[] {
   const needs = needsOf(text(P(I, "needs")));
-  if (!needs.length) return [];
+  if (!needs.length) {
+    if (layout2(I)) WARNINGS.push("there is no needs.md: the request was not made clear first, and nothing but this page tells the person and the builder what was found (clarify.md)");
+    return [];
+  }
   const probs: string[] = [], cited = [...new Set(findall(String.raw`\bneeds\.md#(\d+)`, doc))], open = lintNeeds(I).length;
   if (open) probs.push(`needs.md has ${open} problem(s): \`lint needs\` first`);
   if (!cited.length) probs.push("Notes: no note says which ask of needs.md this intent serves (`needs.md#<n>`)");
@@ -422,8 +496,22 @@ function lintIntent(I: string): string[] {
     for (const o of options) if (!/→|:\s*\S/.test(o)) probs.push(`${q}: option without what follows from it (\`<option>: <what it gives>, but <what it costs>\`): ${cut(strip(o), 0, 50)}`);
     const us = findall(String.raw`\bU-\d+\b`, page ? page.notes.filter((n) => match(String.raw`(?:Q-|Câu |Question )${q.slice(2)}(?!\d)`, n.kind, "i")).map((n) => `${n.detail} ${n.source}`).join(" ") : line);
     if (!us.length) probs.push(`${q}: cites no U-n`);
-    for (const u of us) if (!known.has(u)) probs.push(`${q}: ${u} is not in discovery.md's Unknown log`);
+    for (const u of us) {
+      if (!known.has(u)) probs.push(`${q}: ${u} is not in discovery.md's Unknown log`);
+      else if (layout2(I) && settled(search(String.raw`^- ${u} ·.*$`, disc, "m")?.[0] ?? "") !== "person")
+        WARNINGS.push(`${q}: ${u} does not end with \`→ person: <why nothing points to an answer> · <what a wrong pick costs>\`; if something points to one, take it as an assumption instead of asking (front.md A3)`);
+    }
   }
+  for (const { id, line, options } of approved ? [] : qs) {
+    const size = words([line, ...options].join(" ")).length;
+    if (size > QUESTION_WORDS) WARNINGS.push(`${id}: ${size} words; a question is decided fast when it takes about 70: the question, our pick with one reason the person recognises, the other options with what each gives and costs. The rest goes into its note`);
+  }
+  if (qs.length && !approved) {
+    const before = askedElsewhere(I);
+    for (const { id, line } of qs) for (const b of before) if (alike(line, b.q))
+      WARNINGS.push(`${id} was ${b.answer ? `answered in ${b.where}: "${cut(b.answer, 0, 80)}". Is it the same matter? Then cite that answer` : `asked in ${b.where} too. Is it the same matter? Then name that wave`} instead of asking again (front.md A3)`);
+  }
+  if (qs.length > 3 && !approved) WARNINGS.push(`${qs.length} open questions: more than three means the need is not understood yet; research the whole job again before you ask (front.md A3)`);
   const entry = page ? entryOf(page) : entryRow(section(doc, "Hành trình", "Journey") ?? "");
   if (!entry) probs.push(page ? "Notes: no note `Điểm vào` / `Entry` with its C-n, behind the sentence that says where the person starts" : "Journey: no `Điểm vào` / `Entry` row");
   else if (search(String.raw`^\|\s*(C-\d+)\s*\|`, section(disc, "Attach candidates") ?? "", "m")) {
@@ -1166,6 +1254,8 @@ export function lintReq(I: string): string[] {
   const intent = text(P(I, "intent"));
   if (pageOf(intent)) { // the page leaves solutions out, so a decision about one must arrive here
     const lost = [...new Set(findall(String.raw`^\s*[-*|]?\s*\**(D-\d+)\b`, text(P(I, "decisions")), "m"))].filter((d) => !search(String.raw`\b${d}\b`, intent + doc));
+    const found = foundLines(I, intent).filter((n) => !cites(doc, n));
+    if (found.length) WARNINGS.push(`needs.md:${found.join(", ")}: ${found.length > 1 ? "rules or traps" : "a rule or trap"} found there and named nowhere in req.md. Cite each line in the rule, state or no-go that deals with it; one that does not touch this change may stay out`);
     if (lost.length) WARNINGS.push(`${lost.join(", ")} in decisions.md: neither intent.md nor req.md cites ${lost.length > 1 ? "them" : "it"}. Cite each in the rule it settles; one that needs no rule may stay out`);
   }
   for (const [rid, body] of rules) {

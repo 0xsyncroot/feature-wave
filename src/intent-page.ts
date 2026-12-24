@@ -63,7 +63,7 @@ const SECTIONS: [name: string, heads: string][] = [
   ["Câu hỏi mở / Open questions", "Câu hỏi|Open questions|Questions"]];
 /** Marks of the team's own bookkeeping. They say nothing to the person who approves. */
 const CODES = re(String.raw`(?<![\w-])(?:(?:[QUCRDKFWGNSTPA]|AC|NG|UX)-?\d+[a-z]?|[XY](?:-\d+)?(?=\s*[(:·])|LEAD|Gate \d|[\w./-]+\.(?:md|tsx?|jsx?|py|go|java|cs|sql|json|ya?ml|html|css|vue|kt|swift|rb|php)(?::\d+(?:-\d+)?)?|\w+(?:/\w[\w.-]*)+:\d+)(?![\w-])`);
-const PAGE_MAX = { vi: 650, en: 500 }, WORDS_MAX = 25, BOLD_MAX = 14, RED_MAX = 2;
+const PAGE_MAX = { vi: 500, en: 390 }, WORDS_MAX = 25, BOLD_MAX = 14, RED_MAX = 2;
 
 /** What the person reads, as it goes to a reader, into a pull request or onto a card; its print tells one wording from another. */
 export const shown = (p: Page): string => withoutMarks(p.text);
@@ -97,7 +97,7 @@ const SYLLABLE = /^(?:b|ch?|d|gh?|gi|h|kh?|l|m|nh?|ngh?|ph?|qu|r|s|th?|tr|v|x)?(
 export const isVietnamese = (p: Page): boolean => /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(p.text);
 /** What only a reader can judge, so the script asks: long sentences, and words the person may not know. */
 export function pageHints(p: Page): string[] {
-  const hints: string[] = [], vi = isVietnamese(p), odd = new Set<string>(), signs = new Set<string>(), size = words(shown(p)), max = PAGE_MAX[vi ? "vi" : "en"];
+  const hints: string[] = [], vi = isVietnamese(p), odd = new Set<string>(), signs = new Set<string>(), size = words(shown(p).replace(/^## (?:Câu hỏi|Open questions|Questions)[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, "")), max = PAGE_MAX[vi ? "vi" : "en"];
   if (size > max) hints.push(`${size} words; about ${max - 50} are enough. Cut what is said twice, the reason of a settled limit, and what describes a solution (it goes to decisions.md, and from there into req.md)`);
   for (const l of splitlines(p.text)) {
     if (l.startsWith("#")) continue;
