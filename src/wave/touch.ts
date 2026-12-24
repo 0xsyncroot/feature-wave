@@ -2,7 +2,7 @@
  * Who changed a file: .wave/touched.log, one line per Write or Edit (`<epoch> TAB <session> TAB <path from the project folder>`).
  * wave-guard.sh appends to it for the lead and the writing agents, from the input Claude Code gives a hook. A session
  * belongs to a wave when it wrote into that wave's folder. Git cannot tell sessions of one folder apart, so this is the
- * only record. A change made by a shell command or by a member of an agent team is not in it: no line means "unknown",
+ * only record. A change made by a shell command is not in it, nor one by a member of an agent team without the hook in settings.json: no line means "unknown",
  * never "not ours". For a team scope.ts also reads the handoffs.
  */
 import * as path from "node:path";

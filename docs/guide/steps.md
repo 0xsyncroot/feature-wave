@@ -211,7 +211,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Writes: The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs
 - Checked by: `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp
 
-**9. Build** (one stage; more when a later part rests on an earlier one, or the work is large) · The build team: one builder per `[P]` group, no fixed number; one writer per file. Two or more at work are an agent team and settle interfaces with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
+**9. Build** (one stage; more when a later part rests on an earlier one, or the work is large) · The build team: one builder per `[P]` group, no fixed number; one writer per file. Builders, also one alone, and the test engineers are one agent team: they settle interfaces and test data with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
 
 - Writes: Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion
 - Checked by: `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo

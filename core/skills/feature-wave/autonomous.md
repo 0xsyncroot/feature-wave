@@ -15,9 +15,9 @@ The user delegates an outcome. Keep working within that scope until verified del
 Use `wave route` on a work group, then apply the recommendation through assignments. Count independent items, not files. The result is a recommendation, not proof of dispatch. A group can be reevaluated after a failed probe or changed dependencies.
 
 - `--coupled` keeps shared edits or serial work together. One bounded change defaults to the lead working alone. `--specialist` calls one ordinary agent if needed.
-- `--items N`: two or more builders are an agent team when the session has Agent Teams (`wave assign` and `wave mission` see to it), otherwise parallel subagents. One builder per independent `[P]` group of `plan/tasks.md`; the skill sets no limit on how many run at once. `--read-only` (lookups, research, reviews) gives plain subagents.
+- `--items N`, or `--specialist` for one builder: whoever builds is a member of the wave's agent team when the session has Agent Teams (`wave assign` and `wave mission` see to it), otherwise a plain subagent. One builder per independent `[P]` group of `plan/tasks.md`; the skill sets no limit on how many run at once. `--read-only` (lookups, research, reviews) gives plain subagents.
 - `--interactive --teams-available` states by hand that the session has teams, when the script cannot see it. If a teammate cannot be reached by name, go on with plain subagents and reconcile live workers before reassigning.
-- Add `--repeated --workflows-available` only for many similar independent items and an available Workflow tool. The local threshold is configurable. Use bounded batches of read-only probes or verification, aggregate findings, deduplicate and retry only failed items. Inspect orchestration before running. Keep writes under registered ownership. If unavailable, use ordinary agents in batches. Never bypass an explicit tool denial.
+- Add `--repeated --workflows-available` only for many independent items of one kind and an available Workflow tool. How many are many is yours to judge: a workflow pays when the items need no talk and their results are combined. Use batches of read-only probes or verification, aggregate findings, deduplicate and retry only failed items. Inspect orchestration before running. Keep writes under registered ownership. If unavailable, use ordinary agents in batches. Never bypass an explicit tool denial.
 - Record recommended vs actual strategy, reason and returned IDs in STATUS. Also tell the user in one line when a stage starts: `S2 · subagents ×3 (independent items) · Frontend Engineer, Backend Engineer`. Progress lines follow one shape: `Role · scope — doing → next · waiting on X | done | unknown · evidence path`, and say only what a notification or file confirms. A successful mission preview does not mean an agent started. Use `wave next SLUG` after events. Start ready stages with disjoint writes, reconcile any that are already running, and inspect blocked reasons. Do not respawn existing work.
 
 ### Which mechanism does which job
@@ -26,11 +26,11 @@ Take the first row that fits. Each row down costs more or binds more.
 
 | Mechanism | Its job here | Not for |
 |---|---|---|
-| Hook, a script (`wave-guard.sh` in the skills and the writing agents, `wave.mjs guard` in this skill) | One refusal: no scripts inside a wave folder. It does not run for members of an agent team; `wave verify` covers them. Otherwise a hint beside the call: a mission that seems to forbid tests, a workflow that writes code | Judgement; stopping a Claude Code feature; anything `wave verify` already refuses in time |
+| Hook, a script (`wave-guard.sh` in the skills and the writing agents, `wave.mjs guard` in this skill) | One refusal: no scripts inside a wave folder. For members of an agent team it runs from `settings.json` (`npx feature-wave --teams`), together with `wave.mjs idle`, which sends a DONE without proof back once. Otherwise a hint beside the call: a mission that seems to forbid tests, a workflow that writes code | Judgement; stopping a Claude Code feature; anything `wave verify` already refuses in time |
 | `wave`, `phase-a.mjs`, `qa.mjs` | Every check between steps: approval, evidence, test cases, ownership | Work that needs a reader |
 | Lead, this conversation | State, decisions, talking to the person, tightly coupled or one-writer work | Reading that floods the context |
-| Agent team | **Building with two or more people**: backend, frontend, AI and data work at the same time, each on its own files, and settle the interface between them directly | One builder; the same files; print mode; judging the team's own work |
-| Plain subagent, unnamed | One builder alone, a lookup, a question to the sources, research; a reviewer when no workflow runs. Reviewers start fresh; never a fork, which carries the lead's view | A stage with several builders; a second writer on the same files |
+| Agent team | **Whoever makes something**: every builder, also one alone, and the test engineers. Backend, frontend, AI and data work at the same time, each on its own files, and settle the interface between them directly; the test engineer asks them for data and sends them defects | The same files; print mode; judging the team's own work |
+| Plain subagent, unnamed | **Whoever judges, and a lookup that returns once**: a reviewer when no workflow runs, a question to the sources, research. Reviewers start fresh; never a fork, which carries the lead's view. Also a builder or test engineer when the session has no Agent Teams | Building or writing cases when the session has teams; a second writer on the same files |
 | Workflow | **The check of a built stage** (`wave stage-check`): the script names every checker, runs them on one build and has the findings challenged. Beyond that many similar independent items (`wave route --repeated`) | A build whose parts must talk to each other. When one writes code, `wave verify` still needs an owner, handoff and task list per part. A step where the person must answer: a run takes no input |
 
 What each one can reach. Claude Code gives a subagent every tool it has for subagents unless its definition narrows that; ours narrow only the ones that judge (no editing), so nobody corrects the work they grade:
@@ -63,6 +63,15 @@ In the build a question to the person is the last step, not the first. In this o
 **Ask for what the real run needs at the plan, not at the end.** Before the first `wave start` list what the real run needs and nobody has yet: a test database that scripts may run on, an account and role, sample data, a test address. Missing ones go to the person as one card, while the build goes on. New code with no run at all (a stored procedure, a migration, a job) is an open criterion in the hand-off, never "done".
 
 A question written at the end of a message is easily missed and has no options to click: put it on a card. In print mode, and in a session that may not ask, record it as BLOCKED in the hand-off.
+
+## The lead steers
+
+No script and no agent definition limits how many agents work, for how long or on which model. You do, and you answer for it. The numbers in policy.json say what past waves needed; they are no ceiling.
+
+- **Watch** at each notification: `wave status` (who stands where), the handoffs, `wave-cost.mjs <session-id> --line` (cost so far, agents whose context has grown).
+- **Stop or replace** an agent (`TaskStop`, then `wave mission` from its handoff) when it repeats a failure, reports twice without a newly ticked task, writes outside its files, or has grown so large that each turn is slow. Write the reason in STATUS.
+- **Add** an agent when a `[P]` group has no owner at work, a question stays open or a surface has nobody testing it. Split a part that grew.
+- **Go to the person** only for what "Settle it yourself" leaves to them. A limit you set yourself is no reason to stop the wave.
 
 ## Execute → verify → repair
 

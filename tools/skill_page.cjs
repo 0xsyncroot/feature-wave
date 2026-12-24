@@ -469,28 +469,28 @@ function trace(){
 }
 trace()
 function collaboration(){
- open('orchestration','13','How the lead divides the work','How a wave runs   /   Who works','The lead chooses how to execute each group of tasks. Coupled work stays together, two or more builders form an agent team, and one workflow checks each built stage.',836,
+ open('orchestration','13','How the lead divides the work','How a wave runs   /   Who works','The lead chooses how to execute each group of tasks. Coupled work stays together, whoever builds or tests is in the agent team, and one workflow checks each built stage.',860,
  'You talk to the lead. For each piece of work it picks one of four ways to get it done.')
  node(500,143,457,65,'The lead looks at the work','Which parts can go on at once? Which must wait?','ink',18,16.5)
  const xs=[141,380,620,859]
  pathline('M141 263V242Q141 231 152 231H848Q859 231 859 242V263','ink')
  rule(500,209,500,231,'ink',1.7)
  for(const x of xs)arr(x,242-(x===380||x===620?11:0),x,263)
- ;[['lead','Lead alone','One bounded task|or tightly coupled files'],['sub','Subagent','One question, one builder,|one review: result back'],['team','Agent team','Two or more builders|who settle interfaces'],['flow','Workflow','A script starts the checkers|and challenges findings']].forEach(([k,t,s],i)=>{
+ ;[['lead','Lead alone','One bounded task|or tightly coupled files'],['sub','Subagent','One question or|one review: result back'],['team','Agent team','Whoever builds or tests,|talking to each other'],['flow','Workflow','A script starts the checkers|and challenges findings']].forEach(([k,t,s],i)=>{
   rect(xs[i]-112,265,224,128,'ink',6);mark(k,xs[i],290,'white',1.2)
   text(xs[i],328,t,18,'white',600);lines(xs[i],351,s,14.6,'#dad8ce',19,400,'middle','sans',212);arr(xs[i],394,xs[i],416)
  })
- ;[['writes the documents','plans, decides, asks|the person, commits'],['Analysts and testers','Researcher|Business Analyst|Solution Architect|UX Designer|Test Engineer'],['Build team','Backend Engineer|Frontend Engineer|Mobile Engineer|DevOps Engineer|Software Engineer'],['Stage check','Code Reviewer|QA Engineer|Security Engineer|(if the plan names|a security risk)']].forEach(([t,s],i)=>{
-  rect(xs[i]-112,418,224,178,'white',6,i===2?'muted':'stroke',1.35,i===2)
+ ;[['writes the documents','plans, decides, asks|the person, commits'],['Research and advice','Researcher|Business Analyst|Solution Architect|UX Designer'],['Build and test team','Backend Engineer|Frontend Engineer|Mobile Engineer|DevOps Engineer|Software Engineer|Test Engineer'],['Stage check','Code Reviewer|QA Engineer|Security Engineer|(if the plan names|a security risk)']].forEach(([t,s],i)=>{
+  rect(xs[i]-112,418,224,202,'white',6,i===2?'muted':'stroke',1.35,i===2)
   text(xs[i],444,t,15.6,'ink',600)
   s.split('|').forEach((w,k)=>JOBS[w]?text(xs[i]-80,470+k*23.5,w,14.2,'ink',400,'start','sans',0,210):text(xs[i],470+k*23.5,w,14.6,'muted',400,'middle','sans',0,212))
  })
- text(xs[2],587,'picked by the plan',13.6,'burn',600)
- pathline('M141 597V607Q141 617 153 617H847Q859 617 859 607V597','ink');rule(380,597,380,617,'ink',1.7);rule(620,597,620,617,'ink',1.7)
- arr(500,618,500,638)
- node(500,640,624,72,'Progress is written to files','Close the session, and the next one goes on from there.','green',18.3,16.5)
- text(28,750,'Whoever reviews is a fresh agent: it did not write or propose what it reads.',16.4,'muted',400,'start','sans',0,944)
- foot(780,'Fallback','Without agent teams or workflows the same agents run as plain subagents.')
+ text(xs[2],611,'picked by the plan',13.6,'burn',600)
+ pathline('M141 621V631Q141 641 153 641H847Q859 641 859 631V621','ink');rule(380,621,380,641,'ink',1.7);rule(620,621,620,641,'ink',1.7)
+ arr(500,642,500,662)
+ node(500,664,624,72,'Progress is written to files','Close the session, and the next one goes on from there.','green',18.3,16.5)
+ text(28,774,'Whoever reviews is a fresh agent: it did not write or propose what it reads.',16.4,'muted',400,'start','sans',0,944)
+ foot(804,'Fallback','Without agent teams or workflows the same agents run as plain subagents.')
  close()
 }
 collaboration()

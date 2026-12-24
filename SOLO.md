@@ -39,8 +39,8 @@ Keep the original fee on every finalized invoice.
 The agent you talk to is the **lead**. It plans, settles technical questions itself, and picks one of four ways for each piece of work:
 
 - **Alone,** when the files hang together.
-- **A subagent,** for one job: research, code by one builder, or a review. It hands back a result.
-- **An agent team,** when two or more builders work at once. Each owns their files, and they settle with each other how the parts fit.
+- **A subagent,** for one job that hands back a result: research or a review. Whoever reviews is always a subagent, apart from the team whose work it judges.
+- **An agent team,** for whoever builds or tests. Each builder owns their files, they settle with each other how the parts fit, and the test engineer asks them directly.
 - **A workflow,** to check each finished part, called a **stage**. A script starts the reviewers, then another agent tries to refute what they found.
 
 Whoever checks never wrote the work they judge. A script, not an agent, decides whether a stage may pass.
@@ -385,7 +385,7 @@ At the end a script lists what went wrong or was corrected in the wave. The agen
 ## Good to know
 
 - **Scripts check form and sources, not truth.** Independent reviewers judge the content, and a person tries the result.
-- **Agent teams are experimental in Claude Code.** Set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` to use them. Without them the builders are plain subagents.
+- **Agent teams are experimental in Claude Code.** The installer asks once whether to switch them on (`npx feature-wave --teams` does it without asking); `npx feature-wave check` says whether they are on. Without them builders and test engineers are plain subagents and the lead passes their messages on.
 - **The evidence is still small.** What was measured, and what was not: [known limits](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md#known-limits).
 
 Working with a product owner? The [enterprise edition](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md) puts the intent and the prototype on pull requests for approval. A machine holds one edition at a time.

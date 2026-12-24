@@ -53,8 +53,8 @@ Trong hình, **mỗi robot là một agent**. Dấu trên ngực robot cho biế
 Agent bạn nói chuyện cùng là **lead**. Lead lập plan, tự giải quyết các câu hỏi kỹ thuật và chọn cách làm cho từng phần việc:
 
 - **Tự làm,** khi các file dính chặt vào nhau.
-- **Gọi một subagent,** khi chỉ có một việc: tìm hiểu, viết code hoặc soát lỗi. Làm xong, subagent trả kết quả về cho lead.
-- **Lập agent team,** khi có từ hai agent viết code trở lên. Mỗi agent giữ file của mình và nhắn cho nhau để thống nhất chỗ nối. Trang này gọi agent viết code là **builder**.
+- **Gọi một subagent,** khi chỉ có một việc và cần trả kết quả về cho lead: tìm hiểu hoặc soát lỗi. Agent soát lỗi luôn là subagent, đứng ngoài team mà nó chấm.
+- **Lập agent team,** cho mọi agent viết code hoặc viết test. Mỗi agent viết code giữ file của mình, nhắn cho nhau để thống nhất chỗ nối, còn Test Engineer hỏi thẳng người viết code. Trang này gọi agent viết code là **builder**.
 - **Chạy workflow,** khi kiểm tra một phần vừa làm xong. Script gọi các agent soát lỗi theo trình tự định sẵn, rồi gọi thêm agent khác kiểm lại xem lỗi có thật không.
 
 Agent soát lỗi không bao giờ là agent đã viết phần đó. Phần việc có đạt hay không cũng do script quyết định, không phải agent.
@@ -351,7 +351,7 @@ Các quy tắc đã duyệt được nhập vào **living spec**, bản mô tả
 ## Nên biết trước khi dùng
 
 - **Script không biết điều viết ra có đúng hay không.** Nó chỉ kiểm hình thức và nguồn. Nội dung đúng hay sai là do reviewer xét, và cuối cùng vẫn cần có người dùng thử.
-- **Agent team là tính năng thử nghiệm của Claude Code.** Muốn dùng thì đặt `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`. Không đặt thì các builder chạy như subagent thường.
+- **Agent team là tính năng thử nghiệm của Claude Code.** Khi cài, installer hỏi một lần có bật không (`npx feature-wave --teams` thì bật luôn); `npx feature-wave check` cho biết đang bật hay tắt. Không đặt thì builder và Test Engineer chạy như subagent thường, lead chuyển tin nhắn giúp.
 - **Skill không chặn được người khác tự merge.** Hãy bật bảo vệ nhánh trên máy chủ Git cho repo intent, để chỉ PO merge được.
 - **Chưa có nhiều số liệu cho thấy bộ skill hiệu quả đến đâu.** Chúng tôi đã đo gì và chưa đo gì: [các hạn chế đã biết (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md#known-limits).
 

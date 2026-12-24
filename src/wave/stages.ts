@@ -154,15 +154,18 @@ export function teammates(d: Dict, st: Dict): [string, string, string, string[]]
   return [...stagesOf(d)].filter(([sid, s]) => s === st || d.at("running").includes(sid)).flatMap(([sid, s]) => [...s.at("owners") as Dict].filter(([o]) => o !== "lead")
     .map(([o, files]): [string, string, string, string[]] => [sid, o, (s.get("dispatch", new Dict()) as Dict).get(o)?.get("role") ?? "software-engineer", files]));
 }
-/** Two or more builders at work are a team when the session has Agent Teams. One builder is a plain subagent. */
-export function inTeam(d: Dict, st: Dict, owner: string): boolean {
+/**
+ * Whoever builds is a member of the wave's team when the session has Agent Teams, also a builder alone: the test engineers
+ * work beside it and later builders join. `--no-team` keeps one a plain subagent.
+ */
+export function inTeam(st: Dict, owner: string): boolean {
   const mode = (st.get("dispatch", new Dict()) as Dict).get(owner)?.get("mode");
-  return mode === "team" || (mode === "auto" && teamsHere() && teammates(d, st).length > 1);
+  return mode === "team" || (mode === "auto" && teamsHere());
 }
 
 export function strategy(d: Dict, st: Dict): string {
   const agents = [...st.at("owners").keys()].filter((o) => o !== "lead"), n = agents.length;
-  if (agents.some((o) => inTeam(d, st, o))) return "agent-teams";
+  if (agents.some((o) => inTeam(st, o))) return "agent-teams";
   return n > 1 ? "parallel-subagents" : n ? "subagent" : "solo";
 }
 
@@ -173,8 +176,8 @@ export function recommend(a: RouteOptions): void {
   check(a.items >= 1, "Positive item count required");
   const [choice, why] =
     a.coupled ? ["solo", "Sequential or shared edits"]
-      : a.repeated && a.workflows_available && a.items >= POL().at("autonomy").at("workflow_min_items") ? ["dynamic-workflow", "Repeated independent probes, combine and verify outputs"]
-        : a.items > 1 && !a.read_only && ((a.teams_available && a.interactive) || teamsHere()) ? ["agent-teams", "Builders with their own files who talk to each other directly"]
+      : a.repeated && a.workflows_available && a.items > 1 ? ["dynamic-workflow", "Many items of one kind that need no talk: combine and verify the outputs"]
+        : (a.items > 1 || a.specialist) && !a.read_only && ((a.teams_available && a.interactive) || teamsHere()) ? ["agent-teams", "Whoever builds is a team member: own files, direct talk with the others and the test engineers"]
           : a.items > 1 ? ["parallel-subagents", "Independent tasks, batch within policy limits"]
             : a.specialist ? ["subagent", "Isolated specialist context"] : ["solo", "One bounded task"];
   print(dumps(dict({ strategy: choice, reason: why })));

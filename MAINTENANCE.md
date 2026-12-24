@@ -19,8 +19,8 @@ Feature Wave depends on Claude Code features that change often: subagent frontma
 2. Check each agent in `base/agents/` and `core/agents/` against the current subagent docs:
    - Every field is still valid. Unknown fields are ignored without an error, so a typo fails silently.
    - Reviewers keep a `tools` allowlist with no write tools.
-   - Writers and test roles have no `disallowedTools`: they keep what Claude Code gives a subagent. Auditor and researcher deny `Edit` and `NotebookEdit` only.
-   - `maxTurns` stands only where past runs never came near it (auditor 250, test designer 150, researcher 40).
+   - Writers and test roles have no `disallowedTools`: they keep what Claude Code gives a subagent. The QA Engineer denies `Edit` and `NotebookEdit` only; the researcher is Claude Code's own `general-purpose` and has no file here.
+   - No role has `maxTurns`, and no mission names a model: the lead stops a run that lost its way (autonomous.md "The lead steers").
    - Compare every row of "Limits this package sets" with the current docs. A row whose reason is gone goes.
 3. Check `team-protocol.md` and `autonomous.md` against the Agent Teams and workflow docs: how each is enabled, its limits, and its fallback.
 4. Run `npm pack --dry-run`. Its `prepack` step builds both editions, lints them, and runs the CLI tests and the installer tests. On a Windows machine, run both suites natively too: copy the repo to a Windows folder (not a `\\wsl$` share), put Git Bash first on PATH, then run `npm install`, `npm run build` and `npm test`. Two 5.0 defects showed up only there.
@@ -33,14 +33,14 @@ Feature Wave depends on Claude Code features that change often: subagent frontma
 
 | Feature | Used by | Risk if it changes |
 | --- | --- | --- |
-| Subagent frontmatter (`tools`, `disallowedTools`, `maxTurns`, `autoCompactWindow`, `effort`, `omitClaudeMd`, `model`) | `base/agents/*.md`, `core/agents/*.md` | An unknown field is ignored silently, so a tool limit can be lost without an error. |
+| Subagent frontmatter (`tools`, `disallowedTools`, `autoCompactWindow`, `effort`, `model`, `hooks`) | `base/agents/*.md`, `core/agents/*.md` | An unknown field is ignored silently, so a tool limit can be lost without an error. |
 | Agent Teams (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, interactive only; `CLAUDE_CODE_ENTRYPOINT` starting with `sdk` is print mode) | `wave mission` for two or more builders, `team-protocol.md` | Named spawns change meaning; the fallback is ordinary subagents. |
 | Dynamic workflows (`Workflow` tool: `scriptPath`, `args`, `agentType` with `schema`; the run file with `result`) | `workflows/stage-check.js`, `wave stage-check`, `wave route --workflows-available` | Availability depends on plan and settings; the fallback sends the same missions as ordinary Agent calls. |
 | `SendMessage`, `ListAgents`, task notifications | `team-protocol.md` | The roster check falls back to STATUS and handoff notes. |
 | Messages between sessions of one person (2.1.224 on macOS, Linux and WSL, 2.1.234 on Windows) | `side-by-side.md` | Sessions in one folder still see each other through `wave list --open` and `git status`. |
 | `EnterWorktree` with `path`, `ExitWorktree` with `keep` | `side-by-side.md` | A wave that wants a worktree works in it with `cd` instead. |
 | Skill frontmatter (`allowed-tools`, `disallowed-tools`, `argument-hint`) | The three `SKILL.md` files | Tool approval prompts can come back. |
-| `hooks` in skill and subagent frontmatter, `session_id` in their input | `scripts/wave-guard.sh`, called by `feature-wave`, `acceptance-testing` and 11 agents (it also notes who wrote a file, for `src/wave/touch.ts`); `wave.mjs guard` on `Agent`, `SendMessage` and `Workflow` in `feature-wave` (hints only) | The guard goes silent, and close asks about more files. `wave verify` still refuses the same files and a skipped test task. |
+| `hooks` in skill and subagent frontmatter, `session_id` in their input | `scripts/wave-guard.sh`, called by `feature-wave`, `acceptance-testing` and the 7 agents that write files (it also notes who wrote a file, for `src/wave/touch.ts`); `wave.mjs guard` on `Agent`, `SendMessage` and `Workflow` in `feature-wave` (hints only) | The guard goes silent, and close asks about more files. `wave verify` still refuses the same files and a skipped test task. |
 | `general-purpose` starts with CLAUDE.md, MCP tools and skills | `ask-sources.md` | Answers no longer follow the project's own rules for its wiki. |
 | `claude --version` output | The maintenance notice | The notice stays silent. |
 
@@ -225,9 +225,7 @@ README.md had grown to 6,500 words with table cells of up to 570 characters, and
 | --- | --- | --- |
 | Reviewers have read tools only (5 roles) | Who judges does not repair what it judges. They lacked one tool, CodeGraph, and have it now; no review in the logs since then lacked another | "Keep narrow tools that enforce a boundary" (claude.dev/blog/unhobbling-agent-harnesses) |
 | The QA Engineer cannot `Edit` | The same; it writes only its report and throwaway scripts | The same |
-| `maxTurns` for QA Engineer and Test Engineer | Stops a run that lost its way; 2 of 542 past runs would have reached it, and a stopped agent can be resumed | code.claude.com/docs/en/sub-agents |
 | No scripts in a wave folder, except a contract in `plan/contracts/` (hook) | Test and helper scripts were left among the records | Own finding; `wave verify` checks the same |
-| Research for the plan runs on Sonnet (`model` in its mission) | It looks facts up and returns paths, so the cheaper model was chosen. The quality was not compared | Own choice |
 | Reviewers start fresh, never as a fork | A fork carries the lead's view of its own work | code.claude.com/docs/en/best-practices ("a fresh reviewer does help") |
 | Missions of at most 40 lines, returns of at most 6; the lead opens no screenshots | What a message or an image adds stays in the context for every later turn | Own measurement (team-protocol.md "Cost levers") |
 | Solo: no status page and no extra report files | The owner wants the report in the conversation, in one place | The owner's rule |
@@ -445,3 +443,57 @@ Each line has the colour of the agent it belongs to.
 - It is CSS inside the SVG (`run()` in `tools/skill_page.cjs`), not a GIF: letters stay sharp, the file is 38 KB, and the Vietnamese copy comes from the same drawing. GitHub shows the SVG in an `<img>` and serves it with `style-src 'unsafe-inline'`, so CSS runs and a script would not.
 - With reduced motion set in the system, the lines stand still and the main way is a plain line.
 - The step before Gate 2 is called Requirement here, as in the README text, no longer Concept.
+
+## The team comes first, and the lead sets the limits (6.9.0, 2026-12-24)
+
+**Decision of the owner.** Agent teams are how the build should run: they fit the way software is made, with people who talk to each other. A subagent or a workflow is for the work that really needs one. No turn limit and no cap on agents that a script or a definition sets by itself: the lead, who talks to the person, steers.
+
+### Who works which way
+
+| Way | Who | Why not another way |
+|---|---|---|
+| Agent team | Every builder, also one alone, and the test engineers (`td-…`, `tx-…`) | They make things that must fit: an interface, test data, a defect and its repair |
+| Plain subagent | Whoever judges (code, security, QA, plan, intent, screens), a lookup, research | A team member gets messages from the one it judges; a lookup returns once and needs no talk |
+| Workflow | The checks of one built stage; many items of one kind | Fixed steps on one build, results in one form, no step lost |
+
+- `inTeam` (`src/wave/stages.ts`) no longer asks for a second builder: `auto` means a team member whenever the session has Agent Teams. `--no-team` is the one way out and wants a reason in STATUS.
+- `wave mission` writes `team` into the ledger when it hands out a member's call. `hasTeam` (`src/wave/scope.ts`) reads it, and then also the `Files:` lines of the handoffs. A first version took every builder for a possible member; a session without teams was then asked about files another wave had changed (caught by `tests/trees.test.ts`).
+- `wave route` no longer waits for 12 items before it names a workflow, and names the team for one builder too.
+- The installer asks once at a terminal, or takes `--teams` / `--no-teams`: the switch and two hooks in `settings.json`. `feature-wave-version.json` notes what it added (`teams`), and uninstall takes out exactly that. `check` has a row for it. Until now a session without the switch fell back to subagents with one line on stderr.
+- `wave idle`, the `TeammateIdle` hook, sends a member back when its handoff says DONE while its task list has an open task or EVIDENCE is empty: once per handoff, so it cannot loop. A member that waits, asks or has not begun goes idle freely.
+- The plan check and the intent check go out in one message; so do the two reviewers before Gate 2. One after the other, each fix made the other review stale.
+- A mission tells a builder that an agent it starts itself writes no file. Claude Code lets a subagent start subagents three levels deep (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`); no hook of ours and no handoff covers such a writer.
+
+### Limits that went
+
+| Limit | Was | Why it went |
+|---|---|---|
+| `maxTurns: 250` | QA Engineer, Test Engineer | 2 of 542 runs came near it; it cut a run instead of the lead deciding. A team member has no documented turn limit anyway |
+| `slice.turns`, `est. turns`, `SIZE-WAIVER` | policy.json, missions | No script read them. `slice.areas` and `slice.files` stay as the size at which a part is worth splitting |
+| `plan.researchers_max: 4`, "~25 tool calls" | policy.json, the research mission | One researcher per open question; a count cut the last question, not the cost |
+| `autonomy.workflow_min_items: 12` | `wave route` | Our own guess (see "Who does what" above) |
+| `model: "sonnet"` | research and ask-sources missions | It contradicted SKILL.md, and the quality was never compared |
+| At most two test engineers running cases | acceptance-testing | One per surface |
+
+Kept, because they guard the result and not the effort: read-only tools for whoever judges, a fresh agent for every review, the repair rounds (a new diagnosis after round 2; the lead releases a held stage once by itself), and every refusal of `wave start`, `verify` and `close`. `tools/lint.ts` (`GONE`) refuses the words of the limits that went.
+
+### Found on the way
+
+- **A question nobody could answer.** The installer asked and then went on as if nothing had been said: touching `process.stdin` makes a terminal non-blocking in Node, so the read failed at once. Every test with a pipe passed. `tests/install.test.ts` now runs it in a real terminal (`script`, Linux only).
+- **A member was told that teams are off.** A line put between `if` and `else if` in `mission` gave the `else` to another `if`. The team test in `tests/wave-resume.test.ts` caught it, because it reads the whole output as JSON.
+- `wave mission` writes the ledger now, so it takes the wave's lock like the other writing commands.
+
+### Hooks and team members, tried in Claude Code 2.1.357 (real program, scripted local model, in-process member)
+
+| Hook written in | Runs for a team member |
+| --- | --- |
+| `settings.json`: `PreToolUse`, `SubagentStop`, `TeammateIdle` | yes; exit 2 of `TeammateIdle` sent the member back and it wrote its second file |
+| The agent file it was started from | no |
+| The skill the lead runs: the same three events | no |
+
+The input names the lead's `session_id`, so `.wave/touched.log` counts a member's file for the right wave, and `teammate_name`, which is the Owner. `TaskCompleted` was left out: the package keeps its tasks in files, not in Claude Code's list, because that list ends with the session.
+
+### Not tried
+
+- A builder alone as a team member, and a test engineer as a member, with a real model. The owner saw teams of builders work (6.1.0); these two are new.
+- The two hooks on native Windows, and with members in split panes.

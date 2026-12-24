@@ -26,11 +26,11 @@ Terms used everywhere (ISTQB): **test basis** (what tests are derived from: ACs,
 
 | Agent | Spawn | Does | Never |
 |---|---|---|---|
-| `test-engineer`, job `design` | unnamed, handoff ID `td-<slug>` | test analysis + design → `test-basis.md`, `testcases.yml`; fixes review findings | edit product code, run the app for results |
+| `test-engineer`, job `design` | handoff ID `td-<slug>`; in a wave with Agent Teams also its `name` | test analysis + design → `test-basis.md`, `testcases.yml`; fixes review findings | edit product code, run the app for results |
 | `qa-engineer`, mission `cases` | unnamed, background | independent review of the test cases → `reviews/review-r<n>.md` APPROVE/REVISE | edit test cases |
-| `test-engineer`, job `run` | unnamed, handoff ID `tx-<surface>`, ≤2 | automation (`tests/*.spec.ts`), runs, evidence, defect reports, confirmation + regression runs | fix product code, weaken an expected result |
+| `test-engineer`, job `run` | handoff ID `tx-<surface>`, one per surface; in a wave with Agent Teams also its `name` | automation (`tests/*.spec.ts`), runs, evidence, defect reports, confirmation + regression runs | fix product code, weaken an expected result |
 
-Default to ordinary subagents. Use actual agent IDs to resume them. The lead supplies current lint output and indexed code maps to the reviewer and saves its report unchanged at <Q>/reviews/review-r<n>.md each round. The test lead may do a role itself when it is ≤ ~20 min of work. Reviewer ≠ designer, always. Tokens: missions ≤40 lines of pointers, returns ≤6 lines, one task per agent, stop agents as soon as their result is verified (same levers as feature-wave).
+In a wave whose session has Agent Teams (`wave next` says `agent-teams`) the test engineers are members of the wave's team: add `name: "<handoff ID>"` to their calls, so that a builder answers their questions about data and accounts and gets their defects directly. The QA engineer who reviews the cases is never a member: it judges. Standalone, or without Agent Teams: ordinary subagents, resumed by their agent IDs. The lead supplies current lint output and indexed code maps to the reviewer and saves its report unchanged at <Q>/reviews/review-r<n>.md each round. The test lead may do a role itself when it is ≤ ~20 min of work. Reviewer ≠ designer, always. Tokens: missions ≤40 lines of pointers, returns ≤6 lines, one task per agent, stop agents as soon as their result is verified (same levers as feature-wave).
 
 Mission templates (≤40 lines, pointers only; `Q` = `.qa/<slug>` absolute):
 
@@ -57,7 +57,7 @@ The test basis starts from an approved task brief (`task.md`, task-brief skill):
 
 ## Automatic handoff to Feature Wave
 
-In an authorized build, send defects directly to the assigned owner via the Lead. Reproduce, fix and retest without a user handoff. Honor the wave retry limit first. Standalone testing never grants product write access. Never waive defects, lower expectations or invent acceptance.
+In an authorized build a defect goes to the owner of the file: a pointer in its inbox always (that is what a closed session keeps), and a message as well when both are team members; otherwise the lead passes it on. Reproduce, fix and retest without a user handoff. Honor the wave retry limit first. Standalone testing never grants product write access. Never waive defects, lower expectations or invent acceptance.
 For new autonomous waves link `qa.mjs init QA_SLUG --wave WAVE_SLUG`. After all stages verify, capture `bid=$(node ~/.claude/skills/feature-wave/scripts/wave.mjs build-id WAVE_SLUG)`. Register the final run before it executes: `qa.mjs start QA_SLUG --run RUN_ID --build-id "$bid"`. Run the complete suite with `QA_RUN=RUN_ID`, collect with `qa.mjs collect QA_SLUG --run RUN_ID`, then `qa.mjs report QA_SLUG`. `wave close` recomputes the result with `qa.mjs status --json` and refuses a failing, unregistered or other-build run, or a report older than the run. On drift, reopen/reverify affected work, register a new run and rerun on the new build. Never relabel earlier results. Smoke, standalone and legacy runs may omit `--build-id`, but every run is registered with `qa.mjs start` first.
 
 ## Wave levers (speed · accuracy · coverage) — mandatory

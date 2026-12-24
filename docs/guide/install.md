@@ -8,12 +8,13 @@ Requirements: [Claude Code](https://claude.com/claude-code), Node.js 20+, and [G
 npx feature-wave --dry-run                  # show the plan: files added, updated, removed; CLAUDE.md change
 npx feature-wave                            # install or upgrade the solo edition into $CLAUDE_CONFIG_DIR or ~/.claude
 npx feature-wave --edition enterprise       # enterprise edition
+npx feature-wave --teams                    # also switch Agent Teams on, with two hooks for their members (asked once at a terminal)
 npx feature-wave check                      # read-only health check
 npx feature-wave restore                    # undo the last install, upgrade or uninstall
 npx feature-wave uninstall                  # remove everything it installed: skills, agents, the CLAUDE.md block
 ```
 
-Deleting a skill folder by hand breaks nothing: Feature Wave 5.x writes no hook into `settings.json`. Its one hook, in the skill and agent files, refuses a script written into a wave folder and passes when its script is gone. The installer also removes 4.x hooks that point at deleted files. `check` then lists the missing files, and `uninstall` removes the rest and returns your folder to how it was before the install.
+Deleting a skill folder by hand breaks nothing: every hook passes when its script is gone. The hook in the skill and agent files refuses a script written into a wave folder. Claude Code runs such hooks for the lead and for subagents, not for members of an agent team, so `--teams` adds two hooks to `settings.json`, and only that flag or your yes does. The installer also removes 4.x hooks that point at deleted files. `check` then lists the missing files, and `uninstall` removes the rest and returns your folder to how it was before the install.
 
 On Windows, run the same commands in PowerShell, cmd or Git Bash. `npx feature-wave@latest` always fetches the newest version. Restart Claude Code after installing.
 
@@ -31,6 +32,7 @@ Call a skill directly when you want one part only:
 |---|---|
 | The skill and agent files it copies | Listed with their SHA-256 in `feature-wave-version.json`. An upgrade adds, updates and removes only these. A file you edited is reported and saved to the backup. |
 | One block in your `CLAUDE.md` | Only the text between `<!-- feature-wave:start -->` and `<!-- feature-wave:end -->`. Your own text, BOM and line endings stay as they are. A hand-edited block, broken markers or two blocks stop the installer with nothing written; `--force` replaces a hand-edited block, `--no-claude-md` leaves the file alone. |
+| Agent Teams, only with your yes or `--teams` | In `settings.json`: `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` under `env` (when it was off) and two hooks. They run in every project and do nothing without a `.wave` folder: one notes which file a team member writes, one sends back a report that says DONE with open tasks or no evidence. `uninstall` takes out what was added and nothing else; `--no-teams` leaves the file alone. |
 | 4.x leftovers | The 4.x `CLAUDE.md` block is replaced. 4.x hooks are removed from `settings.json`; other hooks and keys stay. 4.x launchers and profiles move to the backup (`--keep-legacy` skips this). |
 
 Every run saves what it overwrites or removes in `backups/feature-wave-<time>/` with a journal, and rolls back by itself if any step fails. It never touches `packs/`, `.qa/`, `node_modules/` or your other settings. Upgrading keeps the installed edition; switching editions needs `--force`.

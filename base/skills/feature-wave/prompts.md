@@ -20,11 +20,11 @@ Use exact types from roles.json and job titles in descriptions. W is the absolut
 ## Research (when the plan has UNKNOWN rows) — all in ONE message, unnamed
 
 ```
-Agent({ subagent_type: "general-purpose", run_in_background: true, model: "sonnet",
+Agent({ subagent_type: "general-purpose", run_in_background: true,
   description: "Researcher · <key>",
   prompt: `Repo <repo>. Slice: <key>. Answer as facts, do not propose designs.
 Questions: 1) <how does X flow from A to B?> 2) <which files define Y?> 3) <what covers Z?>
-Boundaries: read-only except your file, no installs, migrations or git changes; paths <dirs>, ~25 tool calls. Out of scope: <neighbouring slices>; something important there gets one line.
+Boundaries: read-only except your file, no installs, migrations or git changes; paths <dirs>. Out of scope: <neighbouring slices>; something important there gets one line.
 Evidence: path:line or the exact command and output for every fact. Comments and docs are claims to check against code, config or runtime. Indexed repo: codegraph explore "<2–6 exact names>" before grep. Probes: read-only, timeout 60, nothing left running.
 Project rules that matter here: <3–5 rules>.
 Already known (do not re-derive): <facts the lead verified>.
@@ -59,7 +59,7 @@ Answer \`fixed\` or \`not fixed\` for each, nothing new. All fixed → Verdict: 
 Run `wave mission SLUG Sn OWNER` after start. Use its subagent_type, description, optional name and prompt prefix unchanged. Append the following fields. Resolve all placeholders. A code map is required on indexed projects. Keep role and owner stable when fixing or replacing a worker.
 
 ```
-Size: areas <n> · files <n> · est. turns <n>
+Size: areas <n> · files <n>
 Code map: <path:lines and planned edit per file>
 Tasks: copy your tasks from <W>/plan/tasks.md, same IDs and text, into <W>/build/tasks/<Sn>-<owner>.md first; never split, merge or reword them. (Before 5.3: write <W>/tasks/<Sn>-<owner>.md, one line per edit from the code map: `- [ ] T<n> [AC-x] <path> — <edit>`.) Tick each when done, `skipped: <reason>` otherwise.
 After each task: tick it, append one line under it (files · check · result) and rewrite your handoff with STATUS: IN PROGRESS, done, next, files and evidence so far. Work not in these files is lost when you are stopped.

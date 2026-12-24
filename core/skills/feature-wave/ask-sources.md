@@ -19,7 +19,7 @@ A good question names no page, file, keyword, tool or expected answer: those ste
 All in one message, one plain agent per question. The answers folder is `answers/` beside discovery.md (`wave paths SLUG`).
 
 ```
-Agent({ subagent_type: "general-purpose", model: "sonnet", run_in_background: true,
+Agent({ subagent_type: "general-purpose", run_in_background: true,
   description: "Ask: <the job in 3–5 words>",
   prompt: `<the question, whole, in the requester's language>
 

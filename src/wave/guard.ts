@@ -1,4 +1,4 @@
-/** The hook that reads missions and workflows during a build and adds a hint. It never stops a call. */
+/** The hooks of a build: a hint beside a mission or a workflow, which stops nothing, and one second look when a team member goes idle. */
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { search, strip } from "../lib/py.js";
@@ -75,5 +75,39 @@ export function guard(input: string): string | null {
     const tool = call.tool_name ?? "", x = call.tool_input ?? {};
     if (!["Agent", "SendMessage", "Workflow"].includes(tool) || !call.cwd || !building(call.cwd)) return null;
     return [tool === "Workflow" ? workflowHint(x) : null, missionHint(tool, x)].filter(Boolean).join("\n") || null;
+  } catch { return null; }
+}
+
+/**
+ * The TeammateIdle hook (in settings.json: no hook of a skill or an agent file runs for a team member). A member that says
+ * STATUS: DONE while its own files say otherwise goes on, once per handoff it writes. Only that is certain: a member that
+ * waits, asks or has not begun may go idle, and `wave verify` stays the check that holds.
+ */
+export function idle(input: string): string | null {
+  try {
+    const call = JSON.parse(input) as { cwd?: string; teammate_name?: string }, owner = (call.teammate_name ?? "").replace(/-(?:fix|\d+)$/, "");
+    const root = call.cwd && upwards(call.cwd).find((p) => isDir(path.join(p, ".wave")));
+    if (!root || !/^[\w-]+$/.test(owner)) return null;
+    setRoot(root);
+    const at: [string, string][] = fs.readdirSync(path.join(root, ".wave"), { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((e) => {
+      const w = path.join(root, ".wave", e.name), j = path.join(w, "wave.json");
+      if (!isFile(j)) return [];
+      const d: Dict = loads(read(j));
+      return truthy(d.get("closed")) ? [] : (d.at("running") as string[]).filter((sid) => !d.at("verified").has(sid) && d.at("stages").at(sid).at("owners").has(owner)).map((sid): [string, string] => [w, sid]);
+    });
+    if (at.length !== 1) return null; // nobody's, or two waves know this name
+    const [w, sid] = at[0]!, note = path.join(P(w, "handoff"), `${owner}.md`), list = path.join(P(w, "progress"), `${sid}-${owner}.md`);
+    if (!isFile(note) || !search(String.raw`^STATUS:\s*DONE\b`, read(note), "m")) return null;
+    const open = isFile(list) ? read(list).split("\n").filter((l) => /^\s*- \[ \]/.test(l) && !l.includes("skipped:")) : [];
+    const proof = search(String.raw`^\W*EVIDENCE\W*(.*)`, read(note), "ms"), said = [
+      ...(open.length ? [`${list} has ${open.length} open task(s), the first: ${strip(open[0]!).slice(0, 140)}`] : []),
+      ...(proof && /[\p{L}\p{N}]/u.test(proof[1]!) ? [] : [`${note} has nothing under EVIDENCE`]),
+    ];
+    if (!said.length) return null;
+    const seen = path.join(P(w, "scratch"), `idle-${sid}-${owner}`), when = String(fs.statSync(note).mtimeMs);
+    if (isFile(seen) && read(seen) === when) return null; // told already, and nothing new since: the lead decides
+    fs.mkdirSync(path.dirname(seen), { recursive: true });
+    fs.writeFileSync(seen, when);
+    return `Your handoff says STATUS: DONE, but:\n- ${said.join("\n- ")}\nFinish it, or write what is true (IN PROGRESS, WAITING ON <who>, BLOCKED <why>; a task that is not needed: skipped: <reason>). Then report to the lead.`;
   } catch { return null; }
 }

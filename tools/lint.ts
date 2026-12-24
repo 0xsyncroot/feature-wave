@@ -41,7 +41,10 @@ function pythonShown(root: string): string[] {
 const GONE: [RegExp, string][] = [
   [/one question at a time|từng câu một/i, "independent questions go out together"],
   [/You stop at \d+ turns/, "builders have no turn limit"],
-  [/explicit `--team`/, "two or more builders are a team by default"],
+  [/explicit `--team`/, "whoever builds is a team member by default"],
+  [/[Tt]wo or more builders (?:at work )?(?:are|form) an agent team|one builder is an ordinary subagent/, "whoever builds or tests is a team member, also a builder alone"],
+  [/^maxTurns:|researchers_max|workflow_min_items|est\. turns|SIZE-WAIVER/, "no limit on turns or on the number of agents: the lead steers (autonomous.md)"],
+  [/model: "sonnet"/, "agents run on the session model unless the person asks for another"],
   [/install\.cmd/, "there is no such file"],
   [/detached trial tree/, "a trial builds in a worktree (side-by-side.md)"],
   [/`wave ask\b|worktree\.md/, "removed in 6.5.0"],

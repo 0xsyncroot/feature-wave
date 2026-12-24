@@ -3,7 +3,6 @@ name: qa-engineer
 description: 'QA Engineer for Feature Wave. Verify the actual build against each criterion and run real P0 flows. Review the test cases before they run.'
 model: inherit
 autoCompactWindow: 300000
-maxTurns: 250
 disallowedTools: Edit, NotebookEdit
 hooks:
   PreToolUse:

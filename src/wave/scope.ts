@@ -129,10 +129,13 @@ const begun = (o: Dict, sid: string): boolean => truthy(o.get("closed")) || (o.g
 /** Files of begun stages of the other waves that were at work while this one was. */
 const inWork = (d: Dict): Map<string, string> => ownedBy(d, (o) => open(o) || String(o.get("closed")) >= String(d.get("started") ?? ""), begun);
 
-/** Members of an agent team can have written for this wave. Claude Code runs no hook of an agent file for them (tried in 2.1.354), so touch.ts has no line of theirs. */
+/**
+ * Members of an agent team can have written for this wave. Claude Code runs no hook of an agent or skill file for them, only those of settings.json (tried in 2.1.357): without the hooks `npx feature-wave --teams` adds there, touch.ts has no line of theirs.
+ * Whether an `auto` builder was one depends on the session it ran in: `wave mission` notes `team` in the ledger when it hands out a member's call.
+ */
 function hasTeam(d: Dict): boolean {
   const modes = [...(d.at("stages") as Dict).values()].flatMap((st: Dict) => [...st.at("owners") as Dict].filter(([o]) => o !== "lead").map(([o]) => (st.get("dispatch", new Dict()) as Dict).get(o)?.get("mode") ?? "legacy"));
-  return modes.some((m) => m === "team" || m === "legacy") || modes.filter((m) => m === "auto").length > 1;
+  return truthy(d.get("team")) || modes.some((m) => m === "team" || m === "legacy") || modes.filter((m) => m === "auto").length > 1;
 }
 /** The files a wave's builders name in their handoffs and task lists: what a team member says it changed. */
 function named(slug: string): (file: string) => boolean {

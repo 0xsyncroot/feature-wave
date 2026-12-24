@@ -167,7 +167,7 @@ Follow [prototype.md](prototype.md): study the attach point as it is today (its 
 
 ## A7 Self-review, Gate 2, hand-off to build
 
-Two independent reviewers, both different from the author, fresh context:
+Two independent reviewers, both different from the author, fresh context, sent in one message so that both read the same files:
 - `ux-designer`: prototype screenshots against the real screenshots in `I/ref/` and the pack; usability; every state present.
 - `business-analyst` (mission `concept`): each rule, option and state against the source it cites; req.md rules and states against the prototype; walks every path; checks that intent decisions are honored; lists missing paths. Give it raw.md, discovery.md, decisions.md, the pack path and the `lint req` output too.
 Run `phase-a.mjs stamp I` when you dispatch each reviewer and put its `Reviewed:` line in the prompt; the reviewer copies it unchanged as the line before its verdict. Save both reports unchanged in `I/review/` (`design-r<n>.md`, `concept-r<n>.md`). A fix made after dispatch changes the fingerprints, so the report no longer counts. Before Gate 2, `phase-a.mjs lint concept I` must pass (prototype.md step 5b): the prototype is the generator's output, proto-check passed with the pack's UX rules, and every UX pattern left to a person is answered.
