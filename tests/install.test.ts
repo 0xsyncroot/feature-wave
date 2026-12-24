@@ -349,6 +349,174 @@ test("uninstall and restore", async (t) => {
   });
 });
 
+/** The lines a run says leave CLAUDE.md. */
+const leaving = (r: Ran): string[] => [...r.out.matchAll(/^ {4}\| (.*)$/gm)].map((m) => m[1]!);
+/** Adds a line of the user's inside the block. */
+function editBlock(d: string, line = "- My own line"): void {
+  const md = path.join(d, "CLAUDE.md"), was = read(md);
+  put(md, was.replace(/^- Report in the conversation/m, () => line + "\n- Report in the conversation"));
+  assert.notEqual(read(md), was, "the block has no line to edit: this test proves nothing");
+}
+/** Runs it dry, then for real: both name the lines that leave, the dry run changes nothing, the copy named at the end holds them. */
+function saysWhatLeaves(installer: string, d: string, args: string[], lines: string[]): Ran {
+  const pre = tree(d), was = read(path.join(d, "CLAUDE.md"));
+  const dry = fw(installer, d, [...args, "--dry-run"]);
+  exited(dry, 0);
+  assert.deepEqual(leaving(dry), lines, dry.out);
+  has(dry.out, path.join(d, "backups", "feature-wave-<time>", "files", "CLAUDE.md"));
+  assert.deepEqual(tree(d), pre);
+  const r = fw(installer, d, args);
+  exited(r, 0);
+  assert.deepEqual(leaving(r), lines, r.out);
+  const copy = /^CLAUDE\.md as it was: (.+)$/m.exec(r.out)?.[1];
+  assert.ok(copy, `no copy named\n${r.out}`);
+  assert.equal(read(copy), was);
+  return r;
+}
+
+test("no line of yours leaves CLAUDE.md in silence", async (t) => {
+  const mine = ["- My own line"];
+  const installed = (name: string): string => {
+    const d = target(name);
+    put(path.join(d, "CLAUDE.md"), "mine\n");
+    exited(fw(SOLO, d), 0);
+    return d;
+  };
+  await t.test("uninstall names the lines inside the block, a later install brings a clean block", () => {
+    const d = installed("leave-uninstall");
+    editBlock(d);
+    saysWhatLeaves(SOLO, d, ["uninstall"], mine);
+    assert.equal(read(path.join(d, "CLAUDE.md")), "mine\n");
+    const r = fw(SOLO, d);
+    exited(r, 0);
+    assert.deepEqual(leaving(r), []);
+  });
+  await t.test("install without the record names them", () => {
+    const d = installed("leave-no-record");
+    editBlock(d);
+    fs.rmSync(path.join(d, MANIFEST));
+    saysWhatLeaves(SOLO, d, [], mine);
+  });
+  await t.test("--force for another edition names them, and not the lines of the first edition", () => {
+    const d = installed("leave-force");
+    editBlock(d);
+    has(saysWhatLeaves(ENT, d, ["--force"], mine).out, "hand-edited block replaced");
+  });
+  await t.test("a record without the text of the block (6.8.0 and earlier): yours are named, and that others may be among them", () => {
+    const d = installed("leave-force-old-record"), list = path.join(d, MANIFEST), st = JSON.parse(read(list));
+    delete st.claude_md.block;
+    put(list, JSON.stringify(st));
+    editBlock(d);
+    const r = fw(ENT, d, ["--force", "--dry-run"]);
+    exited(r, 0);
+    assert.ok(leaving(r).includes(mine[0]!), r.out);
+    has(r.out, "may be among them");
+  });
+  await t.test("the 4.x block: every line that leaves is named", () => {
+    const d = target("leave-4x");
+    legacy4x(d);
+    const r = saysWhatLeaves(SOLO, d, [], ["## Feature Wave 4.2.4", "- dashboard"]);
+    has(r.out, "4.x block replaced");
+  });
+  await t.test("restore names the lines written since then, inside and outside the block", () => {
+    const d = installed("leave-restore"), md = path.join(d, "CLAUDE.md");
+    editBlock(d);
+    put(md, read(md) + "\n- Written later\n");
+    has(saysWhatLeaves(SOLO, d, ["restore"], [...mine, "- Written later"]).out, "CLAUDE.md: back to the whole file as it was");
+    assert.equal(read(md), "mine\n");
+  });
+  await t.test("restore that removes the CLAUDE.md the install created names them", () => {
+    const d = target("leave-restore-created"), md = path.join(d, "CLAUDE.md");
+    fw(SOLO, d);
+    put(md, read(md) + "\n- Written later\n");
+    has(saysWhatLeaves(SOLO, d, ["restore"], ["- Written later"]).out, "CLAUDE.md: removed");
+    assert.ok(!there(d, "CLAUDE.md"));
+  });
+  await t.test("restore refuses nothing new: broken markers and a broken record", () => {
+    const d = installed("leave-restore-broken"), md = path.join(d, "CLAUDE.md");
+    put(md, read(md).replace("<!-- feature-wave:end -->", "- Written later"));
+    put(path.join(d, MANIFEST), '{"files": {"../outside.txt": "0"}}');
+    const r = fw(SOLO, d, ["restore"]);
+    exited(r, 0);
+    assert.ok(leaving(r).includes("- Written later"), r.out);
+    assert.equal(read(md), "mine\n");
+  });
+  await t.test("a block nobody edited goes without a list", () => {
+    const d = installed("leave-nothing"), md = path.join(d, "CLAUDE.md");
+    for (const [installer, args] of [[ENT, ["--force"]], [ENT, ["restore"]], [SOLO, ["uninstall"]], [SOLO, ["restore"]]] as const) {
+      const r = fw(installer, d, [...args]);
+      exited(r, 0);
+      lacks(r.out, "leave CLAUDE.md");
+      lacks(r.out, "CLAUDE.md as it was");
+    }
+    has(read(md), "solo edition");
+  });
+});
+
+test("no skill or agent file you edited goes in silence", async (t) => {
+  const front = "skills/feature-wave/front.md", role = "agents/qa-engineer.md";
+  const YOURS = /^ {2}note: you edited (\S+); your copy goes to the backup$/gm, UNSURE = /^ {4}((?:skills|agents)\/\S+)$/gm;
+  const named = (r: Ran, re: RegExp): string[] => [...r.out.matchAll(re)].map((m) => m[1]!).sort();
+  const edited = (name: string): string => {
+    const d = target(name);
+    exited(fw(SOLO, d), 0);
+    for (const rel of [front, role]) put(path.join(d, rel), read(path.join(d, rel)) + "\nmy edit\n");
+    return d;
+  };
+  /** Dry, then for real: both name the files; the newest backup holds them. */
+  const says = (d: string, args: string[], yours: string[], unsure: string[] = []): void => {
+    const pre = tree(d), was = Object.fromEntries([...yours, ...unsure].map((rel) => [rel, read(path.join(d, rel))]));
+    for (const a of [[...args, "--dry-run"], args]) {
+      const r = fw(SOLO, d, a);
+      exited(r, 0);
+      assert.deepEqual(named(r, YOURS), [...yours].sort(), r.out);
+      assert.deepEqual(named(r, UNSURE), [...unsure].sort(), r.out);
+      assert.equal(r.out.includes("no record says whether they are yours"), unsure.length > 0, r.out);
+      if (a.includes("--dry-run")) assert.deepEqual(tree(d), pre);
+    }
+    const last = fs.readdirSync(path.join(d, "backups")).sort().at(-1)!;
+    for (const [rel, text] of Object.entries(was)) assert.equal(read(path.join(d, "backups", last, "files", rel)), text);
+  };
+  await t.test("uninstall names them", () => says(edited("edit-uninstall"), ["uninstall"], [front, role]));
+  await t.test("restore names them", () => says(edited("edit-restore"), ["restore"], [front, role]));
+  await t.test("restore names your own file at a path that an uninstall had freed", () => {
+    const d = target("edit-restore-own");
+    fw(SOLO, d);
+    fw(SOLO, d, ["uninstall"]);
+    put(path.join(d, role), "my own tester");
+    says(d, ["restore"], [], [role]);
+  });
+  await t.test("an upgrade names an edited file that is no longer shipped", () => {
+    const d = target("edit-dropped"), list = path.join(d, MANIFEST), gone = "skills/feature-wave/obsolete.md";
+    fw(SOLO, d);
+    const st = state(d);
+    st.files[gone] = "0".repeat(64);
+    put(list, JSON.stringify(st));
+    put(path.join(d, gone), "from an older version, edited");
+    says(d, [], [gone]);
+  });
+  await t.test("install without the record, same version: what differs is your edit", () => {
+    const d = edited("edit-no-record");
+    fs.rmSync(path.join(d, MANIFEST));
+    says(d, [], [front, role]);
+  });
+  await t.test("install without the record over another version: names what differs, and that it cannot tell", () => {
+    const d = edited("edit-no-record-older"), md = path.join(d, "CLAUDE.md");
+    fs.rmSync(path.join(d, MANIFEST));
+    put(md, read(md).replace(/version=\S+/, "version=6.0.0"));
+    says(d, [], [], [front, role]);
+  });
+  await t.test("files nobody edited are not named", () => {
+    const d = target("edit-none");
+    fw(SOLO, d);
+    for (const [installer, args] of [[ENT, ["--force"]], [ENT, ["restore"]], [SOLO, ["uninstall"]], [SOLO, ["restore"]], [ENT, ["--force"]], [SOLO, ["restore"]]] as const) {
+      const r = fw(installer, d, [...args]);
+      exited(r, 0);
+      assert.deepEqual([...named(r, YOURS), ...named(r, UNSURE)], [], `${args.join(" ")}\n${r.out}`);
+    }
+  });
+});
+
 test("skills deleted by hand", async (t) => {
   const d = target("deleted-by-hand");
   const settings = '{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}';

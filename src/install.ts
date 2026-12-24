@@ -10,6 +10,7 @@
  * - the files it copies, listed with their sha256 in <target>/feature-wave-version.json (the manifest);
  * - one block in <target>/CLAUDE.md between `<!-- feature-wave:start ... -->` and `<!-- feature-wave:end -->`.
  *   Text outside the block is kept byte for byte. The 4.x block (FEATURE_WAVE_WINDOWS_START/END) is replaced.
+ *   Lines of the user's that leave the file (written inside the block, or since the run that restore undoes) are named.
  * - On upgrade from 4.x or 5.0: files those versions shipped (legacy-files.txt), their launchers and their hooks.
  *
  * A file of yours at a path the package ships (for example agents/code-reviewer.md) stops the install, unless
@@ -41,6 +42,7 @@ const START_RE = re(String.raw`^<!-- feature-wave:start\b[^\r\n]*-->[ \t]*\r?$`,
 const END_RE = re(String.raw`^<!-- feature-wave:end -->[ \t]*\r?$`, "m");
 const LEGACY_START_RE = re(String.raw`^<!-- FEATURE_WAVE_WINDOWS_START -->[ \t]*\r?$`, "m");
 const LEGACY_END_RE = re(String.raw`^<!-- FEATURE_WAVE_WINDOWS_END -->[ \t]*\r?$`, "m");
+const BLOCK_VERSION = /^<!-- feature-wave:start version=(\S+) edition=(\S+)/;
 const WIN = process.platform === "win32";
 const MIN_NODE = 20;
 
@@ -325,32 +327,103 @@ function renderBlock(version: string, edition: string): string {
     .replaceAll("{{version}}", () => version).replaceAll("{{edition}}", () => edition);
 }
 
-interface ClaudePlan { data: Buffer | null; note: string; rec: Json }
+/** Lines that leave CLAUDE.md; mixed: nothing tells the user's lines from the ones an installer wrote, so both are in the list. */
+interface Gone { lines: string[]; mixed: boolean }
+const NONE: Gone = { lines: [], mixed: false };
+
+/** The lines of `was` that `will` lacks, without blank ones, the markers and what the installer wrote. It only reports: nothing is refused here. */
+function linesGone(was: string, will: string, claudeMd: Json): Gone {
+  const lines = (t: string): string[] => t.split(/\r\n?|\n/);
+  let b: Block | null = null, own = "", mixed = false;
+  try { b = findBlock(was); } catch (e) { if (!(e instanceof Refused)) throw e; mixed = true; }
+  if (b?.kind === "legacy") mixed = true;
+  else if (b) {
+    const head = strip(lines(was.slice(b.start))[0]!), rec = dict(claudeMd), known = text(rec.get("block"));
+    if (sha256(b.body) === text(rec.get("sha"))) own = b.body;
+    else if (known !== null && lines(known)[0] === head) own = known;
+    else { // no record of this block (6.8.0 and earlier kept only its sha): the text this package writes, right for its own version and edition
+      const [version, edition] = editionInfo(), m = BLOCK_VERSION.exec(head);
+      own = renderBlock(m?.[1] ?? version, m?.[2] ?? edition);
+      mixed = m?.[1] !== version || m[2] !== edition;
+    }
+  }
+  const have = new Map<string, number>();
+  for (const l of [...lines(will), ...lines(own)]) have.set(l, (have.get(l) ?? 0) + 1);
+  const gone = lines(was).filter((l) => {
+    const n = have.get(l) ?? 0;
+    if (n) have.set(l, n - 1);
+    return !n && strip(l) && ![START_RE, END_RE, LEGACY_START_RE, LEGACY_END_RE].some((r) => finditer(r, l).length);
+  });
+  return { lines: gone, mixed };
+}
+
+/** Skill and agent files a run is about to replace or remove and that are not as an installer left them; unsure: no record tells whose text it is. */
+interface Edits { edited: string[]; unsure: string[] }
+function editsOf(target: string, manifest: Dict, rels: string[]): Edits {
+  const out: Edits = { edited: [], unsure: [] }, ship = payloadFiles();
+  const same = !manifest.size && blockVersion(target) === editionInfo().join(" "); // the record is lost, but this very version was installed
+  for (const rel of rels) {
+    const cur = fsha(under(target, rel)), was = text(manifest.get(rel)), src = ship.get(rel);
+    if (cur === null || cur === (was ?? (src ? fsha(src) : null))) continue;
+    (was !== null || (same && src) ? out.edited : out.unsure).push(rel);
+  }
+  return out;
+}
+
+/** The version and edition the block in CLAUDE.md names; null without a block that can be read. */
+function blockVersion(target: string): string | null {
+  try {
+    const t = readTextFile(under(target, "CLAUDE.md")).text, b = t === null ? null : findBlock(t);
+    return t !== null && b?.kind === "current" ? BLOCK_VERSION.exec(t.slice(b.start))?.slice(1).join(" ") ?? null : null;
+  } catch (e) { if (!(e instanceof Refused)) throw e; return null; }
+}
+
+function printEdits({ edited, unsure }: Edits): void {
+  for (const rel of edited) print(`  note: you edited ${rel}; your copy goes to the backup`);
+  if (unsure.length) print("  note: these files differ from this package and no record says whether they are yours; copies go to the backup:");
+  for (const rel of unsure) print(`    ${rel}`);
+}
+
+/** Names the lines that leave CLAUDE.md, and where the copy goes: before the run, also in a dry run. */
+function printGone(target: string, { lines, mixed }: Gone): void {
+  if (!lines.length) return;
+  const n = `${lines.length} line${lines.length > 1 ? "s" : ""}`, leave = lines.length > 1 ? "leave" : "leaves";
+  print(mixed ? `  ${n} ${leave} CLAUDE.md; Feature Wave's own may be among them:` : `  ${n} of yours ${leave} CLAUDE.md:`);
+  for (const l of lines) print(`    | ${l}`);
+  print(`  the whole file is first copied to ${under(target, "backups", "feature-wave-<time>", "files", "CLAUDE.md")}`);
+}
+/** The same copy after the run, by its real path. */
+const printCopy = (tx: Tx, gone: Gone): void => { if (gone.lines.length) print(`CLAUDE.md as it was: ${under(tx.dir, "files", "CLAUDE.md")}`); };
+
+interface ClaudePlan { data: Buffer | null; note: string; rec: Json; gone: Gone }
 function planClaudeMd(target: string, state: State, body: string, version: string, edition: string, force: boolean): ClaudePlan {
   const { text: t, bom, nl: fileNl } = readTextFile(under(target, "CLAUDE.md"));
   const old = dict(state.claudeMd);
   const head = `<!-- feature-wave:start version=${version} edition=${edition} · managed by the Feature Wave installer: `
     + "edits inside this block are replaced on upgrade; put your own rules outside it -->";
-  const rec = (more: [string, Json][] = []): Dict => new Map<string, Json>([["sha", sha256(body)], ["created", old.get("created") ?? false], ["sep", old.get("sep") ?? null], ...more]);
+  const rec = (more: [string, Json][] = []): Dict => new Map<string, Json>([["sha", sha256(body)], ["created", old.get("created") ?? false], ["sep", old.get("sep") ?? null], ["block", head + "\n" + body], ...more]);
   const nl = t === null ? (WIN ? "\r\n" : "\n") : fileNl;
   const block = [head, ...body.split("\n"), "<!-- feature-wave:end -->"].join(nl);
-  if (t === null) return { data: encodeText(block + nl, false), note: "created with the managed block", rec: rec([["created", true], ["sep", ""]]) };
+  if (t === null) return { data: encodeText(block + nl, false), note: "created with the managed block", rec: rec([["created", true], ["sep", ""]]), gone: NONE };
   const b = findBlock(t);
   if (!b) {
     const sep = !t || t.endsWith(nl + nl) ? "" : t.endsWith("\n") ? nl : nl + nl;
-    return { data: encodeText(t + sep + block + nl, bom), note: "managed block appended at the end", rec: rec([["sep", sep]]) };
+    return { data: encodeText(t + sep + block + nl, bom), note: "managed block appended at the end", rec: rec([["sep", sep]]), gone: NONE };
   }
-  if (b.kind === "current" && b.body === body) return { data: null, note: "managed block is current", rec: rec() };
+  if (b.kind === "current" && b.body === body) return { data: null, note: "managed block is current", rec: rec(), gone: NONE };
   const sha = text(old.get("sha"));
-  if (b.kind === "current" && sha && sha256(b.body) !== sha && !force) {
+  const edited = b.kind === "current" && !!sha && sha256(b.body) !== sha;
+  if (edited && !force) {
     throw new Refused("The Feature Wave block in CLAUDE.md was edited by hand. Move your lines outside the block, "
       + "or run again with --force (the edited block is saved in the backup).");
   }
-  return { data: encodeText(t.slice(0, b.start) + block + t.slice(b.end), bom), note: b.kind === "legacy" ? "4.x block replaced" : "managed block updated", rec: rec() };
+  const next = t.slice(0, b.start) + block + t.slice(b.end);
+  const note = b.kind === "legacy" ? "4.x block replaced" : edited ? "hand-edited block replaced" : "managed block updated";
+  return { data: encodeText(next, bom), note, rec: rec(), gone: linesGone(t, next, state.claudeMd) };
 }
 
 /** CLAUDE.md without the block, and whether nothing of the user's is left; null when there is no block. */
-function removeClaudeMdBlock(target: string, rec: Dict): { data: Buffer; drop: boolean } | null {
+function removeClaudeMdBlock(target: string, rec: Dict): { data: Buffer; drop: boolean; gone: Gone } | null {
   const { text: t, bom } = readTextFile(under(target, "CLAUDE.md"));
   const b = t === null ? null : findBlock(t);
   if (t === null || !b) return null;
@@ -358,7 +431,7 @@ function removeClaudeMdBlock(target: string, rec: Dict): { data: Buffer; drop: b
   const sep = text(rec.get("sep"));
   if (sep && before.endsWith(sep)) before = before.slice(0, -sep.length);
   const rest = before + t.slice(b.end).replace(/^\r?\n/, "");
-  return { data: encodeText(rest, bom), drop: rec.get("created") === true && !strip(rest) };
+  return { data: encodeText(rest, bom), drop: rec.get("created") === true && !strip(rest), gone: linesGone(t, rest, rec) };
 }
 
 interface SettingsPlan { data: Buffer; n: number }
@@ -555,7 +628,7 @@ interface Plan {
   same: number;
   remove: { rel: string; why: string }[];
   restoreOrig: { rel: string; stamp: Json }[];
-  left: string[]; modified: string[]; adopt: string[]; warn: string[]; legacy: string[];
+  left: string[]; edits: Edits; adopt: string[]; warn: string[]; legacy: string[];
   files: Map<string, string>;
   settings: Map<string, SettingsPlan>;
   claude: ClaudePlan;
@@ -577,8 +650,8 @@ function planInstall(target: string, a: Options): Plan {
   const prior = hadFeatureWave(target, state);
   const patterns = legacyPatterns();
   const plan: Plan = {
-    version, edition, from: oldV, copy: [], same: 0, remove: [], restoreOrig: [], left: [], modified: [], adopt: [], warn: [], legacy: [],
-    files: new Map(), settings: new Map(), claude: { data: null, note: "skipped (--no-claude-md)", rec: state.claudeMd }, preexisting: new Map(),
+    version, edition, from: oldV, copy: [], same: 0, remove: [], restoreOrig: [], left: [], edits: { edited: [], unsure: [] }, adopt: [], warn: [], legacy: [],
+    files: new Map(), settings: new Map(), claude: { data: null, note: "skipped (--no-claude-md)", rec: state.claudeMd, gone: NONE }, preexisting: new Map(),
   };
   const conflicts: string[] = [];
   // The manifest names every file of ours. Installs before 5.1 left none: there the skill folders and the paths shipped then are ours.
@@ -592,7 +665,6 @@ function planInstall(target: string, a: Options): Plan {
       continue;
     }
     plan.copy.push({ rel, src, kind: cur === null ? "new" : "update" });
-    if (cur && text(manifest.get(rel)) && cur !== text(manifest.get(rel))) plan.modified.push(rel);
   }
   if (conflicts.length) {
     if (!a.adopt) {
@@ -608,6 +680,7 @@ function planInstall(target: string, a: Options): Plan {
     if (pre.has(rel)) plan.restoreOrig.push({ rel, stamp: pre.get(rel)! });
     else plan.remove.push({ rel, why: "no longer shipped" });
   }
+  plan.edits = editsOf(target, manifest, [...plan.copy.filter((c) => c.kind === "update"), ...plan.remove, ...plan.restoreOrig].map((f) => f.rel));
   if (!manifest.size && prior && !a.keepLegacy) {
     for (const rel of installedSkillFiles(target)) {
       if (files.has(rel) || shipped.has(fold(rel))) continue;
@@ -638,9 +711,10 @@ function printPlan(plan: Plan, target: string): void {
   for (const { rel } of plan.restoreOrig) print(`  - put back your own ${rel}`);
   for (const rel of sorted(new Set(plan.legacy.map((r) => (r.startsWith("feature-wave-profiles/") ? r.split("/").slice(0, 2).join("/") : r))))) print(`  - move 4.x ${rel} to the backup`);
   for (const rel of plan.adopt) print(`  - adopt your ${rel}: saved to the backup, replaced, put back by uninstall`);
-  for (const rel of plan.modified) print(`  note: you edited ${rel}; your copy goes to the backup`);
+  printEdits(plan.edits);
   for (const rel of plan.left) print(`  note: left in place, not from Feature Wave: ${rel}`);
   print(`  CLAUDE.md: ${plan.claude.note}`);
+  printGone(target, plan.claude.gone);
   for (const [name, { n }] of plan.settings) print(`  ${name}: ${n} Feature Wave 4.x hooks removed`);
   for (const w of plan.warn) print(`  note: ${w}`);
 }
@@ -683,6 +757,7 @@ function cmdInstall(target: string, a: Options): number {
   const tx = runTx(target, "install", steps, { version: plan.version, edition: plan.edition });
   if (!tx) return 1;
   print(`backup: ${tx.dir}`);
+  printCopy(tx, plan.claude.gone);
   const snippet = path.join(HERE, "CLAUDE-snippet.md");
   if (exists(snippet)) { // print the text: under npx, HERE is a cache folder that npm may clear
     print("\nEnterprise: paste the block below into the product (or organisation) CLAUDE.md and fill in every <...>.");
@@ -710,6 +785,9 @@ function cmdUninstall(target: string, a: Options): number {
   print(`Uninstall Feature Wave from ${target}: ${files.length} files, ${pre.size} of yours put back`
     + (claude ? ", the CLAUDE.md block" : "") + ". Packs, .qa and node_modules stay.");
   for (const r of left) print(`  note: left in place, differs from this package: ${r}`);
+  printEdits(editsOf(target, manifest, [...files, ...pre.keys()]));
+  const gone = claude?.gone ?? NONE;
+  printGone(target, gone);
   if (a.dryRun) {
     print("dry run: nothing changed");
     return 0;
@@ -730,6 +808,7 @@ function cmdUninstall(target: string, a: Options): number {
   const tx = runTx(target, "uninstall", steps, { uninstalled: true });
   if (!tx) return 1;
   print(`backup: ${tx.dir}  (undo: npx feature-wave restore ${tx.stamp})`);
+  printCopy(tx, gone);
   return 0;
 }
 
@@ -740,6 +819,16 @@ function readJournal(d: string): Dict[] {
     catch { break; } // torn last line after a crash
   }
   return recs;
+}
+
+/** What a restore does to CLAUDE.md, in words, and the lines that leave with it. */
+function restoredClaudeMd(target: string, src: string, ops: Saved[], rec: Json): { note: string; gone: Gone } | null {
+  const op = ops.find((o) => o.rel === "CLAUDE.md")?.op, p = under(target, "CLAUDE.md"), saved = under(src, "files", "CLAUDE.md");
+  if (!op || !isFile(p) || (op === "saved" && !isFile(saved))) return null; // not touched, or nothing there that could leave
+  const was = fs.readFileSync(p), will = op === "saved" ? fs.readFileSync(saved) : Buffer.alloc(0);
+  if (op === "saved" && was.equals(will)) return null;
+  const plain = (b: Buffer): string => new TextDecoder().decode(b); // without the BOM; bytes that are not UTF-8 do not throw
+  return { note: op === "saved" ? "back to the whole file as it was before that run" : "removed, that run created it", gone: linesGone(plain(was), plain(will), rec) };
 }
 
 function cmdRestore(target: string, a: Options): number {
@@ -763,6 +852,15 @@ function cmdRestore(target: string, a: Options): number {
     ops.push({ rel, ...(typeof link === "string" ? { link } : {}), op });
   }
   print(`Restore ${name} (before its ${recs.length ? str(recs[0]!.get("command")) : "?"}): ${ops.length} paths -> ${target}`);
+  let state: State | null = null; // a record that cannot be read stops no restore
+  try { state = loadState(target); } catch (e) { if (!(e instanceof Refused)) throw e; }
+  const back = (o: Saved): boolean => o.op === "saved" && fsha(under(src, "files", o.rel)) === fsha(under(target, o.rel)); // stays as it is
+  printEdits(editsOf(target, state?.files ?? new Map(), ops.filter((o) => /^(skills|agents)\//.test(o.rel) && !back(o)).map((o) => o.rel)));
+  const claude = restoredClaudeMd(target, src, ops, state?.claudeMd ?? null);
+  if (claude) {
+    print(`  CLAUDE.md: ${claude.note}`);
+    printGone(target, claude.gone);
+  }
   if (a.dryRun) {
     print("dry run: nothing changed");
     return 0;
@@ -781,6 +879,7 @@ function cmdRestore(target: string, a: Options): number {
   const tx = runTx(target, `restore ${name}`, steps, { restored: name });
   if (!tx) return 1;
   print(`restored. The state before this restore is in ${tx.dir}`);
+  if (claude) printCopy(tx, claude.gone);
   return 0;
 }
 
