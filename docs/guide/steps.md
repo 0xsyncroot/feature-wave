@@ -207,7 +207,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Checked by: every wave; recorded in `GATES.md`; a later plan change needs a dated Change log line
 - Solo: runs when the plan has shared contracts, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner; `wave start` then refuses without its APPROVE
 
-**7. Test cases, while the build runs** · QA Engineer; another one reviews them (acceptance-testing)
+**7. Test cases, while the build runs** · Test Engineer, QA Engineer (acceptance-testing)
 
 - Writes: `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads
 - Checked by: `qa.mjs lint`: a case per scenario, no vague or unrunnable case; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set
@@ -217,7 +217,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Writes: The changed file, top down: `spec.md` → `plan.md` → `tasks.md` → test cases; `evidence/trace.md`: what changed, after which source, why, IDs
 - Checked by: `wave trace`: from the first `wave start`, start, verify and close refuse a file that changed, or whose source changed, without a stamp
 
-**9. Build** (one stage; more when a later part rests on an earlier one, or the work is large) · The build team: one builder per `[P]` group, no fixed number; one writer per file. Two or more at work are an agent team and settle interfaces with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
+**9. Build** (one stage; more when a later part rests on an earlier one, or the work is large) · The build team: one builder per `[P]` group, no fixed number; one writer per file. Builders, also one alone, and the test engineers are one agent team: they settle interfaces and test data with each other directly. Backend, frontend and AI build at the same time against a locked contract; `wave check-spec` refuses a stage that waits for another without a shared file or a reason
 
 - Writes: Code, progress in `build/tasks/`, the handoff saved after every task, a `RED:` line per P0 criterion
 - Checked by: `wave start`; the task list and `RED:` lines at `wave verify`. Unit tests stay in the product repo

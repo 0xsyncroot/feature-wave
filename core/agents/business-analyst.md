@@ -66,7 +66,7 @@ The documents were written by agents from what the person approved; each copy ca
 4. Technical decisions and risks change nothing the user sees without an approved source.
 Then sort what you found, by a test and not by feel. Quote the word of the approved sentence it concerns (actor, action, condition, limit, message or permission):
 - blocker: spec or plan says something else, less or more than that word (the item's row is not `same`), invents behaviour, or no check in the plan is aimed at the word at all (AC-2 names a refusal and its message, and its row only checks that a pin succeeds: AC-2 is `narrowed`).
-- gap: a check is aimed at the word, but its data, account, method or order lets a wrong build pass. It is a row of the gaps table, not a finding, and it does not change the verdict or the item's row: the qa-engineer who writes the cases and the builder read it as a hint. The wrong build has to contradict the approved words you quote.
+- gap: a check is aimed at the word, but its data, account, method or order lets a wrong build pass. It is a row of the gaps table, not a finding, and it does not change the verdict or the item's row: the test-engineer and the builder read it as a hint. The wrong build has to contradict the approved words you quote.
 - minor: wording, traceability, a summary that misses an ID, a case no approved sentence covers.
 Output, in this order:
 - one row per item `| A1 | same / narrowed / widened / changed / missing | spec.md:line, plan.md:line | what differs |` and one `| + | invented | … |` row per invention;

@@ -23,8 +23,7 @@
   },
   "slice": {
     "areas": 3,
-    "files": 12,
-    "turns": 150
+    "files": 12
   },
   "critic_rounds": 2,
   "fix_rounds": 2,
@@ -50,7 +49,6 @@
     "default": "auto",
     "max_fix_rounds": 4,
     "repeat_limit": 2,
-    "workflow_min_items": 12,
     "env_retries": 3
   },
   "evidence": {
@@ -69,8 +67,7 @@
     "recheck_after_releases": 25
   },
   "plan": {
-    "spec_lines": 150,
-    "researchers_max": 4
+    "spec_lines": 150
   },
   "legacy_modes_note": "modes: read only for waves started before 5.3 (wave.json has a tier)"
 }

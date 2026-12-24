@@ -146,6 +146,8 @@ export class Project {
   }
   /** The dispatch contract is the output of `wave mission`; there is no spawn hook since 5.x. */
   mission(ok: boolean, owner = "b-api"): string { return this.call(ok, "mission", ["S1", owner]); }
+  /** The call `wave mission` prints; without Agent Teams a note follows it on stderr. */
+  agentCall(owner = "b-api"): Json { return JSON.parse(/^\{[^]*?\n\}/.exec(this.mission(true, owner))![0]); }
 
   // ---- the evidence of a stage
 

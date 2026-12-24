@@ -16,7 +16,7 @@ const SOLO = path.join(DIST, "solo/install.mjs"), ENT = path.join(DIST, "enterpr
 const USER_TEXT = "# My rules\r\n\r\nKeep answers short.\r\n";
 const MANIFEST = "feature-wave-version.json";
 
-interface State { version: string; edition: string; files: Record<string, string> }
+interface State { version: string; edition: string; files: Record<string, string>; teams?: string }
 interface Settings { env?: Record<string, string>; hooks?: Record<string, { hooks: { command: string }[] }[]> }
 
 const TMP = tmp();
@@ -165,10 +165,10 @@ test("no role of ours is left behind by an upgrade", async (t) => {
   await t.test("without it, by the text of the file", () => {
     const d = seeded("old-roles-lost");
     fs.rmSync(path.join(d, MANIFEST));
-    put(path.join(d, "agents/test-engineer.md"), "my own tester");
+    put(path.join(d, "agents/test-executor.md"), "my own tester");
     put(path.join(d, "agents/qa-engineer.md"), read(path.join(d, "agents/qa-engineer.md")) + "\nan older text\n");
     exited(fw(SOLO, d), 0);
-    assert.deepEqual(left(d), ["my-agent.md", "test-engineer.md"], "a file that is not ours stays");
+    assert.deepEqual(left(d), ["my-agent.md", "test-executor.md"], "a file that is not ours stays");
     assert.ok(!read(path.join(d, "agents/qa-engineer.md")).includes("an older text"));
   });
 });
@@ -346,6 +346,74 @@ test("uninstall and restore", async (t) => {
   await t.test("restore undoes uninstall exactly", () => {
     exited(r, 0);
     assert.deepEqual(tree(d), pre);
+  });
+});
+
+test("the switch for Agent Teams: only on a yes, and uninstall takes back what the installer set", async (t) => {
+  const KEY = "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS", quiet = { [KEY]: "" };
+  const settings = (d: string): Settings => JSON.parse(read(path.join(d, "settings.json"))) as Settings;
+  await t.test("no terminal and no flag: nothing is switched, and it says so", () => {
+    const d = target("teams-none"), r = fw(SOLO, d, [], quiet);
+    exited(r, 0);
+    assert.ok(!there(d, "settings.json"));
+    has(r.stdout, "Switch them on with --teams");
+    has(fw(SOLO, d, ["check"], quiet).stdout, "WARN  Agent Teams: off");
+  });
+  await t.test("--teams keeps the person's settings, a later run changes nothing, uninstall leaves the rest", () => {
+    const d = target("teams-set"), mine = '{\n  "env": {\n    "A": "1"\n  },\n  "model": "opus"\n}\n';
+    put(path.join(d, "settings.json"), mine);
+    has(fw(SOLO, d, ["--teams", "--dry-run"], quiet).stdout, "dry run: nothing changed");
+    assert.equal(read(path.join(d, "settings.json")), mine);
+    exited(fw(SOLO, d, ["--teams"], quiet), 0);
+    const now = settings(d) as Settings & { model: string };
+    assert.deepEqual([now.env, now.model, Object.keys(now.hooks!)], [{ A: "1", [KEY]: "1" }, "opus", ["PreToolUse", "TeammateIdle"]]);
+    assert.equal(state(d).teams, "hooks,switch");
+    has(fw(SOLO, d, ["check"], quiet).stdout, "OK    Agent Teams: on, with the hooks");
+    for (const c of commands(now)) {
+      const env = { ...process.env, CLAUDE_CONFIG_DIR: d };
+      assert.deepEqual(hookCommand(c, env), { code: 0, stdout: "", stderr: "" });
+      assert.equal(hookCommand(c, { ...env, CLAUDE_CONFIG_DIR: path.join(d, "gone") }).code, 0, "a deleted skill folder breaks nothing");
+    }
+    has(fw(SOLO, d, [], quiet).stdout, "Already up to date");
+    assert.equal(state(d).teams, "hooks,switch", "a later run without the flag still knows who set it");
+    exited(fw(SOLO, d, ["uninstall"], quiet), 0);
+    assert.equal(read(path.join(d, "settings.json")), mine);
+  });
+  await t.test("a settings file made for the switch goes with it; a switch the person set stays", () => {
+    const d = target("teams-created");
+    exited(fw(SOLO, d, ["--teams"], quiet), 0);
+    exited(fw(SOLO, d, ["uninstall"], quiet), 0);
+    assert.ok(!there(d, "settings.json"));
+    const own = target("teams-own"), text = JSON.stringify({ env: { [KEY]: "1" }, hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "echo mine" }] }] } }, null, 2) + "\n";
+    put(path.join(own, "settings.json"), text);
+    has(fw(SOLO, own, ["check"], quiet).stdout, "WARN  Agent Teams: on, without the hooks");
+    exited(fw(SOLO, own, ["--teams"], quiet), 0);
+    assert.equal(commands(settings(own)).length, 3);
+    exited(fw(SOLO, own, ["uninstall"], quiet), 0);
+    assert.equal(read(path.join(own, "settings.json")), text);
+  });
+  // `script` gives the installer a terminal; its options differ outside Linux
+  await t.test("at a terminal it asks once: Enter is yes, n is remembered", { skip: process.platform !== "linux" || spawnSync("script", ["--version"]).status !== 0 }, () => {
+    const ask = (d: string, answer: string): string => spawnSync("script", ["-qec", `"${process.execPath}" "${SOLO}" --target "${d}"`, "/dev/null"],
+      { encoding: "utf8", input: answer, env: { ...process.env, ...quiet }, timeout: 60_000 }).stdout;
+    for (const [name, answer, teams] of [["yes", "\n", "hooks,switch,file"], ["no", "n\n", "no"]] as const) {
+      const d = target(`teams-ask-${name}`), first = ask(d, answer);
+      assert.ok(first.indexOf("(new install)") < first.indexOf("[Y/n]"), "the plan, then the question");
+      assert.equal(state(d).teams, teams);
+      assert.equal(there(d, "settings.json"), name === "yes");
+      lacks(ask(d, answer), "[Y/n]");
+    }
+  });
+  await t.test("4.x hooks go in the same write, and a no is remembered", () => {
+    const d = target("teams-4x");
+    legacy4x(d);
+    exited(fw(SOLO, d, ["--teams"], quiet), 0);
+    assert.deepEqual(settings(d).env, { A: "1", [KEY]: "1" });
+    lacks(commands(settings(d)).join(" "), "fwgate.py");
+    const no = target("teams-no");
+    exited(fw(SOLO, no, ["--no-teams"], quiet), 0);
+    assert.equal(state(no).teams, "no");
+    assert.ok(!there(no, "settings.json"));
   });
 });
 

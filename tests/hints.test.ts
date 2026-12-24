@@ -120,7 +120,39 @@ test("other missions pass", () => {
     const r = send(R, "Agent", { subagent_type: "software-engineer", prompt: s });
     assert.deepEqual([r.code, r.out], [0, ""], s);
   }
-  for (const job of ["design", "review"]) assert.equal(warned(R, "Agent", { subagent_type: "qa-engineer", prompt: `Job: ${job}. Test run demo.\nDo not run the tests.` }), "", job);
-  assert.notEqual(warned(R, "Agent", { subagent_type: "qa-engineer", prompt: "Job: run. Test run demo.\nDo not run the tests." }), "");
+  for (const [role, job] of [["test-engineer", "Job: design"], ["qa-engineer", "Mission: cases"]] as const)
+    assert.equal(warned(R, "Agent", { subagent_type: role, prompt: `${job}. Test run demo.\nDo not run the tests.` }), "", job);
+  assert.notEqual(warned(R, "Agent", { subagent_type: "test-engineer", prompt: "Job: run. Test run demo.\nDo not run the tests." }), "");
   assert.equal(send(tmp(), "Agent", { subagent_type: "qa-engineer", prompt: "do not run tests" }).code, 0, "no wave");
+});
+
+test("a reviewer called with a name, which makes it a member of the team, gets a hint", () => {
+  const TEAMS = { CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1", CLAUDE_CODE_ENTRYPOINT: "cli" };
+  const said = (R: string, input: Record<string, unknown>, env: Record<string, string> = TEAMS): string => {
+    const r = node(WAVE, ["guard"], { cwd: R, env: { ...process.env, ...env }, input: JSON.stringify({ tool_name: "Agent", cwd: R, tool_input: { prompt: "Look at S1.", ...input } }) });
+    assert.equal(r.code, 0, r.out);
+    return r.stdout.trim() ? JSON.parse(r.stdout).hookSpecificOutput.additionalContext : "";
+  };
+  const R = repo(), roles = JSON.parse(read(path.join(SKILL, "roles.json"))) as Record<string, { kind: string; title: string }>;
+  for (const [role, { kind, title }] of Object.entries(roles)) {
+    const judges = kind === "review" || kind === "verification", text = said(R, { subagent_type: role, name: "x-1" });
+    assert.equal(text !== "", judges, role);
+    if (judges) for (const part of [`The ${title} went out with \`name: "x-1"\``, "without `name`", 'TaskStop, task_id "x-1"', "only proposes"]) has(text, part);
+  }
+  has(said(R, { subagent_type: "wave-auditor", name: "qa" }), "The QA Engineer"); // its name up to 6.5.1
+  const qa = { subagent_type: "qa-engineer", name: "qa" };
+  for (const input of [{ subagent_type: "qa-engineer" }, { ...qa, name: " " }, { subagent_type: "Explore", name: "qa" }, { name: "qa" }]) assert.equal(said(R, input), "", JSON.stringify(input));
+  // without teams a name is only a label
+  for (const env of [{ ...TEAMS, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "" }, { ...TEAMS, CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "0" }, { ...TEAMS, CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }]) assert.equal(said(R, qa, env), "");
+  // reviewers also work before Gate 2 and in a manual wave; the other hints stay out of those
+  for (const task of [BRIEF_MD.replace(/^STATUS:.*$/m, "STATUS: DRAFT"), BRIEF_MD.replace("UI: no", "Review: manual\nUI: no")]) {
+    const text = said(repo(task), { ...qa, prompt: "Do not run the tests." });
+    has(text, "The QA Engineer");
+    lacks(text, "Tests run by:");
+  }
+  const both = said(R, { ...qa, prompt: "Do not run the tests." });
+  for (const part of ["The QA Engineer", "Tests run by:"]) has(both, part);
+  const closed = repo();
+  put(path.join(closed, W, "wave.json"), '{"slug": "pay-table", "closed": "2026-12-22", "review_mode": "auto"}');
+  for (const dir of [closed, tmp()]) assert.equal(said(dir, qa), "");
 });

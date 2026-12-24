@@ -1,5 +1,7 @@
 # Automation audit, Feature Wave 5.1.0
 
+> A record of 5.1.0, kept for its numbers. Since then the tiers S/M/L went (5.3), 22 roles became 12 (6.6.0), builders keep MCP tools and no role has a turn limit (6.5.0, 6.9.0), builders and test engineers are an agent team (6.9.0), and Claude Code lets a subagent start subagents. The current state is in [MAINTENANCE.md](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/MAINTENANCE.md).
+
 Date: 2026-12-19. Scope: the build part of Feature Wave (spec → build → verify → repair → hand-off), its loops and round limits, its subagents, and how it stays maintained.
 
 ## Conclusion

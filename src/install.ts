@@ -24,11 +24,9 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { isatty } from "node:tty";
 import { Parser } from "./lib/args.js";
-import {
-  cut, dumps, eprint, exists, finditer, fnmatch, HERE, isDir, isFile, isLink, listdir, mkdirs, now, posix, print, re, relTo, repr, resolve,
-  run, search, sh, sha256, sorted, splitlines, str, strftime, strip, walk,
-} from "./lib/py.js";
+import { HERE, cut, dumps, eprint, exists, finditer, flush, fnmatch, isDir, isFile, isLink, listdir, mkdirs, now, posix, print, re, relTo, repr, resolve, run, search, sh, sha256, sorted, splitlines, str, strftime, strip, walk, write } from "./lib/py.js";
 
 const PAYLOAD = path.join(HERE, ".claude");
 const VERSION_FILE = "feature-wave-version.json";
@@ -255,10 +253,12 @@ interface State {
   preexisting: Dict;
   /** the claude_md value as stored */
   claudeMd: Json;
+  /** Agent Teams: what this installer added to settings.json ("hooks", "switch", "file" when it made the file), or "no" when the person said no */
+  teams: string | null;
 }
 
 function loadState(target: string): State {
-  const none: State = { known: false, corrupt: false, version: null, edition: null, files: new Map(), preexisting: new Map(), claudeMd: null };
+  const none: State = { known: false, corrupt: false, version: null, edition: null, files: new Map(), preexisting: new Map(), claudeMd: null, teams: null };
   const p = under(target, VERSION_FILE);
   if (!exists(p)) return none;
   let raw: Buffer, data: Json;
@@ -267,7 +267,7 @@ function loadState(target: string): State {
   if (!isDict(data)) return { ...none, known: true, corrupt: true };
   const files = dict(data.get("files")), preexisting = dict(data.get("preexisting"));
   for (const rel of [...files.keys(), ...preexisting.keys()]) checkRel(rel);
-  return { known: data.size > 0, corrupt: false, version: text(data.get("version")), edition: text(data.get("edition")), files, preexisting, claudeMd: data.get("claude_md") ?? null };
+  return { known: data.size > 0, corrupt: false, version: text(data.get("version")), edition: text(data.get("edition")), files, preexisting, claudeMd: data.get("claude_md") ?? null, teams: text(data.get("teams")) };
 }
 
 /** What the package ships: path → file, in the order of its folders. */
@@ -476,6 +476,63 @@ function planSettings(target: string, removed: Set<string>, keepLegacy: boolean)
   return out;
 }
 
+// ---------------------------------------------------------------- the switch for Agent Teams
+const TEAMS = "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS";
+const isOn = (v: unknown): boolean => /^(?:1|true|yes|on)$/i.test(text(v) ?? "");
+/** No hook of a skill or an agent file runs for a team member, one in settings.json does (tried in 2.1.357). Each passes when its script is gone. */
+const TEAM_HOOKS: [event: string, matcher: string | null, script: string, command: string][] = [
+  ["PreToolUse", "Write|Edit", "wave-guard.sh", 'f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/feature-wave/scripts/wave-guard.sh"; [ ! -f "$f" ] || sh "$f"'],
+  ["TeammateIdle", null, "wave.mjs", 'f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/feature-wave/scripts/wave.mjs"; [ ! -f "$f" ] || node "$f" idle'],
+];
+const hooksIn = (data: Json, event: string): Json[] => { const l = dict(dict(data).get("hooks")).get(event); return Array.isArray(l) ? l : []; };
+const isTeamHook = (h: Json): boolean => isDict(h) && TEAM_HOOKS.some(([, , , c]) => h.get("command") === c);
+const hasTeamHooks = (data: Json): boolean => TEAM_HOOKS.every(([event, , , c]) => hooksIn(data, event).some((g) => { const l = dict(g).get("hooks"); return Array.isArray(l) && l.some((h) => dict(h).get("command") === c); }));
+const settingsOf = (target: string): Json => { try { return parseJson(readLf(under(target, "settings.json"))); } catch { return null; } };
+/** Agent Teams are on for sessions of this folder, or in the shell this runs in. */
+const teamsOn = (target: string): boolean => isOn(process.env[TEAMS])
+  || SETTINGS.some((name) => { try { return isOn(dict(dict(parseJson(readLf(under(target, name)))).get("env")).get(TEAMS)); } catch { return false; } });
+
+/** One question at a terminal; Enter is yes. No terminal, or an answer that cannot be read, is null: nothing was decided. */
+function askTeams(file: string, off: boolean): boolean | null {
+  if (!isatty(0) || !isatty(1)) return null; // not process.stdin: touching it makes the terminal answer "try again" instead of waiting
+  write("\nBuilders and test engineers work best as an agent team that talks to each other, an experimental feature of Claude Code.\n" +
+    `For that ${file} gets, for all your projects:\n` + (off ? `  - the switch: "env": { "${TEAMS}": "1" }\n` : "") +
+    "  - two hooks: one notes which files a team member writes, one sends back a report that says DONE with open tasks or no evidence\n    (both do nothing in a project without a .wave folder; uninstall removes what was added)\nAdd them? [Y/n] ");
+  flush(); // the plan above it first
+  const buf = Buffer.alloc(256);
+  try {
+    const said = buf.toString("utf8", 0, fs.readSync(0, buf, 0, buf.length, null)).trim().toLowerCase();
+    return said === "" || said.startsWith("y") ? true : said.startsWith("n") ? false : null;
+  } catch { return null; }
+}
+/** settings.json with the switch and the hooks, or without what this installer added (`had`); null when nothing is left in a file it made. */
+function switchTeams({ text: t, bom, nl }: TextFile, on: boolean, had: string[]): Buffer | null {
+  let data: Json;
+  try { data = t === null || !strip(t) ? new Map<string, Json>() : parseJson(t); } catch { data = null; }
+  if (!isDict(data) || ["env", "hooks"].some((k) => (data as Dict).has(k) && !isDict((data as Dict).get(k)))) throw new Refused("settings.json is not as Claude Code writes it, so it stays as it is. Repair it, or use --no-teams.");
+  const env = dict(data.get("env")), hooks = dict(data.get("hooks"));
+  for (const [event] of TEAM_HOOKS) { // ours go first, so a second run adds nothing twice
+    const groups = hooksIn(data, event).flatMap((g) => {
+      const l = dict(g).get("hooks");
+      if (!Array.isArray(l) || !l.some(isTeamHook)) return [g];
+      const keep = l.filter((h) => !isTeamHook(h));
+      return keep.length ? [new Map(dict(g)).set("hooks", keep)] : [];
+    });
+    if (groups.length) hooks.set(event, groups);
+    else hooks.delete(event);
+  }
+  if (on) {
+    if (had.includes("switch")) env.set(TEAMS, "1");
+    for (const [event, matcher, , command] of TEAM_HOOKS) {
+      const hook = new Map<string, Json>([["type", "command"], ["command", command]]);
+      hooks.set(event, [...(hooks.get(event) as Json[] | undefined ?? []), new Map<string, Json>([...(matcher ? [["matcher", matcher] as const] : []), ["hooks", [hook]]])]);
+    }
+  } else if (had.includes("switch")) env.delete(TEAMS);
+  for (const [k, v] of [["env", env], ["hooks", hooks]] as const) if (v.size) data.set(k, v); else data.delete(k);
+  if (!on && had.includes("file") && !data.size) return null;
+  return encodeText(writeJson(data, search(String.raw`\n([ \t]+)\S`, t ?? "")?.[1] ?? "  ").replace(/\n/g, nl) + nl, bom);
+}
+
 // ---------------------------------------------------------------- transaction
 
 const wait = (ms: number): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
@@ -621,7 +678,7 @@ const original = (target: string, stamp: Json, rel: string): string => under(tar
 
 // ---------------------------------------------------------------- install / upgrade
 
-interface Options { stamp: string | null; dryRun: boolean; force: boolean; adopt: boolean; keepLegacy: boolean; noClaudeMd: boolean }
+interface Options { stamp: string | null; dryRun: boolean; force: boolean; adopt: boolean; keepLegacy: boolean; noClaudeMd: boolean; teams: boolean | null }
 interface Plan {
   version: string; edition: string; from: string | null;
   copy: { rel: string; src: string; kind: "new" | "update" | "adopt" }[];
@@ -715,16 +772,27 @@ function printPlan(plan: Plan, target: string): void {
   for (const rel of plan.left) print(`  note: left in place, not from Feature Wave: ${rel}`);
   print(`  CLAUDE.md: ${plan.claude.note}`);
   printGone(target, plan.claude.gone);
-  for (const [name, { n }] of plan.settings) print(`  ${name}: ${n} Feature Wave 4.x hooks removed`);
+  for (const [name, { n }] of plan.settings) if (n) print(`  ${name}: ${n} Feature Wave 4.x hooks removed`);
   for (const w of plan.warn) print(`  note: ${w}`);
 }
 
 function cmdInstall(target: string, a: Options): number {
   const plan = planInstall(target, a);
   printPlan(plan, target);
-  const st = loadState(target);
+  const st = loadState(target), settings = under(target, "settings.json"), off = !teamsOn(target), ready = !off && hasTeamHooks(settingsOf(target));
+  // asked once: a "no" is remembered, --teams changes it
+  const teams = ready ? null : a.teams ?? (st.teams === "no" || a.dryRun ? null : askTeams(posix(settings), off));
+  let added = st.teams;
+  if (teams) {
+    const planned = plan.settings.get("settings.json"), file = planned ? { ...readTextFile(settings), text: decode(planned.data) } : readTextFile(settings);
+    const had = new Set([...(st.teams && st.teams !== "no" ? st.teams.split(",") : []), "hooks", ...(off ? ["switch"] : []), ...(exists(settings) ? [] : ["file"])]);
+    added = [...had].join(",");
+    plan.settings.set("settings.json", { data: switchTeams(file, true, [...had])!, n: planned?.n ?? 0 });
+    print(`  settings.json: ${off ? `Agent Teams switched on (${TEAMS}), ` : ""}two hooks for team members`);
+  } else if (teams === false) added = "no";
+  else if (!ready) print(off ? "  Agent Teams are off: builders then run as plain subagents. Switch them on with --teams." : "  The hooks for team members are not in settings.json: add them with --teams.");
   if (!plan.copy.length && !plan.remove.length && !plan.restoreOrig.length && !plan.legacy.length && !plan.settings.size && plan.claude.data === null
-    && st.files.size === plan.files.size && [...plan.files].every(([r, h]) => st.files.get(r) === h) && st.edition === plan.edition && st.version === plan.version) {
+    && st.files.size === plan.files.size && [...plan.files].every(([r, h]) => st.files.get(r) === h) && st.edition === plan.edition && st.version === plan.version && st.teams === added) {
     print("Already up to date. Nothing changed.");
     return 0;
   }
@@ -748,7 +816,7 @@ function cmdInstall(target: string, a: Options): number {
     const state = {
       package: "feature-wave", version: plan.version, edition: plan.edition, installed: now().toISOString().slice(0, 19) + "+00:00",
       platform: platformName(), claude_md: plan.claude.rec, preexisting: new Map<string, Json>([...plan.preexisting, ...plan.adopt.map((r) => [r, tx.stamp] as const)]),
-      files: plan.files,
+      files: plan.files, ...(added ? { teams: added } : {}),
     };
     tx.write(VERSION_FILE, Buffer.from(dumps(state, { indent: 1 }) + "\n", "utf8"));
     if (process.env.FW_TEST_FAIL_AFTER_WRITE) throw Error("test failure after all writes"); // test hook: prove rollback after every step ran
@@ -782,8 +850,9 @@ function cmdUninstall(target: string, a: Options): number {
     left = [...ship.keys()].filter((r) => isFile(under(target, r)) && !files.includes(r));
   }
   const claude = a.noClaudeMd ? null : removeClaudeMdBlock(target, dict(state.claudeMd));
+  const settings = under(target, "settings.json"), ours = state.teams && state.teams !== "no" ? state.teams.split(",") : [], ourSwitch = ours.length > 0 && isFile(settings);
   print(`Uninstall Feature Wave from ${target}: ${files.length} files, ${pre.size} of yours put back`
-    + (claude ? ", the CLAUDE.md block" : "") + ". Packs, .qa and node_modules stay.");
+    + (claude ? ", the CLAUDE.md block" : "") + (ourSwitch ? ", what it added for Agent Teams in settings.json" : "") + ". Packs, .qa and node_modules stay.");
   for (const r of left) print(`  note: left in place, differs from this package: ${r}`);
   printEdits(editsOf(target, manifest, [...files, ...pre.keys()]));
   const gone = claude?.gone ?? NONE;
@@ -793,7 +862,10 @@ function cmdUninstall(target: string, a: Options): number {
     return 0;
   }
 
+  const without = ourSwitch ? switchTeams(readTextFile(settings), false, ours) : null;
   const steps = (tx: Tx): void => {
+    if (ourSwitch && without) tx.write("settings.json", without);
+    else if (ourSwitch) tx.remove("settings.json");
     for (const r of files) tx.remove(r);
     for (const [r, stamp] of pre) {
       const orig = original(target, stamp, r);
@@ -919,7 +991,7 @@ function cmdCheck(target: string): number {
   guard(() => {
     for (const [name, { n }] of planSettings(target, new Set(), false)) rows.push(["fail", `${name} has ${n} Feature Wave 4.x hooks; run install to remove them`]);
   });
-  rows.push(claudeCodeRow(target));
+  rows.push(claudeCodeRow(target), teamsRow(target));
   const packs = under(target, "packs");
   rows.push(["ok", "Product packs: " + ((isDir(packs) ? sorted(listdir(packs).filter((n) => isDir(under(packs, n)))) : []).join(", ") || "none")]);
   const mark = { ok: "OK  ", warn: "WARN", fail: "FAIL" };
@@ -943,6 +1015,13 @@ function which(name: string): string | null {
     }
   }
   return null;
+}
+
+/** Builders and test engineers work as an agent team; with the switch off they run as plain subagents, and nothing else says so before a wave. */
+function teamsRow(target: string): CheckRow {
+  if (teamsOn(target) && !hasTeamHooks(settingsOf(target))) return ["warn", "Agent Teams: on, without the hooks for team members (who wrote which file, a report without evidence). Add them: npx feature-wave --teams"];
+  return teamsOn(target) ? ["ok", "Agent Teams: on, with the hooks for team members"]
+    : ["warn", `Agent Teams: off. Builders and test engineers then run as plain subagents and the lead passes their messages on. Switch them on: npx feature-wave --teams, or "env": { "${TEAMS}": "1" } in ${posix(under(target, "settings.json"))}`];
 }
 
 /** Compare the local Claude Code with the version this package was last checked against (maintenance trigger). */
@@ -982,9 +1061,12 @@ function main(): number {
     .add("--force", { action: "true", help: "replace another edition, downgrade, or replace a hand-edited CLAUDE.md block" })
     .add("--adopt", { action: "true", help: "replace your own files at paths the package ships (put back by uninstall)" })
     .add("--keep-legacy", { action: "true", help: "leave 4.x/5.0 leftovers and their hooks in place" })
-    .add("--no-claude-md", { action: "true", help: "do not touch CLAUDE.md" });
+    .add("--no-claude-md", { action: "true", help: "do not touch CLAUDE.md" })
+    .add("--teams", { action: "true", help: "switch Agent Teams on and add two hooks for their members in settings.json (without this flag the installer asks once at a terminal)" })
+    .add("--no-teams", { action: "true", help: "leave Agent Teams as they are and do not ask" });
   const v = ap.parse(process.argv.slice(2).filter((x) => x !== "--clean-legacy")); // 5.0.0 flag; now the default
-  const a: Options = { stamp: v.stamp, dryRun: v.dry_run, force: v.force, adopt: v.adopt, keepLegacy: v.keep_legacy, noClaudeMd: v.no_claude_md };
+  const a: Options = { stamp: v.stamp, dryRun: v.dry_run, force: v.force, adopt: v.adopt, keepLegacy: v.keep_legacy, noClaudeMd: v.no_claude_md, teams: v.teams ? true : v.no_teams ? false : null };
+  if (v.teams && v.no_teams) ap.error("--teams or --no-teams, not both");
   if (a.stamp && v.command !== "restore") ap.error("a stamp is only valid with restore");
   const target = under(process.cwd(), expandHome(expandVars(v.target || process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"))));
   try {

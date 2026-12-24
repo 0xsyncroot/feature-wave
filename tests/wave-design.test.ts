@@ -25,7 +25,7 @@ test("review verdict", () => {
   p.w.write("review/design.md", "Verdict: PASS");
   p.cli("approve", ...approve);
   p.cli("start", "S1");
-  assert.equal(JSON.parse(p.cli("mission", "S1", "front")).subagent_type, "frontend-engineer");
+  assert.equal(p.agentCall("front").subagent_type, "frontend-engineer");
   p.w.write("review/design.md", "Verdict: REVISE");
   p.refused("mission", "S1", "front");
 });
