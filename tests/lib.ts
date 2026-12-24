@@ -28,9 +28,9 @@ export function run(cmd: string, args: string[], o: { cwd?: string; env?: NodeJS
 /** Runs a script with this Node. */
 export const node = (script: string, args: string[], o: Parameters<typeof run>[2] = {}): Ran => run(process.execPath, [script, ...args], o);
 
-/** A new folder, removed after the test file has run. */
+/** A new folder, removed after the test file has run. Its long name: on Windows TEMP may hold a short one (RUNNER~1), which the scripts resolve. */
 export function tmp(prefix = "fw-"): string {
-  const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
+  const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   after(() => fs.rmSync(d, { recursive: true, force: true }));
   return d;
 }

@@ -168,7 +168,7 @@ test("a wave commits its own files out of a folder with other changes, staged on
 });
 
 test("a file name with brackets or a star is a name, not a pattern", () => {
-  const { main } = repo(), names = ["app/[id]/page.tsx", "star*.py"];
+  const { main } = repo(), names = ["app/[id]/page.tsx", ...(process.platform === "win32" ? [] : ["star*.py"])]; // Windows allows no star in a name
   open(main, "price-list", ...names);
   for (const f of [...names, "app/i/page.tsx", "stars.py"]) put(path.join(main, f), "x"); // the last two match as patterns
   const list = put(path.join(tmp(), "files.txt"), wave(main, "files", "price-list").stdout);
