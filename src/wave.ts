@@ -58,7 +58,7 @@ function parser(): Parser {
     .add("--lead", { help: "the new approach the lead takes, different from the ones that failed" })
     .add("--evidence", { help: "with --lead: a fresh, independent diagnosis saved in the wave" })
     .add("--quote", { help: "the person's words" });
-  ap.sub("guard", "hook: adds a hint to a mission that seems to forbid tests and to a workflow that writes product code; stops nothing (reads the hook input)");
+  ap.sub("guard", "hook: adds a hint to a mission that seems to forbid tests, a workflow that writes product code and a reviewer called with a name, which puts it in the team; stops nothing (reads the hook input)");
   ap.sub("idle", "hook: a team member that says DONE while its task list or handoff says otherwise goes on, once per handoff (reads the hook input)");
   add("next", "JSON actions from current evidence");
   add("build-id", "fingerprint verified build before full QA");

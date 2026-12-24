@@ -1,8 +1,9 @@
-/** The hooks of a build: a hint beside a mission or a workflow, which stops nothing, and one second look when a team member goes idle. */
+/** The hooks of a build: a hint beside a mission, a workflow or a reviewer sent into the team, which stops nothing, and one second look when a team member goes idle. */
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { search, strip } from "../lib/py.js";
-import { builders, jobOf, layout, P, setRoot } from "./base.js";
+import { builders, jobOf, layout, P, ROLES, setRoot } from "./base.js";
+import { teamsHere } from "./stages.js";
 import { upwards } from "./trees.js";
 import { type Dict, exists, isDir, isFile, loads, read, truthy } from "./values.js";
 
@@ -15,19 +16,24 @@ function touched(w: string): number {
   }
   return last;
 }
-/** The wave being built on its own right now, or null: the newest one, approved, not manual, not closed. */
-function building(cwd: string): string | null {
+/** The wave this folder works on, in any phase and mode, or null: the newest one, touched within a day, not closed. */
+function current(cwd: string): string | null {
   const root = upwards(cwd).find((p) => isDir(path.join(p, ".wave")));
   if (!root) return null;
   setRoot(root);
   const all = fs.readdirSync(path.join(root, ".wave"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(root, ".wave", e.name));
   const [w, when] = all.map((x): [string, number] => [x, touched(x)]).sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
-  if (!w || Date.now() - when > DAY || layout(w) !== "2" || !isFile(P(w, "task"))) return null;
+  if (!w || Date.now() - when > DAY) return null;
+  const book = path.join(w, "wave.json");
+  return exists(book) && truthy((loads(read(book)) as Dict).get("closed")) ? null : w;
+}
+/** Is this wave being built on its own right now: approved, not manual? */
+function building(w: string): boolean {
+  if (layout(w) !== "2" || !isFile(P(w, "task"))) return false;
   const task = read(P(w, "task"));
-  if (!search(String.raw`^STATUS:\s*APPROVED\b`, task, "m") || !search(String.raw`^Route:\s*feature-wave\b`, task, "m") || search("^Review: manual$", task, "m")) return null;
-  if (!exists(path.join(w, "wave.json"))) return w; // Gate 2 passed, the spec and the plan are being written
-  const d: Dict = loads(read(path.join(w, "wave.json")));
-  return truthy(d.get("closed")) || d.get("review_mode") === "manual" ? null : w;
+  if (!search(String.raw`^STATUS:\s*APPROVED\b`, task, "m") || !search(String.raw`^Route:\s*feature-wave\b`, task, "m") || search("^Review: manual$", task, "m")) return false;
+  if (!exists(path.join(w, "wave.json"))) return true; // Gate 2 passed, the spec and the plan are being written
+  return (loads(read(path.join(w, "wave.json"))) as Dict).get("review_mode") !== "manual";
 }
 
 const NOT = String.raw`(?:\b(?:do not|don['’]?t|never|must not|no need to|ko|k)|không|đừng|khỏi|cấm)\s+(?:cần |được |phải |the )?`;
@@ -68,13 +74,28 @@ function missionHint(tool: string, x: Record<string, unknown>): string | null {
     "Leaving a test out is the person's decision: ask them.";
 }
 
+/**
+ * A reviewer called with a `name` in a session with Agent Teams joins the team, where the one it judges can write to it.
+ * Without Agent Teams a name is only a label. The same roles also propose (a screen, a contract), which is no judgement.
+ */
+function memberHint(x: Record<string, unknown>): string | null {
+  const role = jobOf(String(x.subagent_type)), info = ROLES().get(role) as Dict | undefined;
+  if (typeof x.name !== "string" || !x.name.trim() || !["review", "verification"].includes(info?.get("kind") as string) || !teamsHere()) return null;
+  const name = x.name.trim().slice(0, 60);
+  return `The ${info!.at("title")} went out with \`name: "${name}"\` and is now a member of the agent team, where the builders it judges can write to it. ` +
+    `If it judges anything (code, test cases, a plan, a screen, the build), stop it (TaskStop, task_id "${name}"), send the same call again without \`name\`, and use only the report of the new one. ` +
+    "If it only proposes and somebody else will judge, leave it.";
+}
+
 /** The PreToolUse hook: the hint Claude reads beside the result, or null. The call always goes out under Claude Code's own rules. */
 export function guard(input: string): string | null {
   try {
     const call = JSON.parse(input) as { tool_name?: string; cwd?: string; tool_input?: Record<string, unknown> };
     const tool = call.tool_name ?? "", x = call.tool_input ?? {};
-    if (!["Agent", "SendMessage", "Workflow"].includes(tool) || !call.cwd || !building(call.cwd)) return null;
-    return [tool === "Workflow" ? workflowHint(x) : null, missionHint(tool, x)].filter(Boolean).join("\n") || null;
+    if (!["Agent", "SendMessage", "Workflow"].includes(tool) || !call.cwd) return null;
+    const w = current(call.cwd);
+    if (!w) return null;
+    return [tool === "Agent" ? memberHint(x) : null, ...(building(w) ? [tool === "Workflow" ? workflowHint(x) : null, missionHint(tool, x)] : [])].filter(Boolean).join("\n") || null;
   } catch { return null; }
 }
 

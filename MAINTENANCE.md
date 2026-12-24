@@ -464,6 +464,8 @@ Each line has the colour of the agent it belongs to.
 - The plan check and the intent check go out in one message; so do the two reviewers before Gate 2. One after the other, each fix made the other review stale.
 - A mission tells a builder that an agent it starts itself writes no file. Claude Code lets a subagent start subagents three levels deep (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`); no hook of ours and no handoff covers such a writer.
 
+- **A reviewer must not land in the team by accident.** A `name` on an Agent call makes a member, and only the instructions told the lead to leave it out. `wave guard` now adds a hint when a role of kind `review` or `verification` goes out with a `name`, in any phase and mode of an open wave, and only where Agent Teams are on. It is a hint and no refusal: the same roles also propose, and then a name does no harm. A test engineer called without a name gets none: it works all the same, the lead just passes its messages on. This is one reason why Test Engineer and QA Engineer stay two roles: one always inside the team, one always outside; the other is that the QA Engineer has no `Edit`. Tried in Claude Code 2.1.357 with a scripted model: the hint reached the lead with the switch set only in `settings.json`, `TaskStop` with the name as `task_id` stopped the member, and the second call without a name ran as a plain subagent. Whether a real model follows the hint was not tried.
+
 ### Limits that went
 
 | Limit | Was | Why it went |
