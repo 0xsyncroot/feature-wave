@@ -1315,7 +1315,8 @@ function playwrightRows(run: Run, file: string, unknown: string[]): Dict[] {
   try { data = parseJson(read(file, true)); } catch (e) { if (isFault(e, "value")) die(`${file}: not valid JSON (${e.message})`); throw e; }
   const acc = new Map<string, { row: Dict; statuses: string[] }>();
   const table = new Map(casesOf(run.doc()).map((c) => [hash(get(c, "id")), variants(c)]));
-  const stepsIn = (x: Dict): number => list(x, "steps").reduce((n: number, s) => n + 1 + stepsIn(s), 0);
+  const titlesIn = (x: Dict): string[] => list(x, "steps").flatMap((s) => [txt(get(s, "title", "")), ...titlesIn(s)]);
+  const rowsIn = (x: Dict, want: number): number => new Set(titlesIn(x).map((s) => Number(/^row (\d+)\b/i.exec(s)?.[1])).filter((n) => n >= 1 && n <= want)).size; // named, so that what a row does inside is no row
   for (const sp of list(data, "suites").flatMap(specsOf)) {
     const tc = list(sp, "tags").map((t) => lstrip(str(t), "@")).find((t) => match(TC_ID, t)) || search(TC_IN_TEXT, str(get(sp, "title", "")))?.[0];
     if (!tc) { unknown.push(txt(get(sp, "title", "?"))); continue; }
@@ -1329,7 +1330,7 @@ function playwrightRows(run: Run, file: string, unknown: string[]): Dict[] {
       for (const res of list(t, "results")) {
         const st = get(res, "status");
         statuses.push(st === "passed" ? "pass" : st === "skipped" ? "skipped" : "fail");
-        const want = table.get(tc) ?? 1, ran = stepsIn(res);
+        const want = table.get(tc) ?? 1, ran = rowsIn(res, want);
         if (want > 1 && st === "passed") { if (ran < want) row.set("rows", `${ran}/${want}`); else row.delete("rows"); }
         row.set("duration_ms", plus(row.get("duration_ms"), or(get(res, "duration"), 0)));
         let errs = list(res, "errors").map((e) => get(e, "message", ""));
@@ -1411,7 +1412,7 @@ function cmdCollect(a: Values): void {
     print(`  ${ljust(r.get("status").toUpperCase(), 7)} ${txt(r.get("tc"))} [${txt(r.get("viewport"))}] ${yes(why) ? cut(splitlines(str(why))[0]!, 0, 120) : ""}`);
   }
   for (const r of rows) if (r.get("status") === "pass" && !yes(r.get("evidence")) && !yes(get(r, "notes"))) print(`  WARN pass without evidence: ${txt(r.get("tc"))} [${txt(r.get("viewport"))}]`);
-  for (const r of rows) if (r.get("status") === "pass" && yes(get(r, "rows"))) print(`  WARN ${txt(r.get("tc"))} [${txt(r.get("viewport"))}]: ${txt(r.get("rows"))} data rows ran as test.step: a row nobody ran is no pass. Loop over the rows of testcases.yml, one test.step each`);
+  for (const r of rows) if (r.get("status") === "pass" && yes(get(r, "rows"))) print(`  WARN ${txt(r.get("tc"))} [${txt(r.get("viewport"))}]: ${txt(r.get("rows"))} data rows ran: a row nobody ran is no pass. Loop over the rows of testcases.yml, one test.step('row 1: …') each`);
   const stray = order([...setOf(rows.map((r) => r.get("tc")))].filter((t) => !ready.has(t)));
   if (stray.length) print("  WARN results for TCs not ready in testcases.yml: " + joined(" ", stray));
   for (const t of unknown) print(`  WARN test without a TC id tag: ${t}`);

@@ -299,16 +299,17 @@ test("a data row nobody ran is no pass", () => {
   const doc: Json = JSON.parse(q.read("testcases.yml"));
   doc.cases[0].data = [{ total: "499.999" }, { total: "500.000" }, { total: "500.001" }];
   q.write("testcases.yml", JSON.stringify(doc));
-  const run = (id: string, rows: number): string => {
+  const run = (id: string, rows: number[]): string => {
     p.qa("start", "orders", "--run", id);
-    const steps = Array.from({ length: rows }, (_, i) => ({ title: `row ${i + 1}`, duration: 1 }));
+    const steps = rows.map((n) => ({ title: `row ${n}: a total`, duration: 3, steps: [{ title: "submit", duration: 1 }, { title: "verify", duration: 1 }] }));
     q.write(`runs/${id}/pw.json`, JSON.stringify({ suites: [{ specs: [{ title: "TC-W-001 prices", tags: ["TC-W-001"], tests: [{ projectName: "desktop",
       results: [{ status: "passed", duration: 3, steps, attachments: [{ name: "db", contentType: "text/plain", body: Buffer.from("3 rows").toString("base64") }] }] }] }] }] }));
     return p.qa("collect", "orders", "--run", id);
   };
-  has(run("001", 1), "1/3 data rows ran as test.step");
+  has(run("001", [1]), "1/3 data rows ran"); // what a row does inside is no further row
   assert.equal(p.qaStatus("orders").ready, false);
-  lacks(run("002", 3), "data rows ran as test.step");
+  has(run("002", [1, 1, 4]), "1/3 data rows ran"); // nor is the same row again, or one the table does not have
+  lacks(run("003", [1, 2, 3]), "data rows ran");
   assert.equal(p.qaStatus("orders").ready, true);
 });
 

@@ -108,7 +108,7 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 2. 100% of P0 TCs PASS on every viewport they list (test point = TC × viewport), each in the latest registered run that covered it, on the final build; ≥95% of P1 PASS, and none of the failing ones covers a P0 criterion. A result for an older version of the case (steps, expected, viewports, data, role or surface changed) is stale: re-run it, never relabel it.
 3. 0 open defects of severity S1/S2. S3/S4 may stay open only as `deferred` with the user's verbatim OK in the defect's `user_ok:` field. What a P0 AC must refuse is shown by a passing case: the one its basis row names (`negative: "TC-… row 3"`), else its negative or security case, whatever its own priority.
 4. No unexplained console errors or HTTP 5xx during P0 flows.
-5. Every PASS has evidence (screenshot and/or DOM/DB/network excerpt) from the run that is reported, and every evidence file it names exists. Every row of a case's `data:` table ran, one `test.step` each.
+5. Every PASS has evidence (screenshot and/or DOM/DB/network excerpt) from the run that is reported, and every evidence file it names exists. Every row of a case's `data:` table ran, one `test.step('row 1: …')` each.
 6. Final regression run (all `ready` TCs) after the last fix, on the build that will be handed over.
 
 ## Hard rules

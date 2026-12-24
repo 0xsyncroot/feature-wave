@@ -715,7 +715,7 @@ Similar advice elsewhere: BMAD ("Use the smallest amount of process that safely 
 
 **Change.** Cases are cut by how the feature is used, not by the list of items: flows from start to end with their checks on the way, one table per rule with values, the old flows the change can reach (test-design.md §4). Mostly three to ten for one feature. Each case, row and check has to name the wrong build that only it would catch. The review cuts first. `qa.mjs lint` asks for a reason above 12 cases and never for more of them. After a defect the test that should have caught it is corrected; a new one comes only when none covers the behaviour, red on the broken build and green on the fixed one. A repair runs the failed cases and their neighbours; everything runs once more on the final build.
 
-Two gaps this would have opened are closed by script: a row that nobody ran is no pass (`collect` counts one `test.step` per row), and a failing case of a P0 criterion stops the hand-over whatever its own priority.
+Two gaps this would have opened are closed by script: a row that nobody ran is no pass (`collect` counts the steps named `row 1`, `row 2`, …; counting every step let one row with steps of its own pass for three), and a failing case of a P0 criterion stops the hand-over whatever its own priority.
 
 **Measured** on one invented feature (extending a rental; seven criteria, nine approved rules with 15 scenarios). One Test Engineer per guide, one run each; one blind judge with 26 wrong builds, 18 written before the sets existed and 8 by the judge before opening them. By reading, not by running:
 
