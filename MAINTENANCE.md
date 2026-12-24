@@ -445,3 +445,21 @@ Each line has the colour of the agent it belongs to.
 - It is CSS inside the SVG (`run()` in `tools/skill_page.cjs`), not a GIF: letters stay sharp, the file is 38 KB, and the Vietnamese copy comes from the same drawing. GitHub shows the SVG in an `<img>` and serves it with `style-src 'unsafe-inline'`, so CSS runs and a script would not.
 - With reduced motion set in the system, the lines stand still and the main way is a plain line.
 - The step before Gate 2 is called Requirement here, as in the README text, no longer Concept.
+
+## Contributions from outside (2026-12-24)
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells contributors what to do. This section is for the person who merges.
+
+**What runs by itself.** `ci.yml` tests every pull request; `CI passed` sums up its jobs, and the branch rule asks for that one name. `codeql.yml` looks for security defects. `label.yml` labels by changed files. Dependabot opens one grouped pull request a week for npm and one for the actions. The actions are pinned to commits, and Dependabot moves the pins. Playwright is locked in `.github/playwright/`, apart from the package. The versions of actionlint and zizmor stand in `ci.yml` and are moved by hand.
+
+**What no file can switch on.** `tools/repo-settings.sh` shows the GitHub settings, and `--apply` sends them: the branch rule in `.github/rulesets/main.json`, the labels, private security reports and dependency alerts. Change the file first, then run the script.
+
+**The owner can pass the rule.** GitHub does not let anyone approve their own pull request, and there is one maintainer, so an admin may push to `main` directly. With a second maintainer, set `bypass_mode` to `pull_request` or remove the bypass.
+
+**Before you start CI or merge for someone else:**
+
+1. Read the diff before you start CI for a first-time contributor. CI runs their code; it has a read-only token and no secrets. Keep both true.
+2. Read a skill text like code. It tells an agent with the user's rights what to do. Look for a sentence that widens what the agent may do without asking, and for hidden characters or comments.
+3. Read every line when the label `review: security` is set.
+4. Run `npm run lint` on your machine with `tools/private-terms.txt`. CI does not have that list.
+5. `label.yml` has a write token. Never add a checkout of the pull request, or a step that runs its code.

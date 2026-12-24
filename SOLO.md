@@ -399,6 +399,7 @@ Working with a product owner? The [enterprise edition](https://github.com/0xsync
 | Upgrade, undo or build from source | [Install](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/install.md) |
 | See limits, sources and development notes | [Background](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/background.md) |
 | Study failures, repairs and exceptions | [Workflow reference](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/REFERENCE.md) |
+| Report a problem or send a change | [Contributing](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/CONTRIBUTING.md) |
 
 ## License
 

@@ -1,0 +1,29 @@
+# Labels set from the changed files. tools/repo-settings.sh creates the labels.
+"area: skills":
+  - changed-files:
+      - any-glob-to-any-file: ["base/**", "core/**", "editions/**"]
+"area: scripts":
+  - changed-files:
+      - any-glob-to-any-file: ["src/**", "cli.cjs", "tools/**"]
+"area: tests":
+  - changed-files:
+      - any-glob-to-any-file: ["tests/**"]
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]
+# Runs on a user's machine without a further question, or decides what gets published: read every line.
+"review: security":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "cli.cjs"
+          - "src/install.ts"
+          - "**/*.sh"
+          - "**/SKILL.md"
+          - "package.json"
+          - "package-lock.json"
+          - "tools/build.ts"
+          - "tools/bundle.ts"
+          - ".github/**"
