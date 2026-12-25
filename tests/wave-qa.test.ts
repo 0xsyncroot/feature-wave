@@ -393,6 +393,26 @@ test("an expected value changed after a run needs its reason in changes:", () =>
   p.qa("start", "bent", "--run", "003");
   c.data[1].fee = 30000; // the rows of a table are expected values too
   bent("003");
+  c.data = [{ sum: 499999, fee: 30000 }]; // a table of one row is a table
+  c.changes.push("2026-12-25 td-bent: one row — AC-1 has one limit");
+  fine();
+  p.qa("start", "bent", "--run", "004");
+  c.data[0].fee = 0;
+  bent("004");
+  c.expected = ["ui: total {total}"];
+  c.data = { total: 30, listing: "seed.a" };
+  c.changes.push("2026-12-25 td-bent: no table — AC-1 names one total");
+  fine();
+  p.qa("start", "bent", "--run", "005");
+  c.data.listing = "seed.b"; // a name that no expected line uses is no expected value
+  fine();
+  c.data.total = 29;
+  bent("005");
+  c.data = [{ sum: 499999, fee: 30000 }, { sum: 500000, fee: 30000 }];
+  c.expected = ["ui: order 2,1", "ui: total 29", "ui: two rows"];
+  c.changes = c.changes.slice(0, 1);
+  for (const rid of ["004", "005"]) q.write(`runs/${rid}/run.json`, JSON.stringify({ ...JSON.parse(q.read(`runs/${rid}/run.json`)), expects: {} }));
+  bent("003");
   const { expects, ...older } = JSON.parse(q.read("runs/003/run.json"));
   assert.ok(expects["TC-W-001"]);
   q.write("runs/003/run.json", JSON.stringify(older)); // a run registered before this rule asks for nothing

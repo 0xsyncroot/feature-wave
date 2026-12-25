@@ -850,8 +850,13 @@ function refusal(b: Dict): { asks: boolean; named: string[] | null } {
 }
 /** The rows of a case's data table: its variants. A case without one is a single row. */
 const variants = (c: Dict): number => { const d = get(c, "data"); return Array.isArray(d) && d.every((r) => r instanceof Map) ? Math.max(d.length, 1) : 1; };
-/** What a case expects, line by line: its `expected` and the rows of its data table. */
-const oracle = (c: Dict): string[] => [...list(c, "expected"), ...(variants(c) > 1 ? list(c, "data") : [])].map((x) => dumps(x, { sort: true, ascii: false, dates: true }));
+/** What a case expects, line by line: its `expected`, the rows of its data table (also when it is only one), and of single
+ * data the values that an expected line names as `{name}`. */
+function oracle(c: Dict): string[] {
+  const lines = list(c, "expected"), data = get(c, "data");
+  const named = data instanceof Map ? [...data].filter(([k]) => lines.some((x) => txt(x).includes(`{${k}}`))).map((pair) => new Map([pair])) : Array.isArray(data) ? data : [];
+  return [...lines, ...named].map((x) => dumps(x, { sort: true, ascii: false, dates: true }));
+}
 /** The first registered run since which an expected value changed or went away and `changes:` got no new line, else null. */
 function bentSince(run: Run, c: Dict): string | null {
   const now = new Set(oracle(c));
