@@ -14,7 +14,7 @@ hooks:
 
 # Acceptance testing: $ARGUMENTS
 
-**Which way.** With `--wave <slug>`, or when somebody needs documents (test cases in writing, defect files, a report to hand on or sign): read [`process.md`](process.md) and follow it instead of this page. In every other case this page is all you need, and one agent does it: you. Something made of several programs (web, mobile, an import job) can go to one agent for each, with this page and a test file of its own; you then test what passes between them and write the one report.
+**Which way.** With `--wave <slug>`, or when somebody needs documents (test cases in writing, defect files, a report to hand on or sign): read [`process.md`](process.md) and follow it instead of this page; its `<skill>` is `${CLAUDE_SKILL_DIR}`. In every other case this page is all you need, and one agent does it: you. Something made of several programs (web, mobile, an import job) can go to one agent for each, with this page and a test file of its own; you then test what passes between them and write the one report.
 
 Is there already a test file for this feature in `.qa/`? Run it first, it shows what broke since then, and extend it instead of starting a second one.
 

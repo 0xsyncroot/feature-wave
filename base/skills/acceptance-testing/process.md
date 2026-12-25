@@ -6,7 +6,7 @@ Before anything else, Glob `.qa/*/` once (ignore `lib/`, `node_modules/` and fil
 
 You are the **test lead**. You set up the run, own `STATUS.md`, route defects, run the gates and verify claims yourself. Agents do the volume work. Nothing passes until it was observed in the real app.
 
-Reference files — read the one for the phase you are in: [`test-design.md`](test-design.md) (analysis, impact, techniques, case format) · [`test-review.md`](test-review.md) (review checklist, lint) · [`test-execution.md`](test-execution.md) (Playwright, evidence, defects, retest selection, mobile lane) · [`test-report.md`](test-report.md) (completion report). Templates in `templates/`. One CLI: `node ~/.claude/skills/acceptance-testing/scripts/qa.mjs <init|lint|select|start|collect|status|report> --help`.
+`<skill>` below is the folder this file stands in; `SKILL.md` gives its full path. Reference files — read the one for the phase you are in: [`test-design.md`](test-design.md) (analysis, impact, techniques, case format) · [`test-review.md`](test-review.md) (review checklist, lint) · [`test-execution.md`](test-execution.md) (Playwright, evidence, defects, retest selection, mobile lane) · [`test-report.md`](test-report.md) (completion report). Templates in `templates/`. One CLI: `node <skill>/scripts/qa.mjs <init|lint|select|start|collect|status|report> --help`.
 
 Terms used everywhere (ISTQB): **test basis** (what tests are derived from: ACs, asks, keep-working list, impact items, risks) · **test case** (TC) · **confirmation test** (re-run of the TC that found a defect, after its fix) · **regression test** (re-run of TCs for behaviour the fix or the feature could have broken) · **defect report** (BUG-n) · **exit criteria** · **test completion report**.
 
@@ -78,7 +78,7 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 - [ ] T6 Complete   exit criteria met (or user-accepted deviations) → qa.mjs report → stop all agents
 ```
 
-**T0 Init.** `qa.mjs init <slug>` creates `.qa/<slug>/` (git-excluded) and, once per repo, `.qa/profile.yml` + `.qa/playwright.config.ts`. Fill the profile from the project (CLAUDE.md, Makefile, `.env.example`): base URLs, start commands, health URLs, how to get a logged-in session per role, DB access, test-data prefix, cleanup. Then `bash ~/.claude/skills/acceptance-testing/scripts/pw-setup.sh` (pinned Playwright into `.qa/node_modules`, never into the workspace or a scratchpad that disappears). Record in STATUS: mode, BASE, surfaces, roles, viewports, exit criteria (defaults below, edit only with reason).
+**T0 Init.** `qa.mjs init <slug>` creates `.qa/<slug>/` (git-excluded) and, once per repo, `.qa/profile.yml` + `.qa/playwright.config.ts`. Fill the profile from the project (CLAUDE.md, Makefile, `.env.example`): base URLs, start commands, health URLs, how to get a logged-in session per role, DB access, test-data prefix, cleanup. Then `bash <skill>/scripts/pw-setup.sh` (pinned Playwright into `.qa/node_modules`, never into the workspace or a scratchpad that disappears). Record in STATUS: mode, BASE, surfaces, roles, viewports, exit criteria (defaults below, edit only with reason).
 
 **T1 Design** — see `test-design.md`. Every basis item gets an ID (AC-n, A-n, Q-n, K-n, IMP-n, PR-n project rules, RISK-n, R-n rules of spec/spec.md). Impact analysis comes from the real code graph (`codegraph explore` callers of changed symbols → routes/screens/APIs), never from guessing. `qa.mjs lint` must report 0 errors before review.
 
