@@ -42,9 +42,9 @@ Most rules end with five to ten rows, a journey with one. Leave a row out when e
 
 ## 4. Make it one test file
 
-Every row of the table becomes a check in one file next to it, done exactly as the row says: a filter or a step you add to make it easier can hide the fault. `.qa/` stays out of git (`.git/info/exclude`). Use the test tool the project has; if it has none that fits, install one inside `.qa/` (Playwright for a browser or an HTTP API). A check reads the stored result back, not only the message. It makes its own data and clears it away where the app allows that, so that the file can run twice.
+Every row of the table becomes a check in one file next to it, done exactly as the row says: a filter or a step you add to make it easier can hide the fault. `.qa/` stays out of git (`.git/info/exclude`). Use the test tool the project has; if it has none that fits, install one inside `.qa/` (Playwright for a browser or an HTTP API; set `PLAYWRIGHT_SKIP_BROWSER_GC=1`, or the install may delete another project's browser). A check reads the stored result back, not only the message. It makes its own data and clears it away where the app allows that, so that the file can run twice.
 
-Run it. For each failure decide first: is the app wrong, or the check? Repeat a real one once by hand. Then try the rules around it with values that avoid the fault, since one fault often covers another. A check that fails because of a reported fault stays in and stays red.
+Run it. For each failure decide first: is the app wrong, or the check? Repeat a real one once by hand. Then try the rules around it with values that avoid the fault, since one fault often covers another. Every fault you report has a check of its own: it stays red until that fault is repaired, then turns green, and nothing else can hide behind it. What you only remark on gets no check.
 
 ## 5. Report
 

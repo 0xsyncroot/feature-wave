@@ -37,7 +37,7 @@ Only in the conversation: the app's task list for steps, short progress lines, t
 
 ## After Gate 2
 
-- Autonomous build. No plan gate: an independent `solution-architect` reviews the plan when it has a shared contract, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed from the plan while the build runs, in every wave; `wave verify` needs them reviewed and the stage's P0 cases passing.
+- Autonomous build. No plan gate: an independent `solution-architect` reviews the plan when it has a shared contract, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner (SKILL.md "Routes"; `wave start` refuses without its APPROVE). Test cases are designed from the plan while the build runs, in every wave; `wave verify` needs them ready and the stage's P0 cases passing.
 - Every wave: a `business-analyst` (mission `fidelity`) checks that spec.md and plan.md say what task.md and the approved req.md say, nothing more; start, verify and close refuse without a current PASS (spec-phase.md "Intent check").
 - Look it up and decide before asking (autonomous.md "Settle it yourself"). Ask again only for destructive or irreversible actions (show action, risk, rollback), missing permission, money, a scope change, a business rule the sources do not settle, or a stage held a second time at the repair limit. Such a question goes out as an AskUserQuestion card; the rest of the wave goes on meanwhile.
 - No commit, push, publish or deploy unless the user asked. Offer the commit when the wave is closed (side-by-side.md "Commit").

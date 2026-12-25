@@ -63,7 +63,7 @@ Goal: list every existing user-facing entry point the change can alter, with evi
      evidence: "codegraph: ReportDialog ← ChatHeader (apps/web/components/chat/ChatHeader.tsx:88) ← ProfileActions (…:41)"
      priority: P1
    ```
-   No evidence → `evidence: ASSUMPTION — <why>`; the reviewer will challenge it.
+   No evidence → `evidence: ASSUMPTION — <why>`; say so in your last message, and look there first when the app runs.
 5. **Screens approved in earlier waves.** For each screen the change touches, run the earlier wave's `.qa/<old slug>/walks.json` against the new build. A Must difference the new spec names → `"skip": "replaced by <wave> P-x"` on that walk; any other is a regression.
 6. `changed:` entries are path prefixes or globs; `qa.mjs select` uses them to pick regression TCs after each fix, and warns about changed files no IMP covers — so keep them accurate.
 
@@ -94,9 +94,9 @@ Do not go down the list of basis items: an ask, its criterion, its rule and its 
 | Use case / scenario | end-to-end user goal | user's own scenario from ASKS |
 | Error guessing | known failure classes of this codebase | memory notes, past BUG files, CLAUDE.md gotchas |
 | Checklist-based | UI and project rules | §4 list, style guide |
-| Exploratory (charter) | after scripted runs pass, time-boxed | `type: exploratory`, `automation: manual: charter` |
+| Exploratory (charter) | the free use before the cases is this already (test-execution.md §3); a case of its own only for a charter somebody asked for | `type: exploratory`, `automation: manual: charter` |
 
-Record the technique in each TC (`technique:`); the reviewer checks the choice.
+Record the technique in each TC (`technique:`).
 
 ## 6 Writing a test case
 
@@ -105,7 +105,7 @@ Fields follow the test case specification of ISO/IEC/IEEE 29119-3 (formerly IEEE
 - a step that checks instead of acting (`Check …`, `Verify …`, `Kiểm tra …`): act in `steps`, assert in `expected`;
 - a placeholder (`TBD`, `???`, `TODO`, `<value>`) in title, steps, expected or preconditions; `{name}` defined in `data:` is fine;
 - a ready P0 case with no `preconditions:` or `data:` (who, which records, which state);
-The reviewer judges what lint cannot: that the case tests what the requirement says, and that a person reading `testcases.md` understands it.
+Lint cannot judge two things, so read `testcases.md` once for them: that each case tests what the requirement says, and that a person who has not seen the yml understands it.
 
 - One goal per TC: a flow with its checks on the way, or one rule with its table. A long flow stays one case; split it only where the second half can start without the first. A `data:` table → the spec loops over it.
 - Steps in user language with the exact UI text the user clicks (`Click "Gửi báo cáo"`). Paths/ids as placeholders `{listing}` defined in `data:`/`preconditions:`.
@@ -114,7 +114,7 @@ The reviewer judges what lint cannot: that the case tests what the requirement s
 - `preconditions:` say which role/session, which data exists (seeded with the profile prefix), feature flags/settings.
 - `automation:` the spec file that will implement it (`tests/<area>.spec.ts`), or `manual: <reason>` (e.g. native OS dialog, physical device) — manual is the exception and needs a reason.
 - `stage:` (wave mode) the stage whose gate makes the TC runnable.
-- `status: draft` until the reviewer approves; then `ready`. Removed by a spec change → `obsolete` (keep the row).
+- `status: draft` until the case is finished: lint clean, and its expected values worked out by hand from the requirement; then `ready`. Removed by a spec change → `obsolete` (keep the row).
 
 ## 7 Priorities and size
 
@@ -124,9 +124,9 @@ The reviewer judges what lint cannot: that the case tests what the requirement s
 
 ## 8 Designing in parallel with the build (wave mode)
 
-- Start as soon as the plan is final (after `wave check-spec`, the intent check and the plan check), while the builders work: `wave start` does not wait. You need no running app; everything except locators can be written now. `wave verify` of a stage refuses until its cases are ready and reviewed on the current set and its P0 cases pass.
+- Start as soon as the plan is final (after `wave check-spec`, the intent check and the plan check), while the builders work: `wave start` does not wait. You need no running app; everything except locators can be written now. `wave verify` of a stage refuses until the cases are ready and its P0 cases pass.
 - Order your work by stage: S1's cases first, so they are `ready` when S1's gate turns `TREE CLEAN`.
-- Regression TCs for existing screens (IMP/K) can be handed to the executor early: they can be automated and run **before** the stage touching them lands — that run is the baseline for later comparison.
+- Regression TCs for existing screens (IMP/K) come early: automate and run them **before** the stage touching them lands — that run is the baseline for later comparison.
 - A testability gap (control with no accessible name, no way to seed a state) → `build/inbox/lead.md` (`inbox/lead.md` before 5.3); never ask builders directly and never design around it silently.
 - After each plan or spec change: `qa.mjs lint <slug>` (it reads the linked wave's task.md, plan and spec/spec.md) lists ACs added/removed/reworded and rules short of cases; update basis + cases, add a `changes:` line to each touched TC, then the lead stamps the test cases in the trace chain (`wave trace <slug> testcases --reason …`, or `--no-change`).
 
@@ -134,6 +134,6 @@ The reviewer judges what lint cannot: that the case tests what the requirement s
 
 **After a defect or a complaint**, first look for the case, row or unit test that should have caught it, and correct that one (cite the requirement line). A case or a test that found the defect did its work: nothing is added. Write a new one only when none covers the behaviour: one per cause, a row before a case, at the level where the cause sits. It counts when the same command was red on the broken build and green on the fixed one. Is the fix already in? The owner of the code takes the fixed line out, sees red and puts it back.
 
-**After review:**
+**Every reported defect has a check that shows it, and that check shows nothing else.** A line or a row is enough. It is red until the repair and green after it, so it does not depend on the fault (for instance data it clears away only while the fault is there). What you only remark on, and do not report as a defect, gets no check. A defect that stays open with the person's OK (`deferred`): take its check out into a case of its own, P2, so that its old case turns green and a new fault there can be seen.
 
-Edit in place, append to the TC's `changes:` list `"<ISO> <who>: <what> — <why>"`, set `status: draft` again if `expected` changed, and send only the changed IDs to the reviewer. Any change to what a case tests changes the `Cases:` line, so the old APPROVE no longer counts: the reviewer writes a new round citing the new line. `testcases.md` is regenerated by every `qa.mjs lint`; `wave verify` refuses a map older than the yml or edited by hand.
+**When a finished case changes:** edit in place and append to the TC's `changes:` list `"<ISO> <who>: <what> — <why>"`; a changed `expected` names the requirement line that asks for it. `qa.mjs lint` refuses an expected value that changed after a run while `changes:` got no new line. In a wave the lead stamps the change (`wave trace <slug> testcases --reason …`). A review, when there was one, counts only for the set of cases whose `Cases:` line it cites. `testcases.md` is regenerated by every `qa.mjs lint`; `wave verify` refuses a map older than the yml or edited by hand.

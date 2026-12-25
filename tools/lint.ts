@@ -51,6 +51,7 @@ const GONE: [RegExp, string][] = [
   [/`wave ask\b|worktree\.md/, "removed in 6.5.0"],
   [/(?:by|the) agent team (?:checks|reviews|audits)|(?:done|checked) by the agent team/, "those who judge are independent agents, never the team that builds"],
   [/(?<![\w-])(?:brief-judge|intent-reviewer|ui-ux-designer|performance-engineer|database-engineer|game-developer|wave-(?:critic|researcher|builder|design-reviewer|auditor)|test-(?:designer|executor|reviewer))(?![\w-])/, "renamed or merged into another role (`was` in roles.json)"],
+  [/reviewed on (?:the current|this) set|until (?:its|the) cases are (?:ready and )?reviewed|T1 design \+ T2 review|→ reviewer approves/, "a review of the test cases is asked for, never required (process.md T2)"],
   [/one-off scripts go in `work/, "scripts go to .qa/<slug>/probes/"],
 ];
 export function goneRules(files: string[], name: (f: string) => string): string[] {

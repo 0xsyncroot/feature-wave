@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { finditer, findall, ljust, match, print, repr, resplit, rstrip, search, sha256, sorted, splitlines, strip, sub } from "../lib/py.js";
 import { after, BRIEF, check, child, digest, EDITION, hashFile, L, layout, mkdirs, now, P, squeeze, tiered, TRACE } from "./base.js";
 import { persist } from "./report.js";
-import { qaSlugs, qaStatus } from "./qa.js";
+import { casesReady, qaSlugs, qaStatus } from "./qa.js";
 import { Dict, dict, glob, groups, isFile, isFilled, isRefusalOrOs, last, loads, MissingKey, nameOf, parent, read, realpath, stem, truthy, under, unique } from "./values.js";
 
 /**
@@ -132,7 +132,7 @@ export function traceBaseline(w: string, d: Dict): void {
 export function traceNew(w: string, d: Dict): void {
   const cur = traceNow(w, d);
   for (const [n, ups] of traceLinks(cur)) {
-    if (n.startsWith("testcases:") && !truthy(designOf(linkSlug(n)).get("reviewed"))) continue; // drafts change freely; the chain holds them from the first approved review
+    if (n.startsWith("testcases:") && !casesReady(designOf(linkSlug(n)))) continue; // drafts change freely; the chain holds them once the design is finished
     const trace: Dict = d.at("trace");
     if (trace.has(n)) continue;
     // built from the stamped versions above it: a later change there makes it stale
@@ -215,7 +215,7 @@ export function traceCmd(w: string, d: Dict, a: TraceOptions): void {
     for (const [n, ups] of links) {
       print(`  ${ljust(traceName(w, n), 34)} from ${ups.map((u) => traceName(w, u)).join(", ") || "-"}  ` +
         (!started ? "not stamped: starts at the first wave start"
-          : !d.at("trace").has(n) ? "first version: stamped at the next start, verify or close once reviewed" : probs.get(n) ?? "ok"));
+          : !d.at("trace").has(n) ? "first version: stamped at the next start, verify or close, once the cases are ready" : probs.get(n) ?? "ok"));
     }
     return;
   }

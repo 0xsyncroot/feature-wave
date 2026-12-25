@@ -20,7 +20,7 @@ function wave(): Project {
   doc.feature = "two cases";
   doc.cases.push({ ...doc.cases[0], id: "TC-W-002", title: "Order after a restart" });
   q.write("testcases.yml", JSON.stringify(doc));
-  p.reviewCases(SLUG);
+  p.lintCases(SLUG);
   p.w.mkdir("evidence");
   p.w.write("evidence/db.log", "no space left on device\n");
   return p;

@@ -66,7 +66,7 @@
     "title": "QA Engineer",
     "was": ["wave-auditor", "test-reviewer"],
     "kind": "verification",
-    "scope": "Verify the actual build against each criterion and run real P0 flows. Review the test cases before they run."
+    "scope": "Verify the actual build against each criterion and run real P0 flows. Review test cases when asked."
   },
   "security-engineer": {
     "title": "Security Engineer",

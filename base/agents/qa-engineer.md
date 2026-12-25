@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: 'QA Engineer for Feature Wave. Verify the actual build against each criterion and run real P0 flows. Review the test cases before they run.'
+description: 'QA Engineer for Feature Wave. Verify the actual build against each criterion and run real P0 flows. Review test cases when asked.'
 model: inherit
 autoCompactWindow: 300000
 disallowedTools: Edit, NotebookEdit

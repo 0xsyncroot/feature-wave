@@ -112,7 +112,7 @@ Re-verify: `SendMessage({ to: "<verifier agent id>", message: "Gaps <ids> fixed 
 
 ## Testing (every wave: designed from the plan while the build runs) — see the acceptance-testing skill
 
-Spawn templates for `test-engineer` (jobs `design` and `run`) and `qa-engineer` (mission `cases`) live in `~/.claude/skills/acceptance-testing/process.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the plan `W/plan/plan.md` (`W/spec.md` before 5.3; ACs, stage plan, Risks, Project rules), the behaviour spec `W/spec/spec.md` (each R-n and its scenarios), `W/task.md`, `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
+Spawn templates for the `test-engineer` (one agent, jobs `design` and `run`) and, when a review of the cases is asked for, the `qa-engineer` (mission `cases`) live in `~/.claude/skills/acceptance-testing/process.md` (Roles) and its reference files. Wave-specific pointers to include in every test mission: the plan `W/plan/plan.md` (`W/spec.md` before 5.3; ACs, stage plan, Risks, Project rules), the behaviour spec `W/spec/spec.md` (each R-n and its scenarios), `W/task.md`, `ASKS.md`, STATUS keep-working list, BRIEF ports, `W/build/inbox/<owner>.md` (`W/inbox/`) for defects, run dir `.qa/<slug>/`.
 
 ## Fix or resume
 

@@ -231,7 +231,7 @@ function assign(st: Dict, a: Values): void {
 /** What a builder in a team needs to know about the others: who owns what, how an interface changes, and who tests beside it. */
 function teamLines(w: string, d: Dict, peers: [string, string, string, string[]][]): string {
   const over = new Set([...new Set(peers.map(([sid]) => sid))].flatMap((sid) => seats(w, d, sid).filter((s) => s.state === "done" || s.state === "repaired").map((s) => `${sid} ${s.owner}`)));
-  const testers = "The test engineers of this wave are in the team when the lead named them (`td-…` designs the cases, `tx-…` runs them): answer what they ask about data, accounts and how to reach a screen, " +
+  const testers = "The test engineers of this wave are in the team when the lead named them (`td-…` designs and runs the cases, `tx-…` runs a further surface): answer what they ask about data, accounts and how to reach a screen, " +
     "and repair a defect they send you as you would a finding. What a case expects comes from the requirement, never from you. ";
   const files = "Name every file you changed under `Files:` in your handoff, by its path from the project folder and also when it is outside your list: nothing else records what a team member writes. An agent of your own runs in the foreground: a team member cannot start one in the background.";
   if (!peers.length) return "\nYou are a member of this wave's team and the only builder at work now. Write to a member directly with SendMessage (load it with ToolSearch when it is not listed). " + testers + files;

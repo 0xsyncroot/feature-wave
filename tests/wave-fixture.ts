@@ -82,7 +82,7 @@ export type Json = Record<string, any>;
 export class Project {
   readonly root: Folder;
   readonly w: Folder;
-  /** 5.3: reviewed test cases before start, a stage smoke before verify, a final run before close. */
+  /** 5.3: ready test cases before start, a stage smoke before verify, a final run before close. */
   autoQa = true;
   /** Rules 4: explain the events in retro.md before the next step asks for them. */
   explain = true;
@@ -227,7 +227,7 @@ export class Project {
     }
   }
 
-  /** Test cases for every AC of the plan, each P0 and tied to the stage that owns the AC, reviewed by a fixture reviewer.
+  /** Test cases for every AC of the plan, each P0 and tied to the stage that owns the AC, ready and lint clean.
    * null when this wave needs none, or when the test wrote its own. */
   fixtureCases(): TestCase[] | null {
     const d = this.ledger(), q = this.q();
@@ -263,13 +263,15 @@ export class Project {
         steps: [`Try scenario ${j}`], expected: [`ui: scenario ${j} of ${r}`] });
     }
     q.write("testcases.yml", JSON.stringify({ slug: SLUG, wave: SLUG, feature: "fixture", basis, cases, surfaces: ["web"], viewports: ["desktop"] }));
-    this.reviewCases(SLUG);
+    this.lintCases(SLUG);
     q.write("shot.png", png());
     return cases;
   }
-  /** An independent review cites the set of cases it read (`Cases:` from qa lint). */
+  /** `qa lint` writes the map; gives the fingerprint of this set of cases. */
+  lintCases(slug: string): string { return /^Cases: ([0-9a-f]{12})/m.exec(this.qaRun("lint", slug).stdout)?.[1] ?? "none"; }
+  /** A review somebody asked for cites the set of cases it read (`Cases:` from qa lint). */
   reviewCases(slug: string, verdict = "APPROVE"): void {
-    const cases = /^Cases: ([0-9a-f]{12})/m.exec(this.qaRun("lint", slug).stdout)?.[1] ?? "none";
+    const cases = this.lintCases(slug);
     this.q(slug).mkdir("reviews");
     this.q(slug).write("reviews/review-r1.md", `Fixture review of the cases.\nCases: ${cases}\n## Verdict: ${verdict}\n`);
   }
@@ -286,7 +288,7 @@ export class Project {
     const q = this.q(slug);
     q.write("testcases.yml", JSON.stringify({ slug, wave, basis: [{ id: "AC-1", kind: "ac", text: "Order", priority: "P0", negative: "n/a: fixture" }],
       cases: [{ id: "TC-W-001", title: "Order", covers: ["AC-1"], type: "functional", priority: "P0", surface: "web", steps: ["Open the order"],
-        expected: ["ui: order 2,1"], automation: "manual: fixture", status: "ready", viewports, stage: "S1", preconditions: ["Order list 2,1 saved"] }] }));
+        expected: ["ui: order 2,1"], automation: "manual: fixture", status: "ready", viewports, stage: "S1", preconditions: ["Order list 2,1 saved"], changes: ["fixture: takes the place of the wave's own TC-W-001"] }] }));
     q.write("shot.png", png());
     return q;
   }

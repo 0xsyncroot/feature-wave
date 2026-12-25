@@ -21,7 +21,8 @@ test("qa integration: from the registered run to the release", () => {
     slug: SLUG, wave: SLUG, feature: "Order",
     basis: [{ id: "AC-1", kind: "ac", text: "Order", priority: "P0", negative: "n/a: fixture" }],
     cases: [{ id: "TC-W-001", title: "Order test", covers: ["AC-1"], type: "functional", priority: "P0", surface: "web", steps: ["Read data"],
-      expected: ["ui: order 2,1"], automation: "manual: fixture", status: "ready", preconditions: ["The order list holds 2,1"] }],
+      expected: ["ui: order 2,1"], automation: "manual: fixture", status: "ready", preconditions: ["The order list holds 2,1"],
+      changes: ["fixture: takes the place of the wave's own TC-W-001"] }],
   }));
   fs.mkdirSync(q.at("runs/001"));
   has(p.qaRefused("collect", SLUG, "--run", "001", "--build-id", bid), "register the run");
@@ -101,6 +102,7 @@ test("qa case version, negative and deferral", () => {
   assert.equal(ready(), true);
   const doc: Json = JSON.parse(q.read("testcases.yml"));
   doc.cases[0].expected = ["ui: order 1,2"]; // expected result changed after the run
+  doc.cases[0].changes.push("fixture: AC-1 now asks for 1,2");
   q.write("testcases.yml", JSON.stringify(doc));
   has(p.qaStatus("orders").criteria.find((c: Json) => c.name.includes("phiên bản")).value, "TC-W-001");
   p.qaResults("orders", "002", [["desktop", "pass"]]);
@@ -126,7 +128,7 @@ test("close recomputes qa for every wave", () => {
   p.asksDone();
   let bid = p.cli("build-id");
   p.qaCase(SLUG, SLUG, ["desktop"]);
-  p.reviewCases(SLUG); // the stage smoke of the repaired build needs reviewed cases
+  p.lintCases(SLUG); // the stage smoke of the repaired build needs a current map of the cases
   p.qaResults(SLUG, "001", [["desktop", "fail"]], bid);
   p.qa("collect", SLUG, "--run", "001");
   p.qa("report", SLUG);
@@ -186,9 +188,9 @@ test("smoke cannot fill the build run", () => {
 
 // ---- 5.3: two routes, no tiers; test cases in every wave
 
-/** The test cases are designed while the build runs: start needs none; verify needs them lint clean, reviewed on this
- * set of cases, mapped in testcases.md, and the stage's P0 cases passing (the smoke). */
-test("new wave needs cases, review and smoke", () => {
+/** The test cases are designed while the build runs: start needs none; verify needs them lint clean, mapped in
+ * testcases.md, and the stage's P0 cases passing (the smoke). A review is asked for when somebody wants one; then it counts. */
+test("new wave needs cases and smoke, and heeds a review of the cases", () => {
   const p = new Project();
   p.autoQa = false;
   p.init();
@@ -198,11 +200,13 @@ test("new wave needs cases, review and smoke", () => {
   const cases = p.fixtureCases()!, q = p.q();
   p.autoQa = false;
   const doc: Json = JSON.parse(q.read("testcases.yml"));
-  doc.cases[0].expected = ["ui: the list shows 2,1 after a reload"]; // changed after the review
+  p.reviewCases(SLUG, "REVISE"); // somebody asked for a review: what it found is not walked past
+  has(p.proof(false), "reviews/review-r1.md says REVISE");
+  doc.cases[0].expected = ["ui: the list shows 2,1 after a reload"]; // the finding is repaired: another set of cases
   q.write("testcases.yml", JSON.stringify(doc));
+  has(p.proof(false), "testcases.md older than testcases.yml");
   p.qa("lint", SLUG);
-  has(p.proof(false), "of an older set of cases");
-  p.reviewCases(SLUG); // a new round on this set of cases
+  has(p.proof(false), "stage smoke: P0 test case(s) of S1 not passing");
   q.write("testcases.md", "hand edit\n");
   has(p.proof(false), "testcases.md edited by hand");
   p.qa("lint", SLUG);
@@ -313,6 +317,30 @@ test("a data row nobody ran is no pass", () => {
   assert.equal(p.qaStatus("orders").ready, true);
 });
 
+test("the rows of a table as tests of their own: each is red or green by itself", () => {
+  const p = new Project(), q = p.qaCase("orders", null, ["desktop"]);
+  const doc: Json = JSON.parse(q.read("testcases.yml"));
+  doc.cases[0].data = [{ total: "499.999" }, { total: "500.000" }, { total: "500.001" }];
+  q.write("testcases.yml", JSON.stringify(doc));
+  const run = (id: string, rows: [number, string[]][]): Json => {
+    p.qa("start", "orders", "--run", id);
+    q.write(`runs/${id}/pw.json`, JSON.stringify({ suites: [{ specs: rows.map(([n, tries]) => ({ title: `TC-W-001 row ${n}: a total`, tags: ["TC-W-001"],
+      tests: [{ projectName: "desktop", results: tries.map((status) => ({ status, duration: 3, errors: status === "passed" ? [] : [{ message: `row ${n} is wrong` }],
+        attachments: [{ name: "db", contentType: "text/plain", body: Buffer.from("seen").toString("base64") }] })) }] })) }] }));
+    p.qa("collect", "orders", "--run", id);
+    return JSON.parse(q.read(`runs/${id}/results.json`)).results[0];
+  };
+  assert.deepEqual([run("001", [[1, ["passed"]], [2, ["passed"]], [3, ["passed"]]])].map((r) => [r.status, r.rows]), [["pass", undefined]]);
+  assert.equal(p.qaStatus("orders").ready, true);
+  assert.equal(run("002", [[1, ["passed"]], [3, ["passed"]]]).rows, "2/3"); // row 2 did not run
+  assert.equal(p.qaStatus("orders").ready, false);
+  const red = run("003", [[1, ["passed"]], [2, ["failed"]], [3, ["failed"]]]);
+  assert.equal(red.status, "fail"); // one row fails every time: that is no flaky case
+  has(red.error, "row 2 is wrong");
+  has(red.error, "row 3 is wrong"); // the second fault is not hidden behind the first
+  assert.equal(run("004", [[1, ["passed"]], [2, ["failed", "passed"]], [3, ["passed"]]]).status, "flaky");
+});
+
 test("the case a P0 criterion names for its refusal exists and passes; a failing P1 case of it counts too", () => {
   const p = new Project(), q = p.qaCase("orders", null, ["desktop"]);
   const doc: Json = JSON.parse(q.read("testcases.yml")), one = doc.cases[0];
@@ -340,4 +368,33 @@ test("the case a P0 criterion names for its refusal exists and passes; a failing
   assert.equal(st.ready, false);
   has(st.criteria.find((c: Json) => !c.ok).value, "TC-W-002"); // 20 of 21 P1 cases pass, but this one shows a P0 criterion
   assert.equal(run("003", ["TC-W-005"]).ready, true); // the 5% is for the rest
+});
+
+test("an expected value changed after a run needs its reason in changes:", () => {
+  const p = new Project(), q = p.qaCase("bent"), doc = JSON.parse(q.read("testcases.yml")), c = doc.cases[0];
+  delete c.changes;
+  const save = (): void => q.write("testcases.yml", JSON.stringify(doc)), fine = (): void => { save(); p.qa("lint", "bent"); };
+  const bent = (rid: string): void => { save(); has(p.qaRefused("lint", "bent"), `TC-W-001: an expected value changed after run ${rid}`); };
+  c.expected = ["ui: order 2,1", "ui: total 30"];
+  fine(); // nobody ran it yet: the author edits freely
+  p.qa("start", "bent", "--run", "001");
+  c.expected.push("ui: two rows");
+  fine(); // one more check changes nothing that was expected
+  c.expected[1] = "ui: total 29"; // bent to what the app shows
+  bent("001");
+  c.changes = ["2026-12-25 td-bent: total 30 to 29 — AC-1 says the discount comes first"];
+  fine();
+  p.qa("start", "bent", "--run", "002");
+  c.expected[1] = "ui: total 28"; // the old reason does not cover a second change
+  bent("002");
+  c.expected[1] = "ui: total 29";
+  c.data = [{ sum: 499999, fee: 30000 }, { sum: 500000, fee: 0 }];
+  fine();
+  p.qa("start", "bent", "--run", "003");
+  c.data[1].fee = 30000; // the rows of a table are expected values too
+  bent("003");
+  const { expects, ...older } = JSON.parse(q.read("runs/003/run.json"));
+  assert.ok(expects["TC-W-001"]);
+  q.write("runs/003/run.json", JSON.stringify(older)); // a run registered before this rule asks for nothing
+  fine();
 });

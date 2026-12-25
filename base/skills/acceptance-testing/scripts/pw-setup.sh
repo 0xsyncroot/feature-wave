@@ -27,6 +27,8 @@ fi
 
 # Downloads only when this Playwright's Chromium revision is not already cached
 # (~/.cache/ms-playwright on Linux, ~/Library/Caches/ms-playwright on macOS).
+# Other projects share that folder: without the variable an install removes the browsers it takes for unused.
+export PLAYWRIGHT_SKIP_BROWSER_GC=1
 to 900 npx --no-install playwright install chromium
 
 echo "playwright: $(npx --no-install playwright --version)"

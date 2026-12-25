@@ -1,4 +1,4 @@
-// Example — one test() per TC, title starts with the TC id, tags = TC id + priority + basis ids (+ stage).
+// Example — one test() per TC (for a data table one per row: 'TC-W-001 row 2: …'), title starts with the TC id, tags = TC id + priority + basis ids (+ stage).
 import { test, expect } from '@playwright/test';
 import { shot, watchPage } from '../../lib/evidence';
 

@@ -372,9 +372,11 @@ Ngoài ra, agent dò xem đoạn code vừa đổi còn được dùng ở nhữ
 
 Case nào không chỉ ra được "làm sai kiểu này thì chỉ mình nó phát hiện" thì bỏ.
 
-![Test Engineer viết case từ quy tắc đã duyệt, script kiểm độ phủ, QA Engineer tìm cách chứng minh case yếu, rồi chạy trên app thật. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
+![Một Test Engineer viết case từ quy tắc đã duyệt, script kiểm độ phủ, rồi chính agent đó dùng thử app tự do và chạy case. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
 
-**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Builder sửa. Trước tiên phải xem test nào đáng lẽ đã bắt được lỗi này và sửa chính test đó. Chỉ thêm test mới khi chưa có test nào lo hành vi ấy, và test phải hỏng trên bản lỗi, đạt trên bản đã sửa. Sau đó chỉ chạy lại case hỏng cùng những case có thể bị ảnh hưởng; cả bộ chạy lại một lần trên bản cuối. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
+**Từ đầu đến cuối chỉ một Test Engineer làm.** Agent viết case cũng là agent dùng thử app tự do như người dùng thật, rồi chạy case. Chỉ khi case sai có thể làm mất tiền, hỏng dữ liệu hoặc sai quyền truy cập thì mới nhờ QA Engineer soát case trước. Dù có soát hay không, stage nào build xong cũng được QA Engineer thử trên app thật.
+
+**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Mỗi lỗi đã báo có một chỗ kiểm riêng, sửa xong lỗi thì chỗ đó đạt. Builder sửa. Trước tiên phải xem test nào đáng lẽ đã bắt được lỗi này và sửa chính test đó. Chỉ thêm test mới khi chưa có test nào lo hành vi ấy, và test phải hỏng trên bản lỗi, đạt trên bản đã sửa. Sau đó chỉ chạy lại case hỏng cùng những case có thể bị ảnh hưởng; cả bộ chạy lại một lần trên bản cuối. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
 
 ### Test một thứ đã làm xong
 

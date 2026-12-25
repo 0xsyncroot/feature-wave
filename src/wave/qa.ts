@@ -63,9 +63,13 @@ export function qaFailedSince(d: Dict): string[] {
   });
 }
 
+/** The design is finished: lint is clean for ready cases, so every basis item has one. */
+export const casesReady = (g: Dict): boolean => truthy(g.get("ready_cases")) && !truthy(g.get("lint_errors"));
+
 /**
- * The linked QA whose test cases are designed, lint clean, reviewed on this set of cases and mapped (testcases.md
- * from this testcases.yml), else a reason. 5.3: designed from the plan while the build runs; `wave verify` needs it.
+ * The linked QA whose test cases are designed, lint clean and mapped (testcases.md from this testcases.yml), else a
+ * reason. 5.3: designed from the plan while the build runs; `wave verify` needs it. A review of the cases is asked for
+ * by whoever wants one; one that says REVISE holds until the cases change.
  */
 export function qaDesign(d: Dict): { qa: string; why: null } | { qa: null; why: string } {
   const slug: string = d.at("slug");
@@ -73,19 +77,17 @@ export function qaDesign(d: Dict): { qa: string; why: null } | { qa: null; why: 
   try { qs = qaSlugs(slug); } catch (e) { if (e instanceof Refusal) return { qa: null, why: e.message }; throw e; }
   if (!qs.length) {
     return { qa: null, why: `no test cases: qa.mjs init ${slug} --wave ${slug}, then design (test-engineer), ` +
-      "qa.mjs lint and an independent qa-engineer (acceptance-testing T0–T2)" };
+      "qa.mjs lint (acceptance-testing T0–T1)" };
   }
   const why: string[] = [];
   for (const q of qs) {
     let g: Dict;
     try { g = qaStatus(q).get("design") ?? new Dict(); }
     catch (e) { if (e instanceof Refusal) { why.push(cut(errText(e), 0, 120)); continue; } throw e; }
-    const map = g.get("map", "current"), reviewed = truthy(g.get("reviewed"));
-    if (truthy(g.get("ready_cases")) && !truthy(g.get("lint_errors")) && reviewed && map === "current") return { qa: q, why: null };
-    const rv = reviewed ? "APPROVE"
-      : truthy(g.get("approved")) ? "of an older set of cases: review again, citing the `Cases:` line qa.mjs lint prints"
-        : "missing (reviews/review-r<n>.md with `Cases: <qa.mjs lint line>` and Verdict: APPROVE)";
-    why.push(`${q}: ${str(g.get("ready_cases", 0))} ready case(s), lint errors ${str(g.get("lint_errors", "?"))}, review ${rv}` +
+    const map = g.get("map", "current"), open = truthy(g.get("review_open"));
+    if (casesReady(g) && !open && map === "current") return { qa: q, why: null };
+    why.push(`${q}: ${str(g.get("ready_cases", 0))} ready case(s), lint errors ${str(g.get("lint_errors", "?"))}` +
+      (open ? `, reviews/${str(g.get("review"))} says REVISE on these cases: repair what it found, then qa.mjs lint ${q}` : "") +
       (map !== "current" ? `, testcases.md ${map} (qa.mjs lint ${q} writes it)` : ""));
   }
   return { qa: null, why: "test cases not ready: " + why.join("; ") };
