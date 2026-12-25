@@ -38,7 +38,9 @@ Chưa điền đủ cũng không sao, đến lúc cần agent sẽ hỏi.
 Hóa đơn đã chốt thì giữ nguyên phí ship cũ.
 ```
 
-Việc mới luôn bắt đầu bằng `/task-brief`, và việc nào cũng đi đúng một quy trình: **ý định → prototype → plan → build → test → bàn giao**. Mỗi bước làm nhiều hay ít là do tính năng lớn tới đâu. Agent làm rõ yêu cầu trước, rồi đếm từ code và cho bạn xem bốn con số:
+Bạn không cần nhớ lệnh này. Agent tự gọi khi thấy làm sai ý sẽ tốn kém: yêu cầu còn mơ hồ, cách làm việc của người dùng sẽ khác đi, nhiều phần mềm phải sửa cùng lúc, hoặc dính tới tiền, dữ liệu, quyền truy cập. Những việc còn lại agent cứ thế mà làm.
+
+Đã vào đây thì việc nào cũng đi đúng một quy trình: **ý định → prototype → plan → build → test → bàn giao**. Mỗi bước làm nhiều hay ít là do tính năng lớn tới đâu. Agent làm rõ yêu cầu trước, rồi đếm từ code và cho bạn xem bốn con số:
 
 - **Thêm mới:** bao nhiêu màn hình, bước, bảng, quy tắc mới?
 - **Sửa:** bao nhiêu luồng và quy tắc đang chạy sẽ chạy khác đi?
@@ -373,6 +375,16 @@ Case nào không chỉ ra được "làm sai kiểu này thì chỉ mình nó ph
 ![Test Engineer viết case từ quy tắc đã duyệt, script kiểm độ phủ, QA Engineer tìm cách chứng minh case yếu, rồi chạy trên app thật. Lỗi được sửa và test lại.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-5-qa.svg)
 
 **Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Builder sửa. Trước tiên phải xem test nào đáng lẽ đã bắt được lỗi này và sửa chính test đó. Chỉ thêm test mới khi chưa có test nào lo hành vi ấy, và test phải hỏng trên bản lỗi, đạt trên bản đã sửa. Sau đó chỉ chạy lại case hỏng cùng những case có thể bị ảnh hưởng; cả bộ chạy lại một lần trên bản cuối. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
+
+### Test một thứ đã làm xong
+
+Việc này không cần mở wave. Chỉ cần nói muốn test gì:
+
+```text
+/acceptance-testing trang hoàn tiền, thứ sáu này phát hành
+```
+
+Một agent đọc xem tính năng phải làm gì, rồi dùng thử tự do trước, như người dùng thật. Sau đó nó lập một bảng kiểm với giá trị cụ thể: ngay tại từng ngưỡng, khi người khác làm, sau lần sửa thứ hai, sau khi bị từ chối. Cuối cùng bạn nhận được danh sách lỗi có đánh số. Bảng kiểm và một file test nằm lại trong `.qa/`, sửa xong thì chạy lại file đó. Khi nào cần test case viết ra giấy, file lỗi riêng hay báo cáo HTML thì bảo nó làm thêm.
 
 ## Luồng 5 · Giữ lại bài học
 

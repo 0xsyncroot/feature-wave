@@ -709,6 +709,56 @@ And two more with the four counts and the plan step:
 
 Similar advice elsewhere: BMAD ("Use the smallest amount of process that safely fits the change"), Kiro's quick spec, OpenSpec, Claude Code's best practices.
 
+## When the process starts by itself (6.10.1, 2026-12-25)
+
+**Cause.** The CLAUDE.md block of 6.10.0 said "Every change starts with `task-brief`". A wrong letter on a button loaded the skill. Up to 6.9.1 the block named only new features and changed behaviour.
+
+**Change.** One sentence with the trait that makes the process worth its cost: building the wrong thing would be expensive. It says "start it yourself, unasked", because the person rarely names a skill, and it gives four signs, no list of things being added. What the skill already says (approvals, what skips Phase A, packs) left the solo block.
+
+**Tried** on 27 invented requests for a web shop, each labelled before the first run; a fresh agent without any other CLAUDE.md said what it would do first. 16 were plain cases, 11 were made to be hard: vague but short, or a new table that is fully described.
+
+| Wording | Plain: small work pulled in | Plain: work missed | Hard: small work pulled in | Hard: work missed |
+|---|---|---|---|---|
+| 6.10.0, "Every change starts with" | 16 of 18 | 0 of 14 | not run | not run |
+| "Only when it adds a screen, table or flow, changes a rule, …" | 0 of 18 | 0 of 14 | 2 of 12 | 4 of 10 |
+| One trait, four signs (this one), solo | 0 of 9 | 0 of 7 | 0 of 12 | 0 of 10 |
+| The same with the line about the PO, enterprise | 0 of 9 | 0 of 7 | 0 of 6 | 0 of 5 |
+
+The list missed "this screen is hard to use, improve it" and "the customer says the list lacks information": nothing on it is about a request that is not clear.
+
+**Not measured:** real sessions. The agent saw all requests of a set together and said what it would do; it did not do it. The two descriptions below.
+
+**Second cause, found just before the release.** Claude Code picks a skill by its `description`, whatever CLAUDE.md says. `task-brief` called itself the "intake step that runs BEFORE any build/test skill", and `feature-wave` named "build feature" as a trigger. Both now name the same four signs and say that a clear change or fix, also a small new feature, is done directly. `task-brief` has an early way out as well: clear and cheap to put right means no brief and no `.wave/` folder. In the enterprise edition the PO still says yes first when people will see something new.
+
+When one of the three places changes (block, two descriptions), change the others with it.
+
+## Testing something that is already built (6.10.1, 2026-12-25)
+
+**Cause.** `/acceptance-testing` ran the whole process of a wave for any request: cases in YAML, an independent review, defect files, an HTML report. Measured against the plain request "test this like a user would", with planted faults in three small invented apps and in a real open-source app of about 15,000 lines:
+
+| | Plain request | Former process |
+|---|---|---|
+| Small apps: faults found of 48 | 46 | 44 |
+| Small apps: per app | $1.25, 5 min | $6.32, 22 min |
+| Real app: faults found of 18, mean | 13 (four runs) | 12.3 (three runs) |
+| Real app: per run | $5.90, 17 min | $26.53, 81 min |
+
+Of the 44, designing the cases brought 37 for 6% of the cost, free use 5 for 11%, the review of the cases 2 for 44%; defect files and the report none for 8%.
+
+**Change.** Without a wave one agent follows one page: know the rules, use the app freely, write a table of checks, make it one test file, report. The former process moved to `process.md`. It is used with `--wave`, and when somebody needs the documents.
+
+**Tried** six times, twice on each small app, 8 planted faults each; then the kept test file ran against 8 other faults, one at a time, as a later version would bring them:
+
+| | Found in the app | Kept tests catch later faults | Per app |
+|---|---|---|---|
+| Former process | 44 of 48 | 21 of 24 | $6.32, 22 min |
+| New page, first wording of the table step | 23 of 24 | 14 of 24 | $1.42, 6 min |
+| New page, this wording | 23 of 24 | 16 of 24, one false alarm | $1.45, 5 min |
+
+So the new page finds as much and is about four times cheaper and quicker, but **the test file it leaves is weaker**. Two causes seen: the row was not in the table, and the row was there but the test added a filter that hid the fault (now one sentence in step 4). Both wordings were written by somebody who had seen what earlier short versions missed, so the last two rows are flattering.
+
+**Not measured:** the sentence in step 4; this page on the real app; a job or a command line; a second model. Not tried: a subagent that writes the table from the documents while the lead uses the app. The testing inside a wave is unchanged.
+
 ## Fewer test cases, cut by use (6.10.0, 2026-12-24)
 
 **Cause.** Nine real test folders held 1,079 live cases for 228 criteria: 84 to 175 per wave, 4.7 per criterion, 56% of them P0. Nothing was doubled word for word; the same behaviour was told as an ask, a criterion, a rule and a screen, and tested on the API and again in the browser. The guide asked for it: one case per scenario, a negative case per P0 criterion, "covers more than 3, split it", "more than 12 steps, split it", and a review that could only add (one set grew from 137 to 175 in nine rounds). No case had come from a defect. What overflowed after a repair was running again: 2,644 case runs, 39% of them a pass after a pass, because every fix ran all P0 cases.

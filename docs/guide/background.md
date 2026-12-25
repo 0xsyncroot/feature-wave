@@ -8,7 +8,7 @@
 |---|---|
 | `task-brief` | Intake: turns a raw request (multi-ask, vague adjectives, images, links) into a linted brief. An independent judge checks it before it routes the work |
 | `feature-wave` | Phase A (intent, concept, prototype) and the autonomous build: plan, stages, audit, repair, hand-off |
-| `acceptance-testing` | Browser acceptance and regression tests derived from the ACs (ISTQB process), with evidence and a completion report |
+| `acceptance-testing` | Tests a finished feature like a user would and leaves a test file to run again. In a wave: test cases derived from the ACs (ISTQB process), with evidence and a completion report |
 
 Agents, one job each:
 

@@ -23,7 +23,8 @@ Call a skill directly when you want one part only:
 ```text
 /feature-wave <feature or problem description>
 /feature-wave --front .wave/<slug>          # intent and prototype for a brief marked Front: yes
-/acceptance-testing <feature> --wave <slug>
+/acceptance-testing <what to test>          # something already built, without a wave
+/acceptance-testing <feature> --wave <slug> # the test cases of a wave
 ```
 
 ## What the installer changes, and how to undo it
