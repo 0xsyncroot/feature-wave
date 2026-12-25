@@ -208,11 +208,11 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 - Checked by: every wave; recorded in `GATES.md`; a later plan change needs a dated Change log line
 - Solo: runs when the plan has shared contracts, a data model or migration, a destructive step, a written rule marked CHANGED or more than one owner; `wave start` then refuses without its APPROVE
 
-**7. Test cases, while the build runs** · Test Engineer, QA Engineer (acceptance-testing)
+**7. Test cases, while the build runs** · Test Engineer (acceptance-testing); the same agent uses the app freely and runs the cases later
 
 - Writes: `.qa/<slug>/testcases.yml` from `task.md`, the plan's Verification rows, every scenario of `spec/spec.md` and every screen of the approved prototype, `walks.json` (one walk per screen and state, drafted by script, taken on prototype and build); `testcases.md`, the generated map a person reads
 - How they are cut: by how the feature is used, not by the list of criteria: flows from start to end, one table per rule with values, the old flows the change can reach. Mostly three to ten cases for one feature; each stays only if a wrong build can be named that no other would catch
-- Checked by: `qa.mjs lint`: every rule covered, no vague or unrunnable case, a reason asked for above 12 cases; the review cites the `Cases:` line; `wave verify` refuses a stage until they are reviewed on the current set
+- Checked by: `qa.mjs lint`: every rule covered, no vague or unrunnable case, a reason asked for above 12 cases; `wave verify` refuses a stage until they are ready. A QA Engineer reviews them only when a wrong expected value would cost money, data or access, or when somebody asks; then a REVISE holds the stage
 
 **8. Changes during the build** · Lead
 

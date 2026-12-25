@@ -402,9 +402,11 @@ How the techniques look on the shipping example:
 
 ### How it is challenged
 
-![A test engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. Defects are repaired and tested again.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-5-qa.svg)
+![One test engineer writes cases from the approved rules, a script checks coverage, then the same agent uses the running app freely and runs the cases. Defects are repaired and tested again.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-5-qa.svg)
 
-**When a case fails,** the tester reproduces it twice and writes a defect report with the steps and the evidence. The builder repairs it. Then the failed case runs again, together with the cases the repair could affect. The tester never changes the product and never softens an expected result.
+**One test engineer does all of it.** The agent that writes the cases also uses the app freely, the way people would, and then runs them. A QA engineer reads the cases first only when a wrong one would cost money, data or access. Whatever the cases say, a QA engineer tries every built stage on the real app.
+
+**When a case fails,** the tester reproduces it twice and writes a defect report with the steps and the evidence. Every reported defect has a check of its own, which turns green when the defect is gone. The builder repairs it. Then the failed case runs again, together with the cases the repair could affect. The tester never changes the product and never softens an expected result.
 
 ### Test something that is already built
 

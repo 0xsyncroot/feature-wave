@@ -550,10 +550,10 @@ function routes(solo){
 routes(false);routes(true)
 // One figure per flow: who writes, which script refuses, which independent agent challenges, and the way back.
 function contest(id,no,title,cat,desc,lead,c){
- const top=204,hh=c.who.length>1?108:92,ry=top+hh+86,rp=46,h=ry+c.rows.length*rp+176
+ const top=204,hh=c.who.length>1?108:92,ry=top+hh+86,rp=46,h=ry+c.rows.length*rp+176+(c.note?26:0)
  open(id,no,title,cat,desc,h,lead)
  shift(-44)
- ;[['Writes',28],['Script refuses',360],['Independent agent challenges',692]].forEach(([s,x])=>label(x,190,s,'muted','start',13))
+ ;[['Writes',28],['Script refuses',360],[c.third??'Independent agent challenges',692]].forEach(([s,x])=>label(x,190,s,'muted','start',13))
  box(28,top,270,hh,c.author[0],c.author[1],'ink',18,15.5)
  box(360,top,270,hh,c.script[0],c.script[1],'paper',18,15.5)
  if(!titled(c.author[0]))mark(c.by??'lead',49,top+19,'white',.85);mark('script',375,top+14,'ink',.7)
@@ -564,13 +564,14 @@ function contest(id,no,title,cat,desc,lead,c){
  const ly=top+hh+28
  pathline('M832 '+(top+hh+2)+'V'+(ly-8)+'Q832 '+ly+' 824 '+ly+'H171Q163 '+ly+' 163 '+(ly-8)+'V'+(top+hh+4),'burn',1.8,true,true)
  const bw=wide(c.back,16.5,true)+44;rect(498-bw/2,ly-14,bw,28,'p',0);text(498,ly+6,c.back,16.5,'burn',600)
- label(28,ry-12,'What it tries to prove wrong','muted','start',13);label(512,ry-12,'Sent back when','muted','start',13)
+ label(28,ry-12,c.heads?.[0]??'What it tries to prove wrong','muted','start',13);label(512,ry-12,c.heads?.[1]??'Sent back when','muted','start',13)
  c.rows.forEach(([a,b],i)=>{const y=ry+i*rp;rect(28,y,460,rp-7,'fade',5);text(42,y+25,a,16.2,'ink',400,'start','sans',0,436);arr(490,y+19,508,y+19,'burn');rect(512,y,460,rp-7,'peach',5);text(526,y+25,b,16.2,'ink',400,'start','sans',0,436)})
  const gy=ry+c.rows.length*rp+26
  arr(500,gy-28,500,gy-3)
  box(28,gy,944,64,c.gate[0],c.gate[1],c.gate[2],18,15.5)
  if(c.gate[2]!=='mint')mark(c.gate[2]==='human'?'person':c.by?'script':'sub',62,gy+32,c.gate[2]==='human'?'ink':'white',1.15)
  foot(gy+82,c.foot[0],c.foot[1])
+ if(c.note)text(970,gy+140,c.note,15.5,'light',400,'end','sans',0,944) // what is done only sometimes: pale, outside the flow
  close()
 }
 function contests(solo){
@@ -621,13 +622,14 @@ function contests(solo){
 contests(true);contests(false)
 function contestQa(){
  contest('challenge-5-qa','C5','How the tests are challenged','Flow 4  /  Both editions',
-  'The Test Engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. A defect goes to the builder and is tested again.',
-  'A test that cannot fail proves nothing. So the cases are challenged before they run.',
-  {by:'team',author:['Test Engineer','cases from the approved|rules, never from the code'],script:['qa.mjs lint','every rule covered, a reason|when there are many cases'],who:[['QA Engineer','did not write the cases,|did not write the code']],
-   back:'Weak or missing case: the Test Engineer changes it. 2 rounds, then the lead rules.',
-   rows:[['Which wrong build does only this case catch?','None: the case is folded or dropped'],['Where does the expected result come from?','It was copied from what the code does'],['Would two people reach the same verdict?','The expected result is vague'],['Does the check only read back its own data?','It would pass on a broken product'],['Who else uses the code that changed?','An affected screen or caller has no case'],['What about old data, other roles, limits?','Only the happy path is tested']],
+  'One Test Engineer writes cases from the approved rules, a script checks coverage, then the same agent uses the running app freely and runs the cases. A defect goes to the builder and is tested again. A QA Engineer reviews the cases only when a wrong one would cost money, data or access.',
+  'A test that cannot fail proves nothing. So every case has to answer these questions.',
+  {by:'team',author:['Test Engineer','cases from the approved|rules, never from the code'],script:['qa.mjs lint','every rule covered, a reason|when there are many cases'],who:[['Test Engineer','the same agent uses the app|freely, then runs the cases']],third:'The running app answers',
+   back:'The app shows a rule that no case covers: a case is added.',heads:['What every case has to answer','Changed or dropped when'],
+   rows:[['Which wrong build does only this case catch?','None: the case is folded or dropped'],['Where does the expected result come from?','It was copied from what the code does'],['Would two people reach the same verdict?','The expected result is vague'],['Does the check only read back its own data?','It would pass on a broken product'],['Who else uses the code that changed?','An affected screen or caller has no case'],['What about old data, other roles, limits?','Only the happy path is tested'],['Does each reported defect have its own check?','A check goes red for something else too']],
    gate:['Run on the real app   /   a script computes the result','Defect: reproduced twice, repaired by the builder, tested again together with what the repair touches.','green'],
-   foot:['Finished','All key cases pass on the final build, at every listed screen size.']})
+   foot:['Finished','All key cases pass on the final build, at every listed screen size.'],
+   note:'Only when a wrong case would cost money, data or access: a QA Engineer reviews the cases first.'})
 }
 contestQa()
 function boundary(){
@@ -839,7 +841,7 @@ function fileflows(solo){
    ['spec/spec.md, task.md|plan/research/','Plan the build','lead','contracts, stages, screens of each','plan/plan.md','sub',solo?'Solution Architect, for a risky plan':'Solution Architect, on every plan'],
    ['plan/plan.md|spec/spec.md','Split into tasks','lead','[P] = no shared file','plan/tasks.md','script','check-spec: owned files, no clash'],
    ['task.md, req.md|spec.md, plan.md','Check against the intent','sub','Business Analyst','evidence/review/fidelity-r<n>.md','script','start refuses on any drift'],
-   ['plan.md, spec.md|prototype.html','Design the test cases','team','Test Engineer|while the build runs','.qa/<slug>/testcases.yml|.qa/<slug>/walks.json','sub','QA Engineer, after qa.mjs lint'],
+   ['plan.md, spec.md|prototype.html','Design the test cases','team','Test Engineer|while the build runs','.qa/<slug>/testcases.yml|.qa/<slug>/walks.json','script','qa.mjs lint: every rule has a case'],
    ['plan/tasks.md, BRIEF.md','Build team','team','','product code, unit tests|build/handoff/, build/tasks/','script','a failing check first for each P0',true],
    ['the running build|.qa/<slug>/testcases.yml','Stage check','flow','Code Reviewer, QA Engineer|Security Engineer, for a risk','evidence/  (read INDEX.md first)|.qa/<slug>/runs/  (smoke)','script','wave verify: P0 cases, screens'],
    ['.qa/<slug>/testcases.yml|the finished build','Final run','team','Test Engineer','.qa/<slug>/report.html','script','qa.mjs: result from the runs'],
@@ -930,7 +932,7 @@ function waveOverview(solo){
  rect(16,474,968,264,'mint',10)
  label(28,500,'Auto   /   after Gate 2','green')
  ;[['Spec','each rule in detail','ink',lead,'spec/spec.md'],
-   ['Plan','approach, tasks, tests','ink',(x,y)=>under(x,y,['Solution Architect',R,'Test Engineer','QA Engineer','Researcher']),'plan.md|testcases.yml'],
+   ['Plan','approach, tasks, tests','ink',(x,y)=>under(x,y,['Solution Architect',R,'Test Engineer','Researcher']),'plan.md|testcases.yml'],
    ['Build','each owns their files','ink',(x,y)=>ring(x,y+2,BUILDERS),'product code'],
    ['Verify','on the running build','ink',fan,'evidence/'],
    ['Close','final test, lessons','green',helped('Test Engineer'),'retro.md|report.md']]

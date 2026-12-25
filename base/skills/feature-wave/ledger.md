@@ -21,10 +21,10 @@ wave plan inbox-ui S2 --ac AC-2 --screens detail-390 --after S1 --because "S1 is
 wave assign inbox-ui S2 lead src/detail.tsx
 wave check-spec inbox-ui                      # then the plan check when its condition holds
 wave start inbox-ui S1                        # the build starts; the first start is the trace baseline
-qa.mjs init inbox-ui --wave inbox-ui           # meanwhile the test cases: design, qa.mjs lint, qa-engineer (T0–T2)
+qa.mjs init inbox-ui --wave inbox-ui           # meanwhile the test cases: design, qa.mjs lint (T0–T1)
 wave trace inbox-ui plan --reason "S2 keeps the old export; the review found a caller" --ids AC-2   # a change during the build
 wave trace inbox-ui tasks --reason "no task touches the export" --no-change                         # each file below, in order
-wave verify inbox-ui S1 …                     # refuses until S1's cases are reviewed and its P0 cases pass
+wave verify inbox-ui S1 …                     # refuses until the cases are ready and S1's P0 cases pass
 ```
 
 - Init runs final brief lint, wave-init and seed. Add --release at init for a release. The direct route runs outside the ledger. For pre-upgrade waves without wave.json use legacy STATUS, ASKS and handoffs through close. Never initialize over an existing active wave.

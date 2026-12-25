@@ -736,12 +736,18 @@ When one of the three places changes (block, two descriptions), change the other
 
 **Cause.** `/acceptance-testing` ran the whole process of a wave for any request: cases in YAML, an independent review, defect files, an HTML report. Measured against the plain request "test this like a user would", with planted faults in three small invented apps and in a real open-source app of about 15,000 lines:
 
-| | Plain request | Former process |
-|---|---|---|
-| Small apps: faults found of 48 | 46 | 44 |
-| Small apps: per app | $1.25, 5 min | $6.32, 22 min |
-| Real app: faults found of 18, mean | 13 (four runs) | 12.3 (three runs) |
-| Real app: per run | $5.90, 17 min | $26.53, 81 min |
+| | Plain request | Former process | An earlier one-page version |
+|---|---|---|---|
+| Small apps: faults found of 48 (two sets of 24) | 46 | 44 (23 + 21) | 47 |
+| Small apps: per app | $1.25, 5 min | $6.32, 22 min | not compared |
+| Real app: faults found of 18, mean | 13.0 (four runs) | 12.3 (three runs) | 13.0 (three runs) |
+| Real app: other real faults, mean | 21.8 | 25.7 | 24.7 |
+| Real app: false reports | 0 | 0 | 0 |
+| Real app: per run | $5.90 | $25.18 | $6.93 |
+| Real app: kept tests catch 11 old faults, one at a time, three runs | keeps none | 26 of 33 | 26 of 33 |
+| Real app: false alarms on the clean release | | 2 | 0 |
+
+The catches on the real app were counted by line of output. By test, as a person sees red and green, all 26 of the one-page version turned another test red; of the former process 3 of 26 did, because many rows share one test and that test was already red for another fault.
 
 Of the 44, designing the cases brought 37 for 6% of the cost, free use 5 for 11%, the review of the cases 2 for 44%; defect files and the report none for 8%.
 
@@ -749,15 +755,38 @@ Of the 44, designing the cases brought 37 for 6% of the cost, free use 5 for 11%
 
 **Tried** six times, twice on each small app, 8 planted faults each; then the kept test file ran against 8 other faults, one at a time, as a later version would bring them:
 
-| | Found in the app | Kept tests catch later faults | Per app |
+| | Found in the app, first set | Kept tests catch later faults | Per app |
 |---|---|---|---|
-| Former process | 44 of 48 | 21 of 24 | $6.32, 22 min |
+| Former process | 23 of 24 | 21 of 24 | $6.32, 22 min |
 | New page, first wording of the table step | 23 of 24 | 14 of 24 | $1.42, 6 min |
 | New page, this wording | 23 of 24 | 16 of 24, one false alarm | $1.45, 5 min |
 
 So the new page finds as much and is about four times cheaper and quicker, but **the test file it leaves is weaker**. Two causes seen: the row was not in the table, and the row was there but the test added a filter that hid the fault (now one sentence in step 4). Both wordings were written by somebody who had seen what earlier short versions missed, so the last two rows are flattering.
 
-**Not measured:** the sentence in step 4; this page on the real app; a job or a command line; a second model. Not tried: a subagent that writes the table from the documents while the lead uses the app. The testing inside a wave is unchanged.
+**Since 6.11.0** (from the kept tests of the real app: three reported faults had no check that showed them, two checks were alarms about nothing): every reported fault has a check of its own, a remark gets none. `pw-setup.sh` no longer lets Playwright remove the browsers of other projects; it did so once during the measurement.
+
+**Not measured:** these last sentences of step 4; this page itself on the real app (the one-page version there was an earlier one, without the table); a job or a command line; a second model. Not tried: a subagent that writes the table from the documents while the lead uses the app.
+
+## Testing inside a wave: one test engineer, no compulsory review (6.11.0, 2026-12-25)
+
+**Cause.** The measurement above. The review of the cases brought 3 of 88 catches on the small apps (3.4%; the bar set before the run was 10%) for 44% of the cost of testing. The process with several agents found no more on the real app than one agent did (12.3 and 13.0 of 18) and cost 3.6 times as much. What the review did do: it surely stopped four wrong expected values, and possibly 21 more.
+
+**Change.**
+
+- `wave verify` asks for ready cases, a clean lint, a current `testcases.md` and passing P0 cases, no longer for an approved review. A review somebody asked for still counts: while the newest one says REVISE on the cases as they are, or does not say which set it read, the stage is refused (`review_open` in `qa.mjs status --json`).
+- One test engineer designs the cases, uses the app freely and runs them. A second one only for a further surface.
+- A review is asked for when a wrong expected value would cost money, data or access, or when the person wants one.
+- In place of the review: the author works each expected value out once more from the requirement line before a case is `ready`, and a changed `expected` names the line that asks for it. The trace chain holds the cases from the first `wave` step after they are ready; before, from the first approved review. That left a gap between the first test run and the first `wave verify`, where an expected value could be bent to what the app shows. So `qa.mjs start` now notes what each case expects, and `qa.mjs lint` refuses a line that changed or went away after a run while `changes:` got no new entry. Runs registered by an older version ask for nothing.
+- Kept checks: each reported defect has a check of its own, red until the repair and green after it; a check compares what its line names, field by field, not a whole export or page; a remark gets no check.
+- The rows of a data table are tests of their own (`TC-W-003 row 2: …`). The guide used to put them all into one test, where a row that is red for a known defect hides a new fault in the next: seen by test, 23 of the 26 catches of the former process were hidden that way. `qa.mjs collect` counts rows named in a test's title too, and calls a case with one failing row `fail`; it used to call it `flaky`.
+
+`testcases.yml` stays, also for one agent: designing the cases brought 37 of 44 faults for 6% of the cost, and the wave's scripts read it.
+
+**Known weak spot.** On the small apps the kept tests of the one-page way caught fewer later faults than those of the former process (16 of 24 against 21 of 24; an earlier one-page version 36 of 48 against 43 of 48). On the real app both caught 26 of 33. That is why a wave keeps the table of cases and the coverage check of `qa.mjs lint`; whether they close the gap for one agent was not tried.
+
+**Tried:** a fresh agent in the role of the lead read the guides of the solo edition and said what it would do. It called one test engineer, continued the same one for the run and asked for no review. It found places where the guides disagreed: when to ask for a review, who files what free use finds, how the lead overrules a REVISE. Those are repaired here.
+
+**Not measured:** a wave tested this way. Not known: how often a wrong expected value now gets through; the QA engineer's own look at every stage and the person's trial are what is left to catch it. If one does, put the case here before bringing a compulsory review back.
 
 ## Fewer test cases, cut by use (6.10.0, 2026-12-24)
 

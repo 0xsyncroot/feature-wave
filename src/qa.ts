@@ -762,7 +762,7 @@ Surfaces: · Roles: · Viewports: · Profile: .qa/profile.yml
 6. Final run of all ready TCs after the last fix, on the hand-over build
 
 ## Workflow
-- [ ] T0 Init  - [ ] T1 Design  - [ ] T2 Review  - [ ] T3 Implement  - [ ] T4 Execute  - [ ] T5 Fix loop  - [ ] T6 Complete
+- [ ] T0 Init  - [ ] T1 Design  - [ ] T2 Review (only when asked for)  - [ ] T3 Implement  - [ ] T4 Execute  - [ ] T5 Fix loop  - [ ] T6 Complete
 
 ## Log (ISO · phase · event · evidence)
 - ${v.now} · T0 · test run dir created
@@ -850,6 +850,21 @@ function refusal(b: Dict): { asks: boolean; named: string[] | null } {
 }
 /** The rows of a case's data table: its variants. A case without one is a single row. */
 const variants = (c: Dict): number => { const d = get(c, "data"); return Array.isArray(d) && d.every((r) => r instanceof Map) ? Math.max(d.length, 1) : 1; };
+/** What a case expects, line by line: its `expected`, the rows of its data table (also when it is only one), and of single
+ * data the values that an expected line names as `{name}`. */
+function oracle(c: Dict): string[] {
+  const lines = list(c, "expected"), data = get(c, "data");
+  const named = data instanceof Map ? [...data].filter(([k]) => lines.some((x) => txt(x).includes(`{${k}}`))).map((pair) => new Map([pair])) : Array.isArray(data) ? data : [];
+  return [...lines, ...named].map((x) => dumps(x, { sort: true, ascii: false, dates: true }));
+}
+/** The first registered run since which an expected value changed or went away and `changes:` got no new line, else null. */
+function bentSince(run: Run, c: Dict): string | null {
+  const now = new Set(oracle(c));
+  return run.entries().find((r) => {
+    const then = dict(or(get(run.meta(r), "expects"), new Map())).get(str(get(c, "id")));
+    return then instanceof Map && list(c, "changes").length <= Number(get(then, "changes")) && list(then, "lines").some((x) => !now.has(str(x)));
+  }) ?? null;
+}
 /** Above these two figures lint asks why this change needs so many cases (test-design.md §7). */
 const MANY = 12, P0_SHARE = 0.4;
 const isNegative = (c: Dict): boolean => ["negative", "security"].includes(get(c, "type"));
@@ -874,7 +889,7 @@ function lint(run: Run, spec: string | null = null, impl = false, ready = false)
     if (!yes(get(b, "changed"))) errors.push(`${name}: impact item needs changed: [paths] (qa.mjs select uses them)`);
     const ev = txt(or(get(b, "evidence"), ""));
     if (!ev) errors.push(`${name}: impact item needs evidence (codegraph/grep caller chain)`);
-    else if (ev.toUpperCase().startsWith("ASSUMPTION")) warns.push(`${name}: impact evidence is an ASSUMPTION — reviewer must confirm`);
+    else if (ev.toUpperCase().startsWith("ASSUMPTION")) warns.push(`${name}: impact evidence is an ASSUMPTION — confirm it on the running app`);
   }
 
   const profileVps = setOf(dict(or(get(run.profile(), "viewports"), new Map())).keys());
@@ -915,6 +930,8 @@ function lint(run: Run, spec: string | null = null, impl = false, ready = false)
     if (get(c, "priority") === "P0" && !["ui", "db", "net", "audit", "url", "visual", "exit", "stdout", "log"].some((k) => kinds.has(k))) {
       warns.push(`${cid}: P0 case asserts only ${repr(sorted(kinds))} — add a ui/db/net (or exit/stdout/log for a job) check`);
     }
+    const bent = bentSince(run, c);
+    if (bent) errors.push(`${cid}: an expected value changed after run ${bent} and changes: does not say why — add "<ISO> <who>: <what> — <the requirement line that asks for it>", or put it back`);
     for (const vp of list(c, "viewports")) if (profileVps.size && !profileVps.has(hash(vp))) errors.push(`${cid}: viewport "${txt(vp)}" not in .qa/profile.yml viewports ${repr(order(profileVps))}`);
     const sig = dumps([steps, get(c, "expected"), get(c, "role"), get(c, "data")], { sort: true, ascii: false, dates: true });
     if (sigs.has(sig)) warns.push(`${cid}: same steps/expected/role/data as ${sigs.get(sig)} — duplicate?`);
@@ -1168,7 +1185,7 @@ function cmdLint(a: Values): number {
   print(`coverage: ${rows.filter((r) => r.all > 0).length}/${rows.length} basis items · errors: ${errors.length} · warnings: ${warns.length}`);
   writeMap(run, doc, errors, warns);
   print(`map: ${rel(join(run.dir, "testcases.md"), run.root)} (generated; read it, edit testcases.yml)`);
-  print(`Cases: ${designFp(doc).slice(0, 12)}  (the qa-engineer cites this line; any later change to a case needs a new review round)`);
+  print(`Cases: ${designFp(doc).slice(0, 12)}  (a review of the cases cites this line; it counts for this set of cases only)`);
   return errors.length ? 1 : 0;
 }
 
@@ -1278,7 +1295,8 @@ function cmdStart(a: Values): void {
   mkdirs(rdir);
   const doc = run.doc();
   const wave = get(doc, "wave");
-  const meta: Dict = new Map<string, unknown>([["run", a.run], ["seq", seq], ["started", stamp()], ["wave", wave !== "null" ? wave : null], ["cases", signatures(doc)]]);
+  const meta: Dict = new Map<string, unknown>([["run", a.run], ["seq", seq], ["started", stamp()], ["wave", wave !== "null" ? wave : null], ["cases", signatures(doc)],
+    ["expects", new Map(liveCases(doc).map((c): [string, Dict] => [str(get(c, "id")), new Map<string, unknown>([["lines", oracle(c)], ["changes", list(c, "changes").length]])]))]]);
   if (a.build_id) meta.set("wave_build", a.build_id);
   writeText(join(rdir, "run.json"), dumps(meta, { indent: 1 }));
   print(`${a.run}: registered as run #${seq}${a.build_id ? ` for build ${a.build_id.slice(0, 12)}` : ""}`);
@@ -1309,14 +1327,16 @@ function decode64(s: string): string {
   return Buffer.from(s.replace(/[^A-Za-z0-9+/]/g, ""), "base64").toString("utf8");
 }
 
-/** The rows of a Playwright report: one per test case and project, retries together. */
+/** The rows of a Playwright report: one per test case and project. Tries of one test belong together (red, then green: flaky);
+ * several tests of one case are its checks or the rows of its table, and one that fails fails the case. */
 function playwrightRows(run: Run, file: string, unknown: string[]): Dict[] {
   let data: any;
   try { data = parseJson(read(file, true)); } catch (e) { if (isFault(e, "value")) die(`${file}: not valid JSON (${e.message})`); throw e; }
-  const acc = new Map<string, { row: Dict; statuses: string[] }>();
+  const acc = new Map<string, { row: Dict; tries: Map<string, string[]>; errors: Map<string, string>; ran: Set<number> }>();
   const table = new Map(casesOf(run.doc()).map((c) => [hash(get(c, "id")), variants(c)]));
   const titlesIn = (x: Dict): string[] => list(x, "steps").flatMap((s) => [txt(get(s, "title", "")), ...titlesIn(s)]);
-  const rowsIn = (x: Dict, want: number): number => new Set(titlesIn(x).map((s) => Number(/^row (\d+)\b/i.exec(s)?.[1])).filter((n) => n >= 1 && n <= want)).size; // named, so that what a row does inside is no row
+  // named, as a test of its own or as a step, so that what a row does inside is no row
+  const rowsIn = (title: string, x: Dict): number[] => [/\brow (\d+)\b/i.exec(title), ...titlesIn(x).map((s) => /^row (\d+)\b/i.exec(s))].flatMap((m) => (m ? [Number(m[1])] : []));
   for (const sp of list(data, "suites").flatMap(specsOf)) {
     const tc = list(sp, "tags").map((t) => lstrip(str(t), "@")).find((t) => match(TC_ID, t)) || search(TC_IN_TEXT, str(get(sp, "title", "")))?.[0];
     if (!tc) { unknown.push(txt(get(sp, "title", "?"))); continue; }
@@ -1324,18 +1344,18 @@ function playwrightRows(run: Run, file: string, unknown: string[]): Dict[] {
       const viewport = hash(or(get(t, "projectName"), "default"));
       const key = repr([tc, viewport]);
       if (!acc.has(key)) {
-        acc.set(key, { statuses: [], row: new Map<string, unknown>([["tc", tc], ["title", get(sp, "title")], ["viewport", viewport], ["duration_ms", 0], ["error", ""], ["evidence", []], ["source", "playwright"]]) });
+        acc.set(key, { tries: new Map(), errors: new Map(), ran: new Set(), row: new Map<string, unknown>([["tc", tc], ["title", get(sp, "title")], ["viewport", viewport], ["duration_ms", 0], ["error", ""], ["evidence", []], ["source", "playwright"]]) });
       }
-      const { row, statuses } = acc.get(key)!;
+      const { row, tries, errors, ran } = acc.get(key)!, title = txt(get(sp, "title", ""));
+      const mine = tries.get(title) ?? tries.set(title, []).get(title)!;
       for (const res of list(t, "results")) {
         const st = get(res, "status");
-        statuses.push(st === "passed" ? "pass" : st === "skipped" ? "skipped" : "fail");
-        const want = table.get(tc) ?? 1, ran = rowsIn(res, want);
-        if (want > 1 && st === "passed") { if (ran < want) row.set("rows", `${ran}/${want}`); else row.delete("rows"); }
+        mine.push(st === "passed" ? "pass" : st === "skipped" ? "skipped" : "fail");
+        if (st === "passed") for (const n of rowsIn(title, res)) if (n >= 1 && n <= (table.get(tc) ?? 1)) ran.add(n);
         row.set("duration_ms", plus(row.get("duration_ms"), or(get(res, "duration"), 0)));
         let errs = list(res, "errors").map((e) => get(e, "message", ""));
         if (!errs.length && yes(get(res, "error"))) errs = [get(res.get("error"), "message", "")];
-        if (errs.length && !row.get("error")) row.set("error", cut(sub(ANSI, "", joined("\n", errs)), 0, 1500));
+        if (errs.length && !errors.has(title)) errors.set(title, sub(ANSI, "", joined("\n", errs)));
         for (const att of list(res, "attachments")) {
           const p = get(att, "path");
           if (yes(p) && isFile(str(p)) && (str(get(att, "contentType", "")).startsWith("image/") || p.endsWith(".zip"))) row.get("evidence").push(rel(p, run.dir));
@@ -1344,10 +1364,14 @@ function playwrightRows(run: Run, file: string, unknown: string[]): Dict[] {
       }
     }
   }
-  return [...acc.values()].map(({ row, statuses }) => {
-    const fails = statuses.filter((s) => s === "fail").length;
-    if (fails && fails < statuses.length) row.set("status", "flaky").set("flaky", `${fails}/${statuses.length} failed`);
-    else row.set("status", combine(statuses));
+  return [...acc.values()].map(({ row, tries, errors, ran }) => {
+    const want = table.get(row.get("tc")) ?? 1, failed = (s: string[]): number => s.filter((x) => x === "fail").length;
+    const status = combine([...tries.values()].map((s) => (failed(s) && failed(s) < s.length ? "flaky" : combine(s))));
+    row.set("status", status);
+    if (status === "flaky") row.set("flaky", [...tries.values()].filter(failed).map((s) => `${failed(s)}/${s.length} failed`).join(", "));
+    if (status === "pass" && want > 1 && ran.size < want) row.set("rows", `${ran.size}/${want}`);
+    const [first = ""] = errors.values();
+    row.set("error", errors.size > 1 ? [...errors].map(([t, e]) => `${t}: ${cut(e, 0, 500)}`).join("\n") : cut(first, 0, 1500));
     return row;
   });
 }
@@ -1509,10 +1533,10 @@ function walkState(run: Run): { ok: boolean; value: string } | null {
 }
 
 /** What the cases test (basis + each case's content and status), not how they are automated or what the last run said:
- * the review cites it, testcases.md carries it, feature-wave's trace chain compares it. */
+ * a review cites it, testcases.md carries it, feature-wave's trace chain compares it. */
 function designFp(doc: Dict): string {
   const keep = ["id", "title", "covers", "type", "priority", "surface", "role", "preconditions", "data", "steps", "expected", "stage", "viewports"];
-  // draft → ready after an APPROVE is not a change
+  // draft → ready is not a change
   const cases = casesOf(doc).map((c) => new Map<string, unknown>([...keep.map((k): [string, unknown] => [k, get(c, k)]), ["obsolete", get(c, "status") === "obsolete"]]));
   return sha256(dumps(new Map<string, unknown>([["basis", or(get(doc, "basis"), [])], ["cases", cases]]), { sort: true, ascii: false, dates: true }));
 }
@@ -1527,8 +1551,8 @@ function mapState(run: Run, fp: string): string {
   return src?.[1] === fp.slice(0, 12) ? "current" : "older than testcases.yml";
 }
 
-/** Test design is done (feature-wave `wave start` reads it): ready cases, lint clean with --ready, an independent review
- * in reviews/review-r<n>.md whose last verdict is APPROVE. */
+/** Is the test design done (feature-wave `wave verify` reads it)? Ready cases and lint clean with --ready. The newest review in
+ * reviews/review-r<n>.md, when somebody asked for one: `review_open` when it does not approve the cases as they are now. */
 function designState(run: Run, doc: Dict): Dict {
   const { errors } = lint(run, null, false, true);
   const rdir = join(run.dir, "reviews");
@@ -1538,9 +1562,10 @@ function designState(run: Run, doc: Dict): Dict {
   const final = (pattern: string): string | undefined => finditer(pattern, last, "m").pop()?.[1];
   const approved = final(String.raw`^\W*Verdict:\W*(\w+)`) === "APPROVE";
   const fp = designFp(doc);
-  const current = final(String.raw`^\W*Cases:\W*([0-9a-f]{12})`) === fp.slice(0, 12);
+  const cited = final(String.raw`^\W*Cases:\W*([0-9a-f]{12})`), current = cited === fp.slice(0, 12);
+  const open = review !== undefined && !approved && (cited === undefined || current);
   return new Map<string, unknown>([["ready_cases", casesOf(doc).filter(isReady).length], ["lint_errors", errors.length], ["approved", approved], ["review_current", current],
-    ["reviewed", approved && current], ["review", review ?? null], ["map", mapState(run, fp)], ["fingerprint", fp]]);
+    ["reviewed", approved && current], ["review_open", open], ["review", review ?? null], ["map", mapState(run, fp)], ["fingerprint", fp]]);
 }
 
 /** Per wave stage: its ready P0 cases and those whose latest result passed (the stage smoke). */
@@ -1654,7 +1679,7 @@ function img(run: Run, file: string, embed: boolean): string {
 
 function flowSvg(n: { basis: number; cases: number; ready: number; runs: number; bugs: number; open: number }, verdict: string): string {
   const boxes = [["Test basis", `${n.basis} mục`], ["Test case", `${n.ready}/${n.cases} ready`], ["Lần chạy", `${n.runs}`], ["Lỗi", `${n.bugs} · mở ${n.open}`], ["Kết luận", verdict]] as const;
-  const labels = ["thiết kế + review", "tự động hoá", "FAIL → BUG", "đóng hết S1/S2"];
+  const labels = ["thiết kế", "tự động hoá", "FAIL → BUG", "đóng hết S1/S2"];
   const w = 150, step = 190;
   const parts = [`<svg viewBox="0 0 ${boxes.length * step} 110" width="100%" role="img" aria-label="Quy trình kiểm thử">`,
     '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>'];

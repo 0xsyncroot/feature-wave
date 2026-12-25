@@ -18,7 +18,7 @@ Agents, one job each:
 | `solution-architect` | challenges the plan before the build; advises on architecture and performance |
 | `ux-designer` | reviews screens and flows; proposes them for a new interface |
 | `backend-engineer`, `frontend-engineer`, `mobile-engineer`, `devops-engineer`, `software-engineer` | build; the last one takes what the others do not cover |
-| `code-reviewer`, `qa-engineer`, `security-engineer` | check a stage; the QA engineer also reviews the test cases |
+| `code-reviewer`, `qa-engineer`, `security-engineer` | check a stage; the QA engineer also reviews test cases when somebody asks for it |
 
 The Researcher is Claude Code's own `general-purpose` agent. Whoever reviews is a fresh agent that did not write or propose what it reads, also when both carry the same title.
 

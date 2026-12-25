@@ -122,8 +122,8 @@ describe("folder layout", () => {
 
 /**
  * One wave through every step, in both layouts (5.3 audit: verify and close broke in layout 2):
- * brief → init → plan → tasks → behaviour spec → check-spec → plan check (when needed) → test cases designed,
- * linted and reviewed → start → build → code review → stage smoke → verify → final test run → close.
+ * brief → init → plan → tasks → behaviour spec → check-spec → plan check (when needed) → test cases designed
+ * and linted → start → build → code review → stage smoke → verify → final test run → close.
  */
 describe("a wave from the brief to the close", () => {
   for (const lay of ["1", "2"] as const) test(`layout ${lay}`, async () => {
@@ -210,15 +210,27 @@ describe("a wave from the brief to the close", () => {
       basis.push({ id: "R-1", kind: "spec", text: "When the list is saved, the system shall keep the order", priority: "P1" });
       cases[0]!.covers.push("R-1");
     }
-    put(path.join(Q, "testcases.yml"), dumps({ slug: "demo", wave: "demo", feature: "order", basis, cases, surfaces: ["web"], viewports: ["desktop"] }));
+    const write = (status: string): void => { put(path.join(Q, "testcases.yml"),
+      dumps({ slug: "demo", wave: "demo", feature: "order", basis, cases: cases.map((c) => ({ ...c, status })), surfaces: ["web"], viewports: ["desktop"] })); };
     put(path.join(Q, "shot.png"), png());
+    if (two) { // a draft is not in the chain yet: the designer edits it freely
+      write("draft");
+      has(wave("trace"), "once the cases are ready");
+      refuses("trace", "plan", "--reason", "short"); // looks for new links first
+      assert.ok(!read(log).includes("testcases.yml"), read(log));
+    }
+    write("ready");
     qa("lint");
     has(read(path.join(Q, "testcases.md")), "TỰ SINH"); // the map a person reads
     const casesLine = /^Cases: (\w{12})/m.exec(qa("lint"))![1]!, review = path.join(Q, "reviews/review-r1.md");
+    const design = (): { approved: boolean; reviewed: boolean; review_open: boolean } => (JSON.parse(qa("status", "--json")) as { design: ReturnType<typeof design> }).design;
+    assert.equal(design().review_open, false); // nobody asked for a review
     put(review, `Cases cover AC-1 and every scenario.\nCases: ${"0".repeat(12)}\n## Verdict: APPROVE\n`);
-    const g = (JSON.parse(qa("status", "--json")) as { design: { approved: boolean; reviewed: boolean } }).design;
-    assert.deepEqual([g.approved, g.reviewed], [true, false]); // an APPROVE of another set of cases does not count
-    if (two) has(wave("trace"), "once reviewed"); // a draft is not in the chain yet: the designer edits it freely
+    assert.deepEqual([design().approved, design().reviewed], [true, false]); // an APPROVE of another set of cases is not one of this set
+    put(review, "The expected order is wrong.\n## Verdict: REVISE\n");
+    assert.equal(design().review_open, true); // it does not say which set it read: it stands
+    fs.appendFileSync(review, "## Lead ruling: the order is right — AC-1 says so\n## Verdict: APPROVE\n");
+    assert.equal(design().review_open, false); // the lead overruled the finding, with the reason in the file
     put(review, `Cases cover AC-1 and every scenario.\nCases: ${casesLine}\n## Verdict: APPROVE\n`);
     put(path.join(root, "items.py"), "items=[2,1]  # kept\n");
     for (const k of ["progress", "handoff", "review", "checks", "audit"]) mkdir(p(k));
@@ -236,6 +248,10 @@ describe("a wave from the brief to the close", () => {
       wave("trace", "tasks", "--reason", "No task depends on the clarified wording", "--no-change");
       has(refuses("close"), "changed after .qa/demo/testcases.yml");
       wave("trace", "testcases", "--reason", "TC-W-001 already checks the saved order", "--no-change", "--ids", "TC-W-001");
+      const cases = read(path.join(Q, "testcases.yml"));
+      put(path.join(Q, "testcases.yml"), cases.replaceAll("2,1", "1,2")); // an expected result bent to what the app shows
+      has(refuses("close"), "testcases.yml changed with no logged reason");
+      put(path.join(Q, "testcases.yml"), cases);
       has(refuses("close"), "reviewed another version of plan.md"); // the change gets an intent check too
       put(p("review", "fidelity-r2.md"), `| A1 | same | plan.md:20 | - |\n| R-1 | same | spec.md:9 | - |\n${chainLine(wave("check-spec"))}\nVerdict: PASS\n`);
       const text = read(log);

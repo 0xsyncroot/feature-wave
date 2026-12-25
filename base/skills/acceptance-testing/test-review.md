@@ -1,6 +1,6 @@
-# Test case review (T2) — for qa-engineer
+# Test case review (T2, when somebody asks for one) — for qa-engineer
 
-ISTQB static testing of testware. The reviewer did not write the cases. It reads `test-basis.md`, `testcases.yml`, the test basis sources (spec/ASKS/diff) and the code only where an impact claim needs checking. It never edits the cases. It cuts as well as asks: both keep the set right.
+ISTQB static testing of testware. Look hardest at the expected values: work them out from the requirement yourself before you read the ones in the case. The reviewer did not write the cases. It reads `test-basis.md`, `testcases.yml`, the test basis sources (spec/ASKS/diff) and the code only where an impact claim needs checking. It never edits the cases. It cuts as well as asks: both keep the set right.
 
 ## Procedure
 
