@@ -28,7 +28,9 @@ npx feature-wave --edition enterprise
 Keep the original fee on every finalized invoice.
 ```
 
-Every request goes the same way: **intent → prototype → plan → build → test → hand over**. How much each step needs follows from how big the feature is. `task-brief` makes the request clear first, then counts from the code and shows you the numbers:
+You do not have to type the command. The agent starts it on its own when building the wrong thing would be expensive: an unclear request, a changed way of working, several programs at once, or money, data or access at stake. Everything else it just does.
+
+Work that starts here goes one way: **intent → prototype → plan → build → test → hand over**. How much each step needs follows from how big the feature is. `task-brief` makes the request clear first, then counts from the code and shows you the numbers:
 
 - **Adds:** how many new screens, steps, tables and rules?
 - **Changes:** how many flows and rules that run today will run differently?
@@ -417,6 +419,16 @@ How the techniques look on the shipping example:
 ![A test engineer writes cases from the approved rules, a script checks coverage, a separate reviewer tries to prove the cases weak, then they run on the real app. Defects are repaired and tested again.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-5-qa.svg)
 
 **When a case fails,** the tester reproduces it twice and writes a defect report with the steps and the evidence. The builder repairs it. Then the failed case runs again, together with the cases the repair could affect. The tester never changes the product and never softens an expected result.
+
+### Test something that is already built
+
+No wave is needed for this. Say what to test:
+
+```text
+/acceptance-testing the refund page, before Friday's release
+```
+
+One agent reads what the feature should do and first uses it freely, the way people would. Then it writes a table of checks with real values: at each limit, as another person, after a second change, after a refusal. It ends with a numbered list of faults. The table and one test file stay in `.qa/`, and you can run the file again after every fix. Ask for written test cases, defect files or an HTML report when somebody needs them.
 
 ## Flow 5 · Keep the lessons
 
