@@ -46,6 +46,7 @@ import { homedir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { expandDefault } from './default-ui.mjs';
+import { rulesNotDrawn } from './req-read.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHELL = resolve(HERE, '../templates/prototype-shell.html');
@@ -230,13 +231,13 @@ if (story.entry !== undefined) {
 // Rules against req.md: every rule cited exists; every rule is cited or says no-proto.
 if (args.req) {
   const req = read(resolve(args.req));
-  const defined = new Map();
+  const defined = new Map(), notDrawn = rulesNotDrawn(req); // from-existing.md
   for (const line of req.split(/\r?\n/)) {
     const m = line.match(/\b(R-\d+[a-z]?)\s*·/);
     if (m && !defined.has(m[1])) defined.set(m[1], /no-proto:/.test(line));
   }
   for (const r of cited) if (!defined.has(r)) fail(`rule ${r} is cited but not defined in req.md`);
-  for (const [r, exempt] of defined) if (!exempt && !cited.has(r)) fail(`rule ${r} of req.md is on no place (add it to a place or write no-proto: <reason> on its line)`);
+  for (const [r, exempt] of defined) if (!exempt && !cited.has(r) && !notDrawn.has(r)) fail(`rule ${r} of req.md is on no place (add it to a place or write no-proto: <reason> on its line)`);
 }
 
 // CSS and assets. CSS is pasted byte for byte; only url(...) targets are rewritten when inlined.

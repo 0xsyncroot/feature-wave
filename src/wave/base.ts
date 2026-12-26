@@ -121,8 +121,10 @@ export const TRACE = String.raw`(?:\s*(?:←|<-)[^|\n]*)?`;
  * Ledger rules version written at init; older ledgers keep the checks they started with.
  * 3 (5.3): no S/M/L tiers. Code review, test cases (a linked QA) and the final QA run are required in every wave.
  * 4 (6.3): an event of the wave is explained when it happens: `wave start` and `wave verify` ask for the rows of retro.md.
+ * 5 (6.12): a build is bound to the part of the plan that concerns its stage; a line in the Change log or a change to
+ *    another stage no longer makes a passed review stale.
  */
-export const RULES = 4;
+export const RULES = 5;
 
 export const v2 = (d: Dict): boolean => d.get("rules", 1) >= 2;
 /** A ledger from before 5.3 carries its tier and keeps the tier's rules; a 5.3 wave has none. */
@@ -148,6 +150,21 @@ export function save(p: string, data: string): void {
 }
 export const mkdirs = (p: string): void => { fs.mkdirSync(p, { recursive: true }); };
 
+/** The plan without its Change log; for a stage also without the sections and criteria of the other stages: what a build rests on. */
+export function planFor(d: Dict, plan: string, sid: string | null = null): string {
+  const acs: string[] = sid ? d.at("stages").at(sid).at("ac") : [];
+  let skip = false;
+  return plan.split("\n").filter((l) => {
+    if (/^#{1,2} /.test(l)) skip = /^## Change log\b/i.test(l);
+    else if (/^### /.test(l)) skip = Boolean(sid) && /^### S\d+\b/.test(l) && !new RegExp(`\\b${sid}\\b`).test(l); // `### S1 + S2` is both
+    const said = sid ? /^\s*(?:[-*|]\s*)?(AC-\d+(?:\s*(?:,|\/|&|\+|and|và)\s*AC-\d+)*)\b/.exec(l)?.[1]?.match(/AC-\d+/g) : null;
+    return !skip && !(said && !said.some((x) => acs.includes(x)));
+  }).map((l) => l.trimEnd()).join("\n");
+}
+/** Fingerprint of a plan file as `planFor` sees it; the whole file in a wave that began before rules 5. */
+export function planPrint(d: Dict, p: string, sid: string | null = null): string {
+  return d.get("rules", 1) >= 5 ? createHash("sha256").update(planFor(d, read(p), sid)).digest("hex") : hashFile(p);
+}
 export function digest(p: string): string {
   check(isFile(p) && size(p), `Missing or empty: ${p}`);
   return hashFile(p);

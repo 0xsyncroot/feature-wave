@@ -13,12 +13,13 @@ import { budget, movedSince, nextActions, persist, report, summary } from "./rep
 import { stageCheck, stageCheckSave } from "./check.js";
 import { learned, retroProblems, retroWrite, unexplained } from "./retro.js";
 import { seats, takeOver } from "./resume.js";
+import { testDesign } from "./tester.js";
 import { indexWrite } from "./rounds.js";
 import { ruleNote } from "./rules.js";
 import { copyHome } from "./trees.js";
-import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, othersFiles, ownChanges, repoOf, scopeProblem, sharedFiles, undeclared } from "./scope.js";
+import { changedFiles, childRepos, declared, fileHash, gitState, hashes, isCommit, newFiles, othersFiles, ownChanges, repoOf, scopeProblem, sharedFiles, undeclared, unowned } from "./scope.js";
 import {
-  acRows, artifacts, auditFiles, auditVerdict, bound, buildCheck, buildId, criteriaOf, dependencies, FAILURE_CLASSES, fingerprint, fresh, inTeam, keepOf, ledgerless, missionScreens,
+  acRows, artifacts, auditFiles, auditVerdict, bound, buildCheck, buildId, criteriaOf, dependencies, FAILURE_CLASSES, fingerprint, fresh, inTeam, keepOf, ledgerless, product, missionScreens,
   p0Level, phases, ready, refs, reviewNames, SEVERITIES, severity, snaps, specCheck, specRows, stageAudits, stagesOf, startable, teammates, uncited, unrepaired, validate,
 } from "./stages.js";
 import {
@@ -156,7 +157,7 @@ function checkSpec(w: string, d: Dict): void {
   }
   print(phases(w, d));
   print(`Spec: ${spec}  (the plan review cites this line)`);
-  if (layout(w) === "2" && isFile(P(w, "task"))) print(fidelityLine(w) + "  (the intent check cites this line)");
+  if (layout(w) === "2" && isFile(P(w, "task"))) print(fidelityLine(w, d) + "  (the intent check cites this line)");
   check(!probs.length, "Spec check failed:\n" + body);
   const lines = splitlines(textOf(P(w, "plan"))).length, most: number = POL().at("plan").at("spec_lines");
   if (!tiered(d) && lines > most) print(`Note: ${nameOf(P(w, "plan"))} has ${lines} lines, more than the usual ${most}: cut repetition, or split the wave.`);
@@ -245,6 +246,9 @@ function teamLines(w: string, d: Dict, peers: [string, string, string, string[]]
 /** A builder may start agents of its own (Claude Code allows three levels). No hook and no handoff covers what such an agent writes. */
 const LOOKUPS = "\nAn agent you start yourself only looks things up and writes no file: you are the one writer of your files.";
 
+/** Who gets the prompt for putting a screen together; the others of the stage see only which screens it has. */
+const SCREEN_BUILDERS = new Set(["frontend-engineer", "mobile-engineer", "software-engineer"]);
+
 function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void {
   check(d.at("running").includes(sid), "Start stage first");
   ready(w, d, sid);
@@ -253,7 +257,7 @@ function mission(w: string, d: Dict, sid: string, st: Dict, owner: string): void
   const team = inTeam(st, owner), peers = teammates(d, st).filter(([, name]) => name !== owner);
   const call = dict({
     subagent_type: role, run_in_background: true, description: ROLES().at(role).at("title") + " · " + sid + " · " + owner,
-    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + LOOKUPS + (team ? teamLines(w, d, peers) : "") + takeOver(w, d, sid, owner) + learned(w) + missionScreens(w, sid),
+    prompt: `Wave ${w}/BRIEF.md stage ${sid}\nOwner: ${owner}\nAssigned files: ` + dumps(st.at("owners").at(owner), { ascii: false }) + LOOKUPS + (team ? teamLines(w, d, peers) : "") + takeOver(w, d, sid, owner) + learned(w) + missionScreens(w, sid, SCREEN_BUILDERS.has(role) ? "builder" : null),
   });
   if (team || job.at("mode") === "legacy") call.set("name", owner);
   else if (job.at("mode") === "auto") eprint("Agent Teams are not on in this session (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 in the settings' env, not print mode): a plain subagent, the lead passes messages on.");
@@ -294,6 +298,12 @@ function start(w: string, d: Dict, sid: string): void {
   check(!open_.length, "Before the build, write down what already went differently, while it is known:\n" + bullets(open_));
   check(!d.at("running").includes(sid) && !d.at("verified").has(sid), "Already started or verified, use reopen");
   d.at("running").push(sid);
+  const mine = (d.at("stages") as Dict).at(sid).at("owners").has("lead") ? missionScreens(w, sid, "builder") : ""; // the lead gets no mission
+  if (mine) print(strip(mine));
+  const test = testDesign(w, d);
+  if (test?.begun) print(`The test engineer has work beside the builders, from now: ${test.why}. No live agent: wave next ${d.at("slug")} prints its call`);
+  else if (test) print("Send this in the same message as the builders' calls, also when you build the stage yourself: the test cases are written while it is built, " +
+    `and wave verify needs them.\n${dumps(test.call, { ascii: false, indent: 2 })}`);
   const others = startable(w, d);
   if (others.length) print(`Can start now too, nothing holds them: ${others.join(", ")} (wave start each, one builder per owner at the same time)`);
 }
@@ -358,12 +368,20 @@ function limitStage(d: Dict, sid: string, st: Dict, a: Values, w: string): void 
 }
 
 /** `wave snapshot` prints the fingerprint of the build; `wave verify` records the evidence for it. True when nothing is to be saved. */
+/** Notes the environment of the check. Another one than last time, and test results from before say nothing about it (`product`). True when the ledger changed. */
+function envNow(d: Dict, env: string): boolean {
+  const was: Dict | null = d.get("env") ?? null, name = strip(env);
+  if (was?.at("now") === name) return false;
+  d.set("env", dict({ now: name, moves: was ? was.at("moves") + 1 : 0 }));
+  return true;
+}
 /** The fingerprint of a stage that may be checked now: it runs, it is not held, and every failed round has its repair. */
 function buildOf(w: string, d: Dict, sid: string, st: Dict, a: Values): string {
   open(w, d, sid, a);
   const sig = fingerprint(w, d, st, a.env), [failed, logged] = v2(d) ? unrepaired(w, d, sid, sig) : [0, 0];
   check(failed <= logged, `${failed} build(s) of ${sid} did not pass a review or an audit, but ${logged} repair(s) are logged. Log the repair first: ` +
     `wave retry ${a.slug} ${sid} --failure <id> --class <class> (a fix outside the stage's Owns is the lead's: class solution, reopen, plan, assign)`);
+  if (envNow(d, a.env)) save(path.join(w, "wave.json"), dumps(d, { ascii: false, indent: 2 }) + "\n");
   return sig;
 }
 /** Refuses when the stage may not be checked. */
@@ -381,6 +399,7 @@ function open(w: string, d: Dict, sid: string, a: Values): void {
 function snapshotOrVerify(w: string, d: Dict, sid: string, st: Dict, a: Values, verify: boolean): boolean {
   if (!verify) { print(buildOf(w, d, sid, st, a)); return true; }
   open(w, d, sid, a);
+  envNow(d, a.env);
   const verified: Dict = d.at("verified"), strict = v2(d), sig = fingerprint(w, d, st, a.env), stage: string = `${d.at("slug")} ${sid}`;
   if (strict) specGuard(w, d); // enterprise: also after start and on the --fast lane
   const probs = [...specCheck(w, d, [sid]), ...buildCheck(w, d, sid, sig), ...smokeCheck(d, sid), ...unexplained(w, d, sid)];
@@ -425,6 +444,8 @@ function snapshotOrVerify(w: string, d: Dict, sid: string, st: Dict, a: Values, 
   verified.set(sid, v);
   if (strict) v.update(dict({ reviews: reviewNames(w, sid, sig), audit: a.audit, audits: true, acs: acRows(w, st) }));
   if (auto(d)) drop(d.at("running"), sid);
+  const free = startable(w, d);
+  if (free.length) print(`Can start now: ${free.join(", ")} (wave start each, one builder per owner at the same time)`);
   return false;
 }
 
@@ -684,7 +705,13 @@ export function operate(w: string, a: Values): void {
     case "next": print(dumps(nextActions(w, d), { ascii: false, indent: 2 })); return;
     case "diff": return diff(d);
     case "files": return files(w, d, a.repo);
-    case "build-id": print(buildId(w, d)); return;
+    case "build-id": {
+      if (a.files) return print(product(d).map(([f, h]) => `${h}  ${f}`).join("\n"));
+      const id = buildId(w, d), { own, others } = unowned(d);
+      if (own.length) eprint(`Changed, and no stage owns it: ${own.join(", ")}. Test results from before that change do not count. Not of this wave? wave scope ${d.at("slug")} <file>… --reason '<why>' before you register the run`);
+      if (others.length) eprint(`Changed by another session, and no stage owns it: ${others.join(", ")}. The final run repeats the P0 cases with it; other cases are taken over. One of them depends on it? Declare it first (reopen, plan --inputs)`);
+      return print(id);
+    }
     case "plan": case "assign":
       check(!d.at("running").includes(sid) && !d.at("verified").has(sid), "Reopen before changing the plan");
       if (c === "plan") planStage(d, sid, a); else assign(st, a);

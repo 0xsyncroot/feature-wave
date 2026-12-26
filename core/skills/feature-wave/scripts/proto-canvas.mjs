@@ -17,7 +17,7 @@
 import { writeFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname, join, extname, relative } from 'node:path';
 import { createHash } from 'node:crypto';
-import { read, readReq, STATES, split, label, kindOf } from './req-read.mjs';
+import { read, readReq, rulesNotDrawn, STATES, split, label, kindOf } from './req-read.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const args = Object.fromEntries(rest.reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]] : acc), []));
@@ -42,7 +42,8 @@ function brief() {
   mkdirSync(dir, { recursive: true });
   const intent = typeof args.intent === 'string' ? read(args.intent) : '';
   const part = (re) => (intent.split(/^(?=## )/m).find((s) => re.test(s)) || '').split('\n').slice(1).join('\n').trim();
-  const rules = lines.filter((l) => /^\s*-\s*R-\d+[a-z]?\s*·/.test(l) && !/no-proto:/.test(l)).map((l) => l.trim().replace(/\s*·\s*(nguồn|source):.*$/i, ''));
+  const notDrawn = rulesNotDrawn(lines.join('\n')); // from-existing.md
+  const rules = lines.filter((l) => /^\s*-\s*R-\d+[a-z]?\s*·/.test(l) && !/no-proto:/.test(l) && !notDrawn.has(l.match(/R-\d+[a-z]?/)[0])).map((l) => l.trim().replace(/\s*·\s*(nguồn|source):.*$/i, ''));
   const goes = (p) => [...new Set(p.rows.flatMap((r) => cited(r.to)))].filter((x) => x !== p.id);
   const one = ({ id, state, file }) => {
     const p = places.get(id);

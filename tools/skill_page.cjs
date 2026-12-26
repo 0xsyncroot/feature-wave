@@ -548,6 +548,29 @@ function routes(solo){
  close()
 }
 routes(false);routes(true)
+/** Which screens get a prototype: only those the product has no example of. */
+function draworbuild(){
+ open('draw-or-build','22','Draw it first, or build it directly?','Flow 2   /   Both editions','For every screen of req.md the lead looks up five parts in the help pages, the code and the running program. All five found: the screen is built directly from those places. One missing: that screen is drawn in the prototype. Both ways meet at Gate 2.',648,'Not how big or how new a screen is counts, but whether the product shows it somewhere already.')
+ box(28,140,250,64,'Every screen in req.md','new ones too','ink',18,15.5)
+ run('M278 172H312')
+ rect(316,140,656,200,'panel',8)
+ mark('lead',340,168,'burn',.85);text(362,174,'Does the product have this already?',18,'ink',700,'start')
+ text(954,174,'help pages  →  code  →  running program',14.6,'muted',400,'end')
+ ;[['Layout','the same regions, for the same kind of job'],['Controls','every button, field, table, message'],['Way of working','what a click does, when it checks and saves'],['In, out and back','what is lost when somebody leaves half-way'],['States','empty, error, many rows, "in use" or only "chosen"']].forEach(([t,s],i)=>{
+  const y=204+i*28;add('<circle cx="341" cy="'+(y-5)+'" r="3.4" fill="'+C.burn+'"/>');text(362,y,t,16,'ink',600,'start');text(512,y,s,15,'muted',400,'start','sans',0,440)})
+ box(28,232,250,64,'lint req','each place it cites is there','paper',17,15);mark('script',52,250,'ink',.7)
+ run('M312 264H282','muted',true)
+ run('M472 340V398','green');run('M812 340V398','burn')
+ text(488,376,'all five found',15.5,'green',700,'start');text(828,376,'one is missing',15.5,'burn',700,'start')
+ box(316,402,312,92,'Build it directly','the builder gets the places|and a fixed set of instructions','green',18.5,15.5)
+ box(652,402,320,92,'Draw that screen','prototype.html, to click through','hold',18.5,15.5)
+ text(28,424,'Turns out a part is missing',14.8,'muted',600,'start');text(28,444,'after all? The builder says so,',14.8,'muted',400,'start');text(28,464,'and that part is drawn.',14.8,'muted',400,'start')
+ run('M472 494V528','ink');run('M812 494V528','ink')
+ box(316,532,656,50,'Gate 2   /   click what is new, see the real screen the others follow','','human',17)
+ foot(600,'Tried on','38 screens of five earlier waves: 15 needed no drawing.')
+ close()
+}
+draworbuild()
 // One figure per flow: who writes, which script refuses, which independent agent challenges, and the way back.
 function contest(id,no,title,cat,desc,lead,c){
  const top=204,hh=c.who.length>1?108:92,ry=top+hh+86,rp=46,h=ry+c.rows.length*rp+176+(c.note?26:0)
@@ -825,10 +848,11 @@ function fileflows(solo){
       :['Gate 1   /   the product owner merges the intent PR','The intent is then frozen: a new goal is a new request.','human'],
   ['Next','req.md and the prototype are built from the approved intent.md.'])
  fileflow('files-2-concept-'+ed,'W2'+S,'Requirement and prototype: what the product will do','How a wave runs  /  '+E,
-  'Write req.md, draw the screens with Claude Design or on real controls, generate prototype.html, review both and pass Gate 2.',
+  'Write req.md, look up which screens the product has every part of already, draw the others with Claude Design or on real controls, generate prototype.html, review both and pass Gate 2.',
   'req.md says what the product does, at the depth a prototype needs. Never how it is built.',
   [['intent.md, needs.md|decisions.md, UX patterns','Write the requirement','lead','options, screens, rules, states','concept/req.md','script','lint req: sources, no trap lost'],
-   ['concept/req.md|design system, or controls','Draw with Claude Design','lead','else on the draft of a script','canvas/, places/, storyboard.json',null,'every screen, link, rule, state'],
+   ['help pages, code|the running program','Look up what exists','lead','each screen: five parts','concept/req.md','script','lint req: each cited place is there'],
+   ['concept/req.md|design system, or controls','Draw the other screens','lead','Claude Design, or a script\'s draft','canvas/, places/, storyboard.json',null,'every screen, link, rule, state'],
    ['concept/storyboard.json','Generate the prototype','script','proto-gen, never by hand','concept/prototype.html','script','proto-check clicks every state'],
    ['req.md, prototype.html|discovery.md','Two independent reviews','sub','UX Designer|Business Analyst','evidence/review/*.md','script','lint concept: reviews match the files']],
   solo?['Gate 2   /   reviewers pass req.md and the prototype','Feedback changes req.md first, then the canvas or storyboard, then a new prototype.','green']
@@ -971,6 +995,6 @@ function vietnamese(ids){
  }
  if(missing.length)throw new Error('No Vietnamese in tools/figures.vi.txt for:\n'+[...new Set(missing)].join('\n'))
 }
-vietnamese(['key','routes-enterprise','files-0-overview-enterprise','chain','files-1-intent-enterprise','challenge-1-intent-enterprise','files-2-concept-enterprise','challenge-2-req-enterprise','challenge-3-prototype-enterprise','files-3-build-enterprise','challenge-4-build-enterprise','orchestration','resume','challenge-5-qa'])
+vietnamese(['key','routes-enterprise','files-0-overview-enterprise','chain','files-1-intent-enterprise','challenge-1-intent-enterprise','files-2-concept-enterprise','challenge-2-req-enterprise','challenge-3-prototype-enterprise','draw-or-build','files-3-build-enterprise','challenge-4-build-enterprise','orchestration','resume','challenge-5-qa'])
 
 if(process.env.FW_WRITE_INDEX)fs.writeFileSync(path.join(root,'figures.json'),JSON.stringify(figs,null,2))

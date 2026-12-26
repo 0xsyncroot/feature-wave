@@ -6,6 +6,7 @@ import * as path from "node:path";
 import { cut, escape, findall, match, search, sorted, splitlines, strip } from "../lib/py.js";
 import { L, P, ROLES, ROOT } from "./base.js";
 import { auditVerdict, reviewVerdict, stageAudits, stageFiles, stagesOf } from "./stages.js";
+import { testLine } from "./tester.js";
 import { Dict, glob, isFile, mtime, nameOf, read, rel } from "./values.js";
 
 interface OpenReport { file: string; verdict: string; when: number; rows: string[] }
@@ -95,6 +96,7 @@ export function standing(w: string, d: Dict): string[] {
     if (fix.length) out.push(`  → wave retry ${slug} ${sid} --failure <ids> when this round is not logged yet, then ${fix.map((s) => `wave mission ${slug} ${sid} ${s.owner}`).join(" ; ")}`);
     if (all.length && of("done", "repaired").length === all.length) out.push(open.length && !of("repaired").length ? "  → no builder owns the open findings: read the report and decide who repairs them" : `  → everyone handed over: wave stage-check ${slug} ${sid}`);
   }
+  if (out.length) out.push(...testLine(w, d));
   if (out.length) for (const a of agreements(w)) out.push(`- agreed by message, is it in ${L(w, "contracts")}/? ${a}`);
   return out;
 }

@@ -16,6 +16,8 @@ The prototype approved at Gate 2 is the design intent, not a picture to copy. A 
 
 ## One id through every step
 
+A screen that was not drawn ([from-existing.md](from-existing.md)) has the same ids, taken from req.md: spec, plan, mission and test cases know it. It has no walk; it is compared with the screen it follows, by eye and with the list in that guide.
+
 `proto-check` names each screen and state of the prototype: `P-items`, `P-items/error`. The same id is used everywhere, and each step has a check that stops when one is dropped:
 
 | Step | Uses the id for | Stops when |
@@ -25,7 +27,7 @@ The prototype approved at Gate 2 is the design intent, not a picture to copy. A 
 | Build | `wave mission` gives the links that open each screen in each state | the stage smoke runs its walks |
 | Test design, `.qa/<slug>/walks.json` | `proto-walk.mjs --init <proto-check.json> --walks <file>` drafts one walk per id | `qa.mjs lint`: a state has no walk and no reason |
 | Test run | `proto-walk.mjs` takes the same steps on both and prints Must and Judge differences | a Must difference fails the case; `qa.mjs status` stays open until every Judge difference has its line |
-| Later change | the new wave's prototype draws the changed screens; older walks run as regression for the screens it touches | an older walk differs and the new spec does not name that change |
+| Later change | the new wave's prototype draws the changed screens, or req.md names what they follow; older walks run as regression for the screens it touches | an older walk differs and the new spec does not name that change |
 
 ## After release
 

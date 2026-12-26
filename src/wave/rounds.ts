@@ -81,7 +81,7 @@ function roundCovers(w: string, d: Dict, kind: string, t: string): string {
   const base = kind.split("-")[0]!;
   if (base === "fidelity") {
     const cited = last(findall(String.raw`^\W*(Chain\s*:.*)$`, t, "m"));
-    return cited !== undefined && strip(squeeze(cited)) === fidelityLine(w) ? "yes" : "no: spec, plan or an approved file changed since";
+    return cited !== undefined && strip(squeeze(cited)) === fidelityLine(w, d) ? "yes" : "no: spec, plan or an approved file changed since";
   }
   if (base === "review") {
     const current = qaSlugs(d.at("slug")).map((q) => (qaStatus(q).get("design")?.get("fingerprint") ?? "").slice(0, 12)).filter(Boolean);

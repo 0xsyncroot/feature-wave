@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { rulesNotDrawn } from './req-read.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
@@ -315,6 +316,8 @@ if (typeof args.req === 'string') {
     const lines = [...readFileSync(args.req, 'utf8').matchAll(/^\s*[-*]\s*\**(R-\d+)\b(.*)$/gm)];
     const defined = [...new Set(lines.map(m => m[1]))];
     const exempt = new Set(lines.filter(m => /no-proto:\s*\S/.test(m[2])).map(m => m[1]));
+    // a rule that belongs only to screens built from what exists is not drawn either (from-existing.md)
+    for (const r of rulesNotDrawn(readFileSync(args.req, 'utf8'))) exempt.add(r);
     const notes = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.place')].map(p =>
       [p.dataset.place, [...p.querySelectorAll('.fw-note')].map(n => n.textContent).join(' ')])));
     rules = {};

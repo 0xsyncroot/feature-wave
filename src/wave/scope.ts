@@ -104,6 +104,16 @@ export function undeclared(d: Dict, changed = changedFiles(d)): string[] | null 
   return sorted([...all].filter((f) => !known.has(f) && !theirs.has(f) && !(pre.has(f) && pre.at(f) === fileHash(f)) && !(scope.has(f) && scope.at(f).at("hash") === fileHash(f))));
 }
 
+/**
+ * What `undeclared` lists, by who changed it: another session that does not work for this wave (`others`), or this wave and
+ * whoever is not on record (`own`).
+ */
+export function unowned(d: Dict): { own: string[]; others: string[] } {
+  const left = undeclared(d) ?? [], w = writers(d), slug: string = d.at("slug");
+  const other = (f: string): boolean => w.of(f).length > 0 && w.of(f).every((s) => !w.waves(s).includes(slug));
+  return { own: left.filter((f) => !other(f)), others: left.filter(other) };
+}
+
 /** Ledgers of every wave of the project, in order. */
 export const ledgers = (): string[] => glob(path.join(ROOT, ".wave"), "*").map((p) => path.join(p, "wave.json")).filter(exists);
 

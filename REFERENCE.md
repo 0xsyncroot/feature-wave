@@ -94,6 +94,8 @@ Record facts and source locations in **discovery.md**. Resolve questions from th
 <details>
 <summary><strong>05 · What did the prototype actually prove?</strong></summary>
 
+Only screens the product has no example of are drawn; the others are built from what is there ([which screens get a prototype](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/README.md#which-screens-get-a-prototype)).
+
 ![Generate a clickable prototype, explore reachable controls and capture each place at 1440 and 390. Reviewers decide usability and remaining UX questions. Resolve findings before the product decision.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/3-prototype.svg)
 
 The normal run captures each reachable place at 1440 and 390 pixels using a chosen state. The controller explores reachable interactions up to its state limit. A reviewer still covers omitted states and UX patterns that require judgment. Concept lint combines the most recent answer for each UX item across rounds. An answer that reports a defect needs follow-up even if lint passes.
@@ -201,7 +203,7 @@ A stage snapshot, an Enterprise plan hash and a build ID answer different questi
 
 ![Three groups of checks cover test definitions, execution and product defects. All groups must pass for the current build. Pending runs, stale reports and missing test points are blockers.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/qa-rules.svg)
 
-Every wave closes on a passing linked test run registered for the final build. Each stage's P0 cases ran earlier as its smoke, before `wave verify`. A case with two required viewports needs both. Evidence files that are referenced must exist. Notes may document a pass. The script cannot judge the contents of a screenshot.
+Every wave closes on a passing linked test run registered for the final build. Each stage's P0 cases ran earlier as its smoke, before `wave verify`; in the final run they run again, and another case is taken over when it passed before and nothing it depends on has changed: product files, case, test, helpers, environment. A case with two required viewports needs both. Evidence files that are referenced must exist. Notes may document a pass. The script cannot judge the contents of a screenshot.
 
 </details>
 

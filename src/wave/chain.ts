@@ -2,7 +2,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { finditer, findall, ljust, match, print, repr, resplit, rstrip, search, sha256, sorted, splitlines, strip, sub } from "../lib/py.js";
-import { after, BRIEF, check, child, digest, EDITION, hashFile, L, layout, mkdirs, now, P, squeeze, tiered, TRACE } from "./base.js";
+import { after, BRIEF, check, child, digest, EDITION, hashFile, L, layout, mkdirs, now, P, planPrint, squeeze, tiered, TRACE } from "./base.js";
 import { persist } from "./report.js";
 import { casesReady, qaSlugs, qaStatus } from "./qa.js";
 import { Dict, dict, glob, groups, isFile, isFilled, isRefusalOrOs, last, loads, MissingKey, nameOf, parent, read, realpath, stem, truthy, under, unique } from "./values.js";
@@ -83,7 +83,7 @@ const designOf = (q: string): Dict => { const g = qaStatus(q).get("design"); ret
 /** {link: fingerprint} of the chain files that exist; linked test cases by what they test (the qa design fingerprint). */
 function traceNow(w: string, d: Dict): Prints {
   const out: Prints = new Map();
-  for (const k of ["task", "req", "prototype", "spec", "plan", "tasks"]) if (isFilled(P(w, k))) out.set(k, hashFile(P(w, k)));
+  for (const k of ["task", "req", "prototype", "spec", "plan", "tasks"]) if (isFilled(P(w, k))) out.set(k, k === "plan" ? planPrint(d, P(w, k)) : hashFile(P(w, k)));
   for (const q of qaSlugs(d.at("slug"))) {
     const f = designOf(q).get("fingerprint");
     if (truthy(f)) out.set(`testcases:${q}`, f);
@@ -146,8 +146,8 @@ const FIDELITY = ["task", "req", "prototype", "spec", "plan"]; // what was appro
 const DRIFT = ["same", "narrowed", "widened", "changed", "missing", "invented"];
 
 /** `Chain:` with the fingerprints the intent check reviewed: a later change to any of them needs a new round. */
-export const fidelityLine = (w: string): string =>
-  "Chain: " + FIDELITY.map((k) => P(w, k)).filter(isFilled).map((p) => `${nameOf(p)} ${hashFile(p).slice(0, 12)}`).join(" · ");
+export const fidelityLine = (w: string, d: Dict): string =>
+  "Chain: " + FIDELITY.filter((k) => isFilled(P(w, k))).map((k) => `${nameOf(P(w, k))} ${(k === "plan" ? planPrint(d, P(w, k)) : hashFile(P(w, k))).slice(0, 12)}`).join(" · ");
 
 /** The approved items the spec and plan must keep: each ask (A<n> of task.md) and each rule (R-n of concept/req.md). */
 function fidelityItems(w: string): string[] {
@@ -168,7 +168,7 @@ export function fidelityProblems(w: string, d: Dict): string[] {
       "against task.md and the approved req.md, citing the `Chain:` line of wave check-spec"];
   }
   const t = read(rev), name = `${L(w, "review")}/${nameOf(rev)}`, out: string[] = [];
-  const cited = last(findall(String.raw`^\W*(Chain\s*:.*)$`, t, "m")), cur = fidelityLine(w);
+  const cited = last(findall(String.raw`^\W*(Chain\s*:.*)$`, t, "m")), cur = fidelityLine(w, d);
   if (cited === undefined) out.push(`${name}: no \`Chain:\` line (copy the one wave check-spec prints)`);
   else if (strip(squeeze(cited)) !== cur) {
     const prints = (s: string): [string, string][] => groups(String.raw`(\S+\.(?:md|html)) ([0-9a-f]{12})`, s) as [string, string][];

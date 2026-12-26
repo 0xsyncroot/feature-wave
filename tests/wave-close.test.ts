@@ -76,12 +76,12 @@ test("rules1 ledger keeps 51 close: a 5.1 ledger closes as 5.1 did, linked QA wa
   p.autoBrief();
   p.init();
   p.cli("start", "S1");
-  p.proof();
-  p.asksDone();
   const st = p.state();
   assert.ok("rules" in st);
   delete st.rules;
   p.setState(st);
+  p.proof();
+  p.asksDone();
   p.qaCase(SLUG, SLUG, ["desktop"]);
   p.qaResults(SLUG, "001", [["desktop", "fail"]], p.cli("build-id"));
   p.qa("collect", SLUG, "--run", "001");

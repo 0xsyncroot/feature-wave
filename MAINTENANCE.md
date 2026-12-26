@@ -767,6 +767,79 @@ So the new page finds as much and is about four times cheaper and quicker, but *
 
 **Not measured:** these last sentences of step 4; this page itself on the real app (the one-page version there was an earlier one, without the table); a job or a command line; a second model. Not tried: a subagent that writes the table from the documents while the lead uses the app.
 
+## Drawing only what nobody can see yet (6.12.0, 2026-12-25)
+
+**Cause.** Once Phase A ran, every screen was drawn: `storyboard.json`, the generated page, a click-through and up to three rounds of two reviews, 25 to 85 minutes in the waves looked at. The owner asked for a way to skip it that is decided by a method: not "the screen is simple", but "the product has all of it already". A new screen can qualify, a single button may not.
+
+**What others say.** Three web searches found no checklist with authority behind it. What they agree on: start from the patterns that exist and find where they fall short ([MUI](https://recipes.mui.com/blog/guide-to-design-system-aligned-prototyping), [Wikimedia Codex](https://doc.wikimedia.org/codex/latest/contributing/designing-new-components.html)); a prototype answers the question whether people can use it ([SVPG](https://svpg.com/product-risk-taxonomies)), so with nothing unknown there is nothing to ask; "almost fits" is not reuse. The five questions of `from-existing.md` are our own summary of that.
+
+**Change.**
+
+- `req.md` has a table "Đã có sẵn ở đâu": per screen, where layout, controls, way of working, way in, out and back, and states exist today. `lint req` decides from it which screens are drawn. It refuses a missing part, a code line that is not there, a component name that the cited file does not hold, and a `chưa có` that does not say what is missing. Without the table everything is drawn, as before.
+- One reader for all scripts: `parseReq` in `req-read.mjs`, typed in `src/screens.ts`, bundled into `phase-a`, `brief`, `wave` and `qa`. The drawing scripts see only the screens to draw; a rule that stands only on the others needs no drawing.
+- Nothing to draw: the stamps say `prototype.html none`, and that is accepted only while the table leaves no screen to draw. The two reviews stay: 93 of the 117 findings about wrong or missing rules in the replay below came from the requirement review, not from pictures.
+- A screen nobody drew keeps its `P-` id through spec, plan, mission and test plan, so no state is forgotten. It has a test case but no walk.
+- `wave mission` prints the places and the builder's instructions (`from-existing.md` between its `builder` marks), `wave start` prints them when the lead builds itself, `wave stage-check` prints the list for the QA engineer.
+
+**Replayed** by one agent on five earlier waves, 38 screens, precedents looked up in the code as it was before the work:
+
+| | Screens | Only a picture showed it | of these blockers |
+|---|---|---|---|
+| Would be built directly | 15 | 11 things, all cheap to repair after the build (wrapping, a notice, a cut-off column) | 0 |
+| Would be drawn | 23 | 58 | 6 |
+
+No wave would have gone without any drawing; the new product without code would have drawn all of its screens. No person changed anything because of a clickable prototype in any of the five. The replay changed the questions: "way in and out" decided no screen, while two of the six blockers were about coming back, so it asks for that now; states ask for meanings the product never showed; a control has to be used for this job; a part several screens miss is drawn once (`vẽ ở <screen>`).
+
+**Limits of the replay.** One reader, who knew the review findings. Two of the five waves are runs of the same request. Their host product has no code in the repo.
+
+**Tried once, on a copy of a real product, with an invented request** (days on which a place is closed: list, form, delete, and a month view with dragging).
+
+- A fresh lead with the guide only: about 28 lookups, 4 minutes. Four screens built from what exists, the month view drawn. The lint passed on the first run, yet two citations pointed at the wrong line: it warns about those now. What it had to guess is repaired in the guide (one row is enough for a screen that is drawn; what the product does everywhere wins; what to do when the program cannot run here).
+- A fresh engineer with the printed mission only: three screens in 10 minutes, no type error, the product's own frame, table, dialog and button order, no new colour or control found in the diff. It named what req.md left open (order of the list, limit of a text, an icon) instead of hiding it. Repaired after it: a component private to another screen is exported, not rebuilt; markup without a component is written the same way; where to report a missing part; faults inherited from the other screen go under `Open:`.
+
+**Not measured.** A whole wave with it; the repaired wording; the new screens in the running product (the pictures came from a static page with stubbed data); time saved, since the same request was not also done with a prototype.
+
+## Less waiting after the build (6.12.0, 2026-12-25)
+
+**Cause.** The owner asked for a flow that runs in several sessions at once, as fast as it can be with as few mistakes as possible, and wanted no new guards against sessions meeting in one folder. One agent measured 12 earlier waves from their transcripts (five private projects, 3,210 active minutes; roles read from agent names, labels set by hand, about ±10%).
+
+| Where the time went | Active minutes | Share |
+|---|---|---|
+| Before the build (intent, requirement, prototype, plan) | 437 | 14% |
+| Build | 1,723 | 54% |
+| After the last builder handed over | 1,050 | 33% |
+
+Inside four of those tails (769 minutes): running acceptance suites 288, the audit or tester on the running product 222, repairs 120, code and security review 12, documents and ledger 14, pictures 8. In the longest one 147 minutes of acceptance runs found no fault of the product, only faults of tests, and most cases ran twice; reviews and the audit found the real ones.
+
+**What did not matter.** Reviews of something that had already passed looked like the obvious waste: 47 in those waves, 45 of them classified. In 15 nothing of the stage had changed, about 6 minutes in all; 30 followed a real edit. Refused commands: about 69 minutes, a median below one minute each. The second round of the plan review stays: it found a new blocker in 4 of 9 cases, at about 2 minutes each.
+
+**Change.**
+
+- `qa.mjs start` notes what a result depends on, one hash per file: the files the stages own or read, a file this wave changed without declaring it, the environment named by `--env`, everything the tests can load from `.qa/` (all files there except what runs and people write), and each case's test. The final run takes over a pass while none of that has changed, says what is left to run or which file moved, and marks what it took over in the report. P0 cases always run again on the delivered build. A point that failed once on these files is run again too.
+- In the last stage the test engineer runs the other cases beside the stage check, so that a red one joins the same repair round. `wave start` prints the call of the test engineer, to be sent with the builders' calls, `wave next` lists it while the cases are missing, `wave stage-check` prints the message to run them, and a reopened session names the open work. Until 6.11.0 a sentence in SKILL.md was all that asked for it before `wave verify` refused: in the two waves of 25 December the cases came 37 and 54 minutes after the build had begun, and the second wave, still open, has no test run.
+- `wave stage-check` gives a later round the change since the last one. The audit always runs its P0 cases again, and everything when the environment is another one than in the round before.
+- Ledger rules 5: a build is bound to the part of the plan that concerns its stage. A line in the Change log, a note of a limit or an edit to another stage makes nothing stale. Waves that are open keep their rules.
+- `wave verify` prints the stages that can start now. The guide says: collect the findings of one build, repair, then run the full check once; report first, clean up after; ask for choices of look before the build.
+- A session that read the lessons or the living spec some time ago no longer writes over what another one added since: both read again before they write and join the changes. One and the same rule changed twice is refused, with both versions named, and so is a rule edited by hand in between: each merge notes the rules before and after it in History; an EDIT of a lesson goes to the line whose words it shares, and when that is not clear both lessons are quoted. Two sessions that write the lessons in the very same moment can still lose a line (one of eight in a trial with eight at once, none in 25 trials with two).
+
+**Read again before the release** by three agents (Fable 5.2) with one page of background each: the owner's words, what was changed, what is known and how well, five doubts of the author. One looked at the whole flow, one tried to break the scripts, one used the prototype method on a real product. They wrote alone first, then answered each other. Every fault below was run again by the author before it was repaired.
+
+| Found | What was done |
+|---|---|
+| A pass was taken over although a helper, a hook or a tag on a group of the test had changed, or the environment | the list of what a result depends on, above. In a last round the same expert still got past it with a page object in a folder of another name and with a flow whose tests run in series: no folder is named any more, and such a file counts as one test |
+| The script wrote `Verdict: PASS` for a security review after the file with the access rule had changed in another stage | carried-over reviews are gone. They had saved about 6 minutes in 12 waves |
+| An EDIT of a lesson could replace the lesson next to it | the words decide, not the number |
+| "không tìm thấy …" in the table counted as "exists"; "Không có quyền" as "missing" | missing is a row that names no place or begins with a word of absence (`chưa có`, `không tìm thấy`, `none`; `không có` when the row says where was searched) |
+| The mission of a screen nobody drew did not say what stands on it | breadboard row, words of the states and the path of req.md are printed, and a button that leads to a screen of a later stage says which stage |
+| A table filled in without looking passed the lint and drew nothing; the `ux-designer` found every wrong row in two minutes | the lint says that PASS is about the citations only, and names the screens where one place covers everything and still differs |
+| Cases other than P0 ran for the first time after everything else had passed | they run beside the stage check of the last stage |
+
+Where they disagreed: whether to run everything and only compare for the first waves (withdrawn once the list above was tried), and what to do with a changed file that no stage owns. All of them in the list would make every edit of another session void the results; none of them would hide a real change. The edit log decides: written only by sessions that do not work for this wave, the file is named and the P0 cases meet it; anything else voids earlier results until `wave scope` explains it.
+
+**Left for later,** as they proposed it: read the P0 result from the registered run instead of a hand-written `p0-Sn.md`; the lead's own outcome check as one P0 case; a hint when a stage waits for another although one stage would do; the words for waves before 5.3 out of the lead's guides. A lead opens about 42,600 words of guides for one middle-sized feature.
+
+**Not measured.** No wave has run with this, so the minutes saved are not known. After a repair of a product file everything runs again; the gain there is only that red cases are known one round earlier. Not seen by any fingerprint: an app that was not restarted, rows in a database, files git ignores.
+
 ## Testing inside a wave: one test engineer, no compulsory review (6.11.0, 2026-12-25)
 
 **Cause.** The measurement above. The review of the cases brought 3 of 88 catches on the small apps (3.4%; the bar set before the run was 10%) for 44% of the cost of testing. The process with several agents found no more on the real app than one agent did (12.3 and 13.0 of 18) and cost 3.6 times as much. What the review did do: it surely stopped four wrong expected values, and possibly 21 more.

@@ -194,7 +194,14 @@ test("new wave needs cases and smoke, and heeds a review of the cases", () => {
   const p = new Project();
   p.autoQa = false;
   p.init();
-  p.cli("start", "S1"); // no test cases yet: the build and the test design run side by side
+  const started = p.cli("start", "S1"), call: Json = JSON.parse(/^\{\n[\s\S]*?^\}$/m.exec(started)![0]);
+  has(started, "in the same message as the builders' calls, also when you build the stage yourself");
+  assert.equal(call.subagent_type, "test-engineer");
+  has(call.prompt, `init ${SLUG} --wave ${SLUG}`, "- S1 · AC-1 · built by b-api (Software Engineer)");
+  const next = (): Json[] => JSON.parse(p.cli("next"));
+  assert.deepEqual(next().map((x) => x.action), ["execute-or-verify", "design-tests"]);
+  assert.equal(next()[1]!.call.prompt, call.prompt);
+  has(p.cli("resume"), `td-${SLUG} · Test Engineer · no test cases`);
   has(p.proof(false), "test cases not ready for the stage smoke: no test cases");
   p.autoQa = true;
   const cases = p.fixtureCases()!, q = p.q();
@@ -206,6 +213,7 @@ test("new wave needs cases and smoke, and heeds a review of the cases", () => {
   q.write("testcases.yml", JSON.stringify(doc));
   has(p.proof(false), "testcases.md older than testcases.yml");
   p.qa("lint", SLUG);
+  assert.deepEqual(next().map((x) => x.action), ["execute-or-verify"], "the cases are there");
   has(p.proof(false), "stage smoke: P0 test case(s) of S1 not passing");
   q.write("testcases.md", "hand edit\n");
   has(p.proof(false), "testcases.md edited by hand");
@@ -417,4 +425,178 @@ test("an expected value changed after a run needs its reason in changes:", () =>
   assert.ok(expects["TC-W-001"]);
   q.write("runs/003/run.json", JSON.stringify(older)); // a run registered before this rule asks for nothing
   fine();
+});
+
+/** A verified wave with three cases of its own: 001 is P0 and tried by hand, 002 has a test, 003 is tried by hand. */
+function ownCases(before?: (p: Project) => void) {
+  const p = new Project();
+  p.autoBrief();
+  before?.(p);
+  p.init();
+  p.cli("start", "S1");
+  p.proof();
+  p.asksDone();
+  const q = p.q(), cfg: Json = JSON.parse(q.read("testcases.yml")), one: Json = cfg.cases[0], all = ["TC-W-001", "TC-W-002", "TC-W-003"];
+  cfg.feature = "own cases"; // from here on the test runs them itself
+  cfg.cases = all.map((id, i) => ({ ...one, id, title: `${one.title} ${i}`, steps: [`Open order ${i}`], priority: i ? "P1" : "P0", ...(i === 1 ? { automation: "tests/order.spec.ts" } : {}) }));
+  const save = (): void => q.write("testcases.yml", JSON.stringify(cfg));
+  save();
+  q.mkdir("tests");
+  q.write("tests/order.spec.ts", spec("TC-W-002"));
+  p.qa("lint", SLUG);
+  const rows = (rid: string, ids: string[], bad: string[] = [], more: Json = {}): void => {
+    q.mkdir(`runs/${rid}`);
+    q.write(`runs/${rid}/manual.yml`, JSON.stringify(ids.map((tc) => ({ tc, viewport: "desktop", status: bad.includes(tc) ? "fail" : "pass", evidence: ["shot.png"], ...more }))));
+  };
+  const start = (rid: string, build = true): string => p.qa("start", SLUG, "--run", rid, ...(build ? ["--build-id", /\b[0-9a-f]{64}\b/.exec(p.cli("build-id"))![0]] : []));
+  const run = (rid: string, ids = all, bad: string[] = []): string => { start(rid, false); rows(rid, ids, bad); return p.qa("collect", SLUG, "--run", rid); };
+  return { p, q, cfg, all, save, rows, start, run };
+}
+const spec = (id: string): string => `test('${id} order', { tag: ['@${id}'] }, async () => { expect(1).toBe(1); });\n`;
+const BOTH = "2 case(s) already passed on these files (r1)";
+
+test("the final run takes over what already passed on the same files, but never a P0 case", () => {
+  const { p, q, cfg, save, rows, start, run } = ownCases(), missing = (): string => p.qaStatus(SLUG).criteria.at(-1).value;
+  run("r1", undefined, ["TC-W-003"]);
+  let out = start("r2"); // the failed case is left, and the P0 case runs on the delivered build
+  has(out, "1 case(s) already passed on these files (r1)", '--grep "(@TC-W-001|@TC-W-003)');
+  rows("r2", ["TC-W-001", "TC-W-003"]);
+  has(p.qa("collect", SLUG, "--run", "r2"), "3 results", "1 of them taken over from r1");
+  has(missing(), "1 kết quả lấy lại từ r1");
+  assert.equal(p.qaStatus(SLUG).ready, true);
+  p.qa("report", SLUG);
+
+  q.write("tests/order.spec.ts", spec("TC-W-002").replace("toBe(1)", "toBe(2)")); // another test
+  out = start("r3"); // r1 failed on 003 on these same files: it is run again, whatever came later
+  lacks(out, "already passed");
+  rows("r3", ["TC-W-001"]);
+  p.qa("collect", SLUG, "--run", "r3");
+  has(missing(), "thiếu 2");
+
+  start("r4", false); // a run that is not for the build takes nothing over
+  rows("r4", ["TC-W-002"]);
+  has(p.qa("collect", SLUG, "--run", "r4"), "r4: 1 results");
+
+  start("r5");
+  p.root.write("items.py", p.root.read("items.py") + "\n# another build\n"); // the product moved
+  p.refused("build-id");
+  rows("r5", ["TC-W-003"]);
+  p.qaRefused("collect", SLUG, "--run", "r5");
+  run("r6");
+  p.cli("reopen", "S1", "--reason", "fixture");
+  p.cli("start", "S1");
+  p.proof();
+  has(start("r7"), "2 case(s) already passed on these files (r6)", '--grep "(@TC-W-001)');
+  rows("r7", ["TC-W-001"]);
+  has(p.qa("collect", SLUG, "--run", "r7"), "3 results", "2 of them taken over from r6");
+  cfg.cases[2].steps = ["Open the last order"]; // another case
+  save();
+  has(start("r8"), "1 case(s) already passed on these files (r6)");
+});
+
+test("another test is another test: its helper, its hook, its group, a file it reads", () => {
+  const { q, start, run } = ownCases(), file = "tests/order.spec.ts";
+  const group = (value: number): string => `test.describe('orders', { tag: '@TC-W-002' }, () => {\n  test('order', async () => {\n    expect(1).toBe(${value});\n  });\n});\n`;
+  const first = "const sorted = (xs) => xs.length >= 1;\ntest.beforeEach(async ({ page }) => { await page.goto('/'); });\n" + spec("TC-W-002") + "test('other', { tag: ['@TC-W-003'] }, async () => {\n  expect(1).toBe(1);\n});\n";
+  let n = 1;
+  const kept = (before: string, after: string): string[] => {
+    q.write(file, before);
+    run(`a${n}`);
+    q.write(file, after);
+    const out = start(`b${n}`);
+    q.mkdir(`runs/b${n}`);
+    q.write(`runs/b${n++}/manual.yml`, "[]");
+    return /already passed on these files/.test(out) ? [/^(\d) case/m.exec(out)![1]!, /@TC-W-002/.test(out) ? "again" : "kept"] : ["0", "again"];
+  };
+  assert.deepEqual(kept(first, first.replace(">= 1", ">= 99")), ["1", "again"], "a helper of the file");
+  assert.deepEqual(kept(first, first.replace("goto('/')", "goto('/orders')")), ["1", "again"], "a hook of the file");
+  assert.deepEqual(kept(group(1), group(2)), ["1", "again"], "the tag stands on the group");
+  const other = (text: string): string => text.replace("  expect(1).toBe(1);\n});", "  expect(1).toBe(3);\n});"), flow = "test.describe.configure({ mode: 'serial' });\n" + first;
+  assert.deepEqual(kept(first, other(first)), ["2", "kept"], "the test of another case");
+  assert.deepEqual(kept(flow, other(flow)), ["1", "again"], "the test before it in a flow");
+});
+
+test("nothing is taken over when what every test shares has changed, and the run says what", () => {
+  const { p, q, start, run } = ownCases((p) => p.root.write("config.py", "LIMIT=10\n"));
+  q.mkdir("lib");
+  q.write("lib/data.ts", "export const orders = [2, 1];\n");
+  run("r1");
+  has(start("r2"), BOTH);
+  p.qa("abort", SLUG, "--run", "r2", "--reason", "only looked");
+
+  q.write("lib/data.ts", "export const orders = [];\n");
+  let out = start("r3");
+  lacks(out, "already passed");
+  has(out, "changed since r1: ", "lib/data.ts");
+  q.write("lib/data.ts", "export const orders = [2, 1];\n");
+  has(start("r4"), BOTH);
+  p.qa("abort", SLUG, "--run", "r4", "--reason", "only looked");
+  // wherever an agent puts what the tests load; what runs and people write there is no part of a test
+  for (const [i, f] of ["pages/OrderPage.ts", "tests/support/login.ts", "playwright.config.ts", "../global-setup.ts"].entries()) {
+    q.mkdir(f.includes("/") ? f.replace(/\/[^/]*$/, "") : ".");
+    q.write(f, "export default {};\n");
+    const said = start(`h${i}`);
+    has(said, "changed since r1: ", f.replaceAll("../", ""));
+    lacks(said, "already passed");
+    q.rm(f);
+    p.qa("abort", SLUG, "--run", `h${i}`, "--reason", "only looked");
+  }
+  for (const f of ["defects/shot.png", "evidence/walks/walks.json", "probes/look.ts", "report.html", "../other/testcases.yml", "../other/tests/a.ts"]) {
+    q.mkdir(f.includes("/") ? f.replace(/\/[^/]*$/, "") : ".");
+    q.write(f, "x: 1\n");
+  }
+  has(start("r4b"), BOTH);
+
+  p.cli("reopen", "S1", "--reason", "database migrated"); // same files, other data
+  p.cli("start", "S1");
+  const env = "runtime-v2 after migration 0042", sig = p.cli("snapshot", "S1", "--env", env).trim();
+  p.stamp(sig);
+  p.w.write("evidence/ci", `Snapshot: ${sig}\nResult: PASS\n`);
+  p.w.write("evidence/p0", `Snapshot: ${sig}\nLevel: E3\nData: order list 2,1 from the dev database\nOrder kept 2,1\nResult: PASS\n`);
+  p.w.write("audit/one", `Snapshot: ${sig}\nAC-1 | MET | fixture\n## Verdict: PASS\n`);
+  p.call(true, "verify", ["S1", "--env", env, "--snapshot", sig, "--ci", "evidence/ci", "--p0", "evidence/p0", "--audit", "audit/one"]);
+  out = start("r5");
+  lacks(out, "already passed");
+  has(out, "changed since r1: the environment (--env)");
+});
+
+test("a file no stage owns: another session's edit is named, any other voids the earlier results", () => {
+  const { p, start, run } = ownCases((p) => {
+    p.root.write("config.py", "LIMIT=10\n");
+    p.root.write(".gitignore", ".wave/\n.qa/\n");
+    p.git("init", "-q"); p.git("add", "."); p.git("commit", "-qm", "base");
+  });
+  const wrote = (session: string, file: string): void => p.root.append(".wave/touched.log", `${Math.floor(Date.now() / 1000) + 2}\t${session}\t${file}\n`);
+  const look = (rid: string): string => { const out = start(rid); p.qa("abort", SLUG, "--run", rid, "--reason", "only looked"); return out; };
+  wrote("mine", `.wave/${SLUG}/task.md`);
+  run("r1");
+  p.root.write("config.py", "LIMIT=5\n");
+  wrote("theirs", "config.py");
+  has(look("r2"), BOTH);
+  has(p.call(true, "build-id", []), "Changed by another session, and no stage owns it: config.py");
+
+  wrote("mine", "config.py"); // this wave's own hand in it
+  has(p.call(true, "build-id", []), "Changed, and no stage owns it: config.py", "wave scope");
+  const out = look("r3");
+  lacks(out, "already passed");
+  has(out, "config.py (no stage owns it)");
+  p.cli("scope", "config.py", "--reason", "a limit for the import, nothing here reads it");
+  has(look("r4"), BOTH);
+});
+
+test("results of a run during which something changed hold for no later run", () => {
+  const { p, q, rows, start } = ownCases();
+  start("r1", false);
+  q.mkdir("lib");
+  q.write("lib/data.ts", "export const orders = [];\n"); // while it runs
+  rows("r1", ["TC-W-002", "TC-W-003"]);
+  has(p.qa("collect", SLUG, "--run", "r1"), "Changed during this run: ", "lib/data.ts");
+  lacks(start("r2"), "already passed");
+  p.qa("abort", SLUG, "--run", "r2", "--reason", "only looked");
+
+  start("r3", false);
+  q.write("tests/order.spec.ts", spec("TC-W-002").replace("toBe(1)", "toBe(2)")); // only one test, while it runs
+  rows("r3", ["TC-W-002", "TC-W-003"]);
+  p.qa("collect", SLUG, "--run", "r3");
+  has(start("r4"), "1 case(s) already passed on these files (r3)", "@TC-W-002");
 });

@@ -65,3 +65,45 @@ test("a source address with Vietnamese letters can be verified", async () => {
     assert.deepEqual(asked, [encodeURI("/trợ-giúp/lưu")]);
   } finally { server.close(); }
 });
+
+test("a lesson is found again after another session added one above it", () => {
+  const row = (d: string, l: string): string => `| ${d} | ${l} | | https://help.example/a |\n`;
+  const head = "# Lessons\n\n## Sorting\nSummary: order of lists\n| Date | Lesson | Confirmed | Source |\n|---|---|---|---|\n";
+  const root = tmp(), pack = path.join(root, "pack"), W = path.join(root, "w"), file = path.join(pack, "lessons.md");
+  const accents = row("2026-07-02", "Names have accents → use the Vietnamese alphabet"), totals = row("2026-07-01", "Totals differ → compare every line");
+  put(file, head + totals + accents);
+  put(path.join(W, "LAYOUT"), "2\n");
+  put(path.join(W, "work/.keep"), "");
+  put(path.join(W, "evidence/review/a.md"), "x\n");
+  put(path.join(W, "intent/raw.md"), "# Raw\nSort the names\n");
+  assert.equal(node(PHASE_A, ["lessons", pack, "--request", path.join(W, "intent/raw.md")]).code, 0);
+  put(file, head + row("2026-07-10", "Dates are equal → keep the entry order") + totals + accents); // the other session
+  put(path.join(W, "intent/discovery.md"), `# Discovery\nPack: ${pack}\n\n## Pack lessons\n| Lesson | Verdict |\n|---|---|\n| lessons.md:8 | applies: names are sorted |\n`);
+  const go = (n: number): string => {
+    put(path.join(W, "retro.md"), retro(pack, `| L-1 | T-1 | EDIT lessons.md:${n} | Names have accents → sort with localeCompare vi | https://help.example/b |`));
+    return node(PHASE_A, ["lessons", "apply", W, "--wave", "w1", "--today", "2026-07-15"]).out;
+  };
+  const before = read(file);
+  // The number of the reading at the start: line 8 was the accents lesson, and the new words say so.
+  has(go(8), "L-1: the lesson of lessons.md:8 is line 9 now");
+  has(read(file), "Totals differ → compare every line");
+  has(read(file), "Dates are equal → keep the entry order");
+  has(read(file), "Names have accents → sort with localeCompare vi");
+  assert.doesNotMatch(read(file), /use the Vietnamese alphabet/);
+  // The number of the file as it is today: the same row, not the one that stood there before.
+  put(file, before);
+  has(go(9), "edited: lessons.md:9");
+  has(read(file), "Dates are equal → keep the entry order");
+  // Words that fit neither lesson, and a CONFIRM, which has none: both lessons are quoted and nothing is written.
+  put(file, before);
+  put(path.join(W, "retro.md"), retro(pack, "| L-1 | T-1 | CONFIRM lessons.md:7 | seen again | https://help.example/b |"));
+  const out = node(PHASE_A, ["lessons", "apply", W, "--wave", "w1", "--today", "2026-07-15"]).out;
+  has(out, "Line 7 was “Totals differ → compare every line”; it is “Dates are equal → keep the entry order” now");
+  assert.equal(read(file), before);
+  // Read again: the number is the one of today.
+  node(PHASE_A, ["lessons", pack, "--request", path.join(W, "intent/raw.md")]);
+  put(path.join(W, "intent/discovery.md"), `# Discovery\nPack: ${pack}\n`);
+  has(go(9), "edited: lessons.md:9");
+  has(read(file), "Totals differ → compare every line");
+  assert.doesNotMatch(read(file), /use the Vietnamese alphabet/);
+});

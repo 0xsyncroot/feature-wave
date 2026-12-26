@@ -12,7 +12,18 @@ Chọn: P<n> — vì <lý do gắn với X và ràng buộc>.
 ## Breadboard
 | Place (màn/hộp thoại) | Affordance (nút, trường, thông báo) | Dẫn tới | Rule |
 |---|---|---|---|
-| <id> · <tên> | <…> | <place id> | R-n |
+| <id chữ thường> · <tên> | <…> | <place id> | R-n |
+
+## Đã có sẵn ở đâu
+<Mỗi màn đủ năm phần: bố cục, control, tương tác, vào/ra, trạng thái (from-existing.md). Tìm trong wiki, code rồi màn đang chạy. Đủ cả năm thì dựng thật, không vẽ prototype, kể cả màn mới. Gộp phần nào cùng một chỗ vào một dòng (`tất cả` khi cả năm phần cùng một chỗ).>
+| Place | Phần | Có sẵn ở (màn · `Tên` file:dòng · ảnh ref/ · trang wiki) | Khác chỗ đó |
+|---|---|---|---|
+| <id> | bố cục, trạng thái | <màn đang có> · `<Component>` <file:dòng> · ref/<ảnh>.png | <một câu, hoặc `không`> |
+| <id> | control | `<Control>` <file:dòng>, `<Control>` <file:dòng> | <…> |
+| <id> | tương tác, vào/ra | <màn đang có> · <file:dòng> · <URL trợ giúp> | <…> |
+| <id> | <phần> | chưa có: <thiếu gì; đã tìm những tên nào, ở đâu> (màn này được vẽ, không cần thêm dòng) | |
+| <id> | <phần> | vẽ ở <id màn đã vẽ phần này> | <…> |
+<Đủ mà vẫn muốn xem trước: `- Vẽ: <id> — <lý do>`.>
 
 ## Quy tắc (EARS)
 Mỗi quy tắc kết thúc bằng nguồn của nó: `· nguồn: intent.md:<n> | discovery.md:<n> (<nguồn gốc: file code:dòng, URL>) | decisions.md:<n> | D-n | UX-n | <file code:dòng> | <URL trợ giúp>`.

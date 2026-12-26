@@ -40,7 +40,7 @@ How the product behaves today, one file per domain (after OpenSpec). It is produ
 - Where: `<pack>/specs/<domain>/spec.md` when discovery.md names a pack, else `<repo>/docs/specs/<domain>/spec.md`.
 - Read it first: in Phase A, before code, run `node <skill>/scripts/living-spec.mjs show <domain>` (`--pack P` or `--root R`). spec/spec.md, written after Gate 2, then carries `Domain: <domain> · base: <fingerprint it printed, or new>`; the domain defaults to the wave slug.
 - Each `### R-n · …` rule heading of spec/spec.md is a delta: ADDED by default, or ends with `· delta: MODIFIED <domain>-<k>` / `· delta: REMOVED <domain>-<k>`, citing an id `show` printed.
-- `wave close` merges the deltas (`living-spec.mjs merge W`, `--dry-run` to preview). It refuses an unknown id and a living spec changed since the base: read it again, reconcile, update the base. Removed rules move to `## Removed`; nothing is deleted; a second merge adds nothing.
+- `wave close` merges the deltas (`living-spec.mjs merge W`, `--dry-run` to preview). Another wave may have closed on the same domain meanwhile: the merge goes through and lists what that wave changed, so read those rules against yours. It refuses an unknown id, a rule both waves change, and a file changed by hand: read it again, reconcile, update the base. Removed rules move to `## Removed`; nothing is deleted; a second merge adds nothing.
 - Never edit it by hand: a change of behaviour goes through a wave.
 
 ## Rules

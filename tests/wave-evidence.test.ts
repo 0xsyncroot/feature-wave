@@ -153,7 +153,8 @@ test("mismatch and convergence", () => {
   p.proof();
   p.asksDone();
   p.w.append("spec.md", "AC-8 | Additional criterion | verify: check | P1\n");
-  p.refused("build-id");
+  p.cli("build-id"); // no stage has it, so no build is stale; close asks for it
+  has(p.refused("close"), "Uncovered spec");
   p.cli("reopen", "S1", "--reason", "spec changed");
   p.cli("start", "S1");
   p.proof();

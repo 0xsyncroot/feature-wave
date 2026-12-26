@@ -162,6 +162,49 @@ test("a stale fingerprint is refused", () => {
   lacks(read(p.living), SLUG);
 });
 
+test("two waves of one domain: only a rule both of them change stops the second", () => {
+  const p = project(), shown = base(p.seed()), other = path.join(p.root, ".wave", "other-wave");
+  put(path.join(other, "LAYOUT"), "2\n");
+  put(path.join(other, "intent/discovery.md"), "# Discovery\nPack: none · Help sites searched: none\n");
+  put(path.join(other, "spec/spec.md"), spec(shown, ADD, MOD)); // changes orders-1, adds one
+  ok(p.cli("merge", other));
+  p.writeSpec(shown, MOD);
+  const r = p.merge();
+  assert.equal(r.code, 1, r.out);
+  has(r.stderr, "that rule was modified by wave other-wave after this wave read it");
+  p.writeSpec(shown, ADD);
+  const second = p.merge();
+  ok(second);
+  has(second.stdout, "orders-1 (modified by wave other-wave)");
+  has(read(p.living), "wave other-wave");
+  has(read(p.living), `wave ${SLUG}`);
+});
+
+test("a rule edited by hand between the merges of other waves stops a wave that read an older version", () => {
+  const p = project(), shown = base(p.seed()), before = read(p.living);
+  const other = (name: string, line: string, rule: string): void => {
+    const w = path.join(p.root, ".wave", name);
+    put(path.join(w, "LAYOUT"), "2\n");
+    put(path.join(w, "intent/discovery.md"), "# Discovery\nPack: none · Help sites searched: none\n");
+    put(path.join(w, "spec/spec.md"), spec(line, rule));
+    ok(p.cli("merge", w));
+  };
+  const byHand = (): void => { const s = read(p.living), t = s.replace("ask to confirm", "ask twice"); assert.notEqual(s, t); put(p.living, t); };
+  const now = (): string => base(p.cli("show", "orders", "--root", p.root));
+  const refused = (): void => { const r = p.merge(); assert.equal(r.code, 1, r.out); has(r.stderr, "not through a wave"); lacks(read(p.living), SLUG); };
+  p.writeSpec(shown, REM); // orders-2, the rule edited by hand
+
+  other("wave-a", shown, ADD);
+  byHand(); // after the last merge
+  refused();
+  other("wave-b", now(), ADD); // read the edited version, so its own merge is right
+  refused();
+
+  put(p.living, before);
+  for (const [n, name] of [["wave-c", shown], ["wave-d", ""]]) other(n!, name || now(), ADD);
+  ok(p.merge()); // the same two merges without an edit in between
+});
+
 test("a missing base is refused when the living spec exists", () => {
   const p = project();
   p.seed();
