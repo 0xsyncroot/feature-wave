@@ -54,7 +54,12 @@ function changeSince(old: Built, cur: Built, names: string[], out: string): stri
   const parts = names.map((name) => {
     const [a, b] = [old, cur].map((x) => (isFile(inFolder(x.dir, name)) ? inFolder(x.dir, name) : "/dev/null")) as [string, string];
     if (a === b) return "";
-    try { return child("git", ["diff", "--no-index", "--no-color", "--", a, b]).stdout.replaceAll(a.replace(/^\//, ""), name).replaceAll(b.replace(/^\//, ""), name); } catch { return ""; }
+    let said: string;
+    try { said = child("git", ["diff", "--no-index", "--no-color", "--", a, b]).stdout; } catch { return ""; }
+    if (!said) return "";
+    // the head names the copies, quoted on Windows and for a name like đơn.py: write it for the file they are copies of
+    const at = said.search(/^@@ /m), side = (copy: string, as: string): string => (copy === "/dev/null" ? copy : `${as}/${name}`);
+    return `diff --git a/${name} b/${name}\n--- ${side(a, "a")}\n+++ ${side(b, "b")}\n` + (at < 0 ? "(no text to compare)\n" : said.slice(at));
   }).filter(Boolean);
   if (!parts.length) return "";
   fs.writeFileSync(out, parts.join("\n"));

@@ -170,7 +170,8 @@ test("a later round reads only the change, and every review is made by somebody 
   p.root.write("names.py", "names=['b','a']");
   p.init();
   p.cli("plan", "S1", "--ac", "AC-1", "--inputs", "names.py");
-  p.cli("assign", "S1", "b-api", "items.py");
+  p.root.write("đơn.py", "x=1\n"); // git quotes this name, as it does every path on Windows
+  p.cli("assign", "S1", "b-api", "items.py", "đơn.py");
   p.w.append("spec.md", "\nAC-2 | Names | verify: python3 names.py | P1 | S2\n### S1: items\n### S2: names\n");
   p.cli("plan", "S2", "--ac", "AC-2");
   p.cli("assign", "S2", "b-web", "names.py");
@@ -195,11 +196,12 @@ test("a later round reads only the change, and every review is made by somebody 
   await pass(second, 2);
 
   p.root.write("items.py", "items=[2,1]\nprint(items)\n");
+  p.root.write("đơn.py", "x=2\n");
   const third = call().args, code = mission(third.jobs[0].prompt);
-  has(code, "Since code-S1-r2.md (it passed) only this changed: items.py");
+  has(code, "Since code-S1-r2.md (it passed) only this changed: items.py, đơn.py");
   const patch = read(/The change: (.+?\.patch)\./.exec(code)![1]!);
   has(patch, "+print(items)");
-  has(patch, "items.py");
+  has(patch, "--- a/items.py\n+++ b/items.py\n@@", "--- a/đơn.py\n+++ b/đơn.py\n@@ -1 +1 @@\n-x=1\n+x=2");
   lacks(patch, "scratch");
   await pass(third, 3);
 
