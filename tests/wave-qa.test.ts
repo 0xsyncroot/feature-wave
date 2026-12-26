@@ -528,7 +528,7 @@ test("nothing is taken over when what every test shares has changed, and the run
     q.mkdir(f.includes("/") ? f.replace(/\/[^/]*$/, "") : ".");
     q.write(f, "export default {};\n");
     const said = start(`h${i}`);
-    has(said, "changed since r1: ", f.replace("../", ""));
+    has(said, "changed since r1: ", f.replaceAll("../", ""));
     lacks(said, "already passed");
     q.rm(f);
     p.qa("abort", SLUG, "--run", `h${i}`, "--reason", "only looked");
