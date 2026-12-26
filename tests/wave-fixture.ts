@@ -103,13 +103,16 @@ export class Project {
 
   // ---- the commands
 
+  /** What the last command said beside its output. */
+  beside = "";
   /** Runs `wave <cmd> check-wave …`, checks how it ended and gives what it printed. */
   call(ok: boolean, cmd: string, args: string[], o: { cwd?: string; env?: NodeJS.ProcessEnv } = {}): string {
     this.before(cmd, args);
     const r = node(this.wave, [cmd, SLUG, ...args], { cwd: this.root.dir, ...o });
     assert.equal(r.code === 0, ok, `wave ${cmd} ${args.join(" ")} ended with ${r.code}\n${r.out}`);
     if (!ok) assert.doesNotMatch(r.stderr, /^ {4}at /m, "a refusal, not a crash");
-    return r.out.trim();
+    this.beside = r.stderr;
+    return (ok && cmd === "stage-check" ? r.stdout : r.out).trim(); // its stdout is the call of the workflow
   }
   cli(cmd: string, ...args: string[]): string { return this.call(true, cmd, args); }
   /** The same for a command that must refuse. */

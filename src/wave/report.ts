@@ -9,6 +9,7 @@ import { standing } from "./resume.js";
 import { indexWrite } from "./rounds.js";
 import { fileHash } from "./scope.js";
 import { buildId, fresh, phases, ready, stagesOf, strategy } from "./stages.js";
+import { testDesign } from "./tester.js";
 import { Dict, dict, dumps, errText, fixed3, Float, floatText, glob, isFile, isRefusalOrOs, num, read, Refusal, stem, textOf, truthy } from "./values.js";
 
 /** Files a delivery explained at close that changed since. */
@@ -54,6 +55,8 @@ export function nextActions(w: string, d: Dict): Dict[] {
       result.push(dict({ stage: sid, action: "blocked", reason: errText(e) }));
     }
   }
+  const test = result.some((r) => ["start", "execute-or-verify"].includes(r.at("action"))) ? testDesign(w, d) : null;
+  if (test) result.push(dict({ action: "design-tests", beside: "the build", why: test.why, call: test.call }));
   return result.length ? result : [dict({ action: "converge-and-close", full_qa: !tiered(d) || d.at("tier") === "L" || d.at("release") })];
 }
 

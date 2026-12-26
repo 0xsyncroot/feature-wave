@@ -5,10 +5,11 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { fullmatch, print, search, strip } from "../lib/py.js";
+import { eprint, fullmatch, print, search, strip } from "../lib/py.js";
 import { check, child, hashFile, HERE, L, layout, mkdirs, P, planPrint, ROOT, scoped } from "./base.js";
 import { ruleLines } from "./rules.js";
 import { acRows, auditVerdict, bound, missionScreens, nobodyDrew, reviewVerdict, risks, snaps, stageFiles, stageAudits } from "./stages.js";
+import { testRun } from "./tester.js";
 import { Dict, dict, dumps, glob, isFile, loads, nameOf, parent, read, Refusal, rel, size, truthy } from "./values.js";
 
 const TITLES: Record<string, string> = { code: "Code review", security: "Security review" };
@@ -131,6 +132,8 @@ export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: st
     scriptPath: path.join(parent(HERE), "workflows", "stage-check.js"),
     args: dict({ stage: sid, snapshot: sig, jobs, challenge: filed("challenge", challenge) }),
   }), { ascii: false, indent: 2 }));
+  const test = testRun(d, sid, run, n > 1); // apart from the call, which is made as it is
+  if (test) eprint(test);
 }
 
 /** The workflow's return value, alone or inside the file Claude Code keeps of the run. */

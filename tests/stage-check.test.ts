@@ -181,10 +181,13 @@ test("a later round reads only the change, and every review is made by somebody 
   const pass = async (args: Json, n: number): Promise<void> => {
     save(p, true, await runs(args, (_, o) => (o.agentType === "qa-engineer" ? audited(p, args.snapshot, "PASS", n) : clean)));
   };
-  await pass(call().args, 1);
+  const first = call().args;
+  has(p.beside, "Stage S1 is built: use it freely, then run its cases. App: x");
+  await pass(first, 1);
 
   p.root.write("names.py", "names=['a','b']"); // the file of S2, which S1 only reads
   const second = call().args;
+  has(p.beside, "The repairs of S1 are in: run the failed cases again");
   assert.deepEqual(second.jobs.map((j: Json) => j.kind), ["code", "audit"], "what S1 reads has changed: the script passes nothing by itself");
   assert.equal(p.w.names("review", /^code-S1-r2/).length, 0);
   has(mission(second.jobs[0].prompt), "Since code-S1-r1.md (it passed) only this changed: names.py");

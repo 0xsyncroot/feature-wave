@@ -194,7 +194,14 @@ test("new wave needs cases and smoke, and heeds a review of the cases", () => {
   const p = new Project();
   p.autoQa = false;
   p.init();
-  has(p.cli("start", "S1"), "The test engineer has work beside the builders, from now: no test cases"); // no test cases yet: the build and the test design run side by side
+  const started = p.cli("start", "S1"), call: Json = JSON.parse(/^\{\n[\s\S]*?^\}$/m.exec(started)![0]);
+  has(started, "in the same message as the builders' calls, also when you build the stage yourself");
+  assert.equal(call.subagent_type, "test-engineer");
+  has(call.prompt, `init ${SLUG} --wave ${SLUG}`, "- S1 · AC-1 · built by b-api (Software Engineer)");
+  const next = (): Json[] => JSON.parse(p.cli("next"));
+  assert.deepEqual(next().map((x) => x.action), ["execute-or-verify", "design-tests"]);
+  assert.equal(next()[1]!.call.prompt, call.prompt);
+  has(p.cli("resume"), `td-${SLUG} · Test Engineer · no test cases`);
   has(p.proof(false), "test cases not ready for the stage smoke: no test cases");
   p.autoQa = true;
   const cases = p.fixtureCases()!, q = p.q();
@@ -206,6 +213,7 @@ test("new wave needs cases and smoke, and heeds a review of the cases", () => {
   q.write("testcases.yml", JSON.stringify(doc));
   has(p.proof(false), "testcases.md older than testcases.yml");
   p.qa("lint", SLUG);
+  assert.deepEqual(next().map((x) => x.action), ["execute-or-verify"], "the cases are there");
   has(p.proof(false), "stage smoke: P0 test case(s) of S1 not passing");
   q.write("testcases.md", "hand edit\n");
   has(p.proof(false), "testcases.md edited by hand");

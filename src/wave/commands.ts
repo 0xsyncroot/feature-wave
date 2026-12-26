@@ -8,11 +8,12 @@ import {
   run, save, scoped, script, tiered, TRACE, v2,
 } from "./base.js";
 import { acText, conceptGuard, fidelityLine, fidelityProblems, gateCheck, specGuard, specState, traceCmd, traceGuard, type TraceOptions } from "./chain.js";
-import { notRunHere, qaDesign, stillNotRun, qaFailedSince, qaFailures, qaSlugs, qaStatus, smokeCheck } from "./qa.js";
+import { notRunHere, stillNotRun, qaFailedSince, qaFailures, qaSlugs, qaStatus, smokeCheck } from "./qa.js";
 import { budget, movedSince, nextActions, persist, report, summary } from "./report.js";
 import { stageCheck, stageCheckSave } from "./check.js";
 import { learned, retroProblems, retroWrite, unexplained } from "./retro.js";
 import { seats, takeOver } from "./resume.js";
+import { testDesign } from "./tester.js";
 import { indexWrite } from "./rounds.js";
 import { ruleNote } from "./rules.js";
 import { copyHome } from "./trees.js";
@@ -299,8 +300,10 @@ function start(w: string, d: Dict, sid: string): void {
   d.at("running").push(sid);
   const mine = (d.at("stages") as Dict).at(sid).at("owners").has("lead") ? missionScreens(w, sid, "builder") : ""; // the lead gets no mission
   if (mine) print(strip(mine));
-  const cases = tiered(d) || d.get("rules", 1) < 3 ? null : qaDesign(d).why;
-  if (cases) print(`The test engineer has work beside the builders, from now: ${cases}. wave verify needs the cases, and written after the build they are waited for`);
+  const test = testDesign(w, d);
+  if (test?.begun) print(`The test engineer has work beside the builders, from now: ${test.why}. No live agent: wave next ${d.at("slug")} prints its call`);
+  else if (test) print("Send this in the same message as the builders' calls, also when you build the stage yourself: the test cases are written while it is built, " +
+    `and wave verify needs them.\n${dumps(test.call, { ascii: false, indent: 2 })}`);
   const others = startable(w, d);
   if (others.length) print(`Can start now too, nothing holds them: ${others.join(", ")} (wave start each, one builder per owner at the same time)`);
 }
