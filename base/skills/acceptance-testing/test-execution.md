@@ -69,18 +69,20 @@ File filters are regexes over the whole path: `npx playwright test report` also 
 
 **Parallel executors on one DB:** give each its own data scope (e.g. `QA_SCOPE=web` / `QA_SCOPE=adm`, prefix `e2e-qa-<scope>-`) and make the project teardown clean only that scope — otherwise one executor's teardown deletes the other's data mid-run. Manual cleanup without tests: `QA_SCOPE=<s> QA_SLUG=<slug> QA_RUN=cleanup npx playwright test --grep @__none__ --pass-with-no-tests` (global teardown still runs).
 
-**Final run = one run id with every ready TC** (all specs, one scope) plus a `manual.yml` that carries the manual/blocked rows (gates, mobile lane, branches the environment cannot reach) — that is the run the exit criteria read.
+**Final run = one run id with every ready TC** (all specs, one scope; in a wave `qa.mjs start --build-id` prints what is left to run: always the P0 cases, and every case whose earlier pass no longer holds because its files, its test, a shared helper or the environment changed; `collect` adds the other results) plus a `manual.yml` that carries the manual/blocked rows (gates, mobile lane, branches the environment cannot reach) — that is the run the exit criteria read.
 
 1. **Dry**: `--list` — every ready TC has a test; tests compile.
 2. **Smoke**: `--grep @P0 --max-failures=<n>` — the whole P0 set, fail fast on environment breakage. In wave mode: per stage, right after its gate, `--grep "@P0.*@S<n>|@S<n>.*@P0"` or the TC list from `qa.mjs select <slug> --stage S<n>`.
-3. **Full**: all ready TCs, only after the smoke is clean (or its failures are filed).
+3. **Full**: all ready TCs, only after the smoke is clean (or its failures are filed). In a wave: in the last stage, at the same time as `wave stage-check`, all ready cases but that stage's P0 ones, which the QA engineer runs. Use your own account and records. A case that changes what others read (a limit, a switch, the clock) waits until the audit has ended, and one that fails while the audit is on the app runs once more alone before it is filed. No product file is touched until both have ended.
 4. **Flaky check**: a failure you cannot explain → `--repeat-each 3 --grep @<TC>`; report the ratio.
 
 Speed levers (use them; record which in STATUS):
-- File each defect **as soon as it reproduces twice** — do not wait for the run to finish; builders start fixing while you continue.
+- File each defect **as soon as it reproduces twice** — do not wait for the run to finish. In a wave the lead gathers them with the findings of the reviews into one repair round.
 - `workers` from `profile.run.workers` (default 1). Raise it only when every test seeds its own data and no test asserts global counts.
 - Reuse `storageState`; reuse the running dev stack; one browser (Chromium) unless the profile lists more.
 - Re-runs use `qa.mjs select` (confirmation + regression), not the full suite; the full suite runs once at the end on the hand-over build.
+- Look for what makes a run long before you repeat it: a case that waits out a real limit (60 seconds, a day) sets a short limit through the product's own setting where it has one, and stays alone in waiting for the real one; the project's whole check command (build, lint, unit tests) is CI and no case; cases that wait and share no data run beside each other.
+- A red case is read before the product is touched: is the test wrong or the product? A repaired test needs its own case again, not the suite.
 - Long run (> 30 min) → tell the lead the ETA first and run it in the background with a completion line to wait on.
 
 ## 6 Collect results; manual and mobile lane

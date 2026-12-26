@@ -116,3 +116,86 @@ test("a result of another stage or build is refused", async () => {
   has(save(p, false, { plan: 1 }), "not a result of the stage-check workflow");
   await assert.rejects(runs({ stage: "S1" }, () => null), /unchanged/);
 });
+
+test("only the plan of its own stage makes a build stale", () => {
+  const p = new Project();
+  p.init();
+  p.w.append("spec.md", "\n### S1: items\nkeep the order\n### S2: names\nsort the names\n## Risks\nsecurity: none — a list\n## Change log\n");
+  p.cli("start", "S1");
+  p.proof();
+  const id = p.cli("build-id");
+  p.w.append("spec.md", "- 2026-01-02 · a note · nothing else\n");
+  const st = p.state();
+  st.stages.S1.limit = "vendor sandbox is down"; // a note in the ledger is no new build
+  p.setState(st);
+  assert.equal(p.cli("build-id"), id, "a line of the Change log is no other build");
+  p.w.edit("spec.md", "sort the names", "sort the names by date");
+  assert.equal(p.cli("build-id") === id, false, "the wave has another plan");
+  p.w.edit("spec.md", "keep the order", "keep the order of entry");
+  has(p.refused("build-id"), "S1: missing or stale verification");
+  p.w.edit("spec.md", "keep the order of entry", "keep the order");
+  p.cli("build-id");
+  p.w.edit("spec.md", "security: none — a list", "security: none — a short list");
+  has(p.refused("build-id"), "S1: missing or stale verification");
+});
+
+test("a section or a line for two stages counts for both", async () => {
+  Object.assign(globalThis, { __EDITION__: "solo" }); // set by the bundler
+  const { planFor } = await import("../src/wave/base.js"), { dict } = await import("../src/wave/values.js");
+  const d = dict({ stages: dict({ S1: dict({ ac: ["AC-1"] }), S2: dict({ ac: ["AC-2"] }) }) });
+  const plan = "## Stages\n### S1 + S2: both\nshared\n### S1: a\nfirst\n### S2: b\nsecond\n### Contracts\nfield\n## Checks\nAC-1, AC-2: one\n- AC-1 | two\n- AC-2 | three\n## Change log\n- note\n";
+  const of = (sid: string | null): string => planFor(d, plan, sid);
+  for (const x of ["shared", "second", "field", "one", "three"]) has(of("S2"), x);
+  for (const x of ["first", "two", "note"]) lacks(of("S2"), x);
+  for (const x of ["shared", "first", "second", "two", "three"]) has(of(null), x);
+  lacks(of(null), "note");
+});
+
+test("a wave begun before rules 5 keeps its own way of telling builds apart", () => {
+  const p = new Project();
+  p.init();
+  const st = p.state();
+  st.rules = 4;
+  p.setState(st);
+  p.w.append("spec.md", "\n## Change log\n");
+  p.cli("start", "S1");
+  p.proof();
+  p.cli("build-id");
+  p.w.append("spec.md", "- 2026-01-02 · a note\n");
+  has(p.refused("build-id"), "S1: missing or stale verification");
+});
+
+test("a later round reads only the change, and every review is made by somebody who read the build", async () => {
+  const p = new Project();
+  p.root.write("names.py", "names=['b','a']");
+  p.init();
+  p.cli("plan", "S1", "--ac", "AC-1", "--inputs", "names.py");
+  p.cli("assign", "S1", "b-api", "items.py");
+  p.w.append("spec.md", "\nAC-2 | Names | verify: python3 names.py | P1 | S2\n### S1: items\n### S2: names\n");
+  p.cli("plan", "S2", "--ac", "AC-2");
+  p.cli("assign", "S2", "b-web", "names.py");
+  p.cli("start", "S1");
+  p.buildNotes();
+  p.w.names("review", /^code-S1/).forEach((n) => fs.rmSync(p.w.at(`review/${n}`)));
+  const call = (): Json => JSON.parse(p.cli("stage-check", "S1", "--env", "runtime-v1", "--run", "x"));
+  const pass = async (args: Json, n: number): Promise<void> => {
+    save(p, true, await runs(args, (_, o) => (o.agentType === "qa-engineer" ? audited(p, args.snapshot, "PASS", n) : clean)));
+  };
+  await pass(call().args, 1);
+
+  p.root.write("names.py", "names=['a','b']"); // the file of S2, which S1 only reads
+  const second = call().args;
+  assert.deepEqual(second.jobs.map((j: Json) => j.kind), ["code", "audit"], "what S1 reads has changed: the script passes nothing by itself");
+  assert.equal(p.w.names("review", /^code-S1-r2/).length, 0);
+  has(mission(second.jobs[0].prompt), "Since code-S1-r1.md (it passed) only this changed: names.py");
+  has(mission(second.jobs[1].prompt), "name the earlier report as its evidence");
+  await pass(second, 2);
+
+  p.root.write("items.py", "items=[2,1]\nprint(items)\n");
+  const third = call().args, code = mission(third.jobs[0].prompt);
+  has(code, "Since code-S1-r2.md (it passed) only this changed: items.py");
+  const patch = read(/The change: (.+?\.patch)\./.exec(code)![1]!);
+  has(patch, "+print(items)");
+  has(patch, "items.py");
+  lacks(patch, "scratch");
+});

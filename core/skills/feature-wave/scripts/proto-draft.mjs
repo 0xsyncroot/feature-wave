@@ -18,7 +18,7 @@ const FRAMES = { web: 'Web app', phone: 'Phone app', page: 'Single page' };
 const frame = args.frame || 'web';
 if (!FRAMES[frame]) { console.error('--frame: web, phone or page'); process.exit(2); }
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const { places, states, cited, main, order, title } = readReq(args.req);
+const { places, states, cited, citedAll, main, order, title } = readReq(args.req);
 // A pack with ui/theme.css restyles the default set, so the draft can use its controls; its shell is the first pattern with {{content}}.
 const packUi = args.pack && args.pack !== 'default' ? [join(resolve(String(args.pack).replace(/^~(?=\/)/, process.env.HOME || '~')), 'ui'), resolve(String(args.pack))].find((d) => existsSync(join(d, 'theme.css'))) : null;
 const shell = packUi && existsSync(join(packUi, 'components.md')) ? read(join(packUi, 'components.md')).split(/^### +/m).find((x) => x.includes('{{content}}'))?.split('\n')[0].trim() : null;
@@ -40,14 +40,14 @@ function control(item, pid) {
 function draft(p) {
   const s = states[p.id] || {}, body = [], actions = [], linked = new Set();
   for (const row of p.rows) {
-    const to = cited(row.to).filter((x) => x !== p.id); // the n-th button leads to the n-th place of the cell
+    const to = citedAll(row.to).filter((x) => x !== p.id); // the n-th button leads to the n-th place of the cell; one nobody draws is a dead button
     for (const item of split(row.items)) {
       if (kindOf(item) !== 'button') { body.push(control(item, p.id)); continue; }
       const go = to.find((x) => !linked.has(x));
       if (go) linked.add(go);
-      actions.push(button(label(item), go ? `data-go="${go}"` : 'data-static', !actions.length));
+      actions.push(button(label(item), go && places.has(go) ? `data-go="${go}"` : 'data-static', !actions.length));
     }
-    for (const x of to) if (!linked.has(x)) { linked.add(x); actions.push(button(places.get(x).title, `data-go="${x}"`, !actions.length)); }
+    for (const x of to) if (!linked.has(x) && places.has(x)) { linked.add(x); actions.push(button(places.get(x).title, `data-go="${x}"`, !actions.length)); }
   }
   const alt = Object.keys(s), swap = alt.filter((k) => k !== 'error' && k !== 'many'); // these replace the content; an error and a long list sit with it
   const view = { empty: (t) => `<div class="${own ? '' : 'ui-empty'}" data-state="empty" data-show-if="view=empty"><p>${esc(t)}</p></div>`,

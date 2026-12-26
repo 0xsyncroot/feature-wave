@@ -65,7 +65,7 @@ Whoever checks never wrote the work they judge. A script, not an agent, decides 
 | Part | What happens | What you can open | Who passes it |
 |---|---|---|---|
 | **1. Intent** | The agent finds out how the product works today and what the real problem is | `intent.md` | A reviewer agent |
-| **2. Requirement and prototype** | It writes the rules and builds a clickable prototype from your product's own controls | `req.md`, `prototype.html` | Two reviewer agents |
+| **2. Requirement and prototype** | It writes the rules, and builds a clickable prototype of the screens your product has no example of | `req.md`, `prototype.html` | Two reviewer agents |
 | **3. Build** | It plans, builds and checks the result on the running product, in more than one stage when the work is large | the working build | Scripts and checker agents |
 | **4. Test** | It designs test cases while the build runs, then runs them and repairs what fails | `testcases.md`, `report.html` | A script, from the results |
 | **5. Lessons** | It writes what it learned into the product's notes for the next wave | `lessons.md` | A script |
@@ -113,7 +113,7 @@ Every flow below uses the same mechanism:
 1. **A script refuses first.** It checks form, sources and links between files. The same input always gives the same answer.
 2. **An agent that did not write the work tries to prove it wrong.** It gets the files, not the conversation. Each finding needs evidence and the smallest fix.
 3. **The author repairs, the reviewer checks the change.** The rounds are limited, so it cannot go on for ever.
-4. **A pass counts for one exact version.** Change the file and the review no longer counts.
+4. **A pass counts for what it looked at.** Change that and it is checked again, but only the change is read. A review stays valid when another part of the work moved.
 
 This is review, not a debate: reviewers report separately and do not talk to each other. Only in the build are the findings themselves challenged by one more agent.
 
@@ -273,6 +273,16 @@ The order of thinking is: **options → screens → rules → states → what we
 
 ![The lead writes req.md, a script checks sources, an independent reviewer tries to prove each rule wrong, blockers go back to req.md.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/challenge-2-req-solo.svg)
 
+### Which screens get a prototype
+
+![For each screen of req.md the lead asks whether the product has its layout, controls, way of working, way in, out and back, and states already. All five found: the screen is built directly. One missing: that screen is drawn first. Both ways meet at Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/draw-or-build.svg)
+
+Only the ones nobody can picture yet. A new screen needs no drawing when the product already has that layout, those controls and that way of working somewhere: then the parts only have to be put together. The agent looks for each part in the help pages, then in the code, then in the running program, and writes down the exact place. A script checks that each place is really there, and a UX designer opens them to see whether they do the same job.
+
+- **All five parts found:** the screen is built directly. At Gate 2 you see the real screen it follows and one sentence on what is different. You can still ask to see it drawn.
+- **One part missing:** that screen is drawn, the others are not.
+- **The builder does not go by taste.** It gets the places and fixed instructions: open each of them, write down how the product does labels, errors, buttons, tables and empty screens, use the same components, make up nothing, and hand over both screens side by side. When a part turns out to be missing, it says so and that part is drawn.
+
 ### How `prototype.html` is made
 
 1. **Draw the screens.** With Claude Design when your account has it: one canvas with every screen and state, which you can change by hand. Otherwise a script drafts them from `req.md` and the agent lays them out.
@@ -341,6 +351,8 @@ The order of thinking is: **approved rule → criterion → task → failing che
 
 The plan is challenged when it carries risk: a shared interface, a data change, a step that cannot be undone or more than one builder. The comparison with what was approved and the check of every stage always run.
 
+**Repairs are collected.** While the reviewers read, the test engineer runs the rest of the cases. What all of them found on one build is repaired in one go, and the full check runs once after the last repair, not after each.
+
 Which builders join is up to the plan: see [who does the work](#who-does-the-work). In Claude Code the agents carry the same names in small letters, such as `backend-engineer`. The Researcher is Claude Code's own `general-purpose` agent.
 
 [Every check and what it catches](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md)
@@ -406,7 +418,7 @@ How the techniques look on the shipping example:
 
 **One test engineer does all of it.** The agent that writes the cases also uses the app freely, the way people would, and then runs them. A QA engineer reads the cases first only when a wrong one would cost money, data or access. Whatever the cases say, a QA engineer tries every built stage on the real app.
 
-**When a case fails,** the tester reproduces it twice and writes a defect report with the steps and the evidence. Every reported defect has a check of its own, which turns green when the defect is gone. The builder repairs it. Then the failed case runs again, together with the cases the repair could affect. The tester never changes the product and never softens an expected result.
+**When a case fails,** the tester reproduces it twice and writes a defect report with the steps and the evidence. Every reported defect has a check of its own, which turns green when the defect is gone. The builder repairs it. Then the failed case runs again, together with the cases the repair could affect. The final run repeats the most important cases (P0) on the build that is handed over. It takes over the others when they passed before and nothing they depend on has changed. The tester never changes the product and never softens an expected result.
 
 ### Test something that is already built
 

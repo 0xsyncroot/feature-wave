@@ -1,14 +1,15 @@
 /**
  * `wave stage-check`: every check of a built stage as one call of the stage-check workflow. The script decides who checks and
  * writes each mission, so no checker is forgotten; with --save it turns the result into the reports `wave verify` reads.
+ * A later round reads what changed since the last one: the files of every checked build are kept in the wave's scratch folder.
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fullmatch, print, search, strip } from "../lib/py.js";
-import { check, HERE, L, layout, mkdirs, P, ROOT } from "./base.js";
+import { check, child, hashFile, HERE, L, layout, mkdirs, P, planPrint, ROOT, scoped } from "./base.js";
 import { ruleLines } from "./rules.js";
-import { auditVerdict, bound, missionScreens, risks, stageFiles, stageAudits } from "./stages.js";
-import { Dict, dict, dumps, isFile, loads, nameOf, parent, read, Refusal, rel, truthy } from "./values.js";
+import { acRows, auditVerdict, bound, missionScreens, nobodyDrew, reviewVerdict, risks, snaps, stageFiles, stageAudits } from "./stages.js";
+import { Dict, dict, dumps, glob, isFile, loads, nameOf, parent, read, Refusal, rel, size, truthy } from "./values.js";
 
 const TITLES: Record<string, string> = { code: "Code review", security: "Security review" };
 /** One line of text, with paths as the project sees them. */
@@ -18,8 +19,46 @@ const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
 /** The rounds a check of this stage has so far, and the next number. */
 const earlier = (w: string, kind: string, sid: string): string[] =>
   (kind === "audit" ? stageAudits(w, sid) : stageFiles(P(w, "review"), kind, sid)).filter((f) => f.endsWith(".md"));
-const next = (w: string, kind: string, sid: string): number =>
-  Math.max(0, ...earlier(w, kind, sid).map((f) => Number(/-r(\d+)\.md$/.exec(f)?.[1] ?? 1))) + 1;
+const roundOf = (f: string): number => Number(/-r(\d+)\.md$/.exec(f)?.[1] ?? 1);
+const newest = (files: string[]): string | undefined => files.reduce<string | undefined>((a, f) => (a !== undefined && roundOf(a) > roundOf(f) ? a : f), undefined);
+const next = (w: string, kind: string, sid: string): number => Math.max(0, ...earlier(w, kind, sid).map(roundOf)) + 1;
+
+/** What a checked build was made of: the hash of each file, and of the plan and criteria it was judged by. */
+interface Built { snapshot: string; ask: string; files: Record<string, string | null>; dir: string }
+const COPY_MAX = 1024 * 1024;
+const PRIVATE = /(^|\/)\.env|\.(pem|key|p12|pfx)$|secret|credential/i; // no copy of these: only their hash is kept
+const inFolder = (dir: string, name: string): string => path.join(dir, "files", ...name.split("/"));
+
+function keepBuild(w: string, d: Dict, sid: string, sig: string, dir: string): Built {
+  const st: Dict = d.at("stages").at(sid), own = ([...(st.at("owners") as Dict).values()].flat() as string[]), files: Built["files"] = {};
+  for (const name of new Set([...own, ...(st.at("inputs") as string[])])) {
+    const p = scoped(name);
+    files[name] = isFile(p) ? hashFile(p) : null;
+    if (!isFile(p) || !own.includes(name) || size(p) > COPY_MAX || PRIVATE.test(name)) continue;
+    mkdirs(parent(inFolder(dir, name)));
+    fs.copyFileSync(p, inFolder(dir, name));
+  }
+  const built: Built = { snapshot: sig, ask: planPrint(d, P(w, "plan"), sid) + acRows(w, st), files, dir };
+  fs.writeFileSync(path.join(dir, "build.json"), JSON.stringify(built));
+  return built;
+}
+function builtAs(w: string, sid: string, sig: string | undefined): Built | null {
+  for (const dir of glob(P(w, "scratch"), `check-${sid}-r*`)) {
+    try { const b = JSON.parse(read(path.join(dir, "build.json"))) as Built; if (b.snapshot === sig) return { ...b, dir }; } catch { /* checked before 6.12, or stopped half-way */ }
+  }
+  return null;
+}
+/** The change between two checked builds, for a reviewer who cannot run git. */
+function changeSince(old: Built, cur: Built, names: string[], out: string): string {
+  const parts = names.map((name) => {
+    const [a, b] = [old, cur].map((x) => (isFile(inFolder(x.dir, name)) ? inFolder(x.dir, name) : "/dev/null")) as [string, string];
+    if (a === b) return "";
+    try { return child("git", ["diff", "--no-index", "--no-color", "--", a, b]).stdout.replaceAll(a.replace(/^\//, ""), name).replaceAll(b.replace(/^\//, ""), name); } catch { return ""; }
+  }).filter(Boolean);
+  if (!parts.length) return "";
+  fs.writeFileSync(out, parts.join("\n"));
+  return out;
+}
 
 /** Prints the call of the stage-check workflow for this build. `patch` is the wave's diff, or null without git. */
 export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: string, patch: string | null): void {
@@ -35,14 +74,33 @@ export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: st
     `What it must do: ${acs} in ${P(w, "task")}` + (spec && isFile(spec) ? `, the scenarios in ${spec}` : "") + `; the stage in ${P(w, "plan")}.`,
     ...ruleLines(w, d, sid, read(P(w, "plan"))),
   ];
+  // each mission in its own file: the lead passes on a few paths instead of copying pages of text
+  const dir = path.join(P(w, "scratch"), `check-${sid}-r${Math.max(n, ...glob(P(w, "scratch"), `check-${sid}-r*`).map((x) => Number(/-r(\d+)$/.exec(x)?.[1] ?? 0) + 1))}`);
+  mkdirs(dir);
+  const cur = keepBuild(w, d, sid, sig, dir);
+  /** The newest round of a check, the build it read, and what changed since. */
+  const since = (kind: string): { last: string; passed: boolean; changed: string[]; old: Built } | null => {
+    const last = newest(earlier(w, kind, sid)), old = last === undefined ? null : builtAs(w, sid, snaps(last)[0]);
+    if (last === undefined || !old) return null;
+    return { last, old, passed: (kind === "audit" ? auditVerdict(last) : reviewVerdict(last)) === "PASS", changed: Object.keys({ ...old.files, ...cur.files }).filter((f) => old.files[f] !== cur.files[f]) };
+  };
   const before = (kind: string): string[] => {
-    const old = earlier(w, kind, sid);
-    return old.length ? [`Earlier rounds: ${old.join(", ")}. Say for each open item whether it is fixed. Keep its ID when the same defect is still there.`] : [];
+    const all = earlier(w, kind, sid), s = since(kind);
+    if (!all.length) return [];
+    const out = [`Earlier rounds: ${all.join(", ")}. Say for each open item whether it is fixed. Keep its ID when the same defect is still there.`];
+    if (!s) return out;
+    const patchFile = changeSince(s.old, cur, s.changed, path.join(dir, `since-${kind}.patch`));
+    out.push(`Since ${nameOf(s.last)} (${s.passed ? "it passed" : "it did not pass"}) only this changed: ${s.changed.join(", ") || "no file"}${s.old.ask === cur.ask ? "" : "; the plan or the criteria of this stage"}${patchFile ? `. The change: ${patchFile}` : ""}. ` +
+      (kind === "audit"
+        ? "Run the P0 cases again, and every criterion, screen and keep-working item the change can reach. For the others keep the row and name the earlier report as its evidence."
+        : "Read the change and what it reaches (callers, shared state, tests). What that round read and nothing touched since stands: do not read it again."));
+    return out;
   };
   const review = (kind: string, agentType: string, ask: string): Dict => dict({
     kind, agentType, prompt: [...shared, ...before(kind), ask, `Tests run by: qa-engineer → ${p0}`].join("\n"),
   });
-  const jobs = [review("code", "code-reviewer", "Review this change. List what you read under looked_at; what you could not judge goes under not_checked, never out of the report.")];
+  const jobs = [review("code", "code-reviewer", "Review this change. List what you read under looked_at; what you could not judge goes under not_checked, never out of the report." +
+    (nobodyDrew(w, sid) ? " Its screens were not drawn: they are put together from what the product has. A component, copied markup, a colour or a size made new where the product has one is a finding, with the one it should use." : ""))];
   if (risks(read(P(w, "plan"))).security.has(sid)) {
     jobs.push(review("security", "security-engineer", "Review the trust boundaries of this change: who may call it, with which tenant, input, secrets and failure defaults. The plan's Risks section says why this stage needs it."));
   }
@@ -57,13 +115,10 @@ export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: st
       `Write ${auditFile} and ${p0} as your instructions say, each with the line Snapshot: ${sig}. Minimum P0 level: E${st.get("p0_level", 3)}.`,
       ...(truthy(st.get("limit")) ? [`Recorded limit of this environment: ${st.at("limit")}. Try the real path once yourself first: if it runs, that is a P1 gap. ` +
         "If it does not, judge every criterion at the level this environment reaches and write in its row what was not run; that alone is no gap."] : []),
-    ].join("\n") + missionScreens(w, sid),
+    ].join("\n") + missionScreens(w, sid, "checker"),
   }));
   const challenge = [...shared, "Other reviewers reported the findings below. Try to refute each one from the code: is the triggering state reachable, does another line already handle it, does the approved behaviour ask for it? " +
     "Verdict `refuted` only with the path:line that proves it in the reason; otherwise `stands`. One verdict per key. Add no findings."].join("\n");
-  // each mission in its own file: the lead passes on a few paths instead of copying pages of text
-  const dir = path.join(P(w, "scratch"), `check-${sid}-r${n}`);
-  mkdirs(dir);
   const filed = (name: string, body: string): string => {
     const f = path.join(dir, `${name}.md`);
     fs.writeFileSync(f, body + "\n");

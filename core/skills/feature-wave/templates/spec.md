@@ -19,7 +19,7 @@ Domain: <mảng sản phẩm> · base: <12hex | new>   <!-- `living-spec.mjs sho
 - Kiểm: AC-<n> · <…>
 
 ## Màn và trạng thái
-<!-- `phase-a.mjs map <W>` in sẵn từng dòng từ prototype đã duyệt. Giữ mã; câu trong ngoặc kép đúng như đã duyệt; thêm dữ liệu để bản build vào được trạng thái đó. -->
+<!-- `phase-a.mjs map <W>` in sẵn từng dòng từ prototype đã duyệt, và từ req.md cho màn dựng từ cái có sẵn. Giữ mã; câu trong ngoặc kép đúng như đã duyệt; thêm dữ liệu để bản build vào được trạng thái đó. -->
 - P-<place> · <tiêu đề màn> · R-<n> · mở: <đường dẫn trong bản build>
 - P-<place>/error · "<câu chữ đã duyệt>" · R-<n> · dữ liệu: <cách đưa bản build vào trạng thái này>
 

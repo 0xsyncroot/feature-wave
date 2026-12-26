@@ -1,9 +1,9 @@
 /** Lead-only Feature Wave ledger. No shell evaluation of plan, evidence or project data. */
 import * as fs from "node:fs";
-import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Parser, type Values } from "./lib/args.js";
+import { Held, locked } from "./lib/lock.js";
 import { die, fullmatch, ljust, eprint, print, repr, resolve, run } from "./lib/py.js";
 import { builders, check, L, layout, LAYOUT, maintenanceNotice, POL, ROLES, ROOT, sameNameNotice, scoped, setRoot, stray } from "./wave/base.js";
 import { guard, idle } from "./wave/guard.js";
@@ -14,7 +14,7 @@ import { FAILURE_CLASSES, recommend, type RouteOptions } from "./wave/stages.js"
 import { ChildFailed, ChildTimeout, children, type Dict, dumps, errText, exists, isDir, isFile, isRefusalOrOs, loads, MissingKey, nameOf, read, Refusal, toFloat, truthy } from "./wave/values.js";
 
 export { roundReasons, roundVerdict } from "./wave/rounds.js";
-export { missionScreens, planScreens, screenProblems } from "./wave/stages.js";
+export { missionScreens, nobodyDrew, planScreens, screenProblems } from "./wave/stages.js";
 export { setRoot } from "./wave/base.js";
 
 function parser(): Parser {
@@ -61,7 +61,7 @@ function parser(): Parser {
   ap.sub("guard", "hook: adds a hint to a mission that seems to forbid tests, a workflow that writes product code and a reviewer called with a name, which puts it in the team; stops nothing (reads the hook input)");
   ap.sub("idle", "hook: a team member that says DONE while its task list or handoff says otherwise goes on, once per handoff (reads the hook input)");
   add("next", "JSON actions from current evidence");
-  add("build-id", "fingerprint verified build before full QA");
+  add("build-id", "fingerprint verified build before full QA").add("--files", { action: "true", help: "what a test result depends on, one hash per file, also before verify (qa.mjs takes results over while none of them changes)" });
   add("diff", "print the product diff since BASE (tracked + untracked, without .wave/.qa) for reviewers");
   add("files", "print the files this wave changed, for git add/commit --pathspec-from-file").add("--repo", { default: null });
   add("released", "record an observed authorized release, never deploy").add("--quote", quote).add("--target", quote).add("--evidence", quote);
@@ -197,47 +197,8 @@ function command(): void {
     return;
   }
   if (["next", "build-id", "check-spec", "diff", "files"].includes(cmd)) return operate(w, a);
-  locked(path.join(w, ".wave-lock"), cmd, () => {
-    operate(w, a);
-  });
-}
-
-const LOCK_WAIT = 5000; // several agents of one wave call `wave` at the same moment; a command takes well under a second
-const holder = (lock: string): { pid?: number; host?: string; cmd?: string } => {
-  try { return JSON.parse(fs.readFileSync(path.join(lock, "holder.json"), "utf8")); } catch { return {}; }
-};
-const HERE = `${os.hostname()} ${process.platform}`; // a process ID means nothing on another machine, in a container or across WSL
-const dead = (h: ReturnType<typeof holder>): boolean => {
-  if (h.host !== HERE || !h.pid) return false;
-  try { process.kill(h.pid, 0); return false; } catch (e) { return (e as NodeJS.ErrnoException).code === "ESRCH"; }
-};
-function take(lock: string, cmd: string): void {
-  for (const end = Date.now() + LOCK_WAIT; ;) {
-    try { fs.mkdirSync(lock); break; }
-    catch (e) { if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e; }
-    const h = holder(lock);
-    if (dead(h)) { // its command was killed: set the lock aside, unless someone else has just done so
-      const aside = `${lock}.${process.pid}`;
-      try { fs.renameSync(lock, aside); } catch { continue; }
-      if (holder(aside).pid !== h.pid) try { fs.renameSync(aside, lock); } catch { /* a third one has it by now */ }
-      fs.rmSync(aside, { recursive: true, force: true });
-      continue;
-    }
-    if (Date.now() > end) {
-      throw new Refusal(`${lock} is held${h.cmd ? ` by \`wave ${h.cmd}\` (process ${h.pid} on ${h.host})` : ""}. Run the command again when that one has ended; ` +
-        "if no `wave` command is running any more, delete that folder first");
-    }
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 + Math.random() * 100);
-  }
-  fs.writeFileSync(path.join(lock, "holder.json"), JSON.stringify({ pid: process.pid, host: HERE, cmd }));
-}
-/** One writer at a time; the others wait. Ctrl-C stops the running child, and the lock still goes. */
-function locked(lock: string, cmd: string, work: () => void): void {
-  take(lock, cmd);
-  const wait = (): void => { /* the work ends first, then the lock goes */ };
-  process.on("SIGINT", wait);
-  try { work(); }
-  finally { fs.rmSync(lock, { recursive: true, force: true }); process.off("SIGINT", wait); }
+  try { locked(path.join(w, ".wave-lock"), cmd, "wave", () => operate(w, a)); }
+  catch (e) { throw e instanceof Held ? new Refusal(e.message) : e; }
 }
 
 function main(): void {

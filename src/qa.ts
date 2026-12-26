@@ -7,6 +7,7 @@ import {
   strip, sub, writeText,
 } from "./lib/py.js";
 import { Parser, type Values } from "./lib/args.js";
+import { existing } from "./screens.js";
 
 const DOC = `Test-run CLI for the acceptance-testing skill. Works on <repo>/.qa/<slug>/.
 
@@ -1065,11 +1066,20 @@ function protoMap(run: Run, doc: Dict): any {
 }
 
 /** The approved prototype is a test reference: every place of its storyboard is a `place` item P-<id> with a case, and
- * walks.json has a walk that compares it with the build (feature-wave scripts/proto-walk.mjs). */
+ * walks.json has a walk that compares it with the build (feature-wave scripts/proto-walk.mjs). A screen built from what the
+ * product has already is a `place` item with a case too, without a walk: there is no drawing to compare it with. */
 function wavePlaces(run: Run, doc: Dict, bids: Dict, live: Dict[], ready: boolean): Found {
-  const errors: string[] = [], warns: string[] = [];
-  const story = join(run.root, ".wave", txt(get(doc, "wave")), "concept", "storyboard.json");
-  if (!isFile(story)) return { errors, warns };
+  const errors: string[] = [], warns: string[] = [], concept = join(run.root, ".wave", txt(get(doc, "wave")), "concept");
+  const story = join(concept, "storyboard.json"), req = join(concept, "req.md"), built = isFile(req) ? existing(read(req)).map((p) => p.id) : [];
+  const covered = (p: string): boolean => live.some((c) => covers(c, `P-${p}`) && (isReady(c) || !ready));
+  for (const p of built) {
+    if (!yes(bids.get(`P-${p}`))) errors.push(`P-${p}: screen "${p}" of req.md (built from what exists, not drawn) is not a basis item (kind: place)`);
+    else if (!covered(p)) errors.push(`P-${p}: no ${ready ? "ready " : ""}case covers it`);
+  }
+  if (!isFile(story)) {
+    if (built.length) for (const [bid, b] of bids) if (get(b, "kind") === "place" && !built.includes(cut(str(bid), 2))) errors.push(`${bid}: req.md has no screen "${cut(str(bid), 2)}"`);
+    return { errors, warns };
+  }
   let places: any[];
   try { places = each(item(parseJson(read(story)), "places")).map((p) => item(p, "id")); }
   catch (e) { if (isFault(e, "value", "key", "type")) return { errors: [`${rel(story, run.root)}: cannot read the places (${e.message})`], warns }; throw e; }
@@ -1102,9 +1112,9 @@ function wavePlaces(run: Run, doc: Dict, bids: Dict, live: Dict[], ready: boolea
     const walk = txt(get(b, "walk", ""));
     if (walk.startsWith("n/a:") && len(walk) > 8) continue; // a place the build cannot be opened at, with its reason
     if (!walked.has(hash(place))) errors.push(`P-${p}: no walk in walks.json compares this place with the build (or set walk: "n/a: <why>")`);
-    if (!live.some((c) => covers(c, `P-${p}`) && (isReady(c) || !ready))) errors.push(`P-${p}: no ${ready ? "ready " : ""}case covers it`);
+    if (!covered(p)) errors.push(`P-${p}: no ${ready ? "ready " : ""}case covers it`);
   }
-  for (const [bid, b] of bids) if (get(b, "kind") === "place" && !places.includes(cut(str(bid), 2))) errors.push(`${bid}: the approved prototype has no place "${cut(str(bid), 2)}"`);
+  for (const [bid, b] of bids) if (get(b, "kind") === "place" && ![...places, ...built].includes(cut(str(bid), 2))) errors.push(`${bid}: the approved prototype has no place "${cut(str(bid), 2)}"`);
   for (const w of order([...walked].filter((x) => !places.includes(x)))) errors.push(`walks.json: the approved prototype has no place "${txt(w)}"`);
   return { errors, warns };
 }
@@ -1260,9 +1270,9 @@ function cmdSelect(a: Values): void {
 
 const specsOf = (suite: Dict): Dict[] => [...list(suite, "specs"), ...list(suite, "suites").flatMap(specsOf)];
 
-/** The wave's current build ID; null when the wave cannot tell it. */
-function waveBuildId(run: Run, wave: unknown): string | null {
-  const res = node(path.join(HERE, "..", "..", "feature-wave", "scripts", "wave.mjs"), ["build-id", txt(wave)], { cwd: run.root, timeout: 90_000 });
+/** The wave's current build ID (`--files`: of its product files alone); null when the wave cannot tell it. */
+function waveBuildId(run: Run, wave: unknown, ...flags: string[]): string | null {
+  const res = node(path.join(HERE, "..", "..", "feature-wave", "scripts", "wave.mjs"), ["build-id", txt(wave), ...flags], { cwd: run.root, timeout: 90_000 });
   if (res.timedOut) throw new Error("wave build-id did not answer in 90 s");
   return res.code ? null : strip(res.stdout);
 }
@@ -1282,6 +1292,74 @@ function buildMoved(run: Run, meta: Dict): boolean {
   return cur !== null && Boolean(fullmatch("[a-f0-9]{64}", cur)) && cur !== bid;
 }
 
+/**
+ * What a result depends on besides its case and its test, each with its hash: the wave's files (`wave build-id --files`) and whatever the
+ * tests can load from .qa/, wherever an agent put it: all but what runs and people write there, and the folders of other features. Null without a wave.
+ */
+function productOf(run: Run): Dict | null {
+  const wave = get(run.doc(), "wave");
+  if (!yes(wave) || wave === "null") return null;
+  const lines = splitlines(waveBuildId(run, wave, "--files") ?? "").map((l) => /^([0-9a-f]{16}|none|\d+) {2}(.+)$/.exec(l)).filter((m) => m !== null);
+  if (!lines.length) return null;
+  const names = (d: string): string[] => (isDir(d) ? listdir(d).filter((n) => !n.startsWith(".") && !WRITTEN.has(n)) : []);
+  const below = (d: string): string[] => names(d).flatMap((n) => (isDir(join(d, n)) ? below(join(d, n)) : [join(d, n)]));
+  const feature = (d: string): boolean => ["testcases.yml", "testcases.md", "checks.md", "runs"].some((n) => exists(join(d, n)));
+  const shared = [run.qa, run.dir].flatMap((d) => names(d).map((n) => join(d, n)).flatMap((f) => (isDir(f) ? (feature(f) ? [] : below(f)) : LOADED.test(f) ? [f] : []))).filter((f) => !SPEC.test(f));
+  return new Map([...lines.map((m): [string, unknown] => [m[2]!, m[1]!]), ...sorted([...new Set(shared)]).map((f): [string, unknown] => [txt(rel(f, run.root)), sha256File(f).slice(0, 16)])]);
+}
+/** Written by a run or by people who look at it: no test loads them. */
+const WRITTEN = new Set(["node_modules", "runs", "probes", "scratch", "evidence", "defects", "reviews", "handoff", "audit", "test-results", "playwright-report", "testcases.yml", "walks.json"]);
+/** Of the files beside those folders, the ones a test can load. */
+const LOADED = /\.(?:[cm]?[jt]sx?|json|ya?ml|py|sh|sql|csv)$/;
+const SPEC = /\.(?:spec|test)\.[cm]?[jt]sx?$/;
+/** What differs between two of them. */
+const movedIn = (a: Dict, b: Dict): string[] => sorted([...new Set([...a.keys(), ...b.keys()])].filter((k) => get(a, k) !== get(b, k)).map(txt));
+
+/** Case ID → fingerprint of its test: the whole spec file without the tests that carry only other cases. A helper, a hook or a tag on a group counts; in a file whose tests run in series every test does. A case tried by hand has none. */
+function testPrints(run: Run, doc: Dict): Dict {
+  const out: Dict = new Map(), files = new Map<string, string>(), ids = new Set(liveCases(doc).map((c) => txt(get(c, "id"))));
+  for (const c of liveCases(doc)) {
+    const auto = txt(or(get(c, "automation"), "")), file = join(run.dir, auto.split("#")[0]!), id = txt(get(c, "id"));
+    if (!auto || auto.startsWith("manual") || !isFile(file)) continue;
+    if (!files.has(file)) files.set(file, read(file));
+    const whole = files.get(file)!, mine = /\bserial\b/.test(whole) ? whole : whole.replace(/^([ \t]*)test(?:\.(?:only|skip|fixme|slow|fail))?\((?:[^\n]*\}\);?[ \t]*$|[\s\S]*?^\1\}?\);?[ \t]*$)/gm, (test) => {
+      const tags = [...test.matchAll(/@([\w-]+)/g)].map((m) => m[1]!).filter((t) => ids.has(t));
+      return tags.length && !tags.includes(id) ? "" : test;
+    });
+    out.set(id, sha256(mine).slice(0, 16));
+  }
+  return out;
+}
+
+/**
+ * Passes of earlier runs that still hold for this one: nothing they depend on has changed, same case, same test, and no other result
+ * on these files. Only for a run of the wave's build, and never for a P0 case: those run on the delivered build, whatever another
+ * session, a restart or new data did to it meanwhile.
+ */
+function standing(run: Run, meta: Dict): { kept: Dict[]; last: Dict | null } {
+  const now = get(meta, "product"), doc = run.doc(), cases = dict(or(get(meta, "cases"), new Map()));
+  if (!yes(now) || !yes(get(meta, "wave_build"))) return { kept: [], last: null };
+  const tests = testPrints(run, doc);
+  const held = new Map<string, Dict[]>(), spoilt = new Set<string>(), ready = setOf(casesOf(doc).filter((c) => isReady(c) && get(c, "priority") !== "P0").map((c) => txt(item(c, "id"))));
+  let last: Dict | null = null;
+  for (const rid of run.runIds()) {
+    const res = run.results(rid), then = get(res, "product");
+    if (rid === get(meta, "run") || !yes(then)) continue;
+    last = res;
+    if (movedIn(dict(then), dict(now)).length) continue;
+    const found = new Map<string, Dict[]>();
+    for (const row of each(get(res, "results", []))) {
+      const id = txt(item(row, "tc")), key = repr([id, get(row, "viewport")]);
+      const same = get(get(res, "cases"), id) === get(cases, id) && (get(get(res, "tests"), id) ?? null) === (get(tests, id) ?? null);
+      if (item(row, "status") !== "pass") spoilt.add(key);
+      else if (ready.has(id) && same && !yes(get(row, "rows"))) found.set(key, [...(found.get(key) ?? []), new Map([...dict(row), ["from", or(get(row, "from"), rid)]])]);
+    }
+    for (const [k, rows] of found) held.set(k, rows);
+  }
+  return { kept: [...held].filter(([k]) => !spoilt.has(k)).flatMap(([, rows]) => rows), last };
+}
+const named = (xs: string[]): string => xs.slice(0, 6).join(", ") + (xs.length > 6 ? ` and ${xs.length - 6} more` : "");
+
 /** Register a run before it executes: its order, the build it tests and the case versions it runs. */
 function cmdStart(a: Values): void {
   const run = new Run(repoRoot(a.root), a.slug).need();
@@ -1298,8 +1376,21 @@ function cmdStart(a: Values): void {
   const meta: Dict = new Map<string, unknown>([["run", a.run], ["seq", seq], ["started", stamp()], ["wave", wave !== "null" ? wave : null], ["cases", signatures(doc)],
     ["expects", new Map(liveCases(doc).map((c): [string, Dict] => [str(get(c, "id")), new Map<string, unknown>([["lines", oracle(c)], ["changes", list(c, "changes").length]])]))]]);
   if (a.build_id) meta.set("wave_build", a.build_id);
+  const product = productOf(run);
+  if (product) meta.set("product", product).set("tests", testPrints(run, doc));
   writeText(join(rdir, "run.json"), dumps(meta, { indent: 1 }));
   print(`${a.run}: registered as run #${seq}${a.build_id ? ` for build ${a.build_id.slice(0, 12)}` : ""}`);
+  const { kept, last } = standing(run, meta);
+  const moved = last ? movedIn(dict(get(last, "product")), dict(get(meta, "product"))) : [];
+  if (last && moved.length && !kept.length) print(`No result is taken over: changed since ${txt(get(last, "run"))}: ${named(moved)}`);
+  if (kept.length) {
+    const points = new Set(kept.map((r) => repr([txt(item(r, "tc")), get(r, "viewport")]))), left = casesOf(doc).filter(isReady).filter((c) => {
+      const vps = list(c, "viewports"), id = txt(item(c, "id"));
+      return vps.length ? !vps.every((vp) => points.has(repr([id, vp]))) : !kept.some((r) => txt(item(r, "tc")) === id);
+    }).map((c) => item(c, "id"));
+    print(`${order(setOf(kept.map((r) => r.get("tc")))).length} case(s) already passed on these files (${order(setOf(kept.map((r) => r.get("from")))).map(txt).join(", ")}): collect takes those results over. ` +
+      (left.length ? `Left to run, the P0 cases always: --grep "${grepFor(order(left))}"` : "Nothing is left to run: collect now"));
+  }
   print(`next: run the tests with QA_RUN=${a.run} (manual results in runs/${a.run}/manual.yml), then qa.mjs collect ${a.slug} --run ${a.run}`);
 }
 
@@ -1418,6 +1509,10 @@ function cmdCollect(a: Values): void {
       print(`  WARN ${txt(item(m, "tc"))} is blocked without needs:, actual: and an evidence file: it counts as a failure (test-execution.md "When the environment cannot run a case")`);
     }
   }
+  const product = yes(get(meta, "product")) ? productOf(run) : null, ran = setOf(rows.map((r) => txt(r.get("tc"))));
+  const during = product ? movedIn(dict(get(meta, "product")), product) : [], steady = product !== null && !during.length; // still what the run was registered on
+  const kept = steady ? standing(run, meta).kept.filter((r) => !ran.has(txt(item(r, "tc")))) : [];
+  rows.push(...kept);
   if (!rows.length) die(`no results in ${rdir} (pw.json / manual.yml)`);
   const ready = setOf(casesOf(run.doc()).filter(isReady).map((c) => item(c, "id")));
   const out: Dict = new Map<string, unknown>([["run", a.run], ["collected", isoZ()], ["build", git(run.root, "rev-parse", "--short", "HEAD")],
@@ -1427,9 +1522,16 @@ function cmdCollect(a: Values): void {
     waveBuild(run, meta.get("wave_build")); // the build must still be the one the run was registered for
     out.set("wave_build", meta.get("wave_build"));
   }
+  if (steady) { // a test edited while it ran: nobody knows which version gave the result
+    const then = dict(or(get(meta, "tests"), new Map()));
+    out.set("product", product).set("tests", new Map([...testPrints(run, run.doc())].map(([k, v]) => [k, get(then, k) === v ? v : "edited during the run"])));
+  }
   out.set("sources", sources);
   writeText(join(rdir, "results.json"), dumps(out, { ascii: false, indent: 1 }));
   print(`${a.run}: ${rows.length} results · ${sorted(count(rows.map((r) => r.get("status"))), (e) => e[0]).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
+  const spared = kept.reduce((n, r) => n + Number(or(get(r, "duration_ms"), 0)), 0);
+  if (kept.length) print(`  ${kept.length} of them taken over from ${order(setOf(kept.map((r) => r.get("from")))).map(txt).join(", ")}: same product files, same case, same test${spared >= 60_000 ? `. They took ${Math.round(spared / 60_000)} min there` : ""}`);
+  if (during.length) print(`  Changed during this run: ${named(during)}. Nothing is taken over into it, and no later run takes over from it`);
   for (const r of rows) {
     if (r.get("status") === "pass") continue;
     const why = or(get(r, "error"), get(r, "actual"), "");
@@ -1491,6 +1593,7 @@ function evaluate(run: Run, doc: Dict): Verdict {
   const last = runs[runs.length - 1];
   const pending = run.pending();
   const lastRows: Dict[] = last ? each(item(run.results(last), "results")) : [];
+  const taken = lastRows.filter((r) => yes(get(r, "from")));
   const have = new Set(lastRows.map((r) => repr([item(r, "tc"), get(r, "viewport")]))), haveTc = setOf(lastRows.map((r) => item(r, "tc")));
   const missingLast = order(live.flatMap((c) => each(or(get(c, "viewports"), [null])).filter((vp) => (yes(vp) ? !have.has(repr([id(c), vp])) : !haveTc.has(id(c)))).map((vp) => (yes(vp) ? `${txt(id(c))}[${txt(vp)}]` : id(c)))));
   const crit: Criterion[] = [
@@ -1505,7 +1608,7 @@ function evaluate(run: Run, doc: Dict): Verdict {
     { name: "Ca âm/bảo mật bắt buộc của AC P0 đạt", ok: !negOpen.length, value: negOpen.join("; ") || "đạt" },
     { name: "Mọi run đã đăng ký đều đã collect (hoặc abort có lý do)", ok: !pending.length, value: pending.join(", ") || "đủ" },
     { name: "Lần chạy cuối chứa toàn bộ test point ready (TC × viewport)", ok: Boolean(last) && !missingLast.length,
-      value: (last ?? "chưa chạy") + (missingLast.length ? ` thiếu ${missingLast.length}: ${joined(", ", missingLast.slice(0, 6))}` : "") },
+      value: (last ?? "chưa chạy") + (taken.length ? ` (${taken.length} kết quả lấy lại từ ${order(setOf(taken.map((r) => get(r, "from")))).map(txt).join(", ")}: cùng bản code, cùng ca, cùng bài test)` : "") + (missingLast.length ? ` thiếu ${missingLast.length}: ${joined(", ", missingLast.slice(0, 6))}` : "") },
   ];
   const kept = walkState(run);
   if (kept) crit.push({ name: "Bản build giữ điều đã duyệt trên prototype", ...kept });

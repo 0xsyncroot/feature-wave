@@ -120,6 +120,12 @@ A script checks the form of both files: the person and moment, the entry point, 
 - Reads: The product's colours and font, if any
 - Writes: The built-in control set, on a written [standard](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/core/skills/feature-wave/default-ui/STANDARD.md) for type, sizes, spacing and contrast. A product with its own look sets its measured values on top and redraws only what differs
 
+**Before drawing: look up what the product has already**
+
+- Reads: The help pages, the code and the running program, for every screen of `req.md`
+- Writes: A table in `req.md`: for each screen where its layout, controls, way of working, way in, out and back, and states exist today, with `file:line`. All five found: the screen is built directly, steps 6 to 8 leave it out. One missing: it is drawn
+- Checked by: `phase-a.mjs lint req` (every place cited is there, every named component stands in the file beside it), then the UX Designer, who opens each place. The builder of such a screen gets the places and a fixed prompt with `wave mission`; the QA Engineer compares it with the screen it follows ([from-existing.md](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/core/skills/feature-wave/from-existing.md))
+
 **6. Draw the screens with Claude Design, when the account has it**
 
 - Reads: A drawing brief a script writes from `req.md` and `intent.md`; the product's design system
@@ -226,7 +232,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 
 **10. Review and audit** · One workflow per stage (`wave stage-check`): Code Reviewer, QA Engineer, and Security Engineer when the plan names the risk, on the same build; one more agent tries to refute the findings. Performance is measured when the plan names the risk
 
-- Writes: `evidence/review/`, `evidence/audit/`, each bound to the build it checked; a checker without a result is named; the stage's P0 test cases run as its smoke
+- Writes: `evidence/review/`, `evidence/audit/`, each bound to the build it checked; a later round reads what changed since the last one; a checker without a result is named; the stage's P0 test cases run as its smoke
 - Checked by: `wave verify` refuses the stage until its smoke run passes
 
 **11. Review index** · `wave` (script)
@@ -238,7 +244,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 
 - Writes: `wave resume` and the end of `STATUS.md`: for every builder done, unfinished (with the next task), waiting or to repair; files changed after its last note; agreements made by message; open findings; the command that starts a replacement
 
-**13. Repair** · The owner of the failing part
+**13. Repair** · The owner of the failing part; the findings of one build are one round, and the full check runs once after the last repair
 
 - Checked by: `wave retry`: at the round limit the stage is held. The lead releases it once, with a fresh diagnosis and another approach (`wave unblock --lead`); held again, a person decides
 
@@ -260,7 +266,7 @@ The full prompts are in `front.md` and `prototype.md` of the skill.
 **17. Final test run** · `acceptance-testing`
 
 - Writes: `.qa/<slug>/` (lasting tests in `tests/`, throwaway scripts in `probes/`), `report.html`
-- Checked by: `qa.mjs`; `wave close` needs a passing run registered for the final build, in every wave
+- Checked by: `qa.mjs`; `wave close` needs a passing run registered for the final build, in every wave. P0 cases always run again on that build; another case is taken over when it passed before and its files, test, helpers and environment are the same
 
 **18. Retro** · Lead
 

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" lang="vi" viewBox="0 0 1000 648" width="1000" height="648">
+<title id="title">Vẽ trước hay dựng luôn?</title>
+<defs><marker id="ar-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#1c1b18"/></marker><marker id="ar-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#595851"/></marker><marker id="ar-burn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#a83e20"/></marker><marker id="ar-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#28584a"/></marker><marker id="ar-light" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#74716b"/></marker><marker id="ar-terra" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="#da7958"/></marker></defs>
+<rect x="0" y="0" width="1000" height="648" rx="12" fill="#faf9f5"/>
+<text x="27" y="36" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="700" fill="#a83e20" letter-spacing="1.45">HÌNH 22</text>
+<text x="971" y="36" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#595851" letter-spacing="1.45">LUỒNG 2   /   CẢ HAI BẢN</text>
+<text x="26" y="79" text-anchor="start" font-family="Georgia, Liberation Serif, Times New Roman, serif" font-size="37" font-weight="500" fill="#1c1b18" letter-spacing="-0.6" data-width="944">Vẽ trước hay dựng luôn?</text>
+<text x="28" y="111" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#595851" data-width="946">Không tính màn to hay nhỏ, mới hay cũ. Chỉ hỏi: sản phẩm đã có chỗ nào làm như vậy chưa?</text>
+<rect x="28" y="140" width="250" height="64" rx="6" fill="#1c1b18"/>
+<text x="153" y="165.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="600" fill="#fffefa" data-width="238">Từng màn trong req.md</text>
+<text x="153" y="188.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#dad8ce" data-width="238">kể cả màn mới</text>
+<path d="M278 172H312" fill="none" stroke="#d3cfc3" stroke-width="2.4" stroke-linejoin="round"/>
+<path class="run main" d="M278 172H312" fill="none" stroke="#1c1b18" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="316" y="140" width="656" height="200" rx="8" fill="#eeece4"/>
+<g><path fill-rule="evenodd" fill="#a83e20" d="M336.7 163.5H343.3q2.2 0 2.2 2.2V167.9q0 2.2 -2.2 2.2H336.7q-2.2 0 -2.2 -2.2V165.7q0 -2.2 2.2 -2.2ZM336.8 166.8a1 1 0 1 0 2.1 0a1 1 0 1 0 -2.1 0ZM341.2 166.8a1 1 0 1 0 2.1 0a1 1 0 1 0 -2.1 0Z"/><path fill="#a83e20" d="M332.4 178.3v-3.7q0 -3.1 3.1 -3.1h9q3.1 0 3.1 3.1v3.7Z"/><path d="M335.2 162.3L334.3 158.1L337.4 160.2L340 157.3L342.6 160.2L345.7 158.1L344.8 162.3Z" fill="#a83e20"/></g>
+<text x="362" y="174" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#1c1b18">Sản phẩm đã có sẵn chưa?</text>
+<text x="954" y="174" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="400" fill="#595851">trợ giúp  →  code  →  màn đang chạy</text>
+<circle cx="341" cy="199" r="3.4" fill="#a83e20"/>
+<text x="362" y="204" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#1c1b18">Bố cục</text>
+<text x="512" y="204" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="440">cùng cách chia vùng, cho cùng kiểu việc</text>
+<circle cx="341" cy="227" r="3.4" fill="#a83e20"/>
+<text x="362" y="232" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#1c1b18">Control</text>
+<text x="512" y="232" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="440">từng nút, ô nhập, bảng, thông báo</text>
+<circle cx="341" cy="255" r="3.4" fill="#a83e20"/>
+<text x="362" y="260" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#1c1b18">Cách thao tác</text>
+<text x="512" y="260" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="440">bấm thì sao, lúc nào kiểm, lúc nào lưu</text>
+<circle cx="341" cy="283" r="3.4" fill="#a83e20"/>
+<text x="362" y="288" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#1c1b18">Vào, ra, quay lại</text>
+<text x="512" y="288" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="440">bỏ dở giữa chừng thì mất gì</text>
+<circle cx="341" cy="311" r="3.4" fill="#a83e20"/>
+<text x="362" y="316" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#1c1b18">Trạng thái</text>
+<text x="512" y="316" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="440">trống, lỗi, nhiều dòng, "đang dùng" hay mới "chọn"</text>
+<rect x="28" y="232" width="250" height="64" rx="6" fill="#fffefa" stroke="#d3cfc3" stroke-width="1.35"/>
+<text x="153" y="257.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="238">lint req</text>
+<text x="153" y="279.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#595851" data-width="238">chỗ nào dẫn ra cũng có thật</text>
+<g><rect x="44.7" y="244.4" width="14.7" height="11.2" rx="1.7" fill="none" stroke="#1c1b18" stroke-width="1.3"/><path d="M47.8 247.6L50.3 250L47.8 252.4" fill="none" stroke="#1c1b18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M52.4 252.5L56.1 252.5" fill="none" stroke="#1c1b18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path class="run" d="M312 264H282" fill="none" stroke="#595851" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ar-muted)"/>
+<path d="M472 340V398" fill="none" stroke="#bad0bf" stroke-width="2.4" stroke-linejoin="round"/>
+<path class="run main" d="M472 340V398" fill="none" stroke="#28584a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<path d="M812 340V398" fill="none" stroke="#d3cfc3" stroke-width="2.4" stroke-linejoin="round"/>
+<path class="run main" d="M812 340V398" fill="none" stroke="#a83e20" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ar-burn)"/>
+<text x="488" y="376" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="700" fill="#28584a">có đủ năm phần</text>
+<text x="828" y="376" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="700" fill="#a83e20">thiếu một phần</text>
+<rect x="316" y="402" width="312" height="92" rx="6" fill="#28584a"/>
+<text x="472" y="431.6" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#fffefa" data-width="300">Dựng thật luôn</text>
+<text x="472" y="454.7" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#eaf4f1" data-width="300">người build nhận các chỗ mẫu</text>
+<text x="472" y="474.2" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#eaf4f1" data-width="300">và bộ hướng dẫn cố định</text>
+<rect x="652" y="402" width="320" height="92" rx="6" fill="#f6e3d9"/>
+<text x="812" y="441.3" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="18.5" font-weight="600" fill="#a83e20" data-width="308">Vẽ màn đó</text>
+<text x="812" y="464.4" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="400" fill="#1c1b18" data-width="308">prototype.html để bấm thử</text>
+<text x="28" y="424" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.8" font-weight="600" fill="#595851">Lúc build mới thấy thiếu?</text>
+<text x="28" y="444" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.8" font-weight="400" fill="#595851">Người build báo lại,</text>
+<text x="28" y="464" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="14.8" font-weight="400" fill="#595851">rồi vẽ phần đó.</text>
+<path d="M472 494V528" fill="none" stroke="#d3cfc3" stroke-width="2.4" stroke-linejoin="round"/>
+<path class="run main" d="M472 494V528" fill="none" stroke="#1c1b18" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<path d="M812 494V528" fill="none" stroke="#d3cfc3" stroke-width="2.4" stroke-linejoin="round"/>
+<path class="run main" d="M812 494V528" fill="none" stroke="#1c1b18" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ar-ink)"/>
+<rect x="316" y="532" width="656" height="50" rx="6" fill="#da7958"/>
+<text x="644" y="561.1" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" fill="#1c1b18" data-width="644">Gate 2   /   bấm thử màn mới lạ, xem ảnh màn mẫu của màn còn lại</text>
+<path d="M28 600L972 600" fill="none" stroke="#d3cfc3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="630" text-anchor="start" font-family="Arial, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#a83e20" letter-spacing="1.45">THỬ TRÊN</text>
+<text x="970" y="630" text-anchor="end" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1c1b18" data-width="766">38 màn của năm wave cũ: 15 màn không cần vẽ.</text>
+</svg>

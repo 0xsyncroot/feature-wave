@@ -2,28 +2,30 @@
 import * as path from "node:path";
 import { cut, escape, finditer, findall, fullmatch, match, posix, print, re, repr, resplit, search, sha256, sorted, splitlines, str, strip, sub } from "../lib/py.js";
 import {
-  after, auto, before, check, child, digest, EDITION, finished, firstBytes, hashFile, HERE, L, layout, LAYOUT, P, PNG, POL, ROOT, RULES, scoped, teamChecks,
+  after, auto, before, check, child, digest, EDITION, finished, firstBytes, hashFile, HERE, L, layout, LAYOUT, P, planPrint, PNG, POL, ROOT, RULES, scoped, teamChecks,
   tiered, TRACE, v2,
 } from "./base.js";
+import { existing, existingMap, onIt, partLines } from "../screens.js";
 import { changesRule, ruleProblems } from "./rules.js";
-import { screenName } from "./scope.js";
+import { fileHash, screenName, unowned } from "./scope.js";
 import { qaPhase } from "./qa.js";
 import {
-  Dict, dict, dumps, eq, everything, glob, groups, isDir, isFile, isInside, isOsError, isRefusalOrOs, last, loads, mtime, nameOf, num, read, rel, sortPaths,
+  Dict, dict, dumps, eq, everything, glob, groups, isDir, isFile, isInside, isOsError, isRefusalOrOs, last, loads, mtime, nameOf, num, parent, read, rel, sortPaths,
   tidy, truthy, text,
 } from "./values.js";
 
 export const stagesOf = (d: Dict): Map<string, Dict> => d.at("stages");
 const ownedFiles = (st: Dict): string[] => [...(st.at("owners") as Dict).values()].flat() as string[];
 
-export function snapshot(stage: Dict, env: string): string {
+export function snapshot(stage: Dict, env: string, rules = 1): string {
   check(strip(env), "Give a non-secret environment + dataset revision");
   const rows = sorted(new Set([...stage.at("inputs") as string[], ...ownedFiles(stage)])).map((name) => {
     const p = scoped(name);
     check(!isDir(p), `Use concrete files, not a directory: ${name}`);
     return [name, isFile(p) ? hashFile(p) : null];
   });
-  return sha256(dumps([stage, rows, env], { sort: true }));
+  // rules 5: what is built, not who builds it, what it waits for or which limit was noted later
+  return sha256(dumps([rules >= 5 ? dict({ ac: stage.at("ac"), screens: stage.at("screens") }) : stage, rows, env], { sort: true }));
 }
 
 // E3 = the real path on representative data. Representative synthetic data is fine; a mocked or faked part is not.
@@ -106,9 +108,11 @@ export function validate(d: Dict): void {
 }
 
 export function fingerprint(w: string, d: Dict, st: Dict, env: string): string {
-  const base = snapshot(st, env);
+  const base = snapshot(st, env, d.get("rules", 1));
   if (!auto(d)) return v2(d) ? sha256(base + acRows(w, st)) : base;
-  return sha256(base + digest(P(w, "plan")) + acRows(w, st));
+  digest(P(w, "plan")); // refuses a missing or empty plan
+  const sid = [...stagesOf(d)].find(([, s]) => s === st)?.[0] ?? null;
+  return sha256(base + planPrint(d, P(w, "plan"), sid) + acRows(w, st));
 }
 
 export function dependencies(d: Dict, sid: string): Set<string> {
@@ -277,6 +281,8 @@ function screenMap(w: string): Dict[] {
   try { return loads(read(path.join(P(w, "review"), "proto-check.json"))).get("map") ?? []; }
   catch (e) { if (isRefusalOrOs(e)) return []; throw e; }
 }
+/** The screens of req.md that nobody drew: built from what the product has already (from-existing.md). */
+const builtFrom = (w: string): ReturnType<typeof existingMap> => (isFile(P(w, "req")) ? existingMap(read(P(w, "req"))) : []);
 /** {stage: [P-ids]} from the `Screens:` line of each `### Sn` section, and the ids the plan says stay as they are. */
 export function planScreens(w: string): [Map<string, string[]>, string[]] {
   const plan = read(P(w, "plan")), out = new Map<string, string[]>();
@@ -289,25 +295,47 @@ export function planScreens(w: string): [Map<string, string[]>, string[]] {
 }
 /** Every screen of the approved prototype is built by a stage, or the plan says why it stays as it is. */
 export function screenProblems(w: string): string[] {
-  const ids: string[] = screenMap(w).map((x) => x.at("id")), probs: string[] = [];
+  const drawn: string[] = screenMap(w).map((x) => x.at("id")), ids = [...drawn, ...builtFrom(w).map((x) => x.id)], probs: string[] = [];
   if (!ids.length) return probs;
   const [byStage, kept] = planScreens(w), named = new Set([...byStage.values()].flat());
-  for (const x of sorted(new Set([...named, ...kept]))) if (!ids.includes(x)) probs.push(`Screens: ${x} is not a screen or state of the approved prototype`);
+  for (const x of sorted(new Set([...named, ...kept]))) if (!ids.includes(x)) probs.push(`Screens: ${x} is not a screen or state of the approved ${drawn.length ? "prototype" : "req.md"}`);
   for (const pid of ids.filter((x) => !x.includes("/"))) {
-    if (!named.has(pid) && !kept.includes(pid)) probs.push(`${pid} of the approved prototype is in no stage: add it to a stage's \`Screens:\` line, or \`Unchanged: ${pid} — <why>\``);
+    if (!named.has(pid) && !kept.includes(pid)) probs.push(`${pid} of the approved ${drawn.includes(pid) ? "prototype" : "req.md"} is in no stage: add it to a stage's \`Screens:\` line, or \`Unchanged: ${pid} — <why>\``);
   }
   return probs;
 }
-/** What the builder of a stage opens: its screens in every state, with the approved words. */
-export function missionScreens(w: string, sid: string): string {
-  const want = isFile(P(w, "plan")) ? planScreens(w)[0].get(sid) ?? [] : [];
+/** The part of from-existing.md between its two marks: the prompt for whoever builds (`builder`) or checks (`checker`) such a screen. */
+function promptOf(who: "builder" | "checker"): string {
+  const guide = path.join(parent(HERE), "from-existing.md");
+  return isFile(guide) ? strip(after(read(guide), `<!-- ${who} -->`)?.split(`<!-- /${who} -->`)[0] ?? "") : "";
+}
+/** The screens of a stage that are put together from what the product has. */
+function putTogether(w: string, want: string[]): ReturnType<typeof existingMap> {
+  return builtFrom(w).filter((x) => want.includes(x.id) || want.includes(`P-${x.place}`));
+}
+const screensOf = (w: string, sid: string): string[] => (isFile(P(w, "plan")) ? planScreens(w)[0].get(sid) ?? [] : []);
+export const nobodyDrew = (w: string, sid: string): boolean => putTogether(w, screensOf(w, sid)).length > 0;
+/** What the builder of a stage opens: its screens in every state, with the approved words, or the places it is put together from. */
+export function missionScreens(w: string, sid: string, who: "builder" | "checker" | null = null): string {
+  const want = screensOf(w, sid), built = putTogether(w, want);
+  const stageOf = new Map([...planScreens(w)[0]].flatMap(([s, ids]) => ids.map((id): [string, string] => [id.slice(2).split("/")[0]!, s])));
+  /** A control that leads to a screen of another stage: the builder leaves the way to it, not the screen. */
+  const leads = (cell: string): string => cell.replace(/(?<![\w-])[a-z0-9][a-z0-9-]*(?![\w-])/g, (id) => (stageOf.has(id) && stageOf.get(id) !== sid ? `${id} (built in ${stageOf.get(id)})` : id));
+  const places = existing(isFile(P(w, "req")) ? read(P(w, "req")) : "").filter((p) => built.some((x) => x.place === p.id));
+  const put = !places.length ? "" : "\nScreens of this stage that nobody drew, because the product has every part of them already. Put them together from these places. " +
+    `What stands on them, their words and their rules are in ${rel(ROOT, P(w, "req"))}:\n` +
+    places.map((p) => {
+      const states = built.filter((x) => x.place === p.id && x.state), on = onIt(p, leads);
+      return [`- P-${p.id} · ${p.title}${p.rules.size ? ` · ${[...p.rules].sort().join(", ")}` : ""}`, ...(on ? [`  - trên màn: ${on}`] : []), ...partLines(p.parts),
+        ...(states.length ? [`  - chữ của từng trạng thái: ${states.map((x) => `${x.id}: ${x.says}`).join(" · ")}`] : [])].join("\n");
+    }).join("\n") + (who ? "\n\n" + promptOf(who) : "");
   const rows = screenMap(w).filter((x) => want.includes(x.at("id")) || want.includes(`P-${x.at("place")}`));
-  if (!rows.length) return "";
+  if (!rows.length) return put;
   const proto = rel(ROOT, P(w, "prototype"));
   const said = (x: Dict): string => (truthy(x.get("text")) && x.at("state") !== "many" ? ` · "${cut(x.at("text"), 0, 120)}"` : "");
   return "\nApproved screens of this stage. Open each one. The build keeps its steps, words and states, " +
     "drawn with the product's own controls; QA walks both side by side. Write a departure you need in the handoff as `Differs: P-<id> · what · why`; you do not approve it (prototype-use.md):\n" +
-    rows.map((x) => `- ${x.at("id")}: ${proto}${str(x.at("open"))}${said(x)}` + (truthy(x.get("needs")) ? ` · prepare: ${str(x.at("needs"))}` : "")).join("\n");
+    rows.map((x) => `- ${x.at("id")}: ${proto}${str(x.at("open"))}${said(x)}` + (truthy(x.get("needs")) ? ` · prepare: ${str(x.at("needs"))}` : "")).join("\n") + put;
 }
 
 const normal = (p: string): string => { const n = posix(path.normalize(p)); return n.length > 1 ? n.replace(/\/$/, "") : n; };
@@ -564,6 +592,17 @@ function planCheckNeeded(w: string, d: Dict): string | null {
   return null;
 }
 
+/**
+ * What a test result depends on besides its test, each with its hash: every file the stages own or read, what this wave changed
+ * without declaring it, and how often the environment became another one. Whoever verified what: also before `wave verify`.
+ */
+export function product(d: Dict): [string, string][] {
+  const names = new Set([...stagesOf(d).values()].flatMap((st) => [...ownedFiles(st), ...(st.at("inputs") as string[])]));
+  const at = (f: string): string => (isFile(scoped(f)) ? hashFile(scoped(f)).slice(0, 16) : "none"), env: Dict | null = d.get("env") ?? null;
+  return [...sorted(names).map((f): [string, string] => [f, at(f)]), ...unowned(d).own.map((f): [string, string] => [`${f} (no stage owns it)`, fileHash(f)?.slice(0, 16) ?? "none"]),
+    ["the environment (--env)", str(env ? env.at("moves") : 0)]];
+}
+
 export function buildId(w: string, d: Dict): string {
   const stages = stagesOf(d), left = sorted([...stages.keys()].filter((s) => !finished(d).has(s))), blocked: Dict | null = d.get("blocked");
   check(stages.size && !left.length, "Unverified or missing stages" + (left.length
@@ -571,5 +610,5 @@ export function buildId(w: string, d: Dict): string {
       (blocked && truthy(blocked) ? `; blocked at the fix limit: ${sorted(blocked.keys()).join(", ")}` : "") + "). Verify them (SKILL.md §4), then close"
     : ""));
   for (const sid of stages.keys()) fresh(w, d, sid);
-  return sha256(dumps([d.at("slug"), d.at("task"), digest(P(w, "plan")), d.at("verified")], { sort: true }));
+  return sha256(dumps([d.at("slug"), d.at("task"), planPrint(d, P(w, "plan")), d.at("verified")], { sort: true }));
 }

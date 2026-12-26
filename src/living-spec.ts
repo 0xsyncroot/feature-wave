@@ -15,7 +15,8 @@
  *   merge W [--dry-run] [--root R] [--pack P]
  *       ADDED → appended with its scenarios and `source: wave <slug> <date>`; MODIFIED → replaced in place (id and earlier
  *       source lines kept); REMOVED → moved to `## Removed` with the date and wave. Nothing is deleted.
- *       Exit 1, nothing written: an unknown MODIFIED/REMOVED id, or a living spec changed since the wave read it.
+ *       Exit 1, nothing written: an unknown MODIFIED/REMOVED id, or a rule this wave changes was changed by another wave
+ *       since this one read it. Other changes made since are listed, to be read against the rules of this wave.
  *       Idempotent: a wave already listed in `## History` adds nothing. Layout 1 waves: message, exit 0.
  *   show <domain> [--root R] [--pack P]
  *       Prints the path, the base fingerprint to copy into spec/spec.md, and the current rules.
@@ -25,7 +26,8 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { Parser } from "./lib/args.js";
-import { eprint, escape, HERE, isFile, match, mkdirs, partition, print, re, readText, resolve, rstrip, run, search, sha256, splitlines, strftime, strip, sub, writeText } from "./lib/py.js";
+import { locked } from "./lib/lock.js";
+import { eprint, escape, HERE, isFile, match, mkdirs, partition, print, re, readText, resolve, rstrip, run, search, sha256, splitlines, strftime, strip, sub, writeAtomic } from "./lib/py.js";
 
 const SKILL = path.dirname(HERE);
 const LAYOUT = JSON.parse(readText(path.join(SKILL, "layout.json"))) as Record<string, Record<string, string>>;
@@ -142,6 +144,20 @@ function render(secs: Map<string, Block[]>, head: string[]): string {
   return rstrip(lines.join("\n")) + "\n";
 }
 
+/** What other waves changed since the version with fingerprint `base`: rule → `added by wave x`. Null when History does not know that version. */
+function changedSince(living: string, base: string): Map<string, string> | null {
+  const secs = blocks(living), rows = (secs.get("History") ?? []).map(([, ls]) => match(String.raw`- \S+ · wave (\S+) · base (\S+) · `, ls[0]!));
+  const first = rows.findIndex((m) => m?.[2] === base);
+  if (first < 0) return null;
+  const waves = new Set(rows.slice(first).map((m) => m?.[1])), out = new Map<string, string>();
+  for (const [id, ls] of [...secs.get("Requirements") ?? [], ...secs.get("Removed") ?? []])
+    for (const l of ls) {
+      const m = match(String.raw`\s+-\s*(source|modified|removed): wave (\S+) `, l);
+      if (id && m && waves.has(m[2])) out.set(id, `${m[1] === "source" ? "added" : m[1]} by wave ${m[2]}`);
+    }
+  return out;
+}
+
 function merge(W: string, dry: boolean, root: string | null, pack: string | null): Result {
   W = resolve(W);
   if (layout(W) !== "2") return [0, ["layout 1 waves have no living-spec merge"]];
@@ -154,14 +170,22 @@ function merge(W: string, dry: boolean, root: string | null, pack: string | null
   const base = search("^Domain:.*\\bbase:\\s*`?([0-9a-f]{12}|new)\\b", doc, "m")?.[1];
   if (root === null) root = path.basename(path.dirname(W)) === ".wave" ? path.dirname(path.dirname(W)) : process.cwd();
   const file = where(domain, root, pack || packOf(W));
-  const living = text(file);
+  const work = (): Result => mergeInto(file, W, doc, domain, base, slug, today, dry), dir = path.dirname(file);
+  if (dry) return work();
+  mkdirs(dir);
+  return locked(path.join(dir, ".merge-lock"), "merge", "living-spec.mjs", work); // two sessions may close their waves in the same moment
+}
+
+function mergeInto(file: string, W: string, doc: string, domain: string, base: string | undefined, slug: string, today: string, dry: boolean): Result {
+  const spec = P(W, "spec"), living = text(file);
   if (search(String.raw`^- \S+ · wave ${escape(slug)} · `, living, "m")) return [0, [`${file}: wave ${slug} already merged; nothing to add`]];
   const now = fingerprint(file);
   if (!base && now !== "new")
     return [1, [`${file} exists (${now}) but spec/spec.md has no \`Domain: ${domain} · base: <fingerprint>\` line; read it `
       + `with \`living-spec.mjs show ${domain}\`, reconcile the rules, then record the base`]];
-  if (base && base !== now)
-    return [1, [`${file} changed since this wave read it (base ${base}, now ${now}); read it again with `
+  const since = base && base !== now ? changedSince(living, base) : new Map<string, string>();
+  if (!since)
+    return [1, [`${file} changed since this wave read it (base ${base}, now ${now}), and not through a wave; read it again with `
       + `\`living-spec.mjs show ${domain}\`, reconcile the rules, then update the base`]];
   const rules = waveRules(doc);
   if (!rules.length) return [1, [`${spec}: no \`- R-n · …\` rule`]];
@@ -177,6 +201,11 @@ function merge(W: string, dry: boolean, root: string | null, pack: string | null
   for (const { rid, op, target } of rules) {
     if (target && seen.has(target)) probs.push(`${rid}: ${target} is the target of another rule of this wave; one delta per living rule`);
     if (target) seen.add(target);
+    if (target && since.has(target)) {
+      probs.push(`${rid}: ${op} ${target}, but that rule was ${since.get(target)} after this wave read it (base ${base}, now ${now}); read it with `
+        + `\`living-spec.mjs show ${domain}\`, reconcile the two, then update the base`);
+      continue;
+    }
     if (op !== "ADDED" && !target) probs.push(`${rid}: \`delta: ${op}\` needs the living rule id, e.g. \`delta: ${op} ${domain}-1\``);
     else if (op !== "ADDED" && !index.has(target!))
       probs.push(`${rid}: ${op} ${target}: no such rule in ${file}` + (gone.some(([r]) => r === target) ? " (it was removed earlier)" : ""));
@@ -209,9 +238,10 @@ function merge(W: string, dry: boolean, root: string | null, pack: string | null
   secs.get("History")!.push([null, [`- ${today} · wave ${slug} · base ${now} · added ${counts.ADDED}, modified ${counts.MODIFIED}, removed ${counts.REMOVED}`]]);
   if (!dry) {
     mkdirs(path.dirname(file));
-    writeText(file, render(secs, head));
+    writeAtomic(file, render(secs, head));
   }
-  return [0, [`${dry ? "would write" : "wrote"} ${file} (${report.length} change(s), fingerprint ${dry ? "unchanged" : fingerprint(file)})`, ...report]];
+  return [0, [`${dry ? "would write" : "wrote"} ${file} (${report.length} change(s), fingerprint ${dry ? "unchanged" : fingerprint(file)})`, ...report,
+    ...(since.size ? [`other waves changed this domain since this wave read it; read these against the rules of this wave: ${[...since].map(([id, how]) => `${id} (${how})`).join(", ")}`] : [])]];
 }
 
 function show(domain: string, root: string | null, pack: string | null): Result {

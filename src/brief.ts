@@ -6,6 +6,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { Parser, type Values } from "./lib/args.js";
+import { undrawn } from "./screens.js";
 import {
   cut, die, escape, exists, findall, finditer, fullmatch, HERE, isDir, isFile, isoZ, len, match, mkdirs, posix, print, re, relTo, repr, resolve, run,
   resplit, search, sh, sha256, sorted, splitlines, str, strip, sub, words as splitWords, writeText, type Ran,
@@ -200,19 +201,22 @@ function fingerprint(p: string): string {
  * they have not changed since, and every req.md rule is an acceptance criterion or a non-goal.
  */
 function conceptProblems(file: string, text: string): string[] {
-  const m = search(String.raw`^Concept:\s*(.+?)\s*·\s*(?:req|spec)\.md\s+([0-9a-f]{12})\s*·\s*prototype\.html\s+([0-9a-f]{12})\s*$`, text, "m");
+  const m = search(String.raw`^Concept:\s*(.+?)\s*·\s*(?:req|spec)\.md\s+([0-9a-f]{12})\s*·\s*prototype\.html\s+([0-9a-f]{12}|none)\s*$`, text, "m");
   if (!m) return ["Phase A brief needs the `Concept:` line that `phase-a.mjs stamp <intent dir>` prints after Gate 2"];
   const dir = m[1]!, real = resolve(file), waves = path.dirname(path.dirname(real));
   const root = path.basename(waves) === ".wave" ? path.dirname(waves) : process.cwd();
   const I = under(root, dir);
   const req = P(I, "req"), prototype = P(I, "prototype");
   if (!isFile(req)) return [`Concept: ${dir}/${LAYOUT ? rel(req, I) : "None"} not found (the path is relative to the repo root)`];
-  if (!isFile(prototype)) { // the fingerprint of a missing file is the empty hash: never a proof of review
+  const none = m[3] === "none"; // every screen is built from what the product has already (from-existing.md)
+  if (none && !undrawn(read(req))) return ["Concept: `prototype.html none` is for a requirement whose table \"Đã có sẵn ở đâu\" leaves no screen to draw; req.md has screens to draw"];
+  if (none && isFile(prototype)) return [`Concept: \`prototype.html none\`, but ${rel(prototype, I)} is there: stamp again (phase-a.mjs stamp ${dir})`];
+  if (!none && !isFile(prototype)) { // the fingerprint of a missing file is the empty hash: never a proof of review
     return [`Concept: ${dir}/${rel(prototype, I)} not found: Gate 2 approves a prototype `
       + "(prototype.md); a wave without one has no Concept line to give"];
   }
   const errs: string[] = [];
-  for (const [name, f, fp] of [[path.basename(req), req, m[2]!], ["prototype.html", prototype, m[3]!]] as const) {
+  for (const [name, f, fp] of [[path.basename(req), req, m[2]!], ...(none ? [] : [["prototype.html", prototype, m[3]!] as const])] as const) {
     if (fingerprint(f) !== fp) {
       errs.push(`Concept: ${name} changed after Gate 2 approved it. A requirement change goes through front.md "Feedback at Gate 2" `
         + "(req.md, storyboard, prototype, a review round, a new Gate 2 record); then compile task.md again");

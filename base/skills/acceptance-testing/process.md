@@ -63,9 +63,10 @@ plan checked ─┬─ build S1 ──gate──┬─ build S2 ──gate──
 
 - **Shift left:** the design finishes while S1 is being built; regression TCs for existing screens are automated and run first (baseline) before the stage touching them lands.
 - **Per-stage smoke = the stage's P0 TCs**, run right after its gate. Defects found there are fixed inside the stage, while the builder still has the context — the cheapest fix there is.
-- **Fail fast, file early:** smoke before full; `--max-failures`; each defect filed the moment it reproduces twice, so fixing starts while the run continues.
+- **Last stage: the other cases run beside its check**, not after it. A case that fails for the first time in the final run costs a whole round more: repair, check, verify, run again.
+- **Fail fast, file early:** smoke before full; `--max-failures`; each defect filed the moment it reproduces twice, so the lead has it for the one repair round.
 - **Builders self-verify:** every BUG file carries the exact re-run command; a builder runs it before claiming fixed. This removes most reopen rounds.
-- **Selective re-runs:** `qa.mjs select` (confirmation + impact-based regression) after each fix batch; the full suite runs once, on the hand-over build.
+- **Selective re-runs:** `qa.mjs select` (confirmation + impact-based regression) after each fix batch; the full suite runs once more on the hand-over build, after the last repair: its P0 cases for real, the others taken over when they passed on those same files.
 - **Accuracy gates:** expected values worked out from the requirement, never from the app; reproduce-twice for defects; the lead looks at P0 evidence; no healing of expected results.
 - **Coverage gate:** `qa.mjs lint` — every basis item covered, changed files without an impact item flagged, number of cases and share of P0 printed, a reason asked for above 12 (test-design.md §7).
 

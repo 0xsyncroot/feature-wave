@@ -60,7 +60,7 @@ In the build a question to the person is the last step, not the first. In this o
 
 **An environment that cannot run a test does not stop the wave.** Repair it yourself first (service, disposable database, seed data, another runner). It still does not run: `wave limit`, go on at the level it reaches, and the hand-off says what was not run and what it needs ([ledger.md](ledger.md) "When this environment cannot run a test"). Do not wait for the person, and do not call it passed.
 
-**Ask for what the real run needs at the plan, not at the end.** Before the first `wave start` list what the real run needs and nobody has yet: a test database that scripts may run on, an account and role, sample data, a test address. Missing ones go to the person as one card, while the build goes on. New code with no run at all (a stored procedure, a migration, a job) is an open criterion in the hand-off, never "done".
+**Ask for what the real run needs at the plan, not at the end.** Before the first `wave start` list what the real run needs and nobody has yet: a test database that scripts may run on, an account and role, sample data, a test address, and a look or wording the person will want to choose. Missing ones go to the person as one card, while the build goes on. New code with no run at all (a stored procedure, a migration, a job) is an open criterion in the hand-off, never "done".
 
 A question written at the end of a message is easily missed and has no options to click: put it on a card. In print mode, and in a session that may not ask, record it as BLOCKED in the hand-off.
 

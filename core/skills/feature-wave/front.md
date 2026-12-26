@@ -6,7 +6,7 @@ Goal: the user and the agent agree on WHAT to build and HOW IT WILL BE USED befo
 
 ```
 A1 Discover  → A2 Frame X/Y → A3 Open points (answer them yourself) → A4 intent.md → GATE 1
-A5 Concept + requirement (req.md) → A6 Prototype (prototype.html) → A7 Self-review → GATE 2
+A5 Concept + requirement (req.md) → A6 Prototype (prototype.html) of the screens the product has no example of → A7 Self-review → GATE 2
 → compile task.md → build (SKILL.md §1–6, unchanged)
 ```
 
@@ -149,6 +149,7 @@ The lead writes req.md as the answer to this prompt (what the product will do an
 | Breadboard | the intent journey; the real screens in `I/ref/` and `ui/components.md`; the entry, dialog and step patterns of ux.md |
 | Rules | every constraint and counterexample of the intent; every rule, trap and own choice of needs.md, its line cited, and its `Đạt khi` cases as examples (`vd:`); every choice about the solution in decisions.md; the rules the product applies today (code, help pages); glossary.md terms; lessons |
 | States | how the product shows empty, loading, error and no-permission today (ux.md, screenshots, code) |
+| What exists already | per screen, where the product has its layout, controls, way of working, way in and out and states today: wiki and help pages, then code, then the running screen ([from-existing.md](from-existing.md)). All five found → A6 does not draw it, also when the screen is new |
 | Affected users and systems | intent's list; who reads and writes, which systems feed or consume the data (discovery.md) |
 | No-gos, concerns | intent Y and constraints; the organisation's policy skills |
 
@@ -161,31 +162,30 @@ It is the lightest document that is sufficient to design: WHAT and HOW IT IS USE
 - Breadboard: places (screens, dialogs, panels), affordances (buttons, fields, messages) and connections (which affordance leads where). Words, no layout.
 - Rules as EARS lines with IDs and a source (`R-1 · When <trigger>, the system shall <response>. · nguồn: discovery.md:<n>`). Include unwanted cases (`If <condition>, then the system shall …`). A rule that computes, matches or limits something carries one example `e.g. <input> → <output>`; the prototype uses it as mock data and the acceptance tests reuse it. A rule the prototype cannot show says `no-proto: <reason>`.
 - States and edge cases per place: empty, loading, error, permission denied, partial result, long or many records.
-- Affected users and systems: one row per role or system — before → after, reads/writes, failure handling.
-- No-gos and concerns{{enterprise: (with owner)}}.
+- Affected users and systems: one row per role or system — before → after, reads/writes, failure handling. No-gos and concerns{{enterprise: with their owner}}.
 
 ## A6 Prototype
 
-Follow [prototype.md](prototype.md): study the attach point as it is today (its code via CodeGraph, else its wiki or help pages, and the screenshots), then draw the screens: on a Claude Design canvas from the brief `proto-canvas.mjs` writes ([prototype-canvas.md](prototype-canvas.md)), or, without it, on the draft of `proto-draft.mjs`; the generator builds the page from either. The prototype is a clickable HTML walk-through of the breadboard built from the product's own controls with mock data; a rule with a formula computes in it (`logic`). It demonstrates the journey; it is not production proof.
+Draw what nobody can see yet. `lint req I` names the screens to draw and the ones built from what the product has already ([from-existing.md](from-existing.md)); none to draw → go on with A7. For the others follow [prototype.md](prototype.md): study the attach point as it is today (its code via CodeGraph, else its wiki or help pages, and the screenshots), then draw the screens: on a Claude Design canvas from the brief `proto-canvas.mjs` writes ([prototype-canvas.md](prototype-canvas.md)), or, without it, on the draft of `proto-draft.mjs`; the generator builds the page from either. The prototype is a clickable HTML walk-through of the breadboard built from the product's own controls with mock data; a rule with a formula computes in it (`logic`). It demonstrates the journey; it is not production proof.
 
 ## A7 Self-review, Gate 2, hand-off to build
 
 Two independent reviewers, both different from the author, fresh context, sent in one message so that both read the same files:
-- `ux-designer`: prototype screenshots against the real screenshots in `I/ref/` and the pack; usability; every state present.
+- `ux-designer`: prototype screenshots against the real screenshots in `I/ref/` and the pack; usability; every state present. For a screen that is not drawn: its rows of "Đã có sẵn ở đâu", each place opened, with the questions of from-existing.md "Review and Gate 2".
 - `business-analyst` (mission `concept`): each rule, option and state against the source it cites; req.md rules and states against the prototype; walks every path; checks that intent decisions are honored; lists missing paths. Give it raw.md, discovery.md, decisions.md, the pack path and the `lint req` output too.
-Run `phase-a.mjs stamp I` when you dispatch each reviewer and put its `Reviewed:` line in the prompt; the reviewer copies it unchanged as the line before its verdict. Save both reports unchanged in `I/review/` (`design-r<n>.md`, `concept-r<n>.md`). A fix made after dispatch changes the fingerprints, so the report no longer counts. Before Gate 2, `phase-a.mjs lint concept I` must pass (prototype.md step 5b): the prototype is the generator's output, proto-check passed with the pack's UX rules, and every UX pattern left to a person is answered.
+Run `phase-a.mjs stamp I` when you dispatch each reviewer and put its `Reviewed:` line in the prompt; the reviewer copies it unchanged as the line before its verdict. Save both reports unchanged in `I/review/` (`design-r<n>.md`, `concept-r<n>.md`). A fix made after dispatch changes the fingerprints, so the report no longer counts. Before Gate 2, `phase-a.mjs lint concept I` must pass (prototype.md step 5b): the prototype is the generator's output, proto-check passed with the pack's UX rules, and every UX pattern left to a person is answered. With no screen to draw it checks the table and both reviews.
 
 Fix findings, re-check at most 2 more rounds (past runs: round 3 was still REVISE because each fix raised new findings), later rounds diff-based as in A4: a new finding in a re-check must cite the diff line that caused it. Give the design reviewer only the screenshots of places the diff touched; a screenshot it did not open is UNVERIFIED and blocks PASS for that place (feedback from the approver starts a new count; a reviewer that already passed sees a later diff only when it touches what it reviewed); if a blocker is still open, stop and present with the open findings listed (a self-checking edition does not continue to the build). Gate 2 asks: **is the proposal right and is the scenario realistic?** Present intent.md, req.md and prototype.html together per gates.md.
 
 **Feedback at Gate 2** is read against the approved intent. Each point is a verbatim row in decisions.md, then goes down the chain from the highest file it touches; never fix the prototype alone:
 1. Does it change an option, a screen, a button, where a button leads, a rule or a state? Change req.md first (breadboard, rules, states), with a source: the decisions.md row.
-2. Change the storyboard to match req.md: same places, the same links (`Dẫn tới` ↔ `data-go`), the same rules per place.
+2. Change the storyboard to match req.md: same places, the same links (`Dẫn tới` ↔ `data-go`), the same rules per place. A screen that is not drawn: change its rows of "Đã có sẵn ở đâu"; the person wants to see it → `- Vẽ: <screen> — <their words>`, and draw it.
 3. Generate the prototype again, run proto-check, then a diff-based review round on the changed places, each reviewer given a fresh `Reviewed:` line. When the round limit is spent, open findings are fixed and logged instead: one decisions.md line `After last review: <what changed> · <the Reviewed: fingerprints after the fix>`, listed at Gate 2.
 4. Re-present with the list of points and what each changed (req.md lines, places).
 
 `lint concept` checks the chain by script: the prototype is the generator's output of the storyboard; the storyboard has the breadboard's places, links and rules per place; the newest design and concept reviews carry the fingerprints of req.md and prototype.html as they are now (the page covers the storyboard and every file it pulls in), or the change after the last round is logged; intent.md is the one req.md was built from. A point that would change the approved goal follows "After Gate 1 the intent is frozen" above.
 
-After Gate 2: compile `W/task.md` with the task-brief template (`Route: feature-wave · Destructive: …`, keep `Front: yes`, the `Size:` line and a `Changed so far:` line). Goal from intent; Asks from raw.md; ACs = req.md rules (keep R-IDs, map `AC-n ← R-n`; a rule left out is a non-goal row naming it, with why); the `Concept:` line of `phase-a.mjs stamp I`; Decisions from decisions.md; Non-goals from no-gos; `UI: yes · Design: provided <I>/prototype.html` for UI work; `STATUS: APPROVED (…)` in the exact form gates.md gives. Run `brief.mjs lint <slug> --final`, then continue with SKILL.md §1{{enterprise: (the plan check before any build stage starts)}}. The build must match the approved prototype's journey and the product's real visual system; a builder never copies prototype markup into product code.
+After Gate 2: compile `W/task.md` with the task-brief template (`Route: feature-wave · Destructive: …`, keep `Front: yes`, the `Size:` line and a `Changed so far:` line). Goal from intent; Asks from raw.md; ACs = req.md rules (keep R-IDs, map `AC-n ← R-n`; a rule left out is a non-goal row naming it, with why); the `Concept:` line of `phase-a.mjs stamp I`; Decisions from decisions.md; Non-goals from no-gos; `UI: yes · Design: provided <I>/prototype.html` for UI work (no screen drawn: `Design: system <the place it follows>`); `STATUS: APPROVED (…)` in the exact form gates.md gives. Run `brief.mjs lint <slug> --final`, then continue with SKILL.md §1{{enterprise: (the plan check before any build stage starts)}}. The build must match the approved prototype's journey and the product's real visual system; a builder never copies prototype markup into product code.
 
 ## Resume
 

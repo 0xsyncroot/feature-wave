@@ -14,7 +14,7 @@ Paths follow `wave paths SLUG`. Below, `<D>` is the design folder: `W/build/desi
 ## 2 Design handoff (before any UI builder starts)
 
 For every screen × viewport the stage plan builds:
-- **`<D>/ref/<screen>-<w>.png`** — the approved board exported at that width. How: `Artifact` read of the user's artifact saves its page locally; render it with Playwright at width `<w>` and screenshot each board element (by its id, heading or `data-*` attribute). If the boards cannot be isolated (a canvas), ask the designer session to export one PNG or one standalone page per board. **No ref PNG → that screen is not built.**
+- **`<D>/ref/<screen>-<w>.png`** — the approved board exported at that width. How: `Artifact` read of the user's artifact saves its page locally; render it with Playwright at width `<w>` and screenshot each board element (by its id, heading or `data-*` attribute). If the boards cannot be isolated (a canvas), ask the designer session to export one PNG or one standalone page per board. **No ref PNG → that screen is not built.** A screen built from what exists ([from-existing.md](from-existing.md)): the picture is a screenshot of the running screen it follows, at that width, and its rows of req.md stand for the contract below.
 - **`<D>/screens/<screen>.md`** (≤40 lines) — the build contract: artboard name and viewports · regions top→bottom, each with component (from the DS), spacing and type token · states (empty, loading, error, 0/1/many) · **real-data state**: the longest real values the screen must hold (query the DB for max lengths, or real generated text — e.g. a 232-character question, a 3,000-character critique) and how to load them (seed script or real account) · interactions.
 - Lock both like the API contracts: a change needs a Change log line, a new export and the affected builders' inboxes.
 
@@ -23,6 +23,7 @@ For every screen × viewport the stage plan builds:
 Tool: `node ${CLAUDE_SKILL_DIR}/scripts/design-compare.mjs --ref <D>/ref/<screen>-<w>.png --url <url> --out W/evidence/compare/<Sn>/<screen>-<w>.png [--storage <state.json>] [--wait <selector|ms>] [--full]` → one sheet DESIGN | BUILD | DIFF (red = differs) and a JSON line with `mismatch` (share of differing pixels). Playwright comes from `.qa/node_modules` (acceptance-testing `pw-setup.sh`) or the project.
 - **Builder** (before DONE): runs it on the real-data state for each owned screen × viewport, fixes visible drift, lists sheets + mismatch in EVIDENCE.
 - **Verifier** (step 4): re-runs it, looks at each sheet once; visible drift in layout, spacing, type, component, colour, or a broken long-text state = P1 gap. Mismatch is a signal, not an oracle: dynamic data differs by nature; judge the structure.
+- A screen built from what exists: put both pictures side by side and go through the list of from-existing.md; the content differs, so the number of differing pixels says nothing.
 - **User** receives the demo and links to sheets at handoff. In manual mode request acceptance. A designer session, when there is one, signs the same sheets (`DESIGNER` line in STATUS).
 
 ## 4 Design ACs (add to the spec)

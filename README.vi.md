@@ -139,7 +139,7 @@ Tự đọc lại bài của mình thì khó thấy lỗi, agent cũng vậy. N�
 1. **Script kiểm trước.** Có thiếu mục nào không, có ghi nguồn không, các file có khớp nhau không.
 2. **Reviewer tìm chỗ sai.** Reviewer chỉ nhận file, không đọc cuộc trò chuyện. Nhờ vậy nó không nghĩ theo người viết. Chê chỗ nào phải có bằng chứng và cách sửa gọn nhất.
 3. **Agent viết sửa lại, reviewer xem phần đã sửa.** Số vòng có giới hạn nên không lặp mãi.
-4. **Kết quả chỉ tính cho bản vừa đọc.** File đổi thì phải soát lại.
+4. **Kết quả chỉ tính cho bản vừa đọc.** Phần đó đổi thì soát lại, nhưng chỉ đọc chỗ vừa đổi. Nếu chỉ phần khác của wave đổi thì kết quả cũ vẫn còn giá trị.
 
 Lỗi nặng đến mức phải sửa xong mới được đi tiếp thì gọi là **blocker**.
 
@@ -266,6 +266,18 @@ Hai số 499.999đ và 500.000đ ở trên cho thấy ngay ngưỡng nằm ở �
 
 ![Lead viết req.md, script kiểm nguồn, reviewer độc lập tìm cách chứng minh từng quy tắc sai, blocker quay về req.md.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-2-req-enterprise.svg)
 
+### Màn nào cần vẽ prototype?
+
+![Với từng màn trong req.md, lead hỏi sản phẩm đã có sẵn bố cục, control, cách thao tác, đường vào ra và trạng thái như vậy chưa. Đủ năm phần thì dựng thật luôn. Thiếu một phần thì vẽ màn đó trước. Hai đường gặp nhau ở Gate 2.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/draw-or-build.svg)
+
+Chỉ vẽ những màn mà chưa ai hình dung ra được. Một màn dù mới tinh, nếu trong sản phẩm đã có chỗ bố cục như thế, dùng những control ấy và thao tác kiểu ấy, thì chỉ còn việc ghép lại, vẽ thử làm gì cho tốn công.
+
+Để không đoán bừa, agent tìm từng phần trong trang trợ giúp, rồi trong code, rồi mở màn đang chạy lên xem, và ghi lại đúng chỗ tìm thấy. Script kiểm chỗ đó có thật không. UX Designer mở từng chỗ ra xem nó có làm đúng việc ấy không, hay chỉ giống cái tên.
+
+- **Đủ cả năm phần:** dựng thật luôn. Ở Gate 2, PO xem ảnh màn mẫu đang chạy kèm một câu nói màn mới khác ở đâu. PO muốn xem bản vẽ thì vẫn được vẽ.
+- **Thiếu một phần:** vẽ màn đó. Các màn khác không phải vẽ theo.
+- **Người build không làm theo ý mình.** Họ nhận danh sách chỗ mẫu và một bộ hướng dẫn cố định: mở từng chỗ ra đọc, ghi lại sản phẩm đang làm nhãn, báo lỗi, nút, bảng và màn trống thế nào, dùng lại đúng component đó, không tự chế, rồi nộp ảnh hai màn đặt cạnh nhau. Làm tới nơi mới thấy thiếu một phần thì báo lại để vẽ phần đó.
+
 ### Dựng `prototype.html`
 
 Nhìn một màn hình dễ góp ý hơn đọc một câu văn, và sửa một trang bấm thử rẻ hơn sửa sản phẩm thật. Ý tưởng làm một bản giống thật để dùng thử trước khi xây là của [Design Sprint](https://www.gv.com/sprint/).
@@ -315,6 +327,8 @@ Muốn xem từng bước đọc file nào, ghi file nào: [Steps (tiếng Anh)]
 ![Ba lần soát lỗi: plan trước khi code, plan so với bản đã duyệt, và từng stage đã làm. Một agent khác thử bác từng blocker. Script quyết định. Chỗ hỏng quay về agent giữ file.](https://raw.githubusercontent.com/0xsyncroot/sdlc-native-wave/main/docs/images/skill-page/vi/challenge-4-build-enterprise.svg)
 
 Cả ba lần đều bắt buộc, wave nhỏ cũng không bỏ.
+
+**Lỗi được gom lại sửa một lượt.** Mọi reviewer cùng xem một bản build, trong lúc đó Test Engineer chạy nốt các case còn lại. Builder sửa hết những gì họ tìm ra, rồi mới chạy kiểm tra đầy đủ một lần, không chạy lại sau từng lỗi.
 
 Plan quyết định cần những builder nào, xem lại hình ở mục [Ai làm việc gì](#ai-làm-việc-gì). Trong Claude Code, tên agent là chức danh viết thường, ví dụ `backend-engineer`. Riêng Researcher là agent `general-purpose` có sẵn của Claude Code. Danh sách mọi bước kiểm và lỗi mà nó bắt: [Checks (tiếng Anh)](https://github.com/0xsyncroot/sdlc-native-wave/blob/main/docs/guide/checks.md).
 
@@ -376,7 +390,7 @@ Case nào không chỉ ra được "làm sai kiểu này thì chỉ mình nó ph
 
 **Từ đầu đến cuối chỉ một Test Engineer làm.** Agent viết case cũng là agent dùng thử app tự do như người dùng thật, rồi chạy case. Chỉ khi case sai có thể làm mất tiền, hỏng dữ liệu hoặc sai quyền truy cập thì mới nhờ QA Engineer soát case trước. Dù có soát hay không, stage nào build xong cũng được QA Engineer thử trên app thật.
 
-**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Mỗi lỗi đã báo có một chỗ kiểm riêng, sửa xong lỗi thì chỗ đó đạt. Builder sửa. Trước tiên phải xem test nào đáng lẽ đã bắt được lỗi này và sửa chính test đó. Chỉ thêm test mới khi chưa có test nào lo hành vi ấy, và test phải hỏng trên bản lỗi, đạt trên bản đã sửa. Sau đó chỉ chạy lại case hỏng cùng những case có thể bị ảnh hưởng; cả bộ chạy lại một lần trên bản cuối. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
+**Khi một case hỏng,** Test Engineer làm lại hai lần cho chắc, rồi viết báo cáo lỗi kèm các bước và bằng chứng. Mỗi lỗi đã báo có một chỗ kiểm riêng, sửa xong lỗi thì chỗ đó đạt. Builder sửa. Trước tiên phải xem test nào đáng lẽ đã bắt được lỗi này và sửa chính test đó. Chỉ thêm test mới khi chưa có test nào lo hành vi ấy, và test phải hỏng trên bản lỗi, đạt trên bản đã sửa. Sau đó chỉ chạy lại case hỏng cùng những case có thể bị ảnh hưởng; đến bản bàn giao thì các case quan trọng nhất (P0) luôn được chạy lại, còn case khác đã đạt mà những gì nó dựa vào chưa đổi thì lấy luôn kết quả cũ. Test Engineer không tự sửa sản phẩm, và không hạ kết quả mong đợi xuống cho đạt.
 
 ### Test một thứ đã làm xong
 

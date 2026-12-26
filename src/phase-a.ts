@@ -14,8 +14,9 @@ import * as path from "node:path";
 import { domainToASCII, fileURLToPath } from "node:url";
 import {
   cut, dumps, escape, exists, finditer, findall, fullmatch, isDir, isFile, len, listdir, match, mkdirs, node, partition, print, re, relTo,
-  resolve, resplit, rstrip, run, search, sh, sha256, sorted, splitlines, stem, str, strftime, strip, sub, walk, words, writeText,
+  resolve, resplit, rstrip, run, search, sh, sha256, sorted, splitlines, stem, str, strftime, strip, sub, walk, words, writeAtomic, writeText,
 } from "./lib/py.js";
+import { differs, existing, existingMap, namesOf, partLines, readReq, undrawn } from "./screens.js";
 import { ASK_LINE, entryOf, framingOf, isVietnamese, pageHints, pageOf, pageProblems, printOf, shown } from "./intent-page.js";
 
 const USAGE = `Phase A checks by script (A1-A4 and the pack). Generic: knows nothing about any product.
@@ -23,7 +24,8 @@ const USAGE = `Phase A checks by script (A1-A4 and the pack). Generic: knows not
   node phase-a.mjs lint discovery <I> [--pack <pack dir>]   # LAYOUT 2: also the 10-category coverage table
   node phase-a.mjs lint needs <I>         # before the intent (clarify.md): each ask as a case, today's result, a decision
   node phase-a.mjs lint intent <I>
-  node phase-a.mjs lint req <I>           # A5: every option, rule and state has a source that exists
+  node phase-a.mjs lint req <I>           # A5: every option, rule and state has a source that exists; which screens are
+                                          #   drawn and which are built from what the product has already
   node phase-a.mjs map <I>                # the approved screens and states with their ids, for spec.md
   node phase-a.mjs stamp <I>              # A5/A7: \`Built from:\` for req.md, \`Reviewed:\` for each review
   node phase-a.mjs lint concept <I>       # A6-A7: prototype from proto-gen, proto-check with UX, reviewer answers
@@ -53,6 +55,8 @@ const LAYOUT = JSON.parse(text(path.join(path.dirname(HERE), "layout.json"))) as
 
 /** JSON objects a wave holds: storyboard.json, proto-check.json. */
 type Json = Record<string, unknown>;
+/** What a lint tells without judging it. */
+const NOTES: string[] = [];
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 /** False for null, false, 0, "", [] and {}. */
 const truthy = (v: unknown): boolean => (Array.isArray(v) ? v.length > 0 : isObject(v) ? Object.keys(v).length > 0 : Boolean(v));
@@ -963,17 +967,42 @@ function applyLessons(W: string, given: string | null, wave: string | null, day:
   const probs: string[] = [], confirm = new Set<number>(), archive = new Map<number, string>(), edit = new Map<number, [lesson: string, source: string]>();
   const adds: { group: string; summary: string; lesson: string; source: string }[] = [];
 
-  const known = (n: number | null, where: string): n is number => {
-    if (n !== null && rs.has(n)) return true;
-    probs.push(`${where}: lessons.md:${str(n)} is not a lesson row now (lessons.md changed since?)`);
-    return false;
+  // Another session may have added or moved lessons since this wave read them.
+  const read = splitlines(text(at(see ? see[1]! : W, "work", "lessons-read.md"))), now = splitlines(text(lf));
+  const lessonAt = (lines: string[], n: number, cols: Columns | undefined): string => (cols && lines[n - 1]?.startsWith("|") ? strip(splitCells(lines[n - 1]!)[cols.lesson] ?? "") : "");
+  const moved = (n: number): number | null => { // the line that holds it now; null when another wave reworded or archived it
+    const cols = rs.get(n)?.cols ?? [...rs.values()][0]?.cols, was = lessonAt(read, n, cols);
+    if (!was || was === lessonAt(now, n, cols)) return n;
+    return [...rs.values()].find((r) => strip(cell(r, "lesson")) === was)?.n ?? null;
+  };
+  const followed: string[] = [];
+  /** The row a number of retro.md means. It was read at the start of the wave or just now: an EDIT is much the same as its lesson, so its words tell which. */
+  const pick = (n: number | null, id: string, said = ""): number | null => {
+    const to = n === null ? null : moved(n);
+    if (n !== null && to !== n) {
+      const cols = (rs.get(n) ?? [...rs.values()][0])?.cols, [was, is] = [read, now].map((x) => lessonAt(x, n, cols)) as [string, string];
+      const near = (x: string): number => common(bigrams(said), bigrams(x)), [a, b] = [near(was), near(is)];
+      const hit = a >= 2 && a >= 2 * b ? to : b >= 2 && b >= 2 * a ? n : null; // clearly one of the two
+      if (hit !== null && rs.has(hit)) {
+        if (hit !== n) followed.push(`${id}: the lesson of lessons.md:${n} is line ${hit} now`);
+        return hit;
+      }
+      probs.push(`${id}: lessons.md changed since this wave read it. Line ${n} was “${was}”${to === null ? ", which another wave reworded or archived" : ""}; it is ${is ? `“${is}”` : "no lesson"} now. `
+        + `Read it again (\`phase-a.mjs lessons ${pack} --request ${P(see ? see[1]! : W, "raw")}\`), then write the line of the lesson you mean`);
+      return null;
+    }
+    if (n !== null && rs.has(n)) return n;
+    probs.push(`${id}: lessons.md:${str(n)} is not a lesson row now (lessons.md changed since?)`);
+    return null;
   };
 
   for (const row of rows(section(disc, "Pack lessons"))) {
     const v = row[1] ?? "";
     for (const n of findall(String.raw`lessons\.md:(\d+)`, row[0]!).map(int)) {
-      if (match(String.raw`applies\s*:`, v, "i")) { if (known(n, "discovery.md")) confirm.add(n); }
-      else if (match(String.raw`outdated\s*:`, v, "i") && known(n, "discovery.md")) archive.set(n, `${stamp} · outdated: ${sub(String.raw`(?i)^outdated\s*:\s*`, "", v)}`);
+      const to = moved(n); // written right after the reading, so the number is followed without a question
+      if (to === null) continue;
+      if (match(String.raw`applies\s*:`, v, "i")) { if (rs.has(to) || pick(to, "discovery.md") !== null) confirm.add(to); }
+      else if (match(String.raw`outdated\s*:`, v, "i") && (rs.has(to) || pick(to, "discovery.md") !== null)) archive.set(to, `${stamp} · outdated: ${sub(String.raw`(?i)^outdated\s*:\s*`, "", v)}`);
     }
   }
   for (const line of splitlines(retro)) {
@@ -982,9 +1011,13 @@ function applyLessons(W: string, given: string | null, wave: string | null, day:
     const id = cells[0]!, op = cells[2]!, les = cells[3]!, src = lasting(W, cells[4]!);
     const n = op.includes("lessons.md:") ? int(search(String.raw`lessons\.md:(\d+)`, op)![1]!) : null;
     const kind = words(op)[0] ?? "";
-    if (kind === "CONFIRM") { if (known(n, id)) confirm.add(n); }
-    else if (kind === "OUTDATE") { if (known(n, id)) archive.set(n, `${stamp} · outdated: ${les} (${src})`); }
-    else if (kind === "EDIT") { if (known(n, id)) edit.set(n, [les, src]); }
+    if (["CONFIRM", "OUTDATE", "EDIT"].includes(kind)) {
+      const k = pick(n, id, kind === "EDIT" ? les : "");
+      if (k === null) continue;
+      if (kind === "CONFIRM") confirm.add(k);
+      else if (kind === "OUTDATE") archive.set(k, `${stamp} · outdated: ${les} (${src})`);
+      else edit.set(k, [les, src]);
+    }
     else if (kind === "ADD") {
       const [g, , s] = partition(op.slice(4), ":"), group = strip(g), summary = strip(s), big = bigrams(les);
       const dup = [...rs].find(([k, r]) => !archive.has(k) && similar(big, bigrams(cell(r, "lesson"))))?.[0];
@@ -1005,7 +1038,7 @@ function applyLessons(W: string, given: string | null, wave: string | null, day:
     if ((confirm.has(k) || edit.has(k) || touched.has(r.group)) && r.cols.confirmed === null) widen.add(r.cols.head);
     lastOf.set(r.group, Math.max(lastOf.get(r.group) ?? 0, k));
   }
-  const lines = splitlines(text(lf)), out: string[] = [], report: string[] = [];
+  const lines = splitlines(text(lf)), out: string[] = [], report: string[] = [...followed];
   let table = 0;
   lines.forEach((old, at0) => {
     const i = at0 + 1;
@@ -1051,7 +1084,7 @@ function applyLessons(W: string, given: string | null, wave: string | null, day:
     own.forEach((a, k) => report.push(`added ${k ? "to" : "group"} '${group}'${k ? "" : " with"}: ${cut(a.lesson, 0, 60)}`));
   }
   mkdirs(pack);
-  writeText(lf, (out.length ? out.join("\n") : "# Lessons") + "\n");
+  writeAtomic(lf, (out.length ? out.join("\n") : "# Lessons") + "\n");
   if (archive.size) {
     const arc = at(pack, "lessons-archive.md");
     let body = text(arc) || ARCHIVE_HEAD;
@@ -1106,6 +1139,9 @@ export function fingerprint(p: string): string {
   return sha256(splitlines(text(p)).filter((l) => !(md && match(String.raw`\s*Status\s*:`, l))).join("\n")).slice(0, 12);
 }
 
+/** What stands for the prototype on a stamp: its fingerprint, or `none` when req.md draws no screen (from-existing.md). */
+const drawnPrint = (I: string): string => (!isFile(P(I, "prototype")) && undrawn(text(P(I, "req"))) ? "none" : fingerprint(P(I, "prototype")));
+
 /**
  * `Built from:` goes into req.md when A5 starts. `Reviewed:` goes into the prompt of every A7 reviewer, which copies it
  * as its last line. It names prototype.html, not the storyboard: lint concept proves the page is the generator's output,
@@ -1114,7 +1150,7 @@ export function fingerprint(p: string): string {
 function stamp(I: string): string {
   const top = resolve(strip(sh("git", ["rev-parse", "--show-toplevel"], { timeout: 10_000 }).stdout) || process.cwd()); // the task brief reads the Concept path relative to the repo root of the wave
   const full = resolve(I), where = relTo(full, top) ?? full;
-  const pair = `${nameOf(P(I, "req"))} ${fingerprint(P(I, "req"))} · prototype.html ${fingerprint(P(I, "prototype"))}`;
+  const pair = `${nameOf(P(I, "req"))} ${fingerprint(P(I, "req"))} · prototype.html ${drawnPrint(I)}`;
   // `Concept:` goes into task.md after Gate 2: the build checks it still names the approved files.
   // spec/spec.md (layout 2) starts with `Built from: <pair>`: lint spec checks it still names the approved files.
   return `Built from: intent.md ${fingerprint(P(I, "intent"))}\nReviewed: ${pair}\nConcept: ${where.replaceAll(path.sep, "/")} · ${pair}`
@@ -1156,10 +1192,10 @@ function screenMap(I: string): Json[] {
   return truthy(data.map) ? (data.map as Json[]) : [];
 }
 
-/** One line per screen and state, ready for spec.md "Màn và trạng thái". */
+/** One line per screen and state, ready for spec.md "Màn và trạng thái"; a screen that is not drawn, with the places it follows. */
 function printMap(I: string): number {
-  const m = screenMap(I);
-  if (!m.length) {
+  const m = screenMap(I), rest = existingMap(text(P(I, "req")));
+  if (!m.length && !rest.length) {
     print("no map: run proto-check on the approved prototype (prototype.md step 3)");
     return 1;
   }
@@ -1169,11 +1205,15 @@ function printMap(I: string): number {
     const said = x.text && need(x, "state") !== "many" ? ` · "${cut(x.text as string, 0, 160)}"` : "";
     print(`- ${str(need(x, "id"))} · ${str(need(x, "title"))}${said} · ${need<string[]>(x, "rules").join(", ") || "no rule"} · ${how}`);
   }
-  print("open one: prototype.html" + need<string>(m[0]!, "open"));
+  for (const x of rest) {
+    print(`- ${x.id} · ${x.title}${x.says ? ` · ${x.says}` : ""} · ${x.rules.join(", ") || "no rule"}${x.state ? "" : " · ghép từ cái có sẵn"}`);
+    for (const l of partLines(x.parts)) print(l);
+  }
+  if (m.length) print("open one: prototype.html" + need<string>(m[0]!, "open"));
   return 0;
 }
 
-/** Every screen and state the prototype draws is described in spec.md, and words quoted there are the words approved. */
+/** Every screen and state, drawn or not, is described in spec.md, and words quoted there are the words of the prototype. */
 function screensInSpec(I: string, doc: string): string[] {
   const probs: string[] = [], squash = (s: string): string => strip(sub(String.raw`\s+(?:/\s+)?`, " ", s));
   const known = new Map(screenMap(I).map((x) => [need<string>(x, "id"), x])), lines = new Map<string, string>();
@@ -1192,7 +1232,9 @@ function screensInSpec(I: string, doc: string): string[] {
           probs.push(`${id}: "${cut(q, 0, 60)}" is not what the approved prototype says there ("${cut(said, 0, 80)}")`);
     }
   }
-  if (known.size) for (const id of lines.keys()) if (!known.has(id)) probs.push(`${id}: the approved prototype has no such screen or state; new behaviour reopens Gate 2`);
+  const rest = existingMap(text(P(I, "req"))), ids = new Set([...known.keys(), ...rest.map((x) => x.id)]);
+  for (const x of rest) if (!lines.has(x.id)) probs.push(`${x.id} (${x.title}) is a screen of req.md built from what exists and has no line in spec.md "Màn và trạng thái" (phase-a.mjs map <W> prints it)`);
+  if (ids.size) for (const id of lines.keys()) if (!ids.has(id)) probs.push(`${id}: the approved prototype has no such screen or state; new behaviour reopens Gate 2`);
   return probs;
 }
 
@@ -1209,9 +1251,9 @@ function lintSpec(I: string): string[] {
   if (!req) return ["req.md is missing: spec.md details the approved req.md of Phase A"];
   if (!doc) return ["spec.md is missing: write it from templates/spec.md after Gate 2 (spec-phase.md, Behaviour spec)"];
   const probs: string[] = [];
-  const built = search(String.raw`^Built from\s*:\s*req\.md\s+([0-9a-f]{12})\s*·\s*prototype\.html\s+([0-9a-f]{12})`, doc, "m");
+  const built = search(String.raw`^Built from\s*:\s*req\.md\s+([0-9a-f]{12})\s*·\s*prototype\.html\s+([0-9a-f]{12}|none\b)`, doc, "m");
   if (!built) probs.push("Header: no `Built from: req.md <fingerprint> · prototype.html <fingerprint>` line (phase-a.mjs stamp I)");
-  else if (built[1] !== fingerprint(P(I, "req")) || built[2] !== fingerprint(P(I, "prototype")))
+  else if (built[1] !== fingerprint(P(I, "req")) || built[2] !== drawnPrint(I))
     probs.push("req.md or prototype.html changed after spec.md was built from them: a changed rule reopens Gate 2; then update spec.md and its `Built from:` line");
   const rules = new Map(rulesOf(req)), secs = specSections(doc), reqLines = splitlines(req);
   for (const rid of rules.keys()) if (!secs.has(rid)) probs.push(`${rid} of req.md has no \`### ${rid} · …\` section`);
@@ -1258,11 +1300,12 @@ export function lintReq(I: string): string[] {
     if (found.length) WARNINGS.push(`needs.md:${found.join(", ")}: ${found.length > 1 ? "rules or traps" : "a rule or trap"} found there and named nowhere in req.md. Cite each line in the rule, state or no-go that deals with it; one that does not touch this change may stay out`);
     if (lost.length) WARNINGS.push(`${lost.join(", ")} in decisions.md: neither intent.md nor req.md cites ${lost.length > 1 ? "them" : "it"}. Cite each in the rule it settles; one that needs no rule may stay out`);
   }
+  const placeIds = [...readReq(doc).places.keys()];
   for (const [rid, body] of rules) {
     const m = search(SOURCE, body);
     if (m) probs.push(...sourceProblems(I, m[1]!, pack, rid));
     else if (search(LEAD_ONLY, body)) {
-      const rule = sub("`?(?:vd|no-proto)\\s*:[^·]*", "", resplit(String.raw`·\s*LEAD`, body)[0]!);
+      const rule = placeIds.reduce((s, id) => s.replaceAll(new RegExp(`(?<![\\w-])${escape(id)}(?![\\w-])`, "g"), ""), sub("`?(?:vd|no-proto)\\s*:[^·]*", "", resplit(String.raw`·\s*LEAD`, body)[0]!)); // a screen called s3 is no number
       if (search(String.raw`\d`, sub(IDS, "", rule))) probs.push(`${rid}: sets a number on \`LEAD:\` only; research it (front.md A5, second research pass) or make it a question`);
     } else probs.push(`${rid}: no source; end it with \`· nguồn: …\` or, for a reversible design choice, \`· LEAD: <reason>\``);
   }
@@ -1285,6 +1328,72 @@ export function lintReq(I: string): string[] {
       else if (!search(LEAD_ONLY, src)) probs.push(...sourceProblems(I, src, pack, `${label} ${r[0]}`));
     }
   }
+  return [...probs, ...lookedUp(I, doc, pack)];
+}
+
+const NAMED_LINE = re(String.raw`\`<?([A-Za-z_$][\w$]*)[^\`]{0,4}\` ((?:[\w.@()\[\]-]+/)*[\w.@()\[\]-]+\.[A-Za-z0-9]{1,6}):(\d+)`);
+const CODE_LINE = re(String.raw`(?<![\w/:.])((?:[\w.@()\[\]-]+/)*[\w.@()\[\]-]+\.[A-Za-z0-9]{1,6}):(\d+)`);
+/** A code file as the requirement names it: from where the command runs, the folder that holds .wave, or the repo. */
+function codeOf(I: string, file: string): string[] | null {
+  const full = resolve(I), wave = full.split(path.sep).lastIndexOf(".wave");
+  const roots = [process.cwd(), ...(wave > 0 ? [full.split(path.sep).slice(0, wave).join(path.sep) || path.sep] : []), strip(sh("git", ["rev-parse", "--show-toplevel"], { timeout: 10_000 }).stdout)];
+  const hit = roots.filter(Boolean).map((r) => at(r, file)).find(isFile);
+  return hit === undefined ? null : splitlines(text(hit));
+}
+
+/**
+ * The table "Đã có sẵn ở đâu" (from-existing.md): a screen is built without a drawing only on proof. Each part names where it
+ * exists; a code line has to be there, and a name in backticks has to stand in a file of that row. Whether the place named does
+ * the same job is for the ux-designer. Without the table every screen is drawn, as before.
+ */
+function lookedUp(I: string, doc: string, pack: string | null): string[] {
+  const { places, looked, strange } = readReq(doc), probs: string[] = [], oneRow: string[] = [], where = "What exists already";
+  if (!looked) {
+    if (layout2(I) && places.size) NOTES.push('no table "Đã có sẵn ở đâu": every screen is drawn. Screens whose parts the product has already need no drawing (from-existing.md)');
+    return probs;
+  }
+  for (const x of strange) probs.push(`${where}: req.md:${x.n}: ${x.place} is no place of the breadboard`);
+  for (const p of places.values()) {
+    if (!fullmatch("[a-z0-9][a-z0-9-]*", p.id)) probs.push(`${where}: ${p.id}: a place id is lowercase letters, digits and dashes; plan, spec and tests use it as P-${p.id.toLowerCase()}`);
+    if (!p.parts.length && !p.drawn) { probs.push(`${where}: ${p.id} has no row: say where its parts exist, or one row \`chưa có: <what, and where you looked>\``); continue; }
+    if (p.open.length && !p.drawn) probs.push(`${where}: ${p.id} says nothing about ${p.open.join(", ")}: name where it exists, or write \`chưa có: …\` (then the screen is drawn)`);
+    for (const x of p.parts) {
+      const name = `${where}: ${p.id}, ${namesOf(x.keys) || "?"} (req.md:${x.n})`;
+      if (!x.keys.length) probs.push(`${name}: the part is one or more of bố cục, control, tương tác, vào/ra, trạng thái`);
+      if (x.none) {
+        if (len(strip(x.from)) < 8) probs.push(`${name}: say what is missing and which names you searched, where`);
+        continue;
+      }
+      if (!strip(x.differs)) probs.push(`${name}: say what is different from there, or \`không\``);
+      if (x.keys.length === 5 && differs(x)) oneRow.push(p.id);
+      if (x.shownOn) {
+        const there = places.get(x.shownOn);
+        if (!there || there.existing || there === p) probs.push(`${name}: ${x.shownOn} is not a screen that gets drawn; name the one that shows this part, or write \`chưa có: …\``);
+        continue;
+      }
+      probs.push(...sourceProblems(I, x.from, pack, name));
+      const files = finditer(CODE_LINE, sub(URL_, " ", x.from)).filter((m) => !/^(?:needs|intent|discovery(?:-web)?|decisions|raw|req|spec|ux)\.md$/.test(m[1]!));
+      const found: string[] = [];
+      for (const m of files) {
+        const lines = codeOf(I, m[1]!);
+        if (!lines) probs.push(`${name}: ${m[1]} is not there (a path from the folder that holds .wave, or from the repo)`);
+        else if (!hasLine(lines, int(m[2]!))) probs.push(`${name}: ${m[1]}:${m[2]} is not a line with content`);
+        else found.push(lines.join("\n") + "\n" + m[1]);
+      }
+      const names = findall("`<?[.#]?([A-Za-z_$][\\w$-]*(?:\\.[A-Za-z_$][\\w$-]*)*)(?: ?/)?>?`", x.from).filter((n) => !/\.(?:[jt]sx?|vue|svelte|html?|css|md|py|java|cs|php|rb|go|kt|swift|dart|png)$/i.test(n));
+      if (found.length) for (const n of names) if (!found.some((f) => f.includes(n))) probs.push(`${name}: \`${n}\` does not occur in ${files.map((m) => m[1]).join(", ")}`);
+      for (const m of finditer(NAMED_LINE, x.from)) { // `Name` file:line: the line is where the name stands
+        const lines = codeOf(I, m[2]!), n = int(m[3]!);
+        if (lines && lines.some((l) => l.includes(m[1]!)) && !lines.slice(Math.max(0, n - 6), n + 5).some((l) => l.includes(m[1]!))
+          && !lines.slice(0, n).some((l) => new RegExp(`(?:function|const|class|struct|def|func)\\s+${escape(m[1]!)}\\b`).test(l))) WARNINGS.push(`${name}: \`${m[1]}\` stands in ${m[2]}, but not near line ${n}: is that the right line?`);
+      }
+      if (x.keys.some((k) => k === "layout" || k === "controls") && !files.length) probs.push(`${name}: name the code (\`file:line\`) the builder takes it from; a page or a picture alone shows that it exists, not how it is made`);
+      if (x.keys.includes("controls") && !names.length) probs.push(`${name}: name each control as the code does, in backticks`);
+    }
+  }
+  const all = [...places.values()], built = all.filter((p) => p.existing), drawn = all.filter((p) => !p.existing);
+  if (oneRow.length) NOTES.push(`one place for all five parts, and a difference: ${oneRow.join(", ")}. Is that difference a part the product has nowhere? Then it is \`chưa có\``);
+  NOTES.push(`built from what exists: ${built.map((p) => p.id).join(", ") || "none"}${built.length ? " (the places are there; whether they do the same job is for the ux-designer to say)" : ""}`, `drawn: ${drawn.map((p) => `${p.id} (${cut(p.drawn || "parts open", 0, 80)})`).join(", ") || "none, so no storyboard and no prototype"}`);
   return probs;
 }
 
@@ -1323,12 +1432,14 @@ function inStep(I: string): string[] {
   let story: unknown;
   try { story = JSON.parse(raw); } catch { return ["storyboard.json is not JSON"]; }
   if (!isObject(story)) return ["storyboard.json: an object with `places` (format in the header of proto-gen.mjs)"];
-  const bb = breadboard(doc);
+  const bb = breadboard(doc), built = existing(doc).map((p) => p.id);
   if (!bb.size) return ["req.md: the Breadboard has no place rows"];
+  for (const x of built) bb.delete(x); // not drawn: from-existing.md
   const exempt = new Set(rulesOf(doc).filter(([, body]) => search(String.raw`no-proto:\s*\S`, body)).map(([rid]) => rid));
   const places = new Map(placeList(story).map((p) => [(p.id ?? null) as string, p])), probs: string[] = [];
   for (const x of bb.keys()) if (!places.has(x)) probs.push(`place ${x} is in the breadboard but not in the storyboard`);
-  for (const x of places.keys()) if (!bb.has(x)) probs.push(`place ${str(x)} is in the storyboard but not in the req.md breadboard`);
+  for (const x of places.keys()) if (built.includes(x)) probs.push(`place ${x} is drawn although req.md builds it from what exists: take it out of the storyboard, or add \`- Vẽ: ${x} — <why>\` to "Đã có sẵn ở đâu"`);
+    else if (!bb.has(x)) probs.push(`place ${str(x)} is in the storyboard but not in the req.md breadboard`);
   for (const [id, { cell: targets, rules }] of bb) {
     const place = places.get(id);
     if (!place) continue;
@@ -1383,7 +1494,7 @@ function statesDrawn(I: string, doc: string, places: Map<string, Json>): string[
  * as it is today (a screenshot in ref/, a discovery.md line, its code or a help page), not only req.md.
  */
 function placeSources(I: string, story: Json, pack: string | null): string[] {
-  const probs: string[] = [];
+  const probs: string[] = [], entry = readReq(text(P(I, "req"))).places.keys().next().value; // the attach point, unless it is not drawn
   placeList(story).forEach((p, i) => {
     const id = str(p.id), src = truthy(p.source) ? strip(str(p.source)) : "";
     if (!src) {
@@ -1394,7 +1505,7 @@ function placeSources(I: string, story: Json, pack: string | null): string[] {
     for (const ref of findall(String.raw`\bref/[\w./-]+\.(?:png|jpe?g|webp)\b`, src))
       if (!isFile(at(path.dirname(P(I, "ref")), ref))) probs.push(`${id} source: ${ref} does not exist`);
     const today = sub(String.raw`\b(?:req|spec)\.md:\d+`, "", src);
-    if (i === 0 && !(search(String.raw`\b(?:discovery|raw)\.md:\d+|\bref/`, today) || search(URL_, today) || search(PATH, today)))
+    if (i === 0 && id === entry && !(search(String.raw`\b(?:discovery|raw)\.md:\d+|\bref/`, today) || search(URL_, today) || search(PATH, today)))
       probs.push(`${id}: the first place is the attach point as it is today: cite its screenshot in ref/, a discovery.md line, its code or a help page`);
   });
   return probs;
@@ -1415,7 +1526,7 @@ function reviewsOf(I: string, kind: string): string[] {
  */
 function reviewed(I: string): string[] {
   const probs: string[] = [];
-  const now = new Map([[nameOf(P(I, "req")), fingerprint(P(I, "req"))], ["prototype.html", fingerprint(P(I, "prototype"))]]);
+  const now = new Map([[nameOf(P(I, "req")), fingerprint(P(I, "req"))], ["prototype.html", drawnPrint(I)]]);
   const names = (line: string, n: string, fp: string): boolean => search(String.raw`${escape(n)}\s+${fp}\b`, line) !== null;
   const current = (line: string): boolean => [...now].every(([n, fp]) => names(line, n, fp));
   const logged = splitlines(text(P(I, "decisions"))).some((l) => search(String.raw`After last review\s*:`, l) && current(l)); // a line or a table row
@@ -1480,6 +1591,10 @@ export function checklistProblems(I: string): string[] {
 function lintConcept(I: string): string[] {
   let probs = lintReq(I).map((x) => `req.md: ${x}`); // the gate re-checks A5: sources for every option, rule and state
   const proto = P(I, "prototype"), story = P(I, "storyboard"), req = P(I, "req");
+  if (undrawn(text(req))) { // nothing to draw: the two reviews read the table and the places it names
+    for (const f of [story, proto]) if (isFile(f)) probs.push(`${nameOf(f)} is there although req.md builds every screen from what exists: remove it, or add \`- Vẽ: <screen> — <why>\` to "Đã có sẵn ở đâu"`);
+    return [...probs, ...reviewed(I)];
+  }
   if (isFile(story)) probs.push(...inStep(I), ...reviewed(I));
   if (probs.length && beforeTheseChecks(I, text(req))) {
     WARNINGS.push(...probs);
@@ -1619,7 +1734,10 @@ async function main(argv: string[]): Promise<number> {
     return probs.length ? 1 : 0;
   }
   if (cmd === "lessons" && kind !== undefined) {
-    print(showLessons(kind, opt(argv, "--request")));
+    const request = opt(argv, "--request"), dir = path.dirname(request ?? "");
+    const work = request ? [at(dir, "work"), at(path.dirname(dir), "work")].find(isDir) : undefined; // raw.md stands in <wave>/intent/
+    print(showLessons(kind, request));
+    if (work && isFile(at(kind, "lessons.md"))) writeText(at(work, "lessons-read.md"), text(at(kind, "lessons.md"))); // `lessons apply` finds a line again that has moved
     return 0;
   }
   const lints: Record<string, (I: string) => string[] | Promise<string[]>> = {
@@ -1635,6 +1753,7 @@ async function main(argv: string[]): Promise<number> {
     probs = probs.map((x) => sub(String.raw`(?<![\w/])(${Object.keys(FULL_PATHS).map(escape).join("|")})`, (m) => FULL_PATHS[m[1]!]!, x));
   for (const p of probs) print(`- ${p}`);
   for (const w of WARNINGS) print(`- warning: ${w}`);
+  if (kind === "req") for (const n of NOTES) print(n);
   print(`phase-a lint ${kind}: ${probs.length ? `${probs.length} problem(s)` : "PASS"}${WARNINGS.length ? ` (${WARNINGS.length} warning(s))` : ""}`);
   return probs.length ? 1 : 0;
 }
