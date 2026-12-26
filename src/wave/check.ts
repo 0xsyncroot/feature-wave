@@ -23,8 +23,8 @@ const roundOf = (f: string): number => Number(/-r(\d+)\.md$/.exec(f)?.[1] ?? 1);
 const newest = (files: string[]): string | undefined => files.reduce<string | undefined>((a, f) => (a !== undefined && roundOf(a) > roundOf(f) ? a : f), undefined);
 const next = (w: string, kind: string, sid: string): number => Math.max(0, ...earlier(w, kind, sid).map(roundOf)) + 1;
 
-/** What a checked build was made of: the hash of each file, and of the plan and criteria it was judged by. */
-interface Built { snapshot: string; ask: string; files: Record<string, string | null>; dir: string }
+/** What a checked build was made of: the hash of each file, of the plan and criteria it was judged by, and the environment it ran in. */
+interface Built { snapshot: string; ask: string; env: string; files: Record<string, string | null>; dir: string }
 const COPY_MAX = 1024 * 1024;
 const PRIVATE = /(^|\/)\.env|\.(pem|key|p12|pfx)$|secret|credential/i; // no copy of these: only their hash is kept
 const inFolder = (dir: string, name: string): string => path.join(dir, "files", ...name.split("/"));
@@ -38,7 +38,7 @@ function keepBuild(w: string, d: Dict, sid: string, sig: string, dir: string): B
     mkdirs(parent(inFolder(dir, name)));
     fs.copyFileSync(p, inFolder(dir, name));
   }
-  const built: Built = { snapshot: sig, ask: planPrint(d, P(w, "plan"), sid) + acRows(w, st), files, dir };
+  const built: Built = { snapshot: sig, ask: planPrint(d, P(w, "plan"), sid) + acRows(w, st), env: String((d.get("env") as Dict | null)?.get("now") ?? ""), files, dir };
   fs.writeFileSync(path.join(dir, "build.json"), JSON.stringify(built));
   return built;
 }
@@ -91,7 +91,9 @@ export function stageCheck(w: string, d: Dict, sid: string, sig: string, run: st
     if (!s) return out;
     const patchFile = changeSince(s.old, cur, s.changed, path.join(dir, `since-${kind}.patch`));
     out.push(`Since ${nameOf(s.last)} (${s.passed ? "it passed" : "it did not pass"}) only this changed: ${s.changed.join(", ") || "no file"}${s.old.ask === cur.ask ? "" : "; the plan or the criteria of this stage"}${patchFile ? `. The change: ${patchFile}` : ""}. ` +
-      (kind === "audit"
+      (kind === "audit" && s.old.env !== cur.env
+        ? `And the environment is another one: ${s.old.env || "not noted"} then, ${cur.env} now. Run every criterion, screen and keep-working item again; no earlier row stands.`
+        : kind === "audit"
         ? "Run the P0 cases again, and every criterion, screen and keep-working item the change can reach. For the others keep the row and name the earlier report as its evidence."
         : "Read the change and what it reaches (callers, shared state, tests). What that round read and nothing touched since stands: do not read it again."));
     return out;

@@ -177,7 +177,7 @@ test("a later round reads only the change, and every review is made by somebody 
   p.cli("start", "S1");
   p.buildNotes();
   p.w.names("review", /^code-S1/).forEach((n) => fs.rmSync(p.w.at(`review/${n}`)));
-  const call = (): Json => JSON.parse(p.cli("stage-check", "S1", "--env", "runtime-v1", "--run", "x"));
+  const call = (env = "runtime-v1"): Json => JSON.parse(p.cli("stage-check", "S1", "--env", env, "--run", "x"));
   const pass = async (args: Json, n: number): Promise<void> => {
     save(p, true, await runs(args, (_, o) => (o.agentType === "qa-engineer" ? audited(p, args.snapshot, "PASS", n) : clean)));
   };
@@ -198,4 +198,10 @@ test("a later round reads only the change, and every review is made by somebody 
   has(patch, "+print(items)");
   has(patch, "items.py");
   lacks(patch, "scratch");
+  await pass(third, 3);
+
+  const fourth = call("runtime-v2 after migration 0042").args; // the same files on other data
+  has(mission(fourth.jobs[1].prompt), "only this changed: no file", "runtime-v1 then, runtime-v2 after migration 0042 now. Run every criterion, screen and keep-working item again; no earlier row stands");
+  lacks(mission(fourth.jobs[1].prompt), "name the earlier report as its evidence");
+  lacks(mission(fourth.jobs[0].prompt), "no earlier row stands");
 });

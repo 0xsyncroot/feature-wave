@@ -144,11 +144,19 @@ function render(secs: Map<string, Block[]>, head: string[]): string {
   return rstrip(lines.join("\n")) + "\n";
 }
 
-/** What other waves changed since the version with fingerprint `base`: rule → `added by wave x`. Null when History does not know that version. */
+/** 12 hex over the rules, with their history: every merge notes them before and after, so that an edit made by hand in between shows. */
+const rulesPrint = (doc: string): string => { const b = blocks(doc); return sha256(JSON.stringify([b.get("Requirements") ?? [], b.get("Removed") ?? []])).slice(0, 12); };
+
+/**
+ * What other waves changed since the version with fingerprint `base`: rule → `added by wave x`. Null when History does not know that version,
+ * or when a rule was changed since by anything but a merge.
+ */
 function changedSince(living: string, base: string): Map<string, string> | null {
   const secs = blocks(living), rows = (secs.get("History") ?? []).map(([, ls]) => match(String.raw`- \S+ · wave (\S+) · base (\S+) · `, ls[0]!));
   const first = rows.findIndex((m) => m?.[2] === base);
   if (first < 0) return null;
+  const steps = (secs.get("History") ?? []).slice(first).map(([, ls]) => search(String.raw` · rules (\w+)→(\w+)$`, ls[0]!));
+  if (steps.some((m, i) => !m || m[2] !== (i + 1 < steps.length ? steps[i + 1]?.[1] : rulesPrint(living)))) return null;
   const waves = new Set(rows.slice(first).map((m) => m?.[1])), out = new Map<string, string>();
   for (const [id, ls] of [...secs.get("Requirements") ?? [], ...secs.get("Removed") ?? []])
     for (const l of ls) {
@@ -235,7 +243,7 @@ function mergeInto(file: string, W: string, doc: string, domain: string, base: s
     }
   }
   secs.set("Requirements", req.filter(([r]) => !removed.has(r)));
-  secs.get("History")!.push([null, [`- ${today} · wave ${slug} · base ${now} · added ${counts.ADDED}, modified ${counts.MODIFIED}, removed ${counts.REMOVED}`]]);
+  secs.get("History")!.push([null, [`- ${today} · wave ${slug} · base ${now} · added ${counts.ADDED}, modified ${counts.MODIFIED}, removed ${counts.REMOVED} · rules ${rulesPrint(living)}→${rulesPrint(render(secs, head))}`]]);
   if (!dry) {
     mkdirs(path.dirname(file));
     writeAtomic(file, render(secs, head));
